@@ -43,7 +43,7 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { reportStamp } from '@waterbots/core/report';
-import { REPORT_STAMP_EVENT } from '../lib/exportReport';
+import { REPORT_STAMP_EVENT, siteExportMode } from '../lib/exportReport';
 import {
   CalculatorLens,
   CalculatorWork,
@@ -54,8 +54,10 @@ import {
 } from '@waterbots/calvin/screen';
 import type { NoteLine } from '@waterbots/core/notes';
 import type { Place } from '@waterbots/core/places';
-import '@waterbots/calvin/styles.css';
+/* Core's base classes (this site's scoped copy, in calvin.css) first, then his own stylesheet over them, as calvin
+   0.10.1 builds it: his text sizes (14 pixels and up) and tap sizes (44) are his, and win over the base's. */
 import '../styles/calvin.css';
+import '@waterbots/calvin/styles.css';
 import { CALVIN_PACKAGE_VERSION } from '../lib/calvinProject';
 
 /**
@@ -167,7 +169,14 @@ function CalvinCarbonState({
   onSummary?: (summary: CalvinSummary) => void;
   screening: boolean;
 }) {
-  const calc = useCalculatorState(project, { exAnteOnly: true, unpinFigureBlock: true, hideExportButton: screening, place });
+  const calc = useCalculatorState(project, {
+    exAnteOnly: true,
+    unpinFigureBlock: true,
+    hideExportButton: screening,
+    place,
+    /* Rule 22 (calvin 0.10.1): his Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
+    exportMode: siteExportMode(),
+  });
   if (seat) seat.current = calc;
   /* THE COUNT FOLLOWS THE RECORD. The core reads the number served only when
      it opens, so a count said afterwards is handed on, the way a record save

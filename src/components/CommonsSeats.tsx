@@ -187,7 +187,7 @@ function servedProblem(facts: CommonsFacts): string | null {
 function CommonsFactsForm({ facts, onChange, agent = 'Calvin', servedOnly = false }: { facts: CommonsFacts; onChange: (next: CommonsFacts) => void; agent?: string; servedOnly?: boolean }) {
   const problem = servedProblem(facts);
   const id = `commons-${agent.toLowerCase()}`;
-  const label = { display: 'block', fontSize: 12, color: 'var(--ink-2)', margin: '8px 0 3px' } as const;
+  const label = { display: 'block', fontSize: 14, color: 'var(--ink-2)', margin: '8px 0 3px' } as const;
   return (
     <div style={{ marginBottom: 12 }}>
       <p className="t-caption" style={{ margin: 0, color: 'var(--ink-2)' }}>
@@ -244,7 +244,7 @@ function CommonsFactsForm({ facts, onChange, agent = 'Calvin', servedOnly = fals
         </select>
       </div>
       {problem && (
-        <p role="alert" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--state-warn-text)' }}>
+        <p role="alert" style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--state-warn-text)' }}>
           {problem}
         </p>
       )}

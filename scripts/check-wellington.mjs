@@ -856,7 +856,7 @@ expect(
   })() &&
     /* Family 4: the export runs on core's print part (src/lib/exportReport.ts), and the site says what really happened. */
     /onExport: exportReport/.test(appSource) && /printScreeningReport\(\)\.then\(\(outcome\) => setExportSaid\(saidFor\(outcome\)\)\)/.test(appSource) &&
-    /return printReport\(report\);/.test(readFileSync('src/lib/exportReport.ts', 'utf8')) &&
+    /return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(readFileSync('src/lib/exportReport.ts', 'utf8')) &&
     !/Next steps|TOOLS_LINE/.test(railSource),
   "the report is not in the left rail, or Save is not the menu's one button, or the team box is not with it"
 );

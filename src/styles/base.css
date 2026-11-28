@@ -2433,13 +2433,14 @@ body.wb-report-tab .wb-screening-report {
 }
 
 /* Rules 8 and 20: everything a visitor taps is at least 44 pixels (core's --wb-tap), at every width, not only on a
-   phone (the walk of 27 Nov 2026), the map's + and − included. */
-  .wb-app button:not(.wb-link-button):not(.wb-info),
-  .wb-app [role='tab'],
-  .wb-app a.btn,
-  .wb-app select,
-  .wb-app input[type='text'],
-  .wb-app input[type='number'],
+   phone (the walk of 27 Nov 2026), the map's + and − included. From core 0.6.1 (28 Nov 2026) Calvin's and Violet's
+   own screens (.wb-calvin, .wb-water) meet rule 20 themselves, so this site's rule stops at their edge. */
+  .wb-app button:not(.wb-link-button):not(.wb-info):not(:is(.wb-calvin, .wb-water) *),
+  .wb-app [role='tab']:not(:is(.wb-calvin, .wb-water) *),
+  .wb-app a.btn:not(:is(.wb-calvin, .wb-water) *),
+  .wb-app select:not(:is(.wb-calvin, .wb-water) *),
+  .wb-app input[type='text']:not(:is(.wb-calvin, .wb-water) *),
+  .wb-app input[type='number']:not(:is(.wb-calvin, .wb-water) *),
   .wb-drawer button:not(.wb-link-button):not(.wb-info),
   .wb-drawer a {
     min-height: var(--wb-tap, 44px);
@@ -2450,7 +2451,7 @@ body.wb-report-tab .wb-screening-report {
     align-items: center;
     min-height: var(--wb-tap, 44px);
   }
-  .wb-app textarea {
+  .wb-app textarea:not(:is(.wb-calvin, .wb-water) *) {
     min-height: var(--wb-tap, 44px);
   }
   /* The menu's wordmark and links: the same look, a 44-pixel place to tap. */
@@ -2510,16 +2511,18 @@ body.wb-report-tab .wb-screening-report {
 /* RULE 21, TEXT IS READABLE (the shared console page, from the walk of 27 Nov 2026): body text at least 16 pixels; rail
    and label text at least 14 pixels. These classes and the step bar's words carry the site's small text, so they take
    the floor; an inline size beneath them gives way. Colour stays as it is; the one label that failed the contrast test
-   ("After you save", --ink-4) takes --ink-3 in JourneyBar.tsx. The (i) mark's glyph is an icon with its own label. */
+   ("After you save", --ink-4) takes --ink-3 in JourneyBar.tsx. The (i) mark's glyph is an icon with its own label.
+   From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
+   the floor stops at their edge and their sizes are theirs. */
 .wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
   .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-chip,
   .wb-handoff, .wb-record-toggle, .wb-rail-name-label, .wb-menu-bar-name, .wb-drawer-close,
-  .wb-commons-asked, .wb-tab, .wb-thinking-line),
+  .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
 .wb-app .wb-journey span:not([aria-hidden]),
 .wb-site-menu :is(.wb-site-menu-link, .wb-site-menu-fold-word, .wb-site-menu-readout) {
   font-size: 14px !important;
 }
-.wb-app :is(.wb-bubble, .wb-bubble p, .wb-bubble li, .wb-answer-list, .t-body),
+.wb-app :is(.wb-bubble, .wb-bubble p, .wb-bubble li, .wb-answer-list, .t-body):not(:is(.wb-calvin, .wb-water) *),
 .wb-app .wb-composer {
   font-size: 16px !important;
 }
@@ -2533,7 +2536,7 @@ body.wb-report-tab .wb-screening-report {
 }
 
 /* Rules 20 and 21 on this site's own Commons and interest pages (the walk of 27 Nov 2026). Calvin's and Violet's own
-   screens inside the Commons are drawn by their packages; their small text is core's to fix. */
+   screens inside the Commons are drawn by their packages, which meet both rules from core 0.6.1. */
 .wb-page-commons :is(.wb-shelf-scroll li, .wb-shelf-scroll li strong, .wb-module-row div, .wb-module-row span,
   .wb-module-about dt, .wb-module-about dd, .wb-module-about dd *, .wb-crumb-rest, .wb-hit, .wb-form-label, .wb-form-check) {
   font-size: 14px !important;

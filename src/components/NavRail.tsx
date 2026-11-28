@@ -34,7 +34,9 @@ import { SITE_LABEL, SITE_URL } from '../lib/site';
 import { pathForInterest } from '../lib/pages';
 import { STAGE_WORDS as PROJECT_STAGES, typeWords as projectType } from '@waterbots/core/projectWords';
 import { servedWords, type Provenance, type RailTally, type VisitContext } from '../lib/visit';
-import { EXPORT_BUTTON, EXPORT_HOW } from '../lib/exportReport';
+import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
+import { useExportMode } from '@waterbots/core/report';
+import { exportHint } from '@waterbots/core/consoleWords';
 
 const COLLAPSED = 52;
 
@@ -121,6 +123,8 @@ export default function NavRail({
 
   /* The record starts collapsed (21 Nov 2026). */
   const [recordOpen, setRecordOpen] = useState(false);
+  /* Rule 22, core 0.6.1: the line says what Export will do here, the print window or the report's own tab, in core's words. */
+  const exportHow = exportHint(useExportMode(siteExportMode()));
 
   /* THE ORDER IS THE SEATS' — ruled 5 Sep 2026: what it does (Phoebe,
      Calvin), what type and the stage (Phoebe, Calvin), people served (a water
@@ -225,7 +229,7 @@ export default function NavRail({
               <button type="button" className="wb-report-button" onClick={report.onExport} style={{ marginTop: 10 }}>
                 {EXPORT_BUTTON}
               </button>
-              <p className="wb-report-how">{EXPORT_HOW}</p>
+              <p className="wb-report-how">{exportHow}</p>
               {report.said && (
                 <p className="wb-report-said" role="status">
                   {report.said}{' '}

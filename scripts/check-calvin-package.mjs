@@ -16,7 +16,9 @@
  * 2026, her word ("The fix is released"): core-v0.5.0, calvin-v0.9.0, violet-v0.9.0, phoebe-v0.2.0, wellington-v0.2.0 and
  * bridget-v0.2.0 in one step: an agent fills a fact only when the visitor gave it. No sum changed. On 27 Nov 2026, family 4
  * ("Core has released"): core-v0.6.0, calvin-v0.10.0, violet-v0.10.0, phoebe-v0.3.0, wellington-v0.3.0 and bridget-v0.3.0 in one
- * step: the console's shared parts, and every calculator export printing in full.
+ * step: the console's shared parts, and every calculator export printing in full. On 28 Nov 2026, family 4: core-v0.6.1,
+ * calvin-v0.10.1 and violet-v0.10.1 (Phoebe, Wellington and Bridget stay at 0.3.0): core's tab mode for Export on a small
+ * or built-in screen, its words for it, and core's own text and tap sizes. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -42,26 +44,26 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.10.0';
-const VIOLET_RELEASE = 'violet-v0.10.0';
+const RELEASE = 'calvin-v0.10.1';
+const VIOLET_RELEASE = 'violet-v0.10.1';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.10.0.tgz',
-    version: '0.10.0',
-    sha256: '2b4445acdfd0cbba47442a1f9477c4f1b3280a6a6cd76fcff42931ca3acbb370',
-    integrity: 'sha512-Cm+CkKc30r2EU8k3zMbXaD70XBfT27parnJNsn1X4A65w9joLH3etUnQabmLvzzoetT+MGR5Li+HCwY0KKzgng==',
+    file: 'vendor/waterbots/waterbots-calvin-0.10.1.tgz',
+    version: '0.10.1',
+    sha256: 'ecaa86a65bcb61ea7018f9f0e4ec23121df873cc462f673a5dcb1d60f25df157',
+    integrity: 'sha512-Er+BC+/Rr/vExuq/ow4z+OtxezHd7mSV/cATplqWsCEWv0sDU/XhYopv2o7Dy6Wq9AwXgkz40ebb4IJEO2Fk1Q==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.10.0.tgz',
-    version: '0.10.0',
-    sha256: '423e4e1274c9728bba3da56a07e354636be3eafa2321a0f32ff5713e2d7c4256',
-    integrity: 'sha512-SkqGJw47fg1Cxb63Er71bULVVYI5xFQiaUraWDGtmBOyNHOp1VJgP+V6cbIaT7YpyGeKwbVTLBuLK2Q9jhuLHg==',
+    file: 'vendor/waterbots/waterbots-violet-0.10.1.tgz',
+    version: '0.10.1',
+    sha256: 'e2b49163466085c6de6e33563d6a4f1459d5f7f4b439d606d249e6fa8fc7623f',
+    integrity: 'sha512-r9eeJJ8HXjzTtt5tfZ1TzS49rUsPdDSy+liIPVIE3safZuUbv1FOdTM/Y1fK4szkiNoYnUkQOB+2lS0uRDtf8A==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.0.tgz',
-    version: '0.6.0',
-    sha256: 'de20024230937f5885504fb8f471f1d86fd4ca7143cf7b8088268625f4fc5ece',
-    integrity: 'sha512-+nThlid15K/NoXEXlU2btBj3oTpPVYSuAJvu7Gzua2umoI0rUpgEIcHGSR1dB5QgS9Ekb22g7XqQY0d1UubMAQ==',
+    file: 'vendor/waterbots/waterbots-core-0.6.1.tgz',
+    version: '0.6.1',
+    sha256: '9ec0d15f59eb805b81fdb466ac8a726da6d27e12ae788b4db5f22e04d14821d2',
+    integrity: 'sha512-uvEuXVuSPezeunXBEx+fbfFHiXQx2o/qfqjEZUmaRcREuMdy2S+nARs+Bl6weaXpdjQIG5H1rKg8Sdq4VH4IBA==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.3.0.tgz',
@@ -402,7 +404,8 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
   /* From 0.4.0 the package's own switch, unpinFigureBlock, does it (her word of 21 Nov 2026); the CSS override is gone. */
   expect(
     'the core\'s summary block scrolls with the rows here, by the package\'s own switch, and no CSS override is left',
-    /useCalculatorState\(project, \{ exAnteOnly: true, unpinFigureBlock: true, hideExportButton: screening, place \}\)/.test(holder) && !/\.sticky\s*\{/.test(css),
+    /* From calvin 0.10.1 the options are one per line, with the site's Export mode (rule 22). */
+    /useCalculatorState\(project, \{\s*exAnteOnly: true,\s*unpinFigureBlock: true,\s*hideExportButton: screening,\s*place,/.test(holder) && !/\.sticky\s*\{/.test(css),
     'the switch is not passed, or the old override is back'
   );
 }
@@ -435,12 +438,38 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
     'the working prints with the screening report, through core\'s print part, with his time stamp set first',
     (() => {
       const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
-      return /import \{ openReportInTab, printReport, type ExportOutcome \} from '@waterbots\/core\/print';/.test(exporter) &&
-        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);\s*if \(opensInTab\(\)\) return openReportInTab\(report\) \? 'tab-chosen' : 'failed';\s*return printReport\(report\);/.test(exporter) &&
+      /* From core 0.6.1 the mode is core's: the site passes only its choice for a browser built into an app. */
+      return /import \{ exportMode, printReport, type ExportMode, type ExportOutcome \} from '@waterbots\/core\/print';/.test(exporter) &&
+        /const mode = exportMode\(siteExportMode\(\)\);/.test(exporter) &&
+        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);\s*return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(exporter) &&
         /\.wb-print-root \.wb-screening-report,\s*body\.wb-report-tab \.wb-screening-report \{\s*display: block;/.test(base) &&
         /addEventListener\(REPORT_STAMP_EVENT, before\)/.test(holder) && /reportStamp\(\)/.test(holder);
     })(),
     'the screening report does not go through core\'s print part, or his time stamp is not set before the copy'
+  );
+  /* Family 4, rule 22, on core 0.6.1 (28 Nov 2026): core's tab mode. Under 600 pixels core opens the tab itself; inside
+     a browser built into an app the site says "tab", to its own export and to Calvin's and Violet's Export buttons
+     alike. The words for the tab are core's, so both sites say the same thing, and the site keeps none of its own. */
+  const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
+  const water = readFileSync(join('src', 'components', 'VioletWater.tsx'), 'utf8');
+  const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  expect(
+    'rule 22: the site passes its Export mode to Calvin\'s and Violet\'s screens, and every word for the tab is core\'s',
+    /exportMode: siteExportMode\(\),/.test(holder) &&
+      /exportMode=\{siteExportMode\(\)\}/.test(water) &&
+      /export function siteExportMode\(\): ExportMode \| undefined \{\s*return [^;]*BUILT_IN\.test\(navigator\.userAgent\) \? 'tab' : undefined;/.test(exporter) &&
+      /return exportOutcomeLine\(done\.mode, done\.outcome\) \?\? '';/.test(exporter) &&
+      /exportHint\(useExportMode\(siteExportMode\(\)\)\)/.test(rail) &&
+      !/openReportInTab|TAB_CHOSEN|tab-chosen|innerWidth|SMALL_SCREEN_PX/.test(exporter) &&
+      !/EXPORT_HOW/.test(rail),
+    'a screen is not told the mode, or the site still holds its own words or its own width for the tab'
+  );
+  /* And the site's own tap and text rules stop at the edge of his and her screens: their packages meet rules 20 and 21. */
+  expect(
+    'rules 20 and 21: no rule of this site\'s sets a size inside Calvin\'s or Violet\'s screen',
+    (base.match(/:not\(:is\(\.wb-calvin, \.wb-water\) \*\)/g) ?? []).length >= 9 &&
+      /import '\.\.\/styles\/calvin\.css';\s*import '@waterbots\/calvin\/styles\.css';/.test(holder),
+    'the site\'s tap or text floor still reaches into their screens, or his stylesheet comes before the base copy'
   );
 }
 /* 10. The two switches of 0.4.0, rendered once on the server with a made-up project: with them the
