@@ -270,99 +270,126 @@ among them. Whether each stays, moves into her package or goes is the maintainer
 What belongs here: what a visitor sees and clicks, the same on both sites: layout, navigation, header, Save, words, phone, design, report.
 
 **A26 · Wellington's rewrite.** Step 3 · v1 · BONES. Built 5 Nov 2026 as approved; her walks' fixes, the voice card and "Wellington comes to you" 12–14 Nov 2026. His prompt is 35,272 against a gate of 35,772, measured 25 Nov 2026 in family 1's second pull request. Waiting on the one measured walk before v1 (A32).
+**Family 4 check (29 Nov 2026): not done.** Built; it waits on the one measured walk before v1 (A32), which needs the model key.
 
 **A28 · Phoebe's walk fixes.** v1 (coach, for the maintainer, 26 Nov) · BONES. Her word of 12–14 Nov 2026: rounds two and three (#173), the limit of 4 sentences or 400 characters approved 14 Nov. On the preview her first word came at 4.8 to 6.1 seconds and whole answers took 5.8 to 9.3 (14 Nov). The skipped hello is fixed. From 14 Nov a voice card, the shared plain-words list, the order of questions, and a ruled-out path saved the same turn (W25). Waiting on the one measured walk before v1 (A32).
+**Family 4 check (29 Nov 2026): not done.** Built; it waits on the one measured walk before v1 (A32), which needs the model key.
 
 **S21 · The screening report exports free.** Step 8 · v1. Her word of 23 Sep 2026: every tool, with or
 without answers, exportable as an easy-to-read, properly cited document. The screening report is the first
 export, in the phase-tags shape. **A first version is built on her word of 14 Nov 2026 (#173)**: print-only, from the left rail, growing with the visit, in the feel of the core's ReportView. From 16 Nov 2026 (#174) it is the one export on Quantify, and it carries Calvin's figure and his full working.
+**Family 4 check (29 Nov 2026): done in #212.** "Export report (PDF)" in the left rail, on core's print part, opening its own tab when no print window opens. It waits on her printing one from a real walk.
 
 **S25 · Tap size on phones.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Her word of 31 Oct 2026, after her preview check of #167. Every control a
 visitor taps, measured at phone width against a size she rules; S24's 44px for the main site's menu is the same question
 there. Proposal first, with the measurements. This includes the map's + and - buttons, on both sites, the shared page first (the
 coach's list of 26 Nov 2026; core's plan will point here).
+**Family 4 check (29 Nov 2026): done in #212.** 44 pixels at every width, from core's tap token, the map's + and − buttons included.
 
 **A10 · Wellington's answers run long.** After v1 · BONES. The target is two or three plain sentences; his
 replies ran four or five. Done is a measured pass on the length rule, counts and not impressions, and a
 check that reads sentence counts off a walk. On her word.
+**Family 4 check (29 Nov 2026): not done.** After v1.
 
 **S11 · The free desk — two typeable controls owed.** After v1 · WALKTHROUGH. "What it does" and the
 project type are heard in chat only; a visitor who never chats cannot fill them. Everything else is built.
+**Family 4 check (29 Nov 2026): not done.** After v1.
 
 **S18 · Agent Commons — slices 4 and 5.** After v1 (coach, for the maintainer, 26 Nov): a new feature, not an existing agent's home · PARTNER. v0, slices 1 to 3, is built (#68 to #70).
 Slice 4, Credentials fed by the grader's rig, waits on his per-case file and the three rig changes she takes to
 him; it reads "not yet graded" until a real card exists. Slice 5, the flag button, is later. One grader,
 real only, and an agent opens alone: docs/modules/commons.md. Its 28 Oct 2026 rewrite is built.
+**Family 4 check (29 Nov 2026): not done.** After v1; slice 4 waits on the grader's file.
 
 **S24 · The site on a phone.** After v1 · WALKTHROUGH. Her word of 29 Oct 2026: built.
 Waits on her check on a real phone; a 44px tap area for the main site's menu is hers to carry (S25).
+**Family 4 check (29 Nov 2026): built.** After v1; it waits on her check on a real phone.
 
 **S23 · The Commons check.** v1 (coach, for the maintainer, 26 Nov), with the Commons · PARTNER. It was v2, her word of 30 Oct 2026; it was old step 4. Phoebe and
 Calvin work on the Commons with no memory; Bridget introduces herself; Calvin's two cards on one engine. No proposal.
+**Family 4 check (29 Nov 2026): done in #212, as far as it can be checked without the model.** Phoebe and Calvin carry no memory on the Commons; Calvin's two versions are one card on one engine; Bridget introduces herself on the console and does not open on the Commons (core's live list). Not walked with the real model.
 
 **S26 · The Commons list in its own content file.** v1 (coach, for the maintainer, 26 Nov), with the Commons · PARTNER. It was v2, her word of 31 Oct 2026. The list of
 modules lives in code, `src/lib/commonsShelf.ts`; it moves to a content file of its own, so a row changes without
 touching code. Proposal first.
+**Family 4 check (29 Nov 2026): done in #212.** `src/content/commons-modules.json`.
 
 **S27 · VWBA D-1 to D-9 rows on the Commons.** After v1 (coach, for the maintainer, 26 Nov): a new feature, not an existing agent's home · PARTNER. v2, her word of 31 Oct 2026. One row for each of
 the VWBA methods D-1 to D-9 on the Commons list, each with a real status, never an invented one; Violet hosts them (A23).
 No proposal yet.
+**Family 4 check (29 Nov 2026): not done.** After v1.
 
 **S19 · The Workshop — make your own agent on the Commons.** After v1 (coach, for the maintainer, 26 Nov): a new feature, not an existing agent's home · PARTNER. Not built; the proposal
 is next on her word. Her cost model, review before publishing and the two-shape save are in the write-up.
 Waits on the rig's pack-file shape, by her hand.
+**Family 4 check (29 Nov 2026): not done.** After v1.
 
 **S20 · "Connect with a human expert" on every Commons agent.** After v1 (coach, for the maintainer, 26 Nov): a new feature, not an existing agent's home · PARTNER. Not built. Two design
 questions are hers: the form's fields, and whether a builder's contact is public or relayed. Where the
 form goes is a fact she carries.
+**Family 4 check (29 Nov 2026): not done.** After v1.
 
 **S12 · The hero chat — a full page that is the conversation.** After v1 · PARK. Parked 9 Sep 2026. Waits
 on a demo reference brought in by her hand: the `Design refs/` folder was deleted on her word on 3 Oct
 2026, so the hero-chat reference must be brought in again if S12 is picked up. The landing never changes without her word.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S14 · Typing dots — the book's third motion exception.** After v1 · PARK. Ruled 3 Sep 2026: three dots
 fading by opacity, stopped under reduced motion. Waits on her hand into brand book §5. No build until S12.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S15 · One row — a candidate shape for Shell A.** After v1 · PARK. Built here 7 Sep 2026: the journey bar
 is the navigation. Offered to production by her hand, when she chooses.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S17 · The agent watches its Tool tab and comments; a teal dot on Chat.** After v1 · PARK. Parked for a
 design session, both shells. Four questions are open, in her words, in the write-up. No proposal yet.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S5 · Narrow-column wraps.** After v1 · PARK. Citation lines wrap badly in the narrow dock; one piece with O4's legend strip and the rail-width rider.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S30 · Phoebe's screen, for the console pass (job 2).** PARK, not built; her word of 14 Nov 2026, with S29 (three blue buttons at once, her walk of #170; **settled 16 Nov 2026: one blue at a time, built, `src/lib/blue.ts`**): a small progress bar
 for her questions; an Eligibility quiz tracker in the left rail, the Project Record collapsed while she works, in place of the "Worksheet — …" line in chat; what belongs in the right panel. ~~Once "Save this project" shows, Sign up goes quiet: one blue.~~ Built 16 Nov 2026.
+**Family 4 check (29 Nov 2026): parked.** Its one-blue part is built.
 
 **S22 · The Blocked row colour.** After v1 · PARK. Blocked rows reuse `--state-pending` until her pixels;
 the brand book's §2.5 has no stopped state that is not an error. A raise for the book, from an image.
+**Family 4 check (29 Nov 2026): parked.**
 
 **S31 · The walk of 21 Nov 2026 — what the visitor sees.** After v1 · WALKTHROUGH. Four findings from her walk (full list:
 the build log as it stood at #193, in GitHub's history). Closed on 22 Nov 2026, waiting on her eyeball: Calvin's intro with "on the left", the line of method
 symbols and the Beta sticker are gone (calvin 0.5.0); Violet's labels sit above their boxes on a phone. Still open: the Commons
 rows for the calculators and Phoebe, and the "beta" at the bottom left.
+**Family 4 check (29 Nov 2026): not part of family 4's v1 work.** After v1; its open lines stand.
 
 **S32 · The Agent Commons shows its own typed list.** v1 (coach, for the maintainer, 26 Nov) · PARTNER. Found 26 Nov 2026. The Commons list is typed in this
 site's code (`src/lib/commonsShelf.ts`) and does not read the installed packages, so an agent installed from the core does not
 appear there by itself. The maintainer expected packaged agents to appear. With S26.
+**Family 4 check (29 Nov 2026): done in #212.** Core's reader lists the installed agents, from each package's own card.
 
 **S33 · The Commons changes in Calvin's and Violet's release notes.** v1 (coach, for the maintainer, 26 Nov) · PARTNER. Found 26 Nov 2026. Calvin 0.8.0 asks for his
 project built from the record in the Agent Commons too, and Violet 0.8.0 for her temporary record there to start from core's new
 record. Not made: the paste of 26 Nov 2026 said to change nothing in the Commons.
+**Family 4 check (29 Nov 2026): done in #212.** Calvin's and Violet's Commons seats start from core's `newProjectRecord`, and Calvin's project is built with his `calvinProjectFromRecord`. The form asks the water source, the treatment and each further fact core says is still needed, in core's own words.
 
 **S34 · A desk opens at the last desk's scroll position.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Found on the walk of 26 Nov 2026. Moving from
 Calvin's long chat to Violet's desk kept the scroll position, so her short desk looked blank until scrolled up.
+**Family 4 check (29 Nov 2026): done in #212.** Every desk opens at its top.
 
 **S35 · The four look-only items of 24 Nov 2026.** v1 (coach, for the maintainer, 26 Nov), all four · WALKTHROUGH. The beta note above the
 typing box; the left rail as wide as the crew rail, holding the tally; the blue "Keep chatting" outline; soft shading on the map.
+**Family 4 check (29 Nov 2026): done in #212.** The beta line (under the typing box from rule 27), the left rail's width and Phoebe's tally, the blue "Keep chatting" outline, and soft shading on the map.
 
 **S36 · No warning before unsaved work is lost.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Rulings section 5: the site warns a user before unsaved work
 is lost. Found on the coach's list of 26 Nov 2026: no such warning is there yet.
+**Family 4 check (29 Nov 2026): done in #212.** Core's leave warning, in the paid site's words.
 
 **S38 · The Tool tab tidy.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37), for both sites, the
 shared page first: "Wellington, Team Lead" shows twice; the project name should be easy to fix; Bridget's name colour; full-body
 Wellington art. Which of these this site shows is not yet checked. The colour and the art come from the brand book, by the
 maintainer's hand.
+**Family 4 check (29 Nov 2026): done in #212, but for the full-body Wellington art.** "Wellington, Team Lead" shows once, the project name is always a box, and Bridget's name is in ink (core's list). The art waits on the brand book, by her hand.
 
 ### 5 · v1 proof and grading
 
