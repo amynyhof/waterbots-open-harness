@@ -13,7 +13,7 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
@@ -111,6 +111,10 @@ export default function VioletScreen({
   countsNow.current = counts;
   const shows = (): boolean => countsNow.current && seat.current.stop === null && seat.current.result.vwbM3PerYear !== null;
 
+  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
+     the person was on another tab, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
+  const tabNow = useRef<string>('chat');
   const { chat, tab, setTab, composerId } = useCalculatorChat({
     host: VIOLET,
     name: 'Violet',
@@ -138,7 +142,10 @@ export default function VioletScreen({
         const population = Object.fromEntries(Object.entries(values.population ?? {}).filter(([key]) => fill?.filled.includes(`population.${key}`)));
         if (Object.keys(population).length > 0) onTold({ population });
         await settled();
-        return { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
+        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
+        return out;
       },
       asks: () => seat.current.asks,
       figure: shows,
@@ -163,12 +170,16 @@ export default function VioletScreen({
     if (ended) onDone();
   }, [ended, onDone]);
 
+  tabNow.current = tab;
   return (
     <AgentScreen
       host={VIOLET}
       active={tab}
-      onActiveChange={setTab}
-      dots={{ chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: closed ? (
           <>

@@ -446,7 +446,8 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
       /* From core 0.6.1 the mode is core's: the site passes only its choice for a browser built into an app. */
       return /import \{ exportMode, printReport, type ExportMode, type ExportOutcome \} from '@waterbots\/core\/print';/.test(exporter) &&
         /const mode = exportMode\(siteExportMode\(\)\);/.test(exporter) &&
-        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);\s*return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(exporter) &&
+        /* From 29 Nov 2026 (rule 45) the page title is the report's while it prints, and comes back after. */
+        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);[\s\S]{0,400}document\.title = REPORT_PAGE_TITLE;\s*try \{\s*return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};\s*\} finally \{\s*document\.title = title;/.test(exporter) &&
         /\.wb-print-root \.wb-screening-report,\s*body\.wb-report-tab \.wb-screening-report \{\s*display: block;/.test(base) &&
         /addEventListener\(REPORT_STAMP_EVENT, before\)/.test(holder) && /reportStamp\(\)/.test(holder);
     })(),
@@ -698,10 +699,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
   const app = readFileSync(join('src', 'App.tsx'), 'utf8');
   const at = (text, what) => text.indexOf(what);
-  const order = ['Collapse</span>', 'Project\n          </div>', 'Project Record\n', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
+  const order = ['Collapse</span>', '              Project\n', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
   expect(
-    'rule 18: the rail reads Collapse, Project, Project Record, the progress (with Export), Register your interest, then waterbots.ai',
-    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !rail.includes('Project record') &&
+    'rule 18 and rule 37: the rail reads Collapse, Project (its name, then its facts), the progress (with Export), Register your interest, then waterbots.ai; "project" once',
+    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project record|Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
     `places at ${order.join(', ')}`
   );
@@ -734,6 +736,65 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       mail.includes('`Organization: ') && !/label="Organisation"|`Organisation: /.test(interest + mail) &&
       mail.includes("text(b.organisation, 'organization',"),
     'a form or the email still says "Organisation"'
+  );
+}
+
+/* The maintainer's walk of 29 Nov 2026 (the shared console page, rules 33 to 49): this site's parts. */
+{
+  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
+  const menu = readFileSync(join('src', 'components', 'SiteMenu.tsx'), 'utf8');
+  const chat = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
+  const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
+  const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  const titles = readFileSync(join('src', 'lib', 'recordTitles.ts'), 'utf8');
+  const visit = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
+  const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
+  const steps = readFileSync(join('src', 'lib', 'steps.ts'), 'utf8');
+  const report = readFileSync(join('src', 'components', 'ScreeningReport.tsx'), 'utf8');
+  const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
+  const screens = ['CalvinScreen', 'VioletScreen', 'BridgetScreen', 'PhoebeScreen'].map((n) => readFileSync(join('src', 'components', `${n}.tsx`), 'utf8'));
+  expect(
+    'rules 33 to 36: the bar spans the console; no beta sticker; the beta line centred; the box starts one line high; the host\'s own bubbles carry no name',
+    menu.includes('className={folded ? "chrome wb-site-menu is-console" : "chrome wb-site-menu"}') &&
+      /\.wb-site-menu\.is-console \.wb-site-menu-band \{\s*max-width: none;/.test(css) &&
+      !/wb-beta-tag/.test(rail + css) && /\.wb-beta-note \{[^}]*text-align: center;/.test(css) &&
+      /rows=\{1\}/.test(chat) && !/rows=\{2\}/.test(chat) &&
+      transcript.includes('{who.name !== host.name && <span>{`${who.name} · ${who.role}`}</span>}'),
+    'one of rules 33 to 36 has gone'
+  );
+  expect(
+    'rules 37 to 39: "Project" once, with "Type a name"; the record open while Wellington gathers, folded when Phoebe starts, a new line marked; the shared titles, "Planning", and the pinned basin in Location',
+    rail.includes("const NAME_PLACEHOLDER = 'Type a name';") && rail.includes('const [recordOpen, setRecordOpen] = useState(true);') &&
+      rail.includes('if (phoebeStarted) setRecordOpen(false);') && rail.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") &&
+      /name: 'Name',\s*does: 'Description',\s*type: 'Type',\s*stage: 'Stage',\s*served: 'People served',\s*place: 'Location',/.test(titles) &&
+      titles.includes("if (id === 'paper') return 'Planning';") && titles.includes('describePin(pin)') &&
+      report.includes('<Row k={RECORD_TITLES.place} v={locationWords(c, pin) || AWAITING} />'),
+    'the left panel or the record\'s titles have moved'
+  );
+  expect(
+    'rule 40: a progress bar, Bridget\'s basin and each calculator\'s first figure in the rail; Calvin\'s figure counts toward Quantify',
+    rail.includes('role="progressbar"') && visit.includes('export function railProgress(') &&
+      visit.includes('quantify: visit.water !== null || carbon !== null,') && visit.includes('if (carbon) lines.push('),
+    'the rail\'s progress is not built from each step'
+  );
+  expect(
+    'rules 41, 42 and 44: every agent\'s Tool tab has its dot; the desk\'s chat sits in the right rail on its other tabs; "Save and sign up" is the end\'s one blue button',
+    screens.every((s) => /dots=\{\{ tool: toolDot,/.test(s)) &&
+      screen.includes("const chatInRail = rail.node !== null && surface !== undefined && rail.surface === surface && active !== 'chat';") &&
+      screen.includes('createPortal(') && /\.wb-right-rail:has\(\.wb-rail-chat:not\(:empty\)\) > aside \{\s*display: none !important;/.test(css) &&
+      steps.includes("{ label: 'Save and sign up', go: ending.save, primary: true },"),
+    'a Tool tab has no dot, the chat does not move beside its tabs, or the end has no one blue button'
+  );
+  expect(
+    'rules 45 to 49, this site\'s parts: "waterbots.ai" alone on the masthead; the one directional line; the section names; plain sentences for the funding paths; short forms spelled out; the page title',
+    report.includes("const MASTHEAD = 'waterbots.ai';") && !report.includes('open.waterbots.ai') &&
+      (report.match(/\{DIRECTIONAL\}/g) ?? []).length === 1 &&
+      ['1. Project record (Wellington)', '2. Funding paths (Phoebe)', '3. Partners and place (Bridget)', '4. Carbon estimate (Calvin)', '5. Water estimate (Violet)'].every((h) => report.includes(`<Heading>${h}</Heading>`)) &&
+      !/label="In place"|label="Can be fixed"|label="Still to find out"|Paths that look plausible/.test(report) &&
+      report.includes("'VWBA 2.0': 'Volumetric Water Benefit Accounting (VWBA) 2.0'") && report.includes('(its HYBAS ID)') &&
+      report.includes('an estimate made before the project runs') && !report.includes('(ex-ante)') &&
+      exporter.includes("export const REPORT_PAGE_TITLE = 'WaterBots.AI screening report';"),
+    'a part of the report this site owns has moved'
   );
 }
 

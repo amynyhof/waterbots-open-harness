@@ -592,6 +592,32 @@ export function railTally(visit: Visit, sheet: Sheet): RailTally[] {
   ).map((line) => ({ ...line, name: PLAIN_PATH[section(line.pack)?.sectionId ?? ''] ?? line.name }));
 }
 
+/** The rail's progress beyond Phoebe's tally (rule 40): how many of the three steps have closed, and each one's line. */
+export interface RailProgress {
+  done: number;
+  of: number;
+  lines: string[];
+}
+
+/** A figure as the screening report prints it: up to one decimal, in the report's own number style. */
+const figureWords = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 1 });
+
+/**
+ * PROGRESS FOLLOWS EACH STEP AS IT CLOSES (the shared console page, rule 40; the maintainer's walk of 29 Nov 2026, when
+ * nothing moved for Bridget's step and Calvin's figure never showed). The bar counts the steps the journey bar marks done
+ * (`journeyProgress`); the lines say what each closed step found: Bridget's basin, in her crew line's words, and each
+ * calculator's first figure as soon as it is worked out, in the report's words and units. Drawn from the visit alone.
+ */
+export function railProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null): RailProgress {
+  const steps = journeyProgress(visit, sheet, carbon);
+  const lines: string[] = [];
+  if (visit.pin) lines.push(crewStatus(visit, sheet, carbon).map);
+  if (carbon) lines.push(`${PLAIN_PATH.carbon}: ${figureWords(carbon.er)} tCO₂e a year`);
+  const m3 = visit.water?.result.vwbM3PerYear;
+  if (m3 !== null && m3 !== undefined) lines.push(`${PLAIN_PATH.water}: ${figureWords(m3)} m³ a year`);
+  return { done: Object.values(steps).filter(Boolean).length, of: Object.keys(steps).length, lines };
+}
+
 export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
   const rows: DeskRow[] = [];
 
@@ -819,7 +845,8 @@ export function inviteSurface(visit: Visit): Surface | null {
    -------------------------------------------------------------------------- */
 
 /** Whether each of the three open phases has something from this visit. */
-export function journeyProgress(visit: Visit, sheet: Sheet): Record<'eligibility' | 'partners' | 'quantify', boolean> {
+/* From 29 Nov 2026 (rule 40) Quantify is done when either calculator has its first figure: Calvin's counted too. */
+export function journeyProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null = null): Record<'eligibility' | 'partners' | 'quantify', boolean> {
   return {
     eligibility: HER_PACKS.some((pack) =>
       verdictRows(pack, contextFor(sheet, pack, herClass(visit))).some(
@@ -827,7 +854,7 @@ export function journeyProgress(visit: Visit, sheet: Sheet): Record<'eligibility
       )
     ),
     partners: visit.pin !== null,
-    quantify: visit.water !== null,
+    quantify: visit.water !== null || carbon !== null,
   };
 }
 

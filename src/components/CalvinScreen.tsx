@@ -31,7 +31,7 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useRef, type MutableRefObject, type ReactNode } from 'react';
+import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
@@ -154,6 +154,10 @@ export default function CalvinScreen({
     const calc = seat.current;
     return countsNow.current && calc !== null && calc.result !== null && calc.missingFacts.length === 0 && !calc.fnrbRefusal && !calc.filedFnrbRefusal;
   };
+  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
+     the person was on another tab, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
+  const tabNow = useRef<string>('chat');
   const { chat, tab, setTab, composerId } = useCalculatorChat({
     host: CALVIN,
     name: 'Calvin',
@@ -192,7 +196,10 @@ export default function CalvinScreen({
         const householdSize = fill?.filled.includes('householdSizeOverride') && typeof value.householdSizeOverride === 'number' ? value.householdSizeOverride : undefined;
         if (served !== undefined || householdSize !== undefined) onTold({ population: { ...(served !== undefined ? { served } : {}), ...(householdSize !== undefined ? { householdSize } : {}) } });
         await settled();
-        return { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
+        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
+        return out;
       },
       asks: () => seat.current?.asks ?? [],
       figure: shows,
@@ -208,12 +215,16 @@ export default function CalvinScreen({
     onDone,
   });
 
+  tabNow.current = tab;
   return (
     <AgentScreen
       host={CALVIN}
       active={tab}
-      onActiveChange={setTab}
-      dots={{ chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: closed ? (
           <>

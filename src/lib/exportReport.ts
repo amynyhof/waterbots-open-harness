@@ -58,5 +58,16 @@ export async function printScreeningReport(): Promise<ScreeningExport> {
   const report = document.getElementById(SCREENING_REPORT_ID);
   if (!report) return { mode, outcome: 'failed' };
   window.dispatchEvent(new Event(REPORT_STAMP_EVENT));
-  return { mode, outcome: await printReport(report, { mode }) };
+  /* THE PAGE TITLE READS "WaterBots.AI screening report" (rule 45, 29 Nov 2026) while the report prints, and the page's
+     own title comes back after. A report opened in its own tab takes its title from core's print part. */
+  const title = document.title;
+  document.title = REPORT_PAGE_TITLE;
+  try {
+    return { mode, outcome: await printReport(report, { mode }) };
+  } finally {
+    document.title = title;
+  }
 }
+
+/** The screening report's page title (rule 45). */
+export const REPORT_PAGE_TITLE = 'WaterBots.AI screening report';

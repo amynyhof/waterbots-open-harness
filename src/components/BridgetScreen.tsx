@@ -269,6 +269,8 @@ export default function BridgetScreen({
      reader who pans away and comes back is left where they were. No single
      country named, no move — the map's own view is the whole world. */
   const [focus, setFocus] = useState<{ box: Bbox; key: number } | null>(null);
+  /* THE MAP TAB'S DOT (rule 41), as Phoebe's Tool tab has: on when the map moved for the person, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
   const focusedPlace = useRef<string | null>(null);
   const shownPlace = useRef<string | null>(null);
   useEffect(() => {
@@ -276,6 +278,8 @@ export default function BridgetScreen({
     if (focusedPlace.current !== place) {
       focusedPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
+      /* Rule 41 (29 Nov 2026): the map moved to a new place while the person was elsewhere, so its tab has the dot. */
+      if (box && tab !== 'tool') setToolDot(true);
     }
     if (tab === 'tool' && shownPlace.current !== place) {
       shownPlace.current = place;
@@ -307,7 +311,11 @@ export default function BridgetScreen({
       host={BRIDGET}
       toolLabel={MAP_TAB}
       active={tab}
-      onActiveChange={setTab}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: <ScreenChat host={BRIDGET} chat={chat} composerId="wb-bridget-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
         tool: (

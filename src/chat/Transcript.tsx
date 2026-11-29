@@ -140,12 +140,10 @@ function HostBubble({ host, turn, latest = false }: { host: AgentHost; turn: Age
       <HostFace host={who} />
       <div className="wb-turn-body">
         <div className="wb-turn-who">
-          <span>
-            {/* NAME AND ROLE ONCE (the shared console page of 26 Nov 2026, rule 10): the screen's
-                header carries its host's role, so the host's own bubbles carry the name alone.
-                Someone else speaking here, such as Wellington in another agent's chat, keeps both. */}
-            {who.name === host.name ? who.name : `${who.name} · ${who.role}`}
-          </span>
+          {/* NAME AND ROLE ONCE (the shared console page, rule 10; rule 36, the walk of 29 Nov 2026): the screen's
+              header names its host and its role, so the host's own bubbles carry only the face. Someone else speaking
+              here, such as Wellington in another agent's chat, keeps both. */}
+          {who.name !== host.name && <span>{`${who.name} · ${who.role}`}</span>}
           {turn.abstained && (
             <span className="t-caption" style={{ fontSize: 10.5, color: 'var(--ink-3)', textTransform: 'none', letterSpacing: 0 }}>
               {who.abstainedLabel ?? 'no card for this'}

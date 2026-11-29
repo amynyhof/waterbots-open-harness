@@ -41,8 +41,10 @@
  */
 
 import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { AgentHost } from '../chat/evidence';
 import { DeskHandOff, RowHandOffs } from '../chat/deskHandOff';
+import { RailChat } from '../chat/railChat';
 import { HandOffButton } from '../chat/Transcript';
 import { CREW } from '../lib/crew';
 
@@ -133,6 +135,10 @@ export default function AgentScreen({
   /* What the row shows, so the chat does not show it again below 1280 pixels (the coach, 29 Nov 2026). */
   const rowLabels = handoffs.map((button) => button.label).join('\n');
   const inRow = useMemo(() => new Set(rowLabels === '' ? [] : rowLabels.split('\n')), [rowLabels]);
+  /* RULE 42 (29 Nov 2026): on this desk's Tool, Knowledge pack or Credentials tab, its chat sits in the right rail, the
+     same one conversation (src/chat/railChat.ts). Only the desk in view does it, and only where the shell gives a place. */
+  const rail = useContext(RailChat);
+  const chatInRail = rail.node !== null && surface !== undefined && rail.surface === surface && active !== 'chat';
 
   /* The accent reaches the stylesheet as one custom property, set here from
      the host's token. The tab row, the active tab and the underline all read
@@ -159,7 +165,7 @@ export default function AgentScreen({
             onClick={() => setActive(tab)}
           >
             {tab === 'tool' && toolLabel ? toolLabel : LABELS[tab]}
-            {dots?.[tab] && tab !== active && <span className="wb-tab-dot" aria-hidden />}
+            {dots?.[tab] && tab !== active && !(tab === 'chat' && chatInRail) && <span className="wb-tab-dot" aria-hidden />}
           </button>
         ))}
       </div>
@@ -204,10 +210,17 @@ export default function AgentScreen({
               visibility: tab === active ? undefined : 'hidden',
             }}
           >
-            {tabs[tab]}
+            {tab === 'chat' && chatInRail ? null : tabs[tab]}
           </div>
         ))}
       </div>
+      {chatInRail &&
+        createPortal(
+          <div className="wb-rail-chat-body" style={accent}>
+            {tabs.chat}
+          </div>,
+          rail.node!
+        )}
     </div>
     </RowHandOffs.Provider>
     </ScreenMore.Provider>

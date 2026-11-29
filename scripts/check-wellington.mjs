@@ -725,7 +725,8 @@ expect(
 expect(
   'a new pin takes the visitor back to Chat, where her answer lands; an unpin does not',
   /if \(pinnedId === null \|\| pinnedId === lastPinned\.current\) return;\s*lastPinned\.current = pinnedId;\s*setTab\('chat'\);/.test(bridgetSource) &&
-    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{setTab\}/.test(bridgetSource),
+    /* From 29 Nov 2026 (rule 41) opening the Map tab also clears its dot. */
+    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{\(next\) => \{\s*setTab\(next\);/.test(bridgetSource),
   'a pin does not bring the visitor back to Chat'
 );
 expect(
@@ -1293,11 +1294,12 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
     'the build banner or the old desk paragraph is back'
   );
   expect(
-    'one small "beta", beside waterbots.ai at the foot of the left rail; no beta tag beside an agent or a module (21 Nov 2026)',
-    /\{open && <span>\{SITE_LABEL\}<\/span>\}\s*\{open && <span className="tag wb-beta-tag">beta<\/span>\}/.test(leftRail) &&
+    /* From 29 Nov 2026 (rule 34) the sticker beside waterbots.ai is gone too: the line under the typing box is the only beta note. */
+    'no beta sticker: none beside waterbots.ai (rule 34, 29 Nov 2026), and none beside an agent or a module (21 Nov 2026)',
+    /\{open && <span>\{SITE_LABEL\}<\/span>\}/.test(leftRail) && !/wb-beta-tag|>beta</.test(leftRail) &&
       !/host\.beta|className="tag">beta/.test(chatHeader) &&
       !/>\s*Beta\s*</.test(shelf),
-    'beta is not beside waterbots.ai, or a beta tag is still beside an agent or a module'
+    'a beta sticker is back beside waterbots.ai, an agent or a module'
   );
   const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
   const app = readFileSync(join('src', 'App.tsx'), 'utf8');

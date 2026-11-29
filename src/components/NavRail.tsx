@@ -29,11 +29,12 @@
  * tap beside it. It no longer pushes the crew off the screen.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SITE_LABEL, SITE_URL } from '../lib/site';
 import { pathForInterest } from '../lib/pages';
-import { STAGE_WORDS as PROJECT_STAGES, typeWords as projectType } from '@waterbots/core/projectWords';
-import { servedWords, type Provenance, type RailTally, type VisitContext } from '../lib/visit';
+import { typeWords as projectType } from '@waterbots/core/projectWords';
+import { servedWords, type MapPin, type Provenance, type RailProgress, type RailTally, type VisitContext } from '../lib/visit';
+import { RECORD_TITLES, locationWords, stageHint, stageWords } from '../lib/recordTitles';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
 import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';
@@ -47,8 +48,11 @@ const AUTO_COLLAPSE_BELOW = 1280;
 /** The collapsed rail's title when the visit has not named its project. Not a value. */
 const UNNAMED = 'Unnamed project';
 
-/** The name box's words while it is empty: where to type, in plain words (21 Nov 2026). */
-const NAME_PLACEHOLDER = 'Type a name here';
+/** The name box's light hint while it is empty (rule 37, 29 Nov 2026). */
+const NAME_PLACEHOLDER = 'Type a name';
+
+/** How long the record stays open, and its new line marked, after an agent adds or changes a fact (rule 38). */
+const PEEK_MS = 4000;
 
 /**
  * What sits under a row. Look pass, 8 Sep 2026: "from the conversation" and
@@ -88,6 +92,9 @@ export default function NavRail({
   onTyped,
   report,
   tally = [],
+  progress = { done: 0, of: 3, lines: [] },
+  pin = null,
+  phoebeStarted = false,
   onInterest,
   embedded = false,
 }: {
@@ -96,6 +103,12 @@ export default function NavRail({
   report: ReportDoor;
   /** Phoebe's progress, per funding path, in the rail and not the chat (rule 2). */
   tally?: RailTally[];
+  /** The steps closed so far, and each closed step's line: Bridget's basin, each calculator's first figure (rule 40). */
+  progress?: RailProgress;
+  /** The basin pinned with Bridget, for the record's Location (rule 39). */
+  pin?: MapPin | null;
+  /** Phoebe has started, so the record folds away and her progress takes its place (rule 38). */
+  phoebeStarted?: boolean;
   /** Opens the Register your interest form (16 Nov 2026). */
   onInterest?: () => void;
   /** Under 1280 pixels the rail is drawn inside the one menu (the shared console page, rule 26): open, full width, no toggle. */
@@ -121,8 +134,6 @@ export default function NavRail({
 
   const name = context.name.trim() || UNNAMED;
 
-  /* The record starts collapsed (21 Nov 2026). */
-  const [recordOpen, setRecordOpen] = useState(false);
   /* Rule 22, core 0.6.1: the line says what Export will do here, the print window or the report's own tab, in core's words. */
   const exportHow = exportHint(useExportMode(siteExportMode()));
 
@@ -131,14 +142,45 @@ export default function NavRail({
      supply project, ruling R4 of 27 Sep 2026, households kept as households),
      where it is (Phoebe, Bridget before any pin, Calvin). Wellington asks in
      this order. Only a row with a value shows (21 Nov 2026). */
-  const stage = PROJECT_STAGES.find((s) => s.id === context.stage);
+  /* THE TITLES ARE THE SHARED ONES (rule 39, 29 Nov 2026), the same in the screening report (src/lib/recordTitles.ts).
+     The name is the box above, so its title is the box's own label. */
   const rows: { label: string; value: string; hint?: string; provenance: Provenance }[] = [
-    { label: 'What it does', value: context.does, provenance: context.provenance.does },
-    { label: 'What type', value: typeWords(context), hint: typeHint(context), provenance: context.provenance.type },
-    { label: 'Stage', value: stage?.words ?? '', hint: stage?.plain, provenance: context.provenance.stage },
-    { label: 'People served', value: context.served ? servedWords(context.served) : '', provenance: context.provenance.served },
-    { label: 'Where it is', value: context.place.trim(), provenance: context.provenance.place },
+    { label: RECORD_TITLES.does, value: context.does, provenance: context.provenance.does },
+    { label: RECORD_TITLES.type, value: typeWords(context), hint: typeHint(context), provenance: context.provenance.type },
+    { label: RECORD_TITLES.stage, value: stageWords(context.stage), hint: stageHint(context.stage), provenance: context.provenance.stage },
+    { label: RECORD_TITLES.served, value: context.served ? servedWords(context.served) : '', provenance: context.provenance.served },
+    { label: RECORD_TITLES.place, value: locationWords(context, pin), provenance: context.provenance.place },
   ].filter((row) => row.value !== '');
+
+  /* THE RECORD STAYS OPEN WHILE WELLINGTON GATHERS (rule 38, 29 Nov 2026), so the person watches it fill. When Phoebe
+     starts it folds away, and her progress takes its place. When an agent adds or changes a fact, the record opens for a
+     moment and the new line is marked. (This replaces the 21 Nov 2026 choice that it starts folded.) */
+  const [recordOpen, setRecordOpen] = useState(true);
+  useEffect(() => {
+    if (phoebeStarted) setRecordOpen(false);
+  }, [phoebeStarted]);
+  const seen = useRef<Map<string, string> | null>(null);
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  const [peek, setPeek] = useState(false);
+  const rowKey = rows.map((row) => `${row.label}=${row.value}`).join('|');
+  useEffect(() => {
+    const now = new Map(rows.map((row) => [row.label, row.value]));
+    const before = seen.current;
+    seen.current = now;
+    /* The first draw marks nothing: nothing is new to the person yet. */
+    if (before === null) return;
+    const changed = [...now].filter(([label, value]) => before.get(label) !== value).map(([label]) => label);
+    if (changed.length === 0) return;
+    setFresh(new Set(changed));
+    setPeek(true);
+    const done = window.setTimeout(() => {
+      setFresh(new Set());
+      setPeek(false);
+    }, PEEK_MS);
+    return () => window.clearTimeout(done);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowKey]);
+  const recordShown = recordOpen || peek;
 
   return (
     <nav
@@ -174,8 +216,27 @@ export default function NavRail({
 
       {open ? (
         <div style={{ padding: '14px 12px 0', overflowY: 'auto', overflowX: 'hidden', minHeight: 0 }}>
-          <div className="eyebrow" style={{ marginBottom: 10, paddingLeft: 4 }}>
-            Project
+          {/* "PROJECT" ONCE (rule 37, 29 Nov 2026): one heading, the project's name under it, then the record's facts.
+              The heading folds the facts away and opens them again; its count says how many facts are on the record.
+              The explainer sits behind the (i). */}
+          <div style={{ margin: '0 0 10px', paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <button
+              type="button"
+              className="eyebrow wb-record-toggle"
+              onClick={() => {
+                setPeek(false);
+                setRecordOpen(!recordShown);
+              }}
+              aria-expanded={recordShown}
+              aria-controls="wb-record-facts"
+            >
+              Project
+              {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
+              <RecordCaret open={recordShown} />
+            </button>
+            <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
+              i
+            </span>
           </div>
 
           {/* The project card. One card, one project — the visit's. */}
@@ -206,60 +267,56 @@ export default function NavRail({
                   Wellington asks for the name in the chat. */}
               {/* THE PROJECT NAME IS EASY TO FIX (the shared console page of 26 Nov 2026, rule 10):
                   always a box, whoever gave the name. A name typed here is the visitor's own and is
-                  never overwritten (src/lib/visit.ts). */}
-              <label htmlFor="wb-project-name" className="t-caption wb-rail-name-label">
-                Project name
-              </label>
+                  never overwritten (src/lib/visit.ts). From rule 37 it has no visible label of its own:
+                  the heading above says "Project", and the box's light hint says "Type a name". */}
+              <input
+                id="wb-project-name"
+                className="wb-rail-name wb-rail-name-box"
+                type="text"
+                aria-label={RECORD_TITLES.name}
+                value={context.name}
+                onChange={(e) => onTyped('name', e.target.value)}
+                placeholder={NAME_PLACEHOLDER}
+                maxLength={160}
+                style={{ flex: 1, minWidth: 0 }}
+              />
             </div>
-            <input
-              id="wb-project-name"
-              className="wb-rail-name wb-rail-name-box"
-              type="text"
-              value={context.name}
-              onChange={(e) => onTyped('name', e.target.value)}
-              placeholder={NAME_PLACEHOLDER}
-              maxLength={160}
-            />
           </div>
 
-          {/* THE RECORD his interview populates — from 21 Nov 2026, the
-              maintainer's word, it starts collapsed and shows only the rows
-              that hold a value (this replaces her 13 Nov ruling that it opens
-              on landing). Collapsed, its heading still counts what he has
-              heard, so the visitor sees it filling. The explainer sits behind
-              the (i). */}
-          <div style={{ margin: '18px 0 6px', paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
-              type="button"
-              className="eyebrow wb-record-toggle"
-              onClick={() => setRecordOpen((v) => !v)}
-              aria-expanded={recordOpen}
-            >
-              Project Record
-              {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
-              <RecordCaret open={recordOpen} />
-            </button>
-            <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
-              i
-            </span>
-          </div>
+          {/* THE RECORD'S FACTS, under the name. Only a fact with a value shows (21 Nov 2026). */}
+          {recordShown && (
+            <div id="wb-record-facts" style={{ marginTop: 6 }}>
+              {rows.length === 0 ? (
+                <p className="t-caption" style={{ margin: '4px 4px 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-3)' }}>
+                  Nothing yet. Wellington fills this in as you talk.
+                </p>
+              ) : (
+                rows.map((row, i) => <RecordRow key={row.label} {...row} fresh={fresh.has(row.label)} last={i === rows.length - 1} />)
+              )}
+            </div>
+          )}
 
-          {recordOpen &&
-            (rows.length === 0 ? (
-              <p className="t-caption" style={{ margin: '4px 4px 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-3)' }}>
-                Nothing yet. Wellington fills this in as you talk.
-              </p>
-            ) : (
-              rows.map((row, i) => <RecordRow key={row.label} {...row} last={i === rows.length - 1} />)
-            ))}
-
-          {/* THE RAIL'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): Collapse, Project,
-              Project Record, then the progress of the current work, then Register your interest at the foot. The Export
+          {/* THE RAIL'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): Collapse, the project
+              and its record, then the progress of the current work, then Register your interest at the foot. The Export
               button sits with the progress, where the paid site keeps its calculator's Export (place 7). */}
-          {/* PROGRESS, IN THE RAIL (rule 2): Phoebe 0.3.0's tally, per funding path, in her own words. */}
-          {tally.length > 0 && (
+          {/* PROGRESS, IN THE RAIL (rule 2; rule 40, 29 Nov 2026): a small bar beside the word, for the steps closed so
+              far, then the counts. Phoebe 0.3.0's tally, per funding path, in her own words; then each closed step's line:
+              Bridget's basin, and each calculator's first figure as soon as it is worked out. */}
+          {(tally.length > 0 || progress.done > 0 || progress.lines.length > 0) && (
             <div className="wb-rail-tally" aria-label="Progress">
-              <div className="eyebrow" style={{ marginBottom: 6 }}>Progress</div>
+              <div className="wb-rail-progress-head">
+                <span className="eyebrow">Progress</span>
+                <span
+                  className="wb-rail-progress-bar"
+                  role="progressbar"
+                  aria-label={`${progress.done} of ${progress.of} steps`}
+                  aria-valuemin={0}
+                  aria-valuemax={progress.of}
+                  aria-valuenow={progress.done}
+                >
+                  <span style={{ width: `${progress.of === 0 ? 0 : (100 * progress.done) / progress.of}%` }} />
+                </span>
+              </div>
               {tally.map((t) => (
                 <div key={t.pack} className="wb-rail-tally-path">
                   <div className="wb-rail-tally-row">
@@ -271,6 +328,13 @@ export default function NavRail({
                       {t.states.map((s) => `${s.count} ${s.label}`).join(' · ')}
                     </div>
                   )}
+                </div>
+              ))}
+              {progress.lines.map((line) => (
+                <div key={line} className="wb-rail-tally-path">
+                  <div className="wb-rail-tally-row">
+                    <span>{line}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -359,7 +423,6 @@ export default function NavRail({
       >
         <ExternalIcon />
         {open && <span>{SITE_LABEL}</span>}
-        {open && <span className="tag wb-beta-tag">beta</span>}
       </a>
     </nav>
   );
@@ -388,6 +451,7 @@ function RecordRow({
   hint,
   provenance,
   editable,
+  fresh = false,
   last,
 }: {
   label: string;
@@ -395,11 +459,13 @@ function RecordRow({
   hint?: string;
   provenance: Provenance;
   editable?: { value: string; onChange: (v: string) => void; placeholder: string };
+  /** An agent has just added or changed this fact: the line is marked for a moment (rule 38). */
+  fresh?: boolean;
   last?: boolean;
 }) {
   const showInput = editable !== undefined && (provenance === '' || provenance === 'typed');
   return (
-    <div style={{ padding: '8px 4px', borderBottom: last ? 0 : '1px solid var(--line)' }}>
+    <div className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'} style={{ padding: '8px 4px', borderBottom: last ? 0 : '1px solid var(--line)' }}>
       <div
         className="t-mono"
         style={{ fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-4)' }}

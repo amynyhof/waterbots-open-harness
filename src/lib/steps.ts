@@ -58,9 +58,11 @@ export interface Ending {
 
 /** The buttons to what comes next, leaving out the desk the visitor is on. Empty while Wellington is still gathering the basics. */
 export function onward(next: NextStep, ending: Ending, here?: Surface): TurnButton[] {
+  /* THE END OF A SCREENING (rule 44, 29 Nov 2026): "Save and sign up" is the one blue button, and Export sits beside it,
+     quiet. While it is under the latest turn the site menu's own button is drawn quiet (src/lib/blue.ts). */
   const end: TurnButton[] = [
+    { label: 'Save and sign up', go: ending.save, primary: true },
     { label: EXPORT_WORDS.button, go: ending.report },
-    { label: 'Save and sign up', go: ending.save },
   ];
   if (next.kind === 'gather') return [];
   if (next.kind === 'call') {

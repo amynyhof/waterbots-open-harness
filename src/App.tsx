@@ -114,6 +114,7 @@ import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
 import { DeskHandOff } from './chat/deskHandOff';
+import { RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, type Surface } from './lib/surfaces';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
@@ -128,6 +129,7 @@ import {
   handedOver,
   inviteFor,
   journeyProgress,
+  railProgress,
   learnedContext,
   openedEligibility,
   pathStatus,
@@ -605,7 +607,8 @@ export default function App() {
     }
     return shown;
   }, [crewAll, surface, closedDesks, map]);
-  const progress = useMemo(() => journeyProgress(counted, sheet), [counted, sheet]);
+  /* Calvin's figure counts toward Quantify too (rule 40, 29 Nov 2026). */
+  const progress = useMemo(() => journeyProgress(counted, sheet, carbon), [counted, sheet, carbon]);
 
   /* THE BRIDGE (item S7, built 8 Sep 2026). The click seals the visit as it
      stands — the record with its source tags, the pin, the worksheet, each
@@ -680,11 +683,17 @@ export default function App() {
   }, [unsaved]);
 
   /* The rail and the crew: beside the chat from 1280 pixels, inside the one menu below it (rule 26). */
+  /* The right rail's place for a desk's chat (rule 42). */
+  const [chatSlot, setChatSlot] = useState<HTMLDivElement | null>(null);
   const railProps = {
     context: visit.context,
     onTyped,
     report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
     tally: railTally(visit, sheet),
+    /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines, the pinned basin for Location, and whether Phoebe has started. */
+    progress: railProgress(counted, sheet, carbon),
+    pin: visit.pin,
+    phoebeStarted: reached.has('eligibility') || progress.eligibility,
     onInterest: () => navigate(pathForInterest()),
   };
 
@@ -797,6 +806,7 @@ export default function App() {
       <Reached.Provider value={reached}>
       {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. */}
       <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
+      <RailChat.Provider value={{ node: narrow ? null : chatSlot, surface }}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
         style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
@@ -966,7 +976,14 @@ export default function App() {
                 site menu from 21 Nov 2026, so it is reachable from every step.
                 The host docks that stood here on the map and on quantification
                 are retired; each agent's screen holds its own chat in the centre. */}
-            {!narrow && <CrewRail {...crewProps} />}
+            {/* Rule 42 (29 Nov 2026): the place in the right rail where the desk in view draws its chat while one of its
+                other tabs is open; the crew steps aside while it does (base.css). */}
+            {!narrow && (
+              <div className="wb-right-rail">
+                <div ref={setChatSlot} className="wb-rail-chat" />
+                <CrewRail {...crewProps} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -1004,6 +1021,7 @@ export default function App() {
         )}
         {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
       </div>
+      </RailChat.Provider>
       </DeskHandOff.Provider>
       </Reached.Provider>
 
