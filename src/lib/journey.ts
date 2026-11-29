@@ -17,6 +17,8 @@
  */
 
 import { CONSOLE_STEPS, type ConsoleStep } from '@waterbots/core/consoleWords';
+import { isLive } from '@waterbots/core/live';
+import type { AgentId } from '@waterbots/core/record';
 import type { Surface } from './surfaces';
 
 export interface JourneyPhase {
@@ -36,7 +38,27 @@ const OPENS: Record<ConsoleStep, Surface | null> = {
   Communicate: null,
 };
 
-export const JOURNEY: JourneyPhase[] = CONSOLE_STEPS.map((label) => ({ key: label.toLowerCase(), label, surface: OPENS[label] }));
+/**
+ * WHO IS LIVE IS CORE'S (its live list, isLive, core 0.6.2; the maintainer, 28 Nov 2026). A step opens here only while an
+ * agent of it is live at this site's door. Phoebe and Bridget are live on both sites; so are Wellington, Calvin and
+ * Violet. The site keeps no switch of its own.
+ */
+const AGENTS_OF: Record<ConsoleStep, readonly AgentId[]> = {
+  Eligibility: ['phoebe'],
+  Partners: ['bridget'],
+  Quantify: ['calvin', 'violet'],
+  Plan: [],
+  Monitor: [],
+  Communicate: [],
+};
+
+const liveHere = (step: ConsoleStep) => AGENTS_OF[step].some((agent) => isLive(agent, 'free-site'));
+
+export const JOURNEY: JourneyPhase[] = CONSOLE_STEPS.map((label) => ({
+  key: label.toLowerCase(),
+  label,
+  surface: liveHere(label) ? OPENS[label] : null,
+}));
 
 /**
  * The surface the journey bar marks for the one in view. Violet's desk, 'water', is the Quantify

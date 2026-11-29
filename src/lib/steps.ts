@@ -9,11 +9,16 @@
  * EVERY HAND-OFF BUTTON HAS ONE FORMAT: it names the step, and it wears the next agent's colour. It looks the same
  * whether or not the visitor has been there, because a hand-off is a hand-off.
  *
+ * ITS VERB IS CORE'S, BY THE DOOR'S FACTS (agent rule 17; the maintainer, 28 Nov 2026; core 0.6.2): "Meet" during a
+ * screening, before Save, and "Open" on a saved project. This site passes its own door facts, the ones every agent's turn
+ * here is given (api/_door.ts). A project is never saved on this site, so its buttons say "Meet".
+ *
  * A VISITOR NEVER REACHES A DEAD END. `onward` gives the buttons to the next step; when every step the map calls is done,
  * or no funding path goes forward, they are the report and "Save and sign up".
  */
 
 import { EXPORT_WORDS, handoffLabel, type ConsoleStep } from '@waterbots/core/consoleWords';
+import { FREE_SITE_DOOR } from '../../api/_door';
 import type { TurnButton } from '../chat/evidence';
 import { CREW } from './crew';
 import { JOURNEY, phaseSurface } from './journey';
@@ -36,7 +41,7 @@ export function handoffButton(surface: Surface, go: () => void, steps?: Partial<
   if (!step || !agent) return undefined;
   return {
     /* The words are core's, the same on both sites (consoleWords.ts, family 4). */
-    label: handoffLabel(step.label as ConsoleStep, step.number, step.of, agent.name),
+    label: handoffLabel(step.label as ConsoleStep, step.number, step.of, agent.name, FREE_SITE_DOOR),
     handoff: { token: agent.token, portrait: agent.portrait, name: agent.name },
     reaches: surface,
     go,

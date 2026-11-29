@@ -18,7 +18,9 @@
  * ("Core has released"): core-v0.6.0, calvin-v0.10.0, violet-v0.10.0, phoebe-v0.3.0, wellington-v0.3.0 and bridget-v0.3.0 in one
  * step: the console's shared parts, and every calculator export printing in full. On 28 Nov 2026, family 4: core-v0.6.1,
  * calvin-v0.10.1 and violet-v0.10.1 (Phoebe, Wellington and Bridget stay at 0.3.0): core's tab mode for Export on a small
- * or built-in screen, its words for it, and core's own text and tap sizes. No sum changed.
+ * or built-in screen, its words for it, and core's own text and tap sizes. No sum changed. Later on 28 Nov 2026, family 4:
+ * core-v0.6.2, calvin-v0.10.2 and violet-v0.10.2 (the others stay at 0.3.0): core's live list, the hand-off button's verb by
+ * the door's facts, the paid site's unsaved-work words, and all five agents' colours from core's list. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -41,29 +43,29 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.10.1';
-const VIOLET_RELEASE = 'violet-v0.10.1';
+const RELEASE = 'calvin-v0.10.2';
+const VIOLET_RELEASE = 'violet-v0.10.2';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.10.1.tgz',
-    version: '0.10.1',
-    sha256: 'ecaa86a65bcb61ea7018f9f0e4ec23121df873cc462f673a5dcb1d60f25df157',
-    integrity: 'sha512-Er+BC+/Rr/vExuq/ow4z+OtxezHd7mSV/cATplqWsCEWv0sDU/XhYopv2o7Dy6Wq9AwXgkz40ebb4IJEO2Fk1Q==',
+    file: 'vendor/waterbots/waterbots-calvin-0.10.2.tgz',
+    version: '0.10.2',
+    sha256: '89d8367487fc57539c2268e24b20ec92a012dcf67ad57ca1b3fbb1da861ada41',
+    integrity: 'sha512-ra860MuzA7i8QB6FFieYGSpE9GTmpYG5zjMZFFXvuvRzKP1ko+tIevskPA91CXtgEwth7RcOUJzcSRDqC1ncdw==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.10.1.tgz',
-    version: '0.10.1',
-    sha256: 'e2b49163466085c6de6e33563d6a4f1459d5f7f4b439d606d249e6fa8fc7623f',
-    integrity: 'sha512-r9eeJJ8HXjzTtt5tfZ1TzS49rUsPdDSy+liIPVIE3safZuUbv1FOdTM/Y1fK4szkiNoYnUkQOB+2lS0uRDtf8A==',
+    file: 'vendor/waterbots/waterbots-violet-0.10.2.tgz',
+    version: '0.10.2',
+    sha256: '433efd123eb0d2f6f70b6d60cd6ca3ca2a7348d46be8302029ecc5a55474c7b4',
+    integrity: 'sha512-ptAb+iY1E8hOZZFz8xDiWGwcC4Ir9hoZCJHe0pDgHsBPkUoVePXRSVZtTzUg9+2C5xm/9ZSUeFgotSrG1csvgA==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.1.tgz',
-    version: '0.6.1',
-    sha256: '9ec0d15f59eb805b81fdb466ac8a726da6d27e12ae788b4db5f22e04d14821d2',
-    integrity: 'sha512-uvEuXVuSPezeunXBEx+fbfFHiXQx2o/qfqjEZUmaRcREuMdy2S+nARs+Bl6weaXpdjQIG5H1rKg8Sdq4VH4IBA==',
+    file: 'vendor/waterbots/waterbots-core-0.6.2.tgz',
+    version: '0.6.2',
+    sha256: '602f1be8413612a6b9af779e03d8fca466b8da8964aadeda55a6dca4c894fd32',
+    integrity: 'sha512-ob+VZ6Pbu4I8/lDw9CwqEPonDKnogvNQ8H+l3wSGQ8dv4UVBvlZDRPxx8AGTztVQNfuMtZE11is71Zc1/CbUGg==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.3.0.tgz',
@@ -542,17 +544,69 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
 }
 expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync('.gitattributes', 'utf8')), 'a carried/ line is left');
 
-/* Family 4, rule 7 (core 0.6.0): one colour per agent, from core's colour list. Calvin is Reef and Violet is Orchid;
-   this site's tokens for them must be the list's own values. The other three are not ruled yet (null in the list). */
+/* Family 4, rule 7, on core 0.6.2 (the maintainer, 28 Nov 2026): all five agents' colours come from core's colour list.
+   Core rules every one of them, Phoebe is Anemone #A04E7E, and this site types none: no stylesheet of its own sets an
+   agent's --bot-* token, src/lib/agentColours.ts writes them from the list, and src/main.tsx installs it before drawing.
+   Where Wellington's, Phoebe's and Bridget's names are set is core's too (nameIn), read by the crew list. */
 {
   const { AGENT_COLOURS } = await import('@waterbots/core/agentColours');
-  const tokens = readFileSync(join('src', 'styles', 'tokens.css'), 'utf8');
-  const token = (name) => new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(tokens)?.[1]?.toLowerCase();
+  const five = ['wellington', 'phoebe', 'bridget', 'calvin', 'violet'];
+  const styles = readdirSync(join('src', 'styles')).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join('src', 'styles', f), 'utf8')).join('\n');
+  const typedHere = five.filter((id) => new RegExp(`^\\s*--bot-${id}\\s*:`, 'm').test(styles));
+  const colours = readFileSync(join('src', 'lib', 'agentColours.ts'), 'utf8');
+  const main = readFileSync(join('src', 'main.tsx'), 'utf8');
+  const crew = readFileSync(join('src', 'lib', 'crew.ts'), 'utf8');
   expect(
-    "Calvin's Reef and Violet's Orchid here are core's colour list's own values",
-    AGENT_COLOURS.calvin?.hex.toLowerCase() === token('reef') && AGENT_COLOURS.violet?.hex.toLowerCase() === token('orchid') &&
-      /--bot-calvin:\s*var\(--reef\)/.test(tokens) && /--bot-violet:\s*var\(--orchid\)/.test(tokens),
-    `core ${AGENT_COLOURS.calvin?.hex} and ${AGENT_COLOURS.violet?.hex}, this site ${token('reef')} and ${token('orchid')}`
+    "rule 7: all five agents' colours are core's, Phoebe is Anemone #A04E7E, and no stylesheet here sets one",
+    five.every((id) => AGENT_COLOURS[id] && /^#[0-9A-Fa-f]{6}$/.test(AGENT_COLOURS[id].hex)) &&
+      AGENT_COLOURS.phoebe.hex.toUpperCase() === '#A04E7E' && AGENT_COLOURS.phoebe.accent?.hex.toUpperCase() === '#C36E9F' &&
+      typedHere.length === 0 &&
+      /import \{ AGENT_COLOURS \} from '@waterbots\/core\/agentColours';/.test(colours) && !/#[0-9a-fA-F]{6}\b/.test(colours) &&
+      /installAgentColours\(\);[\s\S]*createRoot\(/.test(main) &&
+      ['wellington', 'phoebe', 'bridget'].every((id) => crew.includes(`nameInAccent: nameInCore('${id}')`)),
+    `core: ${five.map((id) => `${id} ${AGENT_COLOURS[id]?.hex ?? 'none'}`).join(', ')}; set in this site's stylesheets: ${typedHere.join(', ') || 'none'}`
+  );
+}
+
+/* Family 4, core 0.6.2 (the maintainer, 28 Nov 2026): who is live is core's list, the hand-off button's verb is core's by
+   the door's facts, and the unsaved-work warning is in core's words, the paid site's. The site keeps no copy of its own. */
+{
+  const { isLive, liveAgents } = await import('@waterbots/core/live');
+  const { handoffLabel, leaveWarning, UNSAVED_WARNING, SAVE_WORDS } = await import('@waterbots/core/consoleWords');
+  const journey = readFileSync(join('src', 'lib', 'journey.ts'), 'utf8');
+  const shelf = readFileSync(join('src', 'lib', 'commonsShelf.ts'), 'utf8');
+  const modules = JSON.parse(readFileSync(join('src', 'content', 'commons-modules.json'), 'utf8'));
+  expect(
+    'live: Phoebe and Bridget are live on both sites in core\'s list, and this site reads it, with no switch of its own',
+    isLive('phoebe', 'free-site') && isLive('phoebe', 'paid-site') && isLive('bridget', 'free-site') && isLive('bridget', 'paid-site') &&
+      liveAgents('free-site').length === 5 &&
+      /import \{ isLive \} from '@waterbots\/core\/live';/.test(journey) && /surface: liveHere\(label\) \? OPENS\[label\] : null,/.test(journey) &&
+      /opens: OPENS_HERE\.has\(installed \?\? ''\),/.test(shelf) &&
+      !modules.shelf.some((row) => 'opens' in row),
+    `free site: ${liveAgents('free-site').join(', ')}`
+  );
+  const steps = readFileSync(join('src', 'lib', 'steps.ts'), 'utf8');
+  const door = readFileSync(join('api', '_door.ts'), 'utf8');
+  expect(
+    'agent rule 17: the hand-off button says "Meet" during a screening and "Open" on a saved project, by this site\'s door facts',
+    handoffLabel('Partners', 2, 3, 'Bridget', { savedProject: false }) === 'Step 2 of 3: Partners. Meet Bridget' &&
+      handoffLabel('Partners', 2, 3, 'Bridget', { savedProject: true }) === 'Step 2 of 3: Partners. Open Bridget' &&
+      /handoffLabel\(step\.label as ConsoleStep, step\.number, step\.of, agent\.name, FREE_SITE_DOOR\)/.test(steps) &&
+      /FREE_SITE_DOOR: DoorFacts = \{ savedProject: false,/.test(door),
+    'the button is not given the door\'s facts, or core\'s words have changed'
+  );
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const saveDoor = readFileSync(join('src', 'components', 'SaveDoor.tsx'), 'utf8');
+  const supporters = readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8');
+  const warning = leaveWarning({ unsaved: true, saving: false });
+  expect(
+    'rule 12: the leave warning and the Save words are core\'s, the paid site\'s, and the site types none of its own',
+    warning?.body === UNSAVED_WARNING &&
+      /const warning = leaveWarning\(\{ unsaved, saving: false \}\);/.test(app) && /event\.returnValue = warning\.body;/.test(app) &&
+      /SAVE_WORDS\.saving/.test(saveDoor) && /SAVE_WORDS\.saved/.test(saveDoor) &&
+      /SAVE_WORDS\.saving : SAVE_WORDS\.save/.test(supporters) &&
+      ![app, saveDoor, supporters].some((t) => /'Saving…'|'Saved'|'Save'|unsaved changes|will be lost/.test(t)),
+    `core says: "${warning?.title}", "${warning?.body}", "${SAVE_WORDS.saving}"`
   );
 }
 

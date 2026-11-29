@@ -4,7 +4,7 @@
  * section of modules that are seeking partners.
  *
  * THE ROWS LIVE IN A CONTENT FILE OF THEIR OWN from 26 Nov 2026 (item S26): src/content/commons-modules.json. A row's
- * words, stage, owner and whether it opens change there, without touching code. This file keeps the types, reads that
+ * words, stage and owner change there, without touching code. Whether it opens does not: that is core's live list (below). This file keeps the types, reads that
  * file, checks every field, and throws, naming the row and the field, when one is wrong — so a bad row fails the build
  * rather than drawing a blank or a made-up cell.
  *
@@ -96,7 +96,8 @@ export interface ShelfCard {
   packKey?: string;
   /**
    * Whether its Open button works on the Commons. Phoebe's did from 28 Oct 2026; from 26 Nov 2026 (S33) each agent
-   * opens there, on its own seat (src/components/CommonsSeats.tsx).
+   * opens there, on its own seat (src/components/CommonsSeats.tsx). FROM 28 NOV 2026 IT IS CORE'S ALONE: its live list
+   * (isLive, core 0.6.2), through its Commons reader. The content file has no switch of its own any more.
    */
   opens: boolean;
   stage: ModuleStage;
@@ -167,7 +168,10 @@ const INSTALLED: Record<string, string> = Object.fromEntries(
   COMMONS_AGENTS.flatMap((agent) => (agent.status === 'installed' && agent.version ? [[agent.id, agent.version]] : []))
 );
 
-/** Whether core says the agent opens in the Commons (its card lists the Commons as a place it works). */
+/**
+ * Whether core says the agent opens in the Commons: its card lists the Commons as a place it works, and core's live list
+ * says it is live there (isLive, core 0.6.2). This is the one switch; the site keeps none of its own.
+ */
 const OPENS_HERE = new Set(COMMONS_AGENTS.filter((agent) => agent.opens).map((agent) => agent.id));
 
 /* ---------------------------------------------------------------------------
@@ -232,7 +236,7 @@ function shelfCard(row: Raw, i: number): ShelfCard {
   const installed = /^@waterbots\/([a-z0-9-]+)$/.exec(packageName)?.[1];
   const version = installed === undefined ? undefined : INSTALLED[installed];
   if (!version) fail(at, `"package" is ${packageName}, which is not installed`);
-  if (typeof row.opens !== 'boolean') fail(at, '"opens" must be true or false');
+  if ('opens' in row) fail(at, `"opens" is not this file's to say: core's live list says whether an agent opens here (isLive)`);
   const tagHref = text(row, 'tagHref', at, true);
   const packKey = text(row, 'packKey', at, true);
   return {
@@ -246,8 +250,8 @@ function shelfCard(row: Raw, i: number): ShelfCard {
     tag: text(row, 'tag', at),
     ...(tagHref ? { tagHref } : {}),
     ...(packKey ? { packKey } : {}),
-    /* It opens only where the content file says so and core's reader agrees (Bridget's card keeps her to the two sites). */
-    opens: row.opens && OPENS_HERE.has(installed ?? ''),
+    /* It opens where core's live list says its agent is live in the Commons (Bridget is live on the two sites only). */
+    opens: OPENS_HERE.has(installed ?? ''),
     stage: stageOf(row, at),
     owner: ownerOf(row, at),
     grade: null,

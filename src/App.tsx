@@ -89,7 +89,7 @@ import { d3InputFromRecord, violetAgentNoteLines } from '@waterbots/violet';
 import { computeD3 } from '@waterbots/violet/engine';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
-import { UNSAVED_WARNING } from '@waterbots/core/consoleWords';
+import { leaveWarning } from '@waterbots/core/consoleWords';
 import type { AgentTurn, TurnButton } from './chat/evidence';
 import Commons from './components/Commons';
 import InterestPage from './components/InterestPage';
@@ -659,14 +659,21 @@ export default function App() {
      rule 12; RULINGS.md section 5; S36). Leaving or reloading with something on the
      record, and before the save has sent it, the browser asks first. A browser
      shows its own words for this; no site can set them. The save's own move to
-     the paid site is not stopped. */
+     the paid site is not stopped.
+
+     THE WORDS ARE CORE'S, the paid site's (leaveWarning, core 0.6.2; the
+     maintainer, 28 Nov 2026). This site has one of its three cases: unsaved
+     work. A save that is still running is never warned about here, because the
+     save itself is what moves the visitor on, and nothing may stop it. Nothing
+     names what the work is on, so core says "this page". */
   const unsaved = somethingOnRecord(visit) && sealing.kind !== 'sealing' && sealing.kind !== 'sealed';
   useEffect(() => {
-    if (!unsaved) return;
+    const warning = leaveWarning({ unsaved, saving: false });
+    if (!warning) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      /* Core's words (UNSAVED_WARNING). Most browsers show their own words in place of a site's. */
-      event.returnValue = UNSAVED_WARNING;
+      /* Most browsers show their own words in place of a site's. */
+      event.returnValue = warning.body;
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);

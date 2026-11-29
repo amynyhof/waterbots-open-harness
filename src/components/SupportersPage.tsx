@@ -61,6 +61,7 @@ import {
   type ShownSupporter,
   type SupportersReading,
 } from '../lib/supporters';
+import { SAVE_WORDS } from '@waterbots/core/consoleWords';
 import { Portrait } from './CommonsShelf';
 import WellingtonLeaning from './WellingtonLeaning';
 import { crewMember } from '../lib/crew';
@@ -559,7 +560,7 @@ function SupporterCard({
           </Field>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="btn wb-own-button" disabled={state.kind === 'saving' || !fields.name.trim() || !fields.role || !fields.comment.trim()} onClick={() => void save()}>
-              {state.kind === 'saving' ? 'Saving…' : 'Save'}
+              {/* Core's words, the paid site's (SAVE_WORDS, core 0.6.2). */ state.kind === 'saving' ? SAVE_WORDS.saving : SAVE_WORDS.save}
             </button>
             <button
               type="button"

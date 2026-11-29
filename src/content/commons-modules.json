@@ -4,7 +4,7 @@
     "src/lib/commonsShelf.ts reads this file, checks every field and fails the build, naming the row, when one is wrong.",
     "Three lists, drawn in this order: 'shelf' (modules with an agent of the crew), 'planned' and 'seeking'.",
     "A value written as { \"read\": \"<name>\" } is read from a registry that already holds it, so it is never typed twice; the names are listed in commonsShelf.ts (READS).",
-    "'holder' is a crew member's name (src/lib/crew.ts); 'package' is the installed agent the row belongs to, whose version the row shows.",
+    "'holder' is a crew member's name (src/lib/crew.ts); 'package' is the installed agent the row belongs to, whose version the row shows. Whether a row opens is not said here: core's live list says it (isLive, core 0.6.2, 28 Nov 2026).",
     "'stage' is one of the six stages; 'owner' is one of the four owners in commonsShelf.ts. An owner is never a partner's name, until a partner owns a module and the maintainer says so.",
     "There is no grade here. Every grade reads 'not yet graded' until a real card from the one outside grading rig exists (ONE GRADER, REAL ONLY)."
   ],
@@ -18,7 +18,6 @@
       "title": "Eligibility and feasibility cards",
       "line": "Whether a water project can count a volumetric water benefit, and what would make the case stronger.",
       "tag": { "read": "phoebe-first-card-document" },
-      "opens": true,
       "stage": "In development",
       "owner": "WaterBots"
     },
@@ -33,7 +32,6 @@
       "tag": "Gold Standard SDWS",
       "tagHref": "https://globalgoals.goldstandard.org/429-ee-sws-emission-reductions-from-safe-drinking-water-supply/",
       "packKey": "calvin-carbon",
-      "opens": true,
       "stage": "Expert review",
       "owner": "WaterBots + partner (to be named)"
     },
@@ -47,7 +45,6 @@
       "line": { "read": "water-d3-shelf-line" },
       "tag": { "read": "water-d3-shelf-document" },
       "packKey": { "read": "water-method-id" },
-      "opens": true,
       "stage": "Proposed",
       "owner": "WaterBots"
     },
@@ -60,7 +57,6 @@
       "title": "The map’s two datasets",
       "line": "Where the world’s river basins are, and how stressed each one’s water is.",
       "tag": "HydroSHEDS · WRI Aqueduct 4.0",
-      "opens": true,
       "stage": "In development",
       "owner": "WaterBots"
     }

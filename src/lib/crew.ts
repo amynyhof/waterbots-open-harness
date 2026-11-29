@@ -26,7 +26,16 @@ import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
 import calvinPortrait from '../../brand/assets/bots/calvin.svg';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
+import type { AgentId } from '@waterbots/core/record';
+import { nameInColour } from './agentColours';
 import type { Surface } from './surfaces';
+
+/** Where core's colour list sets the agent's name (core 0.6.2, nameIn): in the colour, or in ink. Never guessed here. */
+function nameInCore(id: AgentId): boolean {
+  const inColour = nameInColour(id);
+  if (inColour === undefined) throw new Error(`Core's colour list does not say where ${id}'s name is set.`);
+  return inColour;
+}
 
 export interface CrewMember {
   name: string;
@@ -50,7 +59,7 @@ export const CREW: CrewMember[] = [
     role: 'Team Lead',
     portrait: wellingtonPortrait,
     token: '--bot-wellington',
-    nameInAccent: true,
+    nameInAccent: nameInCore('wellington'),
     surface: 'desk',
   },
   {
@@ -58,7 +67,7 @@ export const CREW: CrewMember[] = [
     role: 'Eligibility',
     portrait: phoebePortrait,
     token: '--bot-phoebe',
-    nameInAccent: true,
+    nameInAccent: nameInCore('phoebe'),
     surface: 'eligibility',
   },
   {
@@ -68,8 +77,8 @@ export const CREW: CrewMember[] = [
     role: 'Partners',
     portrait: bridgetPortrait,
     token: '--bot-bridget',
-    /* Surf is 2.04:1 on white and never carries text. */
-    nameInAccent: false,
+    /* Surf is 2.04:1 on white and never carries text: core's list sets her name in ink. */
+    nameInAccent: nameInCore('bridget'),
     surface: 'map',
   },
   {
