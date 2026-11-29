@@ -11,7 +11,7 @@
  * visit's project; the right column is the host's dock, or the crew list when
  * the desk is open. The look is the saved production desk's, brought in by
  * the maintainer's hand; nothing else of it is — not its data, not its live
- * composer, not organisations, roles or saving.
+ * composer, not organizations, roles or saving.
  *
  * THE VISIT LIVES HERE. Everything this console knows about the project in
  * front of it — the eligibility rows Phoebe is filling in, the pinned basin,
@@ -88,7 +88,7 @@ import { d3InputFromRecord, violetAgentNoteLines } from '@waterbots/violet';
 import { computeD3 } from '@waterbots/violet/engine';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
-import { leaveWarning } from '@waterbots/core/consoleWords';
+import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
 import type { AgentTurn, TurnButton } from './chat/evidence';
 import Commons from './components/Commons';
 import InterestPage from './components/InterestPage';
@@ -970,7 +970,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the steps, the crew and the rail, in one panel
+        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the crew, the steps and the rail, in one panel
             that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs and its
             hand-off stay on the page (rule 29, 29 Nov 2026). */}
         {narrow && (
@@ -987,13 +987,16 @@ export default function App() {
                 Close
               </button>
             </div>
+            {/* THE MENU'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): the crew, the
+                steps, the scope sentence, then the rail from its top. This site has no project tabs. */}
+            <section className="wb-console-menu-part">
+              <CrewRail {...crewProps} embedded />
+            </section>
             <section className="wb-console-menu-part" aria-label="Steps">
               <div className="eyebrow">Steps</div>
               <JourneySteps active={surface} progress={progress} />
             </section>
-            <section className="wb-console-menu-part">
-              <CrewRail {...crewProps} embedded />
-            </section>
+            <p className="t-caption wb-rail-scope wb-console-menu-scope">{SCOPE_NOTE}</p>
             <section className="wb-console-menu-part">
               <NavRail {...railProps} embedded />
             </section>

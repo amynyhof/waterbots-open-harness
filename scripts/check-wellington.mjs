@@ -1185,7 +1185,7 @@ for (const relay of ['phoebe', 'wellington']) {
 //   // expect(
 //     // 'she never guesses, never names a real project, partner or place beyond what the visitor typed, and never says she validates',
 //     // /\*\*Everything you say about the basin comes from the block below\*\*, and nothing about it comes from general knowledge/.test(BP) &&
-//       // /\*\*Never name a real project, partner, organisation, company, funder, river, basin or place\*\* beyond what the visitor typed/.test(BP) &&
+//       // /\*\*Never name a real project, partner, organization, company, funder, river, basin or place\*\* beyond what the visitor typed/.test(BP) &&
 //       // /\*\*Never say you validate, verify, confirm, approve or check anything\.\*\*/.test(BP),
 //     // "one of the maintainer's five rules is missing"
 //   // );

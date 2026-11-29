@@ -222,25 +222,40 @@ export default function NavRail({
             />
           </div>
 
-          {/* S21 — the screening report, under the project. Quiet: blue is for
-              the one main next step. */}
-          {report.show && (
-            <>
-              <button type="button" className="wb-report-button" onClick={report.onExport} style={{ marginTop: 10 }}>
-                {EXPORT_BUTTON}
-              </button>
-              <p className="wb-report-how">{exportHow}</p>
-              {report.said && (
-                <p className="wb-report-said" role="status">
-                  {report.said}{' '}
-                  <button type="button" className="wb-link-button" onClick={report.onDismiss}>
-                    Close
-                  </button>
-                </p>
-              )}
-            </>
-          )}
+          {/* THE RECORD his interview populates — from 21 Nov 2026, the
+              maintainer's word, it starts collapsed and shows only the rows
+              that hold a value (this replaces her 13 Nov ruling that it opens
+              on landing). Collapsed, its heading still counts what he has
+              heard, so the visitor sees it filling. The explainer sits behind
+              the (i). */}
+          <div style={{ margin: '18px 0 6px', paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <button
+              type="button"
+              className="eyebrow wb-record-toggle"
+              onClick={() => setRecordOpen((v) => !v)}
+              aria-expanded={recordOpen}
+            >
+              Project Record
+              {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
+              <RecordCaret open={recordOpen} />
+            </button>
+            <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
+              i
+            </span>
+          </div>
 
+          {recordOpen &&
+            (rows.length === 0 ? (
+              <p className="t-caption" style={{ margin: '4px 4px 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-3)' }}>
+                Nothing yet. Wellington fills this in as you talk.
+              </p>
+            ) : (
+              rows.map((row, i) => <RecordRow key={row.label} {...row} last={i === rows.length - 1} />)
+            ))}
+
+          {/* THE RAIL'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): Collapse, Project,
+              Project Record, then the progress of the current work, then Register your interest at the foot. The Export
+              button sits with the progress, where the paid site keeps its calculator's Export (place 7). */}
           {/* PROGRESS, IN THE RAIL (rule 2): Phoebe 0.3.0's tally, per funding path, in her own words. */}
           {tally.length > 0 && (
             <div className="wb-rail-tally" aria-label="Progress">
@@ -261,36 +276,24 @@ export default function NavRail({
             </div>
           )}
 
-          {/* THE RECORD his interview populates — from 21 Nov 2026, the
-              maintainer's word, it starts collapsed and shows only the rows
-              that hold a value (this replaces her 13 Nov ruling that it opens
-              on landing). Collapsed, its heading still counts what he has
-              heard, so the visitor sees it filling. The explainer sits behind
-              the (i). */}
-          <div style={{ margin: '18px 0 6px', paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
-              type="button"
-              className="eyebrow wb-record-toggle"
-              onClick={() => setRecordOpen((v) => !v)}
-              aria-expanded={recordOpen}
-            >
-              Project record
-              {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
-              <RecordCaret open={recordOpen} />
-            </button>
-            <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
-              i
-            </span>
-          </div>
+          {/* S21 — the screening report, with the progress (rule 18). Quiet: blue is for the one main next step. */}
+          {report.show && (
+            <>
+              <button type="button" className="wb-report-button" onClick={report.onExport} style={{ marginTop: 10 }}>
+                {EXPORT_BUTTON}
+              </button>
+              <p className="wb-report-how">{exportHow}</p>
+              {report.said && (
+                <p className="wb-report-said" role="status">
+                  {report.said}{' '}
+                  <button type="button" className="wb-link-button" onClick={report.onDismiss}>
+                    Close
+                  </button>
+                </p>
+              )}
+            </>
+          )}
 
-          {recordOpen &&
-            (rows.length === 0 ? (
-              <p className="t-caption" style={{ margin: '4px 4px 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--ink-3)' }}>
-                Nothing yet. Wellington fills this in as you talk.
-              </p>
-            ) : (
-              rows.map((row, i) => <RecordRow key={row.label} {...row} last={i === rows.length - 1} />)
-            ))}
         </div>
       ) : (
         <div
@@ -337,9 +340,10 @@ export default function NavRail({
       )}
 
       {/* THE SCOPE SENTENCE, out of the typing box (the shared console page, rule 27, 28 Nov 2026): what WaterBots
-          covers today, core's SCOPE_NOTE (0.6.3), here in the rail, which is in the menu under 1280 pixels. The box keeps one
-          quiet line (ScreenChat.tsx). */}
-      {open && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}
+          covers today, core's SCOPE_NOTE (0.6.3), at the rail's foot from 1280 pixels. Under 1280 the menu shows it after the
+          steps, as NAV_RAIL.md orders it (App.tsx), so the rail drawn in the menu leaves it out. The box keeps one quiet line
+          (ScreenChat.tsx). */}
+      {open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}
 
       {/* The production site this console is linked from, and where saving
           happens. The reverse link is the marketing site's to make. BETA

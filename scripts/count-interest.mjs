@@ -11,7 +11,7 @@
  * (scripts/_local-store.mjs).
  *
  * IT NEVER PRINTS A NAME OR AN EMAIL. Counting prints the number of sign-ups,
- * the number of distinct organisations, and the count for each interest and
+ * the number of distinct organizations, and the count for each interest and
  * each Commons module. That is all.
  *
  * REMOVAL IS THE ONLY WAY A SIGN-UP LEAVES — the maintainer's ruling of
@@ -77,7 +77,7 @@ for (const { entry } of good) {
 }
 
 console.log(`Sign-ups: ${good.length}${parsed.length > good.length ? ` (and ${parsed.length - good.length} unreadable)` : ''}`);
-console.log(`Distinct organisations: ${organisations.size}`);
+console.log(`Distinct organizations: ${organisations.size}`);
 /* From 18 Nov 2026 the supporters page's form saves here too, with a newsletter box. Counts only. */
 console.log(`From the supporters page: ${good.filter((p) => p.entry.source === 'supporters').length}`);
 console.log(`Asked for the newsletter: ${good.filter((p) => p.entry.newsletter === true).length}`);

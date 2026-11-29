@@ -5,9 +5,9 @@
  * their browser, which remembers it, or from the private link in their email. Edits go through the
  * same filter as a new post (api/_postFilter.ts).
  *
- *   { action: 'edit', id, key, name, title, organisation, role, comment }
+ *   { action: 'edit', id, key, name, title, organization, role, comment }
  *                                                every field the card shows, changed (title and
- *                                                organisation may be empty; a role from the list)
+ *                                                organization may be empty; a role from the list)
  *   { action: 'delete', id, key }                the post off the page, gone from the board's store
  *
  * THE KEY IS THE PROOF. Each post's private key was given out once, when it was posted; the store
@@ -66,7 +66,7 @@ export async function POST(req: Request): Promise<Response> {
     if (typeof n !== 'string') return problem(400, `That was not changed: ${n.problem}.`);
     const t = oneLine(body.title ?? '', 'title', SUPPORT_LIMITS.title, false);
     if (typeof t !== 'string') return problem(400, `That was not changed: ${t.problem}.`);
-    const o = oneLine(body.organisation ?? '', 'organisation', SUPPORT_LIMITS.organisation, false);
+    const o = oneLine(body.organisation ?? '', 'organization', SUPPORT_LIMITS.organisation, false);
     if (typeof o !== 'string') return problem(400, `That was not changed: ${o.problem}.`);
     const r = readRole(body.role);
     if (typeof r !== 'string') return problem(400, `That was not changed: ${r.problem}.`);

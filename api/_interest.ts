@@ -8,7 +8,7 @@
  * own.**
  *
  * A SIGN-UP IS EXACTLY THESE FIELDS, or it is refused whole and the refusal
- * names the field: a name, an organisation, an email, one or more interests
+ * names the field: a name, an organization, an email, one or more interests
  * from a closed list, the Commons module it came from if any, and the consent
  * box, which must be ticked. Nothing is repaired or guessed. A hidden field
  * that only a robot fills (`website`) is read here too, so the endpoint can
@@ -17,7 +17,7 @@
  * WHO SEES IT: people on the Vercel team with access to the store, and whoever
  * reads the hello@waterbots.ai inbox. Nothing shows on the site, and nothing
  * goes to the paid site. scripts/count-interest.mjs counts sign-ups and
- * organisations and never prints a name or an email.
+ * organizations and never prints a name or an email.
  *
  * SUPPORTERS, from 16 Nov 2026 (#176): ~~a sign-up may also tick "Show my support
  * publicly", with a role, a title and a comment, which waits for the maintainer's
@@ -50,7 +50,7 @@ export const CONSENT_WORDS =
 /**
  * THE SUPPORTERS PAGE'S OWN FORM, from 18 Nov 2026, the maintainer's word on #176. It saves to the
  * same list as Register your interest, marked `source: 'supporters'`, and asks less: a name, an email,
- * an organisation if they like, a short comment, and two boxes, both unticked: "Show my name and
+ * an organization if they like, a short comment, and two boxes, both unticked: "Show my name and
  * comment on this page" and "Send me the WaterBots newsletter". No interests and no consent box; the
  * thank-you line says how to change or remove the entry. ~~A public entry still waits for her approval.~~
  * From the same day, her word, a public entry goes on the page at once, after the filter
@@ -108,8 +108,8 @@ export function readInterest(body: unknown): InterestReading {
 
   const name = text(b.name, 'name', INTEREST_LIMITS.name, true);
   if (typeof name !== 'string') return name;
-  /* The supporters page asks the organisation as optional. */
-  const organisation = text(b.organisation, 'organisation', INTEREST_LIMITS.organisation, !page);
+  /* The supporters page asks the organization as optional. */
+  const organisation = text(b.organisation, 'organization', INTEREST_LIMITS.organisation, !page);
   if (typeof organisation !== 'string') return organisation;
   const email = text(b.email, 'email', INTEREST_LIMITS.email, true);
   if (typeof email !== 'string') return email;
@@ -141,10 +141,10 @@ export function readInterest(body: unknown): InterestReading {
   if ('problem' in reading) return reading;
 
   /* What goes on the board passes the filter, or the whole send is refused (18 Nov 2026, #176).
-     The name, title and organisation are shown too (19 Nov 2026), so none carries a link either. */
+     The name, title and organization are shown too (19 Nov 2026), so none carries a link either. */
   if (reading.support) {
     if (LINK.test(name)) return { problem: 'the name carries a link, and links are not shown' };
-    if (LINK.test(organisation)) return { problem: 'the organisation carries a link, and links are not shown' };
+    if (LINK.test(organisation)) return { problem: 'the organization carries a link, and links are not shown' };
     if (blockedPost([name, reading.support.title, organisation, reading.support.comment])) return { blocked: BLOCKED_LINE };
   }
 
@@ -189,7 +189,7 @@ export function composeInterestMail(signup: InterestBody, now: Date, supporter?:
     page ? 'Someone sent the form on the supporters page of open.waterbots.ai.' : 'Someone registered their interest on open.waterbots.ai.',
     '',
     `Name: ${signup.name}`,
-    `Organisation: ${signup.organisation || '(not given)'}`,
+    `Organization: ${signup.organisation || '(not given)'}`,
     `Email: ${signup.email}`,
     ...(page
       ? [

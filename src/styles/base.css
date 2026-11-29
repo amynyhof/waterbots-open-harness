@@ -2749,3 +2749,9 @@ body.wb-report-tab .wb-screening-report {
   line-height: 1.45;
   color: var(--ink-3);
 }
+/* Under 1280 the menu shows it after the steps (rule 18, NAV_RAIL.md), spaced as one of the menu's parts. */
+.wb-console-menu-scope {
+  margin: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}

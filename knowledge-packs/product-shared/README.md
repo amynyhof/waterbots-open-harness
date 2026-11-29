@@ -56,7 +56,7 @@ The first three phases after the desk are this site’s tools. The last three be
 to the paid platform and are never clickable here. Naming them is allowed and is
 not a claim that they run on this site.
 
-There is no organisation, programme, or consortium layer on this rail.
+There is no organization, programme, or consortium layer on this rail.
 
 ## Roster (open)
 

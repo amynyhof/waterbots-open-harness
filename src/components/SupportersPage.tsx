@@ -13,7 +13,7 @@
  * THE FORM, beside the heading on a laptop and right under it on a phone, so it is seen without
  * scrolling (18 Nov 2026). FROM 19 NOV 2026, HER WORD ON #176, the supporters page is the one place to
  * post, and there is no box to tick:
- *   - name, email, a role and a comment are needed; a title, the organisation and the newsletter box
+ *   - name, email, a role and a comment are needed; a title, the organization and the newsletter box
  *     (unticked) are not. The role is one of six, picked once, each with its own colour on the card;
  *     under the name the card shows "Title, Organization", whichever is filled in (19 Nov 2026);
  *   - the button is "Post", and it opens a pop-up with Wellington's icon and her words, "Everything

@@ -10,7 +10,7 @@
  *     From 19 Nov 2026 there is no box: **writing a comment and pressing Post, then Post again in the
  *     pop-up, puts the name and comment on the board at once**, after the filter in
  *     api/_postFilter.ts. The pop-up's words are kept with the entry. The same day, her word: a title
- *     and the organisation (both optional) and a role (required, one of six) show on the card too,
+ *     and the organization (both optional) and a role (required, one of six) show on the card too,
  *     and every one of them passes the filter.
  *   - **The poster can edit and delete their own post** (19 Nov 2026): each post has a private key,
  *     sent once to the poster's browser and in an email link, never stored here. The store keeps only
@@ -185,7 +185,7 @@ export async function editKeyOf(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** The post from the supporters page, on the page at once: the name, title, organisation, role and comment. */
+/** The post from the supporters page, on the page at once: the name, title, organization, role and comment. */
 export function supporterEntry(id: string, name: string, organisation: string, support: SupportFields, now: Date, editKey: string): SupporterEntry {
   const at = now.toISOString();
   return { id, at, name, organisation, role: support.role, title: support.title, comment: support.comment, agreed: CONFIRM_WORDS, shownAt: at, editKey };

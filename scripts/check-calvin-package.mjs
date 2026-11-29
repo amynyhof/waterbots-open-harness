@@ -692,5 +692,50 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
 }
 
+/* Family 4's last items (the maintainer, 29 Nov 2026): the navigation rail in NAV_RAIL.md's order and names; the Agent
+   Commons asks the water source and the treatment in core's words, on core's new record; American spelling. */
+{
+  const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const at = (text, what) => text.indexOf(what);
+  const order = ['Collapse</span>', 'Project\n          </div>', 'Project Record\n', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  expect(
+    'rule 18: the rail reads Collapse, Project, Project Record, the progress (with Export), Register your interest, then waterbots.ai',
+    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !rail.includes('Project record') &&
+      rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
+    `places at ${order.join(', ')}`
+  );
+  const menu = app.slice(at(app, 'id="wb-console-menu"'));
+  const parts = ['<CrewRail {...crewProps} embedded />', '<JourneySteps active={surface} progress={progress} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
+  expect(
+    'rule 18: below 1280 the menu holds the crew, the steps, the scope sentence, then the rail',
+    parts.every((n, i) => n > 0 && (i === 0 || n > parts[i - 1])),
+    `parts at ${parts.join(', ')}`
+  );
+  const seats = readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8');
+  const { FACT_LABEL, knownKindFacts, factsWithKind } = await import('@waterbots/core/projectKinds');
+  expect(
+    'S33: the Commons seats start from core\'s new record, build Calvin\'s project with his calvinProjectFromRecord, and ask the source and the treatment in core\'s words only',
+    seats.includes('const out = newProjectRecord();') && !seats.includes('emptyRecord') &&
+      seats.includes('...calvinProjectFromRecord(commonsRecord(facts)),') &&
+      seats.includes("{question('waterSource')}") && seats.includes("{question('treatment')}") &&
+      seats.includes('const words = FACT_LABEL[fact];') && seats.includes('knownKindFacts(factsWithKind(given))[0]') &&
+      !/The water system|A new water source a community collects from|Water made safe in the home/.test(seats) &&
+      FACT_LABEL.waterSource === 'the source: new, restored or in use' &&
+      knownKindFacts(factsWithKind({ treatment: 'central' }))[0] === 'Treatment: at one central point',
+    'a Commons seat types its own words, or core\'s labels have changed'
+  );
+  const interest = readFileSync(join('src', 'components', 'InterestPage.tsx'), 'utf8');
+  const supporters = readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8');
+  const mail = readFileSync(join('api', '_interest.ts'), 'utf8');
+  expect(
+    'American spelling: the forms and the sign-up email say "Organization"; the saved field keeps its name',
+    interest.includes('<Field label="Organization">') && supporters.includes('<Field label="Organization (optional)">') &&
+      mail.includes('`Organization: ') && !/label="Organisation"|`Organisation: /.test(interest + mail) &&
+      mail.includes("text(b.organisation, 'organization',"),
+    'a form or the email still says "Organisation"'
+  );
+}
+
 console.log(failures ? `\nFAILED — ${failures} of ${passes + failures} checks did not hold.\n` : `\nPASSED — ${passes} checks: the release, the lockfile and the package's own cases.\n`);
 process.exit(failures ? 1 : 0);

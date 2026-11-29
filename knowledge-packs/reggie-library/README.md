@@ -14,4 +14,4 @@ Empty tool stubs only. Nothing is wired. Nothing is served.
 | [gold-standard-sdws](./tools/gold-standard-sdws/) | Gold Standard safe drinking water (legacy V1 and PAA v2.0) |
 
 Further standards get a folder when this site has something that cites them.
-No organisation, programme, or consortium layer. No private library files.
+No organization, programme, or consortium layer. No private library files.
