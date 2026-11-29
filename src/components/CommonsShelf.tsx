@@ -53,6 +53,7 @@ import {
 } from '../lib/commonsShelf';
 import { CONSULTING_URL, partnerMailto } from '../lib/site';
 import AgentFace from './AgentFace';
+import { CREW } from '../lib/crew';
 import WellingtonLeaning from './WellingtonLeaning';
 
 /**
@@ -201,7 +202,7 @@ export default function CommonsShelf({
           completed projects, and scored on whether it gets the answers right. No agent has sat its
           exam yet.
         </p>
-        {/* Below 900px the header row is hidden, and its two (i)s with it, so
+        {/* Below 1280px the header row is hidden, and its two (i)s with it, so
             they stand here instead. */}
         <div className="wb-module-tips-phone">
           <span>
@@ -308,7 +309,7 @@ function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () =
 }
 
 /**
- * The list's header row; below 900px it hides and each cell carries its label.
+ * The list's header row; below 1280px it hides and each cell carries its label.
  * The words are hidden from a screen reader, which hears each cell's own; the
  * (i)s are not, so the stages and the grade-and-rating line can be reached.
  */
@@ -413,10 +414,18 @@ function PlannedRow({ planned, seeking = false }: { planned: PlannedModule; seek
    is not known of it — a dash for method, stage and owner, the grade not yet graded, and no way to open it. */
 function InstalledRow({ installed }: { installed: InstalledModule }) {
   const none = <span style={{ color: 'var(--ink-3)' }}>—</span>;
+  /* Every agent has its real portrait (the shared console page, rule 31): a crew member's face, in its tinted square. */
+  const member = CREW.find((m) => m.name === installed.agent);
   return (
     <li className="wb-module-row" aria-label={installed.packageName}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-        <Portrait />
+        {member ? (
+          <Portrait token={member.token}>
+            <AgentFace portrait={member.portrait} name={member.name} size={24} />
+          </Portrait>
+        ) : (
+          <Portrait />
+        )}
         <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.2, color: 'var(--ink)' }}>{installed.agent}</span>
       </div>
 
@@ -489,7 +498,7 @@ function Module({ title, line, version }: { title: string; line: string; version
   );
 }
 
-/** One cell; below 900px it carries its own small label, as the header row is hidden. */
+/** One cell; below 1280px it carries its own small label, as the header row is hidden. */
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, color: 'var(--ink-2)' }}>

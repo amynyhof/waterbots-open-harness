@@ -41,6 +41,8 @@ brand/assets/bots/*
 # Wellington hosts the free desk from 2 Sep 2026. Without this line his
 # portrait builds locally and fails on deploy — the trap that caught Calvin's.
 !brand/assets/bots/wellington.svg
+# Violet's portrait ships from 29 Nov 2026 (the shared console page, rule 31), drawn from the crew sheet.
+!brand/assets/bots/violet.svg
 
 # Design references — engineer-eyes-only, never published.
 #

@@ -39,7 +39,7 @@ import { useContext, type CSSProperties } from 'react';
 import { Reached } from './reached';
 import AgentFace from '../components/AgentFace';
 import AnswerBody from './AnswerBody';
-import type { AgentHost, AgentTurn, Turn } from './evidence';
+import type { AgentHost, AgentTurn, Turn, TurnButton } from './evidence';
 import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 
 export default function Transcript({
@@ -182,20 +182,7 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
     <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {turn.buttons.map((button) => {
         /* Every hand-off has one format, in the next agent's colour (24 Nov 2026). */
-        if (button.handoff) {
-          return (
-            <button
-              key={button.label}
-              type="button"
-              className="wb-handoff"
-              style={{ '--handoff': `var(${button.handoff.token})` } as CSSProperties}
-              onClick={button.go}
-            >
-              <AgentFace portrait={button.handoff.portrait} name={button.handoff.name} size={20} />
-              {button.label}
-            </button>
-          );
-        }
+        if (button.handoff) return <HandOffButton key={button.label} button={button} />;
         const blue = button.primary && !(button.reaches && reached.has(button.reaches));
         return (
           <button
@@ -211,6 +198,28 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
         );
       })}
     </div>
+  );
+}
+
+/**
+ * ONE HAND-OFF BUTTON, wherever it is drawn: under a turn, and at the end of a desk's tab row (src/chat/deskHandOff.ts).
+ * IT NEVER READS AS A TITLE (the shared console page, rule 28): it is outlined all round like the book's other buttons,
+ * in the next agent's colour as a keyline (§2.6), with that agent's face before the words and an arrow after them, the
+ * book's quiet line-glyph for "go on" (§6). The words are core's (src/lib/steps.ts).
+ */
+export function HandOffButton({ button }: { button: TurnButton }) {
+  if (!button.handoff) return null;
+  return (
+    <button
+      type="button"
+      className="wb-handoff"
+      style={{ '--handoff': `var(${button.handoff.token})` } as CSSProperties}
+      onClick={button.go}
+    >
+      <AgentFace portrait={button.handoff.portrait} name={button.handoff.name} size={20} />
+      <span className="wb-handoff-words">{button.label}</span>
+      <span className="wb-handoff-arrow" aria-hidden>→</span>
+    </button>
   );
 }
 

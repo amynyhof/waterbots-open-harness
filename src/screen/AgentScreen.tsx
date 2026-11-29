@@ -24,8 +24,10 @@
  *
  * "NEXT PHASE" ON EVERY STEP, at the right end of the tab row, the four calls
  * of slice 1 approved on 9 Sep 2026. The screen does not know the journey; the
- * consumer hands it the label and the move, or null on the last step, where
- * the save button is the way on.
+ * shell hands it the desk's hand-off (src/chat/deskHandOff.ts). FROM 29 NOV 2026
+ * (the shared console page, rules 28 and 29) it is drawn there under 1280 pixels,
+ * where the tabs and the hand-off stay on the page in one row under the slim bar,
+ * set apart from the tabs; from 1280 the chat's own hand-off is the way on.
  *
  * WHERE THE CHAT IS NOT LIVE, the Tool tab opens first (`opensOn`), and the
  * one plain line saying the agent is not answering yet belongs on the Chat
@@ -38,8 +40,11 @@
  * screen's — one conversation per agent, held above this component.
  */
 
-import { createContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AgentHost } from '../chat/evidence';
+import { DeskHandOff } from '../chat/deskHandOff';
+import { HandOffButton } from '../chat/Transcript';
+import { CREW } from '../lib/crew';
 
 export type ScreenTab = 'chat' | 'tool' | 'pack' | 'credentials';
 
@@ -121,6 +126,10 @@ export default function AgentScreen({
   const order: ScreenTab[] =
     tabs.tool !== undefined ? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials'];
   const slug = idSlug ?? host.name.toLowerCase();
+  /* The desk's hand-off, from the shell; none in the Agent Commons, which has no journey. */
+  const surface = CREW.find((member) => member.name === host.name)?.surface;
+  const handoffsFor = useContext(DeskHandOff);
+  const handoffs = surface ? handoffsFor(surface) : [];
 
   /* The accent reaches the stylesheet as one custom property, set here from
      the host's token. The tab row, the active tab and the underline all read
@@ -130,8 +139,10 @@ export default function AgentScreen({
   return (
     <ScreenMore.Provider value={tabsShown ? null : () => { setTabsShown(true); setActive('pack'); }}>
     <div className="wb-screen" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      {(tabsShown || handoffs.length > 0) && (
+      <div className={tabsShown ? 'wb-tabs' : 'wb-tabs wb-tabs-next-only'} style={accent}>
       {tabsShown && (
-      <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs" style={accent}>
+      <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs-list">
         {order.map((tab) => (
           <button
             key={tab}
@@ -147,7 +158,16 @@ export default function AgentScreen({
             {dots?.[tab] && tab !== active && <span className="wb-tab-dot" aria-hidden />}
           </button>
         ))}
-
+      </div>
+      )}
+      {/* Rules 28 and 29: the hand-off, at the row's end, set apart from the tabs. Under 1280 pixels only (base.css). */}
+      {handoffs.length > 0 && (
+        <div className="wb-tabs-next">
+          {handoffs.map((button) => (
+            <HandOffButton key={button.label} button={button} />
+          ))}
+        </div>
+      )}
       </div>
       )}
 

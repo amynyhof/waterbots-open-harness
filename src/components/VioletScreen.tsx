@@ -9,7 +9,7 @@
  * hook (`useD3State`), held here so the chat fills it. In the Agent Commons her chat is not live.
  *
  * HER COLOUR IS ORCHID, read from her token. Orchid never carries text (4.29:1 on white) and has no text shade
- * yet, so her name is set in ink. The brand book holds no portrait of her, so her initial is drawn (AgentFace).
+ * yet, so her name is set in ink. Her portrait, from 29 Nov 2026, is the crew sheet's in Orchid (rule 31; crew.ts).
  */
 
 import { crewMember } from '../lib/crew';
@@ -37,16 +37,16 @@ import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
 import HandOff from './HandOff';
 import VioletWater from './VioletWater';
+import violetPortrait from '../../brand/assets/bots/violet.svg';
 
 export const VIOLET: AgentHost = {
   name: 'Violet',
   /* One role word per agent, the crew file's (the shared console page of 26 Nov 2026, rule 7; A14). */
   role: crewMember('Violet').role,
-  portrait: '',
+  portrait: violetPortrait,
   colourToken: '--bot-violet',
   nameToken: '--ink',
   composerPlaceholder: 'Reply to Violet',
-  composerNote: 'Nothing is kept between visits.',
   thinkingLine: 'Violet is working it out…',
 };
 

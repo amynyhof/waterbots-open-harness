@@ -73,7 +73,6 @@ import { pageFromPath, pathForInterest, pathForPage, type Page } from './lib/pag
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
 import JourneyBar, { JourneySteps } from './components/JourneyBar';
-import MenuTabs from './components/MenuTabs';
 import Desk from './components/Desk';
 import CrewRail from './components/CrewRail';
 import ScreeningReport from './components/ScreeningReport';
@@ -114,6 +113,7 @@ import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
+import { DeskHandOff } from './chat/deskHandOff';
 import { DEFAULT_SURFACE, type Surface } from './lib/surfaces';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
@@ -795,6 +795,8 @@ export default function App() {
           map. The rail collapses instead, and the map holds a zoom floor so it
           stays readable rather than shrinking to a postage stamp. */}
       <Reached.Provider value={reached}>
+      {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. */}
+      <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
         style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
@@ -968,8 +970,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the steps, the desk's tabs, the crew and the
-            rail, in one panel that slides over the page from the slim bar's menu button. The shade behind closes it. */}
+        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the steps, the crew and the rail, in one panel
+            that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs and its
+            hand-off stay on the page (rule 29, 29 Nov 2026). */}
         {narrow && (
           <div
             id="wb-console-menu"
@@ -988,7 +991,6 @@ export default function App() {
               <div className="eyebrow">Steps</div>
               <JourneySteps active={surface} progress={progress} />
             </section>
-            {drawer === 'menu' && <MenuTabs onPick={closeDrawer} />}
             <section className="wb-console-menu-part">
               <CrewRail {...crewProps} embedded />
             </section>
@@ -999,6 +1001,7 @@ export default function App() {
         )}
         {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
       </div>
+      </DeskHandOff.Provider>
       </Reached.Provider>
 
       {/* THE AGENT COMMONS (item S18, slices 2 and 3): the shelf, and a pack

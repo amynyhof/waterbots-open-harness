@@ -36,7 +36,10 @@ import { STAGE_WORDS as PROJECT_STAGES, typeWords as projectType } from '@waterb
 import { servedWords, type Provenance, type RailTally, type VisitContext } from '../lib/visit';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
-import { exportHint } from '@waterbots/core/consoleWords';
+import { BETA_NOTE, exportHint } from '@waterbots/core/consoleWords';
+
+/** What WaterBots covers today: the beta note's second sentence, core's words (rule 27). */
+const SCOPE_SENTENCE = BETA_NOTE.slice(BETA_NOTE.indexOf('. ') + 2);
 
 const COLLAPSED = 52;
 
@@ -335,6 +338,11 @@ export default function NavRail({
           {open && 'Register your interest'}
         </a>
       )}
+
+      {/* THE SCOPE SENTENCE, out of the typing box (the shared console page, rule 27, 28 Nov 2026): the beta note's
+          second sentence, core's words, here in the rail, which is in the menu under 1280 pixels. The box keeps one
+          quiet line (ScreenChat.tsx). */}
+      {open && <p className="t-caption wb-rail-scope">{SCOPE_SENTENCE}</p>}
 
       {/* The production site this console is linked from, and where saving
           happens. The reverse link is the marketing site's to make. BETA

@@ -987,6 +987,13 @@ body {
   background: color-mix(in oklab, var(--screen-accent) 5%, var(--paper));
   border-bottom: 1px solid color-mix(in oklab, var(--screen-accent) 25%, transparent);
 }
+/* The tabs themselves, in their own list, so the hand-off at the row's end never scrolls away with them (rule 29). */
+.wb-tabs-list {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .wb-tab {
   font-family: var(--font-sans);
   font-size: 13px;
@@ -1054,6 +1061,46 @@ body {
 }
 .wb-handoff:hover {
   background: var(--paper);
+}
+/* Rule 28: it never reads as a title. An arrow after the words says it goes on; it is quiet ink, like the label. */
+.wb-handoff-arrow {
+  flex: none;
+  margin-left: 2px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.wb-handoff:hover .wb-handoff-arrow {
+  color: var(--ink);
+}
+
+/* RULES 28 AND 29, THE DESK IS NEVER BARE (the shared console page, 28 Nov 2026): under 1280 pixels the desk's tabs and
+   its hand-off stay on the page in one row under the slim bar (AgentScreen.tsx). The hand-off sits at the row's end,
+   set apart from the tabs by a keyline, and its words may wrap to two lines rather than push the tabs off. From 1280 the
+   chat's own hand-off is the way on, so the row holds the tabs alone. Tokens only. */
+.wb-tabs-next {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 55%;
+  margin-left: auto;
+  padding: 4px 0 4px 12px;
+  border-left: 1px solid color-mix(in oklab, var(--screen-accent) 25%, transparent);
+}
+.wb-tabs-next .wb-handoff {
+  min-width: 0;
+}
+/* A desk that opens on its chat alone (Wellington's) has no tabs to set it apart from. */
+.wb-tabs-next-only .wb-tabs-next {
+  max-width: none;
+  padding-left: 0;
+  border-left: 0;
+}
+@media (min-width: 1280px) {
+  .wb-tabs-next,
+  .wb-tabs-next-only {
+    display: none;
+  }
 }
 
 .wb-chip:hover {
@@ -1503,13 +1550,17 @@ body {
 /* ---------------------------------------------------------------------------
    The Agent Commons' module list — maintainer's ruling, 28 Oct 2026. A
    vertical list, one row per module: the agent, what the module does, its
-   method, status, owner, grade, community rating and action. Below 900px a row stacks and each
-   cell carries its own small label in place of the header row.
+   method, status, owner, grade, community rating and action. Below 1280px a row stacks and each
+   cell carries its own small label in place of the header row. Until 29 Nov 2026 it stacked below 900px, and from 901
+   to about 1250 the seven fixed columns left the module's own column no room, so the agent's role ("ELIGIBILITY")
+   ran into the next column. 1280 is the console's own break (rule 19).
 --------------------------------------------------------------------------- */
 .wb-module-head,
 .wb-module-row {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr) 146px 142px 112px 96px 104px 90px;
+  /* The first column holds the portrait and the longest one-word role ("ELIGIBILITY", "VOLUMETRIC") at the rule-21 size:
+     it was 140px until 29 Nov 2026, and "ELIGIBILITY" ran into the module's column at every width. */
+  grid-template-columns: 172px minmax(0, 1fr) 146px 142px 112px 96px 104px 90px;
   column-gap: 14px;
   align-items: center;
 }
@@ -1544,7 +1595,7 @@ body {
 .wb-module-label {
   display: none;
 }
-@media (max-width: 900px) {
+@media (max-width: 1279px) {
   .wb-module-head {
     display: none;
   }
@@ -1819,11 +1870,11 @@ button.wb-info {
 @media (max-width: 900px) {
   /* An agent's tabs stay on one line: tighter, and the row slides sideways
      on the narrowest phones rather than wrapping. */
-  .wb-tabs {
+  .wb-tabs-list {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .wb-tabs::-webkit-scrollbar {
+  .wb-tabs-list::-webkit-scrollbar {
     display: none;
   }
   .wb-tab {
@@ -2419,9 +2470,9 @@ body.wb-report-tab .wb-screening-report {
 
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
 
-/* Rule 3: the beta note, just above the typing box on every screen. */
+/* Rule 27 (replaces rule 3): one short grey line under the typing box at every width (ScreenChat.tsx). */
 .wb-beta-note {
-  margin: 0 0 8px;
+  margin: 6px 0 0;
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--ink-3);
@@ -2580,7 +2631,8 @@ body.wb-report-tab .wb-screening-report {
 
 /* RULE 26, ONE MENU UNDER 1280 PIXELS (the shared console page, the maintainer's word of 28 Nov 2026): one slim bar
    above the chat and tool, with the menu button and the name of the place; the steps, the desk's tabs, the crew and the
-   rail inside one panel (App.tsx, JourneyBar.tsx, MenuTabs.tsx). Tokens only. */
+   rail inside one panel (App.tsx, JourneyBar.tsx). From 29 Nov 2026 (rule 29) the desk's tabs are not in the menu: they stay on
+   the page with the hand-off (AgentScreen.tsx). Tokens only. */
 .wb-menu-bar {
   display: flex;
   align-items: center;
@@ -2616,19 +2668,6 @@ body.wb-report-tab .wb-screening-report {
     width: min(360px, 92vw) !important;
     overflow-y: auto;
     background: var(--paper);
-  }
-  /* The desk's own row of tabs lives in the menu here, so the chat and tool get the screen. */
-  .wb-page-console .wb-tabs {
-    display: none !important;
-  }
-  /* The beta note is one short line. */
-  .wb-beta-long {
-    display: none;
-  }
-}
-@media (min-width: 1280px) {
-  .wb-beta-short {
-    display: none;
   }
 }
 .wb-console-menu-head {
@@ -2694,4 +2733,11 @@ body.wb-report-tab .wb-screening-report {
 /* Inside the menu the crew and the rail sit at the menu's width, with no edge of their own. */
 .wb-console-menu :is(.wb-crew-embedded, .wb-rail-embedded) {
   min-height: 0;
+}
+
+/* Rule 27: the beta note's scope sentence lives in the left rail, above waterbots.ai, out of the typing box (NavRail.tsx). */
+.wb-rail-scope {
+  margin: 8px 12px 4px;
+  line-height: 1.45;
+  color: var(--ink-3);
 }

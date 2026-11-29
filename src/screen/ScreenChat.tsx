@@ -10,8 +10,8 @@
  * IT HOLDS NO CONVERSATION. The Conversation arrives from whoever owns it —
  * the shell for Wellington, Phoebe's own seat for Phoebe — and this draws it.
  * One conversation per agent, one composer per screen (BRAND.md §6). No
- * scripted messages, no fake typing, no memory: a reload empties it and the
- * composer's note says so.
+ * scripted messages, no fake typing, no memory: a reload empties it, and the
+ * left rail's record says nothing is kept between visits.
  *
  * SHARED CHAT LANGUAGE — carried by the maintainer on 13 Sep 2026 from paid
  * docs/chat/SHARED_CHAT.md (this repository does not read the paid tree).
@@ -31,8 +31,14 @@ import type { Conversation } from '../chat/useConversation';
 import { ScreenMore } from './AgentScreen';
 import { BETA_NOTE } from '@waterbots/core/consoleWords';
 
-/** The beta note's first sentence, for one short line under 1280 pixels (rule 26). */
-const BETA_SHORT = BETA_NOTE.slice(0, BETA_NOTE.indexOf('. ') + 1);
+/**
+ * ONE QUIET LINE BELOW THE TYPING BOX, AND NOTHING ELSE (the shared console page, rule 27, the maintainer's word of
+ * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is the beta note's
+ * first sentence, core's own words: "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no
+ * agent's own note sits by it. The note's scope sentence lives in the left rail, which is in the menu under 1280 pixels
+ * (NavRail.tsx). Core's small release brings the line as words of its own; until then it is cut from BETA_NOTE here.
+ */
+export const BETA_LINE = BETA_NOTE.slice(0, BETA_NOTE.indexOf('. ') + 1);
 
 /** Shared chat column: 816px. */
 export const SCREEN_COLUMN = 816;
@@ -92,8 +98,7 @@ export default function ScreenChat({
 
       {/* The one composer, at the bottom of the centre. Strip 16/12 around
           the 816 column; the textarea and the button on one baseline. The
-          label is for screen readers. The note beneath states the settings
-          at caption size. */}
+          label is for screen readers. One quiet line beneath it (rule 27). */}
       <div
         className="chrome"
         style={{
@@ -104,13 +109,6 @@ export default function ScreenChat({
         }}
       >
         <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '0 16px' }}>
-          {/* THE BETA NOTE, just above the typing box on every screen (the shared
-              console page of 26 Nov 2026, rule 3), in core's words. Their final words wait on the maintainer. */}
-          {/* Under 1280 pixels it is one short line: its first sentence, core's own words (rule 26). */}
-          <p className="wb-beta-note">
-            <span className="wb-beta-long">{BETA_NOTE}</span>
-            <span className="wb-beta-short">{BETA_SHORT}</span>
-          </p>
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <textarea
               ref={composer}
@@ -128,7 +126,7 @@ export default function ScreenChat({
               }}
               placeholder={host.composerPlaceholder}
               aria-label={`Message ${host.name}`}
-              aria-describedby={host.composerNote ? `${composerId}-note` : undefined}
+              aria-describedby={`${composerId}-beta`}
               style={{ flex: 1, minWidth: 0 }}
             />
             <button
@@ -140,11 +138,10 @@ export default function ScreenChat({
               {chat.pending ? 'Sending…' : 'Send'}
             </button>
           </div>
-          {host.composerNote && (
-            <p id={`${composerId}-note`} className="t-caption" style={{ margin: '6px 0 0', fontSize: 11 }}>
-              {host.composerNote}
-            </p>
-          )}
+          {/* Rule 27: the one short grey line under the typing box. */}
+          <p id={`${composerId}-beta`} className="wb-beta-note">
+            {BETA_LINE}
+          </p>
         </div>
       </div>
     </>

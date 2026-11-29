@@ -610,5 +610,61 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
 }
 
+/* Family 4, the last batch of the final walk round (the shared console page, rules 27 to 32, 29 Nov 2026). */
+{
+  const { BETA_NOTE } = await import('@waterbots/core/consoleWords');
+  const screenChat = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
+  const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  const evidence = readFileSync(join('src', 'chat', 'evidence.ts'), 'utf8');
+  const hosts = ['CalvinScreen', 'VioletScreen', 'PhoebeScreen', 'BridgetScreen', 'CommonsSeats'].map((name) =>
+    readFileSync(join('src', 'components', `${name}.tsx`), 'utf8')
+  );
+  const composerAt = screenChat.indexOf('<textarea');
+  const lineAt = screenChat.indexOf('{BETA_LINE}');
+  expect(
+    'rule 27: one short grey line under the typing box, core\'s first sentence; nothing above it; no agent\'s own note by it; the scope sentence in the rail',
+    BETA_NOTE.startsWith('WaterBots is in beta and can get things wrong. ') &&
+      screenChat.includes("export const BETA_LINE = BETA_NOTE.slice(0, BETA_NOTE.indexOf('. ') + 1);") &&
+      composerAt > 0 && lineAt > composerAt && (screenChat.match(/className="wb-beta-note"/g) ?? []).length === 1 &&
+      !/composerNote/.test(screenChat + evidence + hosts.join('')) &&
+      rail.includes("const SCOPE_SENTENCE = BETA_NOTE.slice(BETA_NOTE.indexOf('. ') + 2);") && rail.includes('{SCOPE_SENTENCE}'),
+    'the beta line, its place or the scope sentence has moved'
+  );
+  const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
+  const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
+  expect(
+    'rules 28 and 29: one hand-off button, with an arrow; under 1280 pixels the desk\'s tabs and its hand-off stay on the page in one row; the menu holds no tabs',
+    transcript.includes('if (button.handoff) return <HandOffButton key={button.label} button={button} />;') &&
+      transcript.includes('<span className="wb-handoff-arrow" aria-hidden>→</span>') &&
+      screen.includes('<HandOffButton key={button.label} button={button} />') && screen.includes('className="wb-tabs-next"') &&
+      app.includes('<DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>') &&
+      !/MenuTabs/.test(app) && !existsSync(join('src', 'components', 'MenuTabs.tsx')) &&
+      !/\.wb-page-console \.wb-tabs \{\s*display: none/.test(css) &&
+      /@media \(min-width: 1280px\) \{\s*\.wb-tabs-next,\s*\.wb-tabs-next-only \{\s*display: none;/.test(css),
+    'the hand-off button, its place in the tab row or the menu has moved'
+  );
+  const crew = readFileSync(join('src', 'lib', 'crew.ts'), 'utf8');
+  const face = readFileSync(join('src', 'components', 'AgentFace.tsx'), 'utf8');
+  const violet = readFileSync(join('brand', 'assets', 'bots', 'violet.svg'), 'utf8');
+  const colours = [...violet.matchAll(/(?:fill|stroke)="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toUpperCase());
+  const { AGENT_COLOURS } = await import('@waterbots/core/agentColours');
+  expect(
+    'rule 31: every agent has its real portrait; Violet\'s is the crew sheet\'s in Orchid #A457D4, core\'s; no letter portraits',
+    !/portrait: ''/.test(crew) && crew.includes("import violetPortrait from '../../brand/assets/bots/violet.svg';") &&
+      violet.includes('viewBox="0 0 120 120"') && colours.length > 0 && colours.every((hex) => hex === '#A457D4') &&
+      AGENT_COLOURS.violet.hex.toUpperCase() === '#A457D4' &&
+      !/name\.slice\(0, 1\)/.test(face) &&
+      readFileSync('.gitignore', 'utf8').includes('!brand/assets/bots/violet.svg'),
+    `Violet's portrait colours: ${[...new Set(colours)].join(', ')}`
+  );
+  expect(
+    'the Agent Commons list stacks below 1280 pixels, and its first column holds the portrait and the longest one-word role',
+    css.includes('@media (max-width: 1279px) {\n  .wb-module-head {') && css.includes('grid-template-columns: 172px minmax(0, 1fr) 146px') && !/@media \(max-width: 900px\) \{\s*\.wb-module-head/.test(css),
+    'the Commons list\'s break has moved'
+  );
+}
+
 console.log(failures ? `\nFAILED — ${failures} of ${passes + failures} checks did not hold.\n` : `\nPASSED — ${passes} checks: the release, the lockfile and the package's own cases.\n`);
 process.exit(failures ? 1 : 0);

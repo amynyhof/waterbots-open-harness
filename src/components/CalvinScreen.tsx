@@ -61,7 +61,6 @@ export const CALVIN: AgentHost = {
   colourToken: '--bot-calvin',
   nameToken: '--bot-calvin-text',
   composerPlaceholder: 'Reply to Calvin',
-  composerNote: 'Nothing is kept between visits.',
   thinkingLine: 'Calvin is working it out…',
 };
 
