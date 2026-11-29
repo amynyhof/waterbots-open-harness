@@ -7,7 +7,9 @@
  * face, drawn by the chat's one transcript. Display only.
  */
 
+import { useContext } from 'react';
 import Transcript, { TurnButtons } from '../chat/Transcript';
+import { RowHandOffs, allInRow } from '../chat/deskHandOff';
 import type { TurnButton } from '../chat/evidence';
 import { WELLINGTON } from '../lib/wellington';
 
@@ -26,6 +28,9 @@ export default function HandOff({
   wayOn?: TurnButton[];
 }) {
   const text = line.trim();
+  /* Below 1280 pixels a band that would hold only the tab row's own hand-off is not drawn (the coach, 29 Nov 2026). */
+  const row = useContext(RowHandOffs);
+  const onlyInRow = text === '' && !waiting && allInRow(wayOn, row) ? ' wb-in-row' : '';
   if (text === '' && !waiting && wayOn.length === 0) return null;
   const turn = (
     <>
@@ -36,7 +41,7 @@ export default function HandOff({
       error={null}
     />}
     {wayOn.length > 0 && (
-      <div style={{ margin: text !== '' || waiting ? '-6px 0 12px' : '0 0 12px' }}>
+      <div className={framed ? undefined : onlyInRow.trim() || undefined} style={{ margin: text !== '' || waiting ? '-6px 0 12px' : '0 0 12px' }}>
         <TurnButtons turn={{ buttons: wayOn }} />
       </div>
     )}
@@ -46,6 +51,7 @@ export default function HandOff({
   return (
     <div
       data-hand-off
+      className={onlyInRow.trim() || undefined}
       /* Never more than a third of the desk, so on a phone the calculator keeps its room; a longer line scrolls. */
       style={{
         flex: 'none',

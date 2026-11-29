@@ -1102,6 +1102,14 @@ body {
     display: none;
   }
 }
+/* The hand-off shows once below 1280 pixels (the coach, 29 Nov 2026): in the tab row, not again in the chat. A button,
+   a turn's row of buttons, or a band that holds only the row's own hand-off is marked in-row (deskHandOff.ts). The
+   mark wins over the inline display a turn's buttons are drawn with. */
+@media (max-width: 1279px) {
+  .wb-in-row {
+    display: none !important;
+  }
+}
 
 .wb-chip:hover {
   color: var(--ink);

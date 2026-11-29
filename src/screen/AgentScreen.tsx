@@ -40,9 +40,9 @@
  * screen's — one conversation per agent, held above this component.
  */
 
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AgentHost } from '../chat/evidence';
-import { DeskHandOff } from '../chat/deskHandOff';
+import { DeskHandOff, RowHandOffs } from '../chat/deskHandOff';
 import { HandOffButton } from '../chat/Transcript';
 import { CREW } from '../lib/crew';
 
@@ -130,6 +130,9 @@ export default function AgentScreen({
   const surface = CREW.find((member) => member.name === host.name)?.surface;
   const handoffsFor = useContext(DeskHandOff);
   const handoffs = surface ? handoffsFor(surface) : [];
+  /* What the row shows, so the chat does not show it again below 1280 pixels (the coach, 29 Nov 2026). */
+  const rowLabels = handoffs.map((button) => button.label).join('\n');
+  const inRow = useMemo(() => new Set(rowLabels === '' ? [] : rowLabels.split('\n')), [rowLabels]);
 
   /* The accent reaches the stylesheet as one custom property, set here from
      the host's token. The tab row, the active tab and the underline all read
@@ -138,6 +141,7 @@ export default function AgentScreen({
 
   return (
     <ScreenMore.Provider value={tabsShown ? null : () => { setTabsShown(true); setActive('pack'); }}>
+    <RowHandOffs.Provider value={inRow}>
     <div className="wb-screen" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {(tabsShown || handoffs.length > 0) && (
       <div className={tabsShown ? 'wb-tabs' : 'wb-tabs wb-tabs-next-only'} style={accent}>
@@ -205,6 +209,7 @@ export default function AgentScreen({
         ))}
       </div>
     </div>
+    </RowHandOffs.Provider>
     </ScreenMore.Provider>
   );
 }

@@ -71,7 +71,7 @@ const REFUSED_LINE = {
 
 /**
  * THE BUTTONS IN THE CHAT AT A HANDOFF — the maintainer's word of 14 Nov 2026
- * (W17). A route to a colleague draws the hand-off, "Step 2 of 3: Partners.
+ * (W17). A route to a colleague draws the hand-off, "Step 2: Partners.
  * Meet Bridget", which opens that step (24 Nov 2026, src/lib/steps.ts), and
  * "Keep chatting", which puts the cursor back in his chat box. Where the map's
  * next step has another agent beside the one he routes to, theirs is drawn too.

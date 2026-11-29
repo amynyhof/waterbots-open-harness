@@ -40,8 +40,9 @@ export function handoffButton(surface: Surface, go: () => void, steps?: Partial<
   const agent = CREW.find((member) => member.surface === surface);
   if (!step || !agent) return undefined;
   return {
-    /* The words are core's, the same on both sites (consoleWords.ts, family 4). */
-    label: handoffLabel(step.label as ConsoleStep, step.number, step.of, agent.name, FREE_SITE_DOOR),
+    /* The words are core's, the same on both sites (consoleWords.ts, family 4). From core 0.6.3 there is no "of 3": the
+       number is the step's place on the six-step bar (rule 30). */
+    label: handoffLabel(step.label as ConsoleStep, agent.name, FREE_SITE_DOOR),
     handoff: { token: agent.token, portrait: agent.portrait, name: agent.name },
     reaches: surface,
     go,

@@ -37,6 +37,7 @@
 
 import { useContext, type CSSProperties } from 'react';
 import { Reached } from './reached';
+import { RowHandOffs, allInRow } from './deskHandOff';
 import AgentFace from '../components/AgentFace';
 import AnswerBody from './AnswerBody';
 import type { AgentHost, AgentTurn, Turn, TurnButton } from './evidence';
@@ -177,12 +178,14 @@ function HostBubble({ host, turn, latest = false }: { host: AgentHost; turn: Age
 export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
   /* A Meet button whose agent this visit has reached is drawn quiet (21 Nov 2026). */
   const reached = useContext(Reached);
+  /* Below 1280 pixels a hand-off the tab row shows is not shown again here (the coach, 29 Nov 2026; deskHandOff.ts). */
+  const row = useContext(RowHandOffs);
   if (!turn.buttons?.length) return null;
   return (
-    <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className={allInRow(turn.buttons, row) ? 'wb-turn-buttons wb-in-row' : 'wb-turn-buttons'} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {turn.buttons.map((button) => {
         /* Every hand-off has one format, in the next agent's colour (24 Nov 2026). */
-        if (button.handoff) return <HandOffButton key={button.label} button={button} />;
+        if (button.handoff) return <HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />;
         const blue = button.primary && !(button.reaches && reached.has(button.reaches));
         return (
           <button
@@ -207,12 +210,12 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
  * in the next agent's colour as a keyline (§2.6), with that agent's face before the words and an arrow after them, the
  * book's quiet line-glyph for "go on" (§6). The words are core's (src/lib/steps.ts).
  */
-export function HandOffButton({ button }: { button: TurnButton }) {
+export function HandOffButton({ button, inRow = false }: { button: TurnButton; inRow?: boolean }) {
   if (!button.handoff) return null;
   return (
     <button
       type="button"
-      className="wb-handoff"
+      className={inRow ? 'wb-handoff wb-in-row' : 'wb-handoff'}
       style={{ '--handoff': `var(${button.handoff.token})` } as CSSProperties}
       onClick={button.go}
     >

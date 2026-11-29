@@ -21,6 +21,9 @@
  * or built-in screen, its words for it, and core's own text and tap sizes. No sum changed. Later on 28 Nov 2026, family 4:
  * core-v0.6.2, calvin-v0.10.2 and violet-v0.10.2 (the others stay at 0.3.0): core's live list, the hand-off button's verb by
  * the door's facts, the paid site's unsaved-work words, and all five agents' colours from core's list. No sum changed.
+ * On 29 Nov 2026, family 4's closing batch: core-v0.6.3 alone (Calvin and Violet stay at 0.10.2, the others at 0.3.0):
+ * the beta note as one short line, the scope sentence as its own (SCOPE_NOTE), and the hand-off label with no "of 3".
+ * It does no sums.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -62,10 +65,10 @@ const FILES = {
     integrity: 'sha512-ptAb+iY1E8hOZZFz8xDiWGwcC4Ir9hoZCJHe0pDgHsBPkUoVePXRSVZtTzUg9+2C5xm/9ZSUeFgotSrG1csvgA==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.2.tgz',
-    version: '0.6.2',
-    sha256: '602f1be8413612a6b9af779e03d8fca466b8da8964aadeda55a6dca4c894fd32',
-    integrity: 'sha512-ob+VZ6Pbu4I8/lDw9CwqEPonDKnogvNQ8H+l3wSGQ8dv4UVBvlZDRPxx8AGTztVQNfuMtZE11is71Zc1/CbUGg==',
+    file: 'vendor/waterbots/waterbots-core-0.6.3.tgz',
+    version: '0.6.3',
+    sha256: '55d14d55fae97718a578deae1c9150826a5b3f05459c2edf4b1beaa09df9d60c',
+    integrity: 'sha512-jcv9M1njdRH7EuDItROB1bdVxe2JN0Kbb9B4q3DwL2zYl6BJHtunqz4GY8WnE1SrPlcy8WZ64HcIuGFeSK9WYQ==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.3.0.tgz',
@@ -589,9 +592,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const door = readFileSync(join('api', '_door.ts'), 'utf8');
   expect(
     'agent rule 17: the hand-off button says "Meet" during a screening and "Open" on a saved project, by this site\'s door facts',
-    handoffLabel('Partners', 2, 3, 'Bridget', { savedProject: false }) === 'Step 2 of 3: Partners. Meet Bridget' &&
-      handoffLabel('Partners', 2, 3, 'Bridget', { savedProject: true }) === 'Step 2 of 3: Partners. Open Bridget' &&
-      /handoffLabel\(step\.label as ConsoleStep, step\.number, step\.of, agent\.name, FREE_SITE_DOOR\)/.test(steps) &&
+    /* From core 0.6.3 (rule 30) there is no "of 3": the number is the step's place on the six-step bar. */
+    handoffLabel('Partners', 'Bridget', { savedProject: false }) === 'Step 2: Partners. Meet Bridget' &&
+      handoffLabel('Partners', 'Bridget', { savedProject: true }) === 'Step 2: Partners. Open Bridget' &&
+      handoffLabel('Eligibility', 'Phoebe') === 'Step 1: Eligibility. Meet Phoebe' &&
+      /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\),/.test(steps) && !/step\.of/.test(steps) &&
       /FREE_SITE_DOOR: DoorFacts = \{ savedProject: false,/.test(door),
     'the button is not given the door\'s facts, or core\'s words have changed'
   );
@@ -612,7 +617,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
 
 /* Family 4, the last batch of the final walk round (the shared console page, rules 27 to 32, 29 Nov 2026). */
 {
-  const { BETA_NOTE } = await import('@waterbots/core/consoleWords');
+  const { BETA_NOTE, SCOPE_NOTE } = await import('@waterbots/core/consoleWords');
   const screenChat = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
   const evidence = readFileSync(join('src', 'chat', 'evidence.ts'), 'utf8');
@@ -620,14 +625,15 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     readFileSync(join('src', 'components', `${name}.tsx`), 'utf8')
   );
   const composerAt = screenChat.indexOf('<textarea');
-  const lineAt = screenChat.indexOf('{BETA_LINE}');
+  const lineAt = screenChat.indexOf('{BETA_NOTE}');
   expect(
-    'rule 27: one short grey line under the typing box, core\'s first sentence; nothing above it; no agent\'s own note by it; the scope sentence in the rail',
-    BETA_NOTE.startsWith('WaterBots is in beta and can get things wrong. ') &&
-      screenChat.includes("export const BETA_LINE = BETA_NOTE.slice(0, BETA_NOTE.indexOf('. ') + 1);") &&
+    'rule 27: one short grey line under the typing box, core\'s BETA_NOTE whole (0.6.3); nothing above it; no agent\'s own note by it; core\'s SCOPE_NOTE in the rail',
+    BETA_NOTE === 'WaterBots is in beta and can get things wrong.' && SCOPE_NOTE.startsWith('We are currently focused on ') &&
+      !/BETA_LINE|BETA_NOTE\.slice/.test(screenChat) && (screenChat.match(/\{BETA_NOTE\}/g) ?? []).length === 1 &&
       composerAt > 0 && lineAt > composerAt && (screenChat.match(/className="wb-beta-note"/g) ?? []).length === 1 &&
       !/composerNote/.test(screenChat + evidence + hosts.join('')) &&
-      rail.includes("const SCOPE_SENTENCE = BETA_NOTE.slice(BETA_NOTE.indexOf('. ') + 2);") && rail.includes('{SCOPE_SENTENCE}'),
+      rail.includes("import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';") && rail.includes('{SCOPE_NOTE}') &&
+      !/SCOPE_SENTENCE|BETA_NOTE/.test(rail),
     'the beta line, its place or the scope sentence has moved'
   );
   const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
@@ -636,7 +642,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
   expect(
     'rules 28 and 29: one hand-off button, with an arrow; under 1280 pixels the desk\'s tabs and its hand-off stay on the page in one row; the menu holds no tabs',
-    transcript.includes('if (button.handoff) return <HandOffButton key={button.label} button={button} />;') &&
+    transcript.includes('if (button.handoff) return <HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />;') &&
       transcript.includes('<span className="wb-handoff-arrow" aria-hidden>→</span>') &&
       screen.includes('<HandOffButton key={button.label} button={button} />') && screen.includes('className="wb-tabs-next"') &&
       app.includes('<DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>') &&
@@ -663,6 +669,26 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the Agent Commons list stacks below 1280 pixels, and its first column holds the portrait and the longest one-word role',
     css.includes('@media (max-width: 1279px) {\n  .wb-module-head {') && css.includes('grid-template-columns: 172px minmax(0, 1fr) 146px') && !/@media \(max-width: 900px\) \{\s*\.wb-module-head/.test(css),
     'the Commons list\'s break has moved'
+  );
+}
+
+/* Family 4's closing batch (29 Nov 2026): the hand-off shows once below 1280 pixels, in the tab row and not again in the
+   chat (the coach's decision). */
+{
+  const desk = readFileSync(join('src', 'chat', 'deskHandOff.ts'), 'utf8');
+  const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
+  const handOff = readFileSync(join('src', 'components', 'HandOff.tsx'), 'utf8');
+  const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
+  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
+  expect(
+    'the hand-off shows once below 1280 pixels: the chat marks a hand-off the tab row shows, and only below 1280 is it hidden',
+    desk.includes('export const RowHandOffs = createContext<ReadonlySet<string>>') && desk.includes('export function allInRow(') &&
+      screen.includes('<RowHandOffs.Provider value={inRow}>') &&
+      transcript.includes('<HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />') &&
+      transcript.includes('allInRow(turn.buttons, row)') && handOff.includes('allInRow(wayOn, row)') &&
+      css.includes('@media (max-width: 1279px) {\n  .wb-in-row {\n    display: none !important;') &&
+      (css.match(/\.wb-in-row/g) ?? []).length === 1,
+    'the chat no longer marks the row\'s hand-off, or the rule hides it at 1280 and over'
   );
 }
 

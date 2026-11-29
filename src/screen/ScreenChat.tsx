@@ -33,12 +33,11 @@ import { BETA_NOTE } from '@waterbots/core/consoleWords';
 
 /**
  * ONE QUIET LINE BELOW THE TYPING BOX, AND NOTHING ELSE (the shared console page, rule 27, the maintainer's word of
- * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is the beta note's
- * first sentence, core's own words: "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no
- * agent's own note sits by it. The note's scope sentence lives in the left rail, which is in the menu under 1280 pixels
- * (NavRail.tsx). Core's small release brings the line as words of its own; until then it is cut from BETA_NOTE here.
+ * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is core's BETA_NOTE,
+ * whole (core 0.6.3): "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no agent's own
+ * note sits by it. What WaterBots covers today is core's SCOPE_NOTE, in the left rail, which is in the menu under 1280
+ * pixels (NavRail.tsx).
  */
-export const BETA_LINE = BETA_NOTE.slice(0, BETA_NOTE.indexOf('. ') + 1);
 
 /** Shared chat column: 816px. */
 export const SCREEN_COLUMN = 816;
@@ -140,7 +139,7 @@ export default function ScreenChat({
           </div>
           {/* Rule 27: the one short grey line under the typing box. */}
           <p id={`${composerId}-beta`} className="wb-beta-note">
-            {BETA_LINE}
+            {BETA_NOTE}
           </p>
         </div>
       </div>

@@ -343,8 +343,8 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
        and naming the step (src/lib/steps.ts), so Meet is no longer blue and never goes quiet. */
     'W17, P24, item 8: a route to a colleague draws the hand-off that names the step and "Keep chatting" (a quiet chip) under his message, from the field and the map alone',
     /* From core 0.6.0 (family 4) the hand-off's words and "Keep chatting" are core's own (consoleWords.ts); from core 0.6.2
-       the verb follows this site's door facts (agent rule 17). */
-    /label: handoffLabel\(step\.label as ConsoleStep, step\.number, step\.of, agent\.name, FREE_SITE_DOOR\)/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) &&
+       the verb follows this site's door facts (agent rule 17); from core 0.6.3 there is no "of 3" (rule 30). */
+    /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\)/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) &&
       /handoffButton\(surface/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) && /buttonsAfter\(answer\.route/.test(wellingtonLib) &&
       /\.wb-handoff \{[^}]*border: 1px solid var\(--handoff\);/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
       /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8')) &&
