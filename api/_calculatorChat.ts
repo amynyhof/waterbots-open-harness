@@ -66,6 +66,8 @@ export interface TurnParts {
   refused: string[];
   /** The visitor has talked with this agent before in this visit (core 0.5.0), so a first turn never greets them as known. */
   talkedBefore: boolean;
+  /** The tab the person has open, as the browser said it (rule 42): checked against core's list where the door's facts are made. */
+  openTab?: unknown;
 }
 
 /** What a package's guard gives back for one answer: the answer with what did not pass taken out, and the lines about it. */
@@ -93,8 +95,11 @@ export interface CalculatorAgent<Reply extends AgentReply> {
   system: string;
   openedTurn: string;
   schema: Record<string, unknown>;
-  /** The package's tools for the project's facts: the record decides them, never the model. */
-  tools: (facts: ProjectFacts) => readonly AgentTool[];
+  /**
+   * The package's tools for this turn (calvin 0.11.0, violet 0.11.0): they read the one calculator run the agent's screen
+   * makes from what it holds, so the chat, the screen and the report give the same figure. The model types no value.
+   */
+  tools: (turn: unknown, facts: ProjectFacts) => readonly AgentTool[];
   /** The package's block for this turn, or null when what came cannot be read. */
   block: (turn: unknown, parts: TurnParts, facts: ProjectFacts) => string | null;
   /**
@@ -191,6 +196,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
   const refusedNow = outOfRange ? [outOfRange] : [];
 
   const block = agent.block(body.turn, {
+    openTab: body.openTab,
     opened: opened && clean.length === 1,
     introduce: opened && body.introduced !== true,
     leftForNow,
@@ -226,7 +232,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
   };
 
   const client = new Anthropic({ apiKey });
-  const agentTools = agent.tools(facts);
+  const agentTools = agent.tools(body.turn, facts);
   const tools: Anthropic.Tool[] = agentTools.map((tool) => ({
     name: toolName(tool.id),
     description: tool.description,

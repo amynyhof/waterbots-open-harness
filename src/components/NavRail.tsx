@@ -149,7 +149,7 @@ export default function NavRail({
     { label: RECORD_TITLES.type, value: typeWords(context), hint: typeHint(context), provenance: context.provenance.type },
     { label: RECORD_TITLES.stage, value: stageWords(context.stage), hint: stageHint(context.stage), provenance: context.provenance.stage },
     { label: RECORD_TITLES.served, value: context.served ? servedWords(context.served) : '', provenance: context.provenance.served },
-    { label: RECORD_TITLES.place, value: locationWords(context, pin), provenance: context.provenance.place },
+    { label: RECORD_TITLES.location, value: locationWords(context, pin), provenance: context.provenance.place },
   ].filter((row) => row.value !== '');
 
   /* THE RECORD STAYS OPEN WHILE WELLINGTON GATHERS (rule 38, 29 Nov 2026), so the person watches it fill. When Phoebe

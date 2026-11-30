@@ -84,8 +84,6 @@ import { NO_CALCULATOR_YET, callOf, calledSurfaces, closedBy, counted as counted
 import { toldVisit, turnFacts } from './lib/told';
 import type { GivenFacts } from '@waterbots/core/record';
 import { onward, type Ending } from './lib/steps';
-import { d3InputFromRecord, violetAgentNoteLines } from '@waterbots/violet';
-import { computeD3 } from '@waterbots/violet/engine';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
 import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
@@ -496,12 +494,10 @@ export default function App() {
      shown elsewhere only once the visitor has opened Quantify. */
   const [calvinSummary, setCalvinSummary] = useState<CalvinSummary>(NO_SUMMARY);
   const [seenQuantify, setSeenQuantify] = useState(false);
-  const [seenWater, setSeenWater] = useState(false);
   useEffect(() => {
     if (surface === 'quantification') setSeenQuantify(true);
     if (surface === 'water') {
       seenWaterRef.current = true;
-      setSeenWater(true);
     }
   }, [surface]);
   const carbonSeen: CarbonFigure | null = seenQuantify ? calvinSummary.figure : null;
@@ -534,11 +530,6 @@ export default function App() {
   useEffect(() => {
     if (crewShown.size !== calledBefore.size) setCalledBefore(crewShown);
   }, [crewShown, calledBefore]);
-  /* Violet's notes for the report: from what the visitor set, or from the record alone once they have seen her desk. */
-  const violetNotes = useMemo(() => {
-    if (visit.water) return violetAgentNoteLines(visit.water.result as unknown as ReturnType<typeof computeD3>);
-    return seenWater ? violetAgentNoteLines(computeD3(d3InputFromRecord(facts, 'ex-ante'))) : [];
-  }, [visit.water, seenWater, facts]);
 
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When an
      agent's step is done he joins the visitor in that agent's chat with the
@@ -1063,17 +1054,9 @@ export default function App() {
 
       {/* S21 — the screening report, print-only; "Export screening report"
           in the left rail opens the print dialog on it. */}
-      <ScreeningReport
-        visit={counted}
-        sheet={sheet}
-        showPerson={showPerson}
-        carbon={carbon}
-        record={record}
-        map={map}
-        /* A project he does not cover has no values of his to note (23 Nov 2026). */
-        calvinNotes={seenQuantify && counts.calvin ? calvinSummary.noteLines : []}
-        violetNotes={violetNotes}
-      />
+      {/* Core's one report frame (core 0.6.4, rules 45 to 52), with each agent's part. A calculator counts only where it was
+          called and its figure shows here; a closed desk's figure is never in the report. */}
+      <ScreeningReport record={record} showPerson={showPerson} carbon={carbon !== null} water={counted.water !== null} />
     </div>
   );
 }

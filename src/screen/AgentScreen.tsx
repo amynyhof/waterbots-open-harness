@@ -40,11 +40,12 @@
  * screen's — one conversation per agent, held above this component.
  */
 
-import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentHost } from '../chat/evidence';
 import { DeskHandOff, RowHandOffs } from '../chat/deskHandOff';
 import { RailChat } from '../chat/railChat';
+import { noteOpenTab } from '../chat/openTab';
 import { HandOffButton } from '../chat/Transcript';
 import { CREW } from '../lib/crew';
 
@@ -138,6 +139,10 @@ export default function AgentScreen({
   /* RULE 42 (29 Nov 2026): on this desk's Tool, Knowledge pack or Credentials tab, its chat sits in the right rail, the
      same one conversation (src/chat/railChat.ts). Only the desk in view does it, and only where the shell gives a place. */
   const rail = useContext(RailChat);
+  /* Rule 42: the agent is told which tab is open on each turn (src/chat/openTab.ts). */
+  useEffect(() => {
+    noteOpenTab(host.name, active);
+  }, [host.name, active]);
   const chatInRail = rail.node !== null && surface !== undefined && rail.surface === surface && active !== 'chat';
 
   /* The accent reaches the stylesheet as one custom property, set here from

@@ -28,6 +28,7 @@ import { answersFrom } from './chips';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';
 import type { KindFacts, Learned, Served } from './visit';
+import { openTabOf } from '../chat/openTab';
 
 export type WellingtonRoute = 'none' | 'eligibility' | 'quantification' | 'water' | 'map' | 'paid';
 
@@ -115,10 +116,14 @@ export async function askWellington(
       map?: MapNote;
       door?: 'free-site';
       asked?: string;
+      openTab?: string;
     } = {
       messages: history,
       door: 'free-site',
     };
+    /* Rule 42: which of his tabs is open, one fact in the door's facts (core 0.6.4). */
+    const tab = openTabOf('Wellington');
+    if (tab) body.openTab = tab;
     /* The agent map (J4, 23 Nov 2026), worked out by core from the shared record. He leads from it. */
     if (found.map) body.map = found.map;
     if (lastAsking) body.asked = lastAsking;

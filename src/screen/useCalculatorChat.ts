@@ -136,7 +136,8 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
       ? undefined
       : withWayOn(
           chipsFor({
-            answers: [],
+            /* Rule 43 (29 Nov 2026): the chips that answer the question the agent asked, from its package (0.11.0). */
+            answers: answer.answers,
             send: (text) => void chatRef.current.sendText(text),
             /* The calculator has something new to see: the visitor is one tap from it. */
             tab: applied.filled || now.current.seat.figure() ? { label: 'Tool', open: () => setTab('tool') } : null,

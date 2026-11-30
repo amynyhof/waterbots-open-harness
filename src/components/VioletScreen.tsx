@@ -17,7 +17,26 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
-import { useD3State } from '@waterbots/violet/screen';
+import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/violet/screen';
+import type { D3Input } from '@waterbots/violet';
+import { leavePart } from '../lib/reportParts';
+
+/*
+ * HER SCREEN'S OWN WORDS FOR HER WAY OF COUNTING AND HER VIEW, word for word, and her screen's way of showing a number:
+ * her report part takes them (`violetReportPart`), and violet 0.11.0 keeps them inside her screen without exporting
+ * them. Listed for core: when her package exports them, these go.
+ */
+const OPTION_WORDS: Record<D3Input['option'], string> = {
+  metered: 'From meter readings',
+  capacity: 'From what the system can supply (motor pumps, treatment plants)',
+  beneficiaries: 'From the people served (handpumps, household systems)',
+};
+const VIEW_WORDS: Record<D3Input['view'], string> = { 'ex-ante': 'Before the project runs', 'ex-post': 'After the project runs' };
+function shownValue(v: number | string | null): string {
+  if (v === null) return '';
+  if (typeof v === 'string') return v === 'full' ? 'full access' : v === 'limited' ? 'limited access' : v;
+  return v.toLocaleString('en', { maximumFractionDigits: 2 });
+}
 import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
@@ -105,6 +124,25 @@ export default function VioletScreen({
   const state = useD3State({ record, place: 'free-site', lockView: 'ex-ante', onChange: (input, result) => onWater({ input, result }) });
   const seat = useRef(state);
   seat.current = state;
+  /* HER PART OF THE ONE SCREENING REPORT (core 0.6.4, violet 0.11.0; rules 45 to 52): made by her package from her screen's
+     own state when the report is drawn, at export (src/lib/reportParts.ts). Only with a figure, and never at a closed desk. */
+  const counted = useRef(counts);
+  counted.current = counts;
+  useEffect(() => {
+    leavePart('water', () => {
+      const d3 = seat.current;
+      if (!counted.current || d3.stop !== null || d3.result.vwbM3PerYear === null) return null;
+      return violetReportPart({
+        input: d3.input,
+        result: d3.result,
+        optionLabel: OPTION_WORDS[d3.input.option],
+        viewLabel: VIEW_WORDS[d3.input.view],
+        noteLines: violetAgentNoteLines(d3.result),
+        shown: shownValue,
+      });
+    });
+    return () => leavePart('water', undefined);
+  }, []);
   const recordRef = useRef(record);
   recordRef.current = record;
   const countsNow = useRef(counts);

@@ -55,7 +55,7 @@ import { AGENT_RULES_MD } from './_agentRules.generated.js';
 import { CARRIED, WELLINGTON, countOneMessage, timeUntilReset } from './_cap.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
-import { FREE_SITE_DOOR } from './_door.js';
+import { freeSiteDoor } from './_door.js';
 import { foundPathways, readCarried, readSheet } from './_record.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
@@ -250,7 +250,8 @@ export async function POST(req: Request): Promise<Response> {
     pass,
     messages: said,
     ...(asked ? { asked } : {}),
-    door: FREE_SITE_DOOR,
+    /* With the tab he has open (rule 42, core 0.6.4). */
+    door: freeSiteDoor((body as Record<string, unknown>).openTab),
   });
 
   /* Shape first, then whether we can actually answer — same order as Phoebe's,

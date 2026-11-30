@@ -6,12 +6,13 @@
  * In its own module with no SDK, so the check script can load it compiled as the platform compiles it.
  */
 
-import type { ProjectFacts } from '@waterbots/core/record';
-import { computeD3, guardVioletReply, violetAsks, violetChatContext, type D3Input, type VioletReply } from '@waterbots/violet';
+import type { AgentTool } from '@waterbots/core/agent';
+import { newProjectRecord, type ProjectFacts } from '@waterbots/core/record';
+import { computeD3, d3Run, d3Stop, guardVioletReply, violetAsks, violetChatContext, violetRecordTools, violetRunTools, type D3Input, type VioletReply } from '@waterbots/violet';
 import { AGENT_RULES_MD } from './_agentRules.generated.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 import type { ReplyGuard, TurnParts } from './_calculatorChat.js';
-import { FREE_SITE_DOOR } from './_door.js';
+import { freeSiteDoor } from './_door.js';
 import { VIOLET_KNOWLEDGE_MD, VIOLET_PROMPT_MD } from './_violetPrompt.generated.js';
 
 export const VIOLET_SYSTEM_PROMPT = [AGENT_RULES_MD, VIOLET_PROMPT_MD, VIOLET_KNOWLEDGE_MD, BUILD_STATUS_SHEET_MD].map((part) => part.trim()).join('\n\n') + '\n';
@@ -62,7 +63,7 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       leftForNow: parts.leftForNow,
       refused: parts.refused,
       /* This door's facts, and whether the visitor has talked with her before (violet 0.9.0). */
-      door: FREE_SITE_DOOR,
+      door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
     });
   } catch {
@@ -85,9 +86,29 @@ export function violetGuard(turn: unknown, leftForNow: readonly string[], facts:
     const guard = (reply: VioletReply, messages: readonly string[], key: string | undefined) => guardVioletReply(reply, { input, messages, facts, ...(key ? { asked: key } : {}) });
     /* An out-of-range number's message, read before she answers: for the question she asked, or else the one her screen asks next. */
     const next = asked ?? violetAsks(input, t.chosen === true, facts).find((ask) => !leftForNow.includes(ask.key))?.key;
-    const empty: VioletReply = { reply: '', handBack: 'none', leftForNow: [], facts: {}, values: {} };
+    const empty: VioletReply = { reply: '', handBack: 'none', leftForNow: [], facts: {}, values: {}, answers: [] };
     return { check: (reply, messages) => guard(reply, messages, asked), outOfRange: (messages) => guard(empty, messages, next).outOfRange };
   } catch {
     return null;
   }
+}
+
+/**
+ * HER CHAT READS HER SCREEN'S ONE RUN (violet 0.11.0; the maintainer, 29 Nov 2026). The turn carries what her screen holds,
+ * and her package makes the run from it as the screen does (`d3Run`, with the screen's own stop for the record's facts),
+ * so her chat, her screen and the report give the same figure. Before her screen has sent its input, the run her screen
+ * would start from for the record (`violetRecordTools`). The model types no value of its own.
+ */
+export function violetTools(turn: unknown, facts: ProjectFacts): readonly AgentTool[] {
+  const input = readD3Input(object(turn).input);
+  if (input) {
+    return violetRunTools(() => {
+      try {
+        return d3Run(input, d3Stop(facts));
+      } catch {
+        return null;
+      }
+    });
+  }
+  return violetRecordTools({ ...newProjectRecord(), facts: { ...newProjectRecord().facts, ...facts } });
 }

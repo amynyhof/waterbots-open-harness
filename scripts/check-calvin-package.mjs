@@ -24,6 +24,9 @@
  * On 29 Nov 2026, family 4's closing batch: core-v0.6.3 alone (Calvin and Violet stay at 0.10.2, the others at 0.3.0):
  * the beta note as one short line, the scope sentence as its own (SCOPE_NOTE), and the hand-off label with no "of 3".
  * It does no sums.
+ * On 30 Nov 2026, family 4: core-v0.6.4, calvin-v0.11.0, violet-v0.11.0, phoebe-v0.4.0 and bridget-v0.4.0 together
+ * (Wellington stays at 0.3.0): core's one report frame and each agent's part of it, one calculator run for screen, chat
+ * and report, Calvin's and Violet's chips, and the open tab in the door's facts. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -49,32 +52,32 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.10.2';
-const VIOLET_RELEASE = 'violet-v0.10.2';
+const RELEASE = 'calvin-v0.11.0';
+const VIOLET_RELEASE = 'violet-v0.11.0';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.10.2.tgz',
-    version: '0.10.2',
-    sha256: '89d8367487fc57539c2268e24b20ec92a012dcf67ad57ca1b3fbb1da861ada41',
-    integrity: 'sha512-ra860MuzA7i8QB6FFieYGSpE9GTmpYG5zjMZFFXvuvRzKP1ko+tIevskPA91CXtgEwth7RcOUJzcSRDqC1ncdw==',
+    file: 'vendor/waterbots/waterbots-calvin-0.11.0.tgz',
+    version: '0.11.0',
+    sha256: '773948bdb3408849e1ef878cf122aa7bcaca591a2d329dde779dfa899022f207',
+    integrity: 'sha512-BilfI9kGKv/AAF2wCqpQ3T9nYgV1lJJGiSjRp+AuxtT3avCKwnxvtCBhzluEjz+6v2SCuGqjqy1CODCBwi8UvA==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.10.2.tgz',
-    version: '0.10.2',
-    sha256: '433efd123eb0d2f6f70b6d60cd6ca3ca2a7348d46be8302029ecc5a55474c7b4',
-    integrity: 'sha512-ptAb+iY1E8hOZZFz8xDiWGwcC4Ir9hoZCJHe0pDgHsBPkUoVePXRSVZtTzUg9+2C5xm/9ZSUeFgotSrG1csvgA==',
+    file: 'vendor/waterbots/waterbots-violet-0.11.0.tgz',
+    version: '0.11.0',
+    sha256: '85ffb5373d0512b76c762eeffbd2d2d1db0f9b72e647f1d6c3c5f14b637be987',
+    integrity: 'sha512-5tdnZeVbjQTpUqK//E5YE/d6wmWt+wXxLKz+MB9AGwzsrTL2AtjReVNtsXZA8NT39935H4DuRY0PGvdEBkgLaw==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.3.tgz',
-    version: '0.6.3',
-    sha256: '55d14d55fae97718a578deae1c9150826a5b3f05459c2edf4b1beaa09df9d60c',
-    integrity: 'sha512-jcv9M1njdRH7EuDItROB1bdVxe2JN0Kbb9B4q3DwL2zYl6BJHtunqz4GY8WnE1SrPlcy8WZ64HcIuGFeSK9WYQ==',
+    file: 'vendor/waterbots/waterbots-core-0.6.4.tgz',
+    version: '0.6.4',
+    sha256: '36181665a468d650acf212fd51b678b98ef753b28bab0c2dff1124f311d74d47',
+    integrity: 'sha512-SqG9kccupr54xdd69fcp0wMWl7RuuXM2hyqeOTtrDQr0I1Sq613cP1c1uHVPS4fKBYgyF2L2FfdorRh1IeWOvA==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.3.0.tgz',
-    version: '0.3.0',
-    sha256: '93e665db471782c910d94879710497a279437356330e385669f6c2456a062b37',
-    integrity: 'sha512-dSNmWoJu/Fmj1nkKh88cDh5BWlUPuqrltpSL6JiLhIoKD1rXYTT/d6FruZBMlLYkMUZ7JpM3Vf0trJqzDhoKcA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.4.0.tgz',
+    version: '0.4.0',
+    sha256: '3f0469694293352cc0e52b0ce95e4e0d385d5e7d8ea770686ebeb076aed9eb3e',
+    integrity: 'sha512-gQkOepcTPkUVU//Id1j8uCD5niwzoKpHzCwkGpeBI6rp/k0OKa0DhhjHUEOXvfVJTAy431QUUHihYec7ekdJYA==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.3.0.tgz',
@@ -83,10 +86,10 @@ const FILES = {
     integrity: 'sha512-CMAZHaNHZwxneKyoyXKja+wzjDT/CYfpNe3Mxk6sQazCBMZWdN+uwOWpukSlvPamCa4+/+3lLYBmL4OeRvMVDQ==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.3.0.tgz',
-    version: '0.3.0',
-    sha256: 'd8123a937d74c60fe813ed0b0085ef8b7db64fa9bea408db9fa7c2b227f2bf7a',
-    integrity: 'sha512-FNq8KrURDinzumJTnVt90g7gDI2sMnVaG+6bmfobxK0BBY7SBQef0sAPUb6jrsz1vcvT6GUiZU5F2ot2MATZuw==',
+    file: 'vendor/waterbots/waterbots-bridget-0.4.0.tgz',
+    version: '0.4.0',
+    sha256: '6aeb958866913e03f3f6e78767d41a8078e3e24e120aee69c0b89a66b00ee258',
+    integrity: 'sha512-Zopsv2ipI0jpVZGiaWCtGB5ZF0PrT4hlyLCx9vqhsR9VMlJumWBJBnDxAYCy8L/KJE2BBr0aF65ijMwuIBVcVA==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -433,25 +436,27 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
     'the switch is missing, or the Commons has it too'
   );
   expect(
-    'the screening report holds a place for his working, beside the figure, and his own report is drawn into it',
-    /id=\{SCREENING_WORKING_SLOT\}/.test(report) && /createPortal\(\s*<ReportView/.test(holder) && /screening && shown && <WorkingInReport/.test(holder),
-    'no working in the screening report'
+    /* From core 0.6.4 and calvin 0.11.0 (30 Nov 2026): his part of core's one report is made by his package from his
+       screen's run, never his own report inside it. */
+    'the screening report is core\'s one frame, and Calvin\'s part is his package\'s calvinReportPart, made from his screen\'s run',
+    /ScreeningReport as CoreScreeningReport/.test(report) && /calvinReportPart\(\{/.test(holder) && /leavePart\('carbon'/.test(holder) &&
+      !/ReportView|createPortal|SCREENING_WORKING_SLOT/.test(holder + report),
+    'his own report is drawn inside the screening report, or his part is not his package\'s'
   );
   expect(
-    /* From core 0.6.0 (family 4): core's print part copies the whole screening report, his working inside it, into its
-       own print area, so his working prints with it in the flow of the page; his time stamp is set before the copy. */
-    'the working prints with the screening report, through core\'s print part, with his time stamp set first',
+    /* From core 0.6.0 core's print part copies the report into its own print area; from 0.6.4 it also gives the page its
+       title. The day of the export is set before the copy. */
+    'the report prints through core\'s print part, with the export\'s day set first',
     (() => {
       const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
-      /* From core 0.6.1 the mode is core's: the site passes only its choice for a browser built into an app. */
       return /import \{ exportMode, printReport, type ExportMode, type ExportOutcome \} from '@waterbots\/core\/print';/.test(exporter) &&
         /const mode = exportMode\(siteExportMode\(\)\);/.test(exporter) &&
-        /* From 29 Nov 2026 (rule 45) the page title is the report's while it prints, and comes back after. */
-        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);[\s\S]{0,400}document\.title = REPORT_PAGE_TITLE;\s*try \{\s*return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};\s*\} finally \{\s*document\.title = title;/.test(exporter) &&
+        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);[\s\S]{0,300}return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(exporter) &&
+        !/document\.title =/.test(exporter) &&
         /\.wb-print-root \.wb-screening-report,\s*body\.wb-report-tab \.wb-screening-report \{\s*display: block;/.test(base) &&
-        /addEventListener\(REPORT_STAMP_EVENT, before\)/.test(holder) && /reportStamp\(\)/.test(holder);
+        /addEventListener\(REPORT_STAMP_EVENT, before\)/.test(report) && /setPrepared\(new Date\(\)\)/.test(report);
     })(),
-    'the screening report does not go through core\'s print part, or his time stamp is not set before the copy'
+    'the report does not go through core\'s print part, or the day is not set before the copy'
   );
   /* Family 4, rule 22, on core 0.6.1 (28 Nov 2026): core's tab mode. Under 600 pixels core opens the tab itself; inside
      a browser built into an app the site says "tab", to its own export and to Calvin's and Violet's Export buttons
@@ -766,10 +771,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 37 to 39: "Project" once, with "Type a name"; the record open while Wellington gathers, folded when Phoebe starts, a new line marked; the shared titles, "Planning", and the pinned basin in Location',
     rail.includes("const NAME_PLACEHOLDER = 'Type a name';") && rail.includes('const [recordOpen, setRecordOpen] = useState(true);') &&
       rail.includes('if (phoebeStarted) setRecordOpen(false);') && rail.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") &&
-      /name: 'Name',\s*does: 'Description',\s*type: 'Type',\s*stage: 'Stage',\s*served: 'People served',\s*place: 'Location',/.test(titles) &&
-      titles.includes("if (id === 'paper') return 'Planning';") && titles.includes('describePin(pin)') &&
-      report.includes('<Row k={RECORD_TITLES.place} v={locationWords(c, pin) || AWAITING} />'),
-    'the left panel or the record\'s titles have moved'
+      /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */
+      titles.includes("import { RECORD_TITLES, REPORT_STAGE_WORDS } from '@waterbots/core/report';") &&
+      titles.includes('return REPORT_STAGE_WORDS[id as ProjectStage]') && !/'Planning'|'Description'|'People served'/.test(titles) &&
+      titles.includes('describePin(pin)') && rail.includes('RECORD_TITLES.location, value: locationWords(context, pin)'),
+    'the left panel or the record\'s titles have moved, or the site types its own'
   );
   expect(
     'rule 40: a progress bar, Bridget\'s basin and each calculator\'s first figure in the rail; Calvin\'s figure counts toward Quantify',
@@ -786,15 +792,46 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'a Tool tab has no dot, the chat does not move beside its tabs, or the end has no one blue button'
   );
   expect(
-    'rules 45 to 49, this site\'s parts: "waterbots.ai" alone on the masthead; the one directional line; the section names; plain sentences for the funding paths; short forms spelled out; the page title',
-    report.includes("const MASTHEAD = 'waterbots.ai';") && !report.includes('open.waterbots.ai') &&
-      (report.match(/\{DIRECTIONAL\}/g) ?? []).length === 1 &&
-      ['1. Project record (Wellington)', '2. Funding paths (Phoebe)', '3. Partners and place (Bridget)', '4. Carbon estimate (Calvin)', '5. Water estimate (Violet)'].every((h) => report.includes(`<Heading>${h}</Heading>`)) &&
-      !/label="In place"|label="Can be fixed"|label="Still to find out"|Paths that look plausible/.test(report) &&
-      report.includes("'VWBA 2.0': 'Volumetric Water Benefit Accounting (VWBA) 2.0'") && report.includes('(its HYBAS ID)') &&
-      report.includes('an estimate made before the project runs') && !report.includes('(ex-ante)') &&
-      exporter.includes("export const REPORT_PAGE_TITLE = 'WaterBots.AI screening report';"),
-    'a part of the report this site owns has moved'
+    /* From core 0.6.4 (30 Nov 2026) the whole frame is core's: this site draws no masthead, title, project details or
+       footer of its own, and hands core the five agents' parts, the default footer line and its contact line. */
+    'rules 45 to 52: the report is core\'s ScreeningReport with the five parts (record, funding, partners, carbon, water), the default footer line and this site\'s contact line',
+    /<CoreScreeningReport/.test(report) && /recordRows\(record, \{ countryName \}\)/.test(report) && /phoebeReportPart\(record\)/.test(report) &&
+      /bridgetReportPart\(record\)/.test(report) && /partNow\('carbon'\)/.test(report) && /partNow\('water'\)/.test(report) &&
+      /contact=\{/.test(report) && !/kept=/.test(report) &&
+      !/<header|<footer|<h1|MASTHEAD|DIRECTIONAL|open\.waterbots\.ai|Prepared \{/.test(report) &&
+      !/REPORT_PAGE_TITLE|document\.title =/.test(exporter),
+    'the site draws its own parts of the report, or a part is not its agent\'s'
+  );
+  const calvinTurn = readFileSync(join('api', '_calvinTurn.ts'), 'utf8');
+  const violetTurn = readFileSync(join('api', '_violetTurn.ts'), 'utf8');
+  const relay = readFileSync(join('api', '_calculatorChat.ts'), 'utf8');
+  const door = readFileSync(join('api', '_door.ts'), 'utf8');
+  const client = readFileSync(join('src', 'lib', 'calculatorClient.ts'), 'utf8');
+  const hook = readFileSync(join('src', 'screen', 'useCalculatorChat.ts'), 'utf8');
+  const agentScreen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
+  const relays = ['wellington', 'phoebe', 'bridget'].map((n) => readFileSync(join('api', `${n}.ts`), 'utf8'));
+  const clients = ['wellingtonClient', 'phoebeClient', 'bridgetClient', 'calculatorClient'].map((n) => readFileSync(join('src', 'lib', `${n}.ts`), 'utf8'));
+  expect(
+    'one run (calvin 0.11.0, violet 0.11.0): each chat\'s tools read the run its screen makes from what it holds, never a value the model typed',
+    /calvinRunTools\(\(\) => \{[\s\S]{0,120}calculatorRun\(state/.test(calvinTurn) && /calvinRecordTools\(/.test(calvinTurn) &&
+      /violetRunTools\(\(\) => \{[\s\S]{0,120}d3Run\(input, d3Stop\(facts\)\)/.test(violetTurn) && /violetRecordTools\(/.test(violetTurn) &&
+      relay.includes('const agentTools = agent.tools(body.turn, facts);') &&
+      !/calvinToolsFor|violetToolsFor/.test(readFileSync(join('api', 'calvin.ts'), 'utf8') + readFileSync(join('api', 'violet.ts'), 'utf8')),
+    'a chat\'s tools do not read its screen\'s run'
+  );
+  expect(
+    'rule 43: Calvin\'s and Violet\'s chips, from their packages\' answers, under their replies',
+    client.includes('answers: answersFrom(data.answers),') && hook.includes('answers: answer.answers,'),
+    'their answers\' chips are not drawn'
+  );
+  expect(
+    'rule 42: each agent is told which of its tabs is open, as core\'s one door fact (openTab), on every turn',
+    door.includes('export function freeSiteDoor(openTab: unknown): DoorFacts {') && door.includes('AGENT_TABS.find((t) => t === openTab)') &&
+      relays.every((r) => r.includes('freeSiteDoor((body as Record<string, unknown>).openTab)')) &&
+      calvinTurn.includes('door: freeSiteDoor(parts.openTab),') && violetTurn.includes('door: freeSiteDoor(parts.openTab),') &&
+      relay.includes('openTab: body.openTab,') && clients.every((c) => /if \(tab\) body\.openTab = tab;/.test(c)) &&
+      agentScreen.includes('noteOpenTab(host.name, active);'),
+    'an agent is not told which tab is open'
   );
 }
 

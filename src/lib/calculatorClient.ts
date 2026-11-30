@@ -12,6 +12,8 @@
 
 import type { GivenFacts } from '@waterbots/core/record';
 import type { HandBack } from '@waterbots/core/reply';
+import { answersFrom } from './chips';
+import { openTabOf } from '../chat/openTab';
 
 export interface CalculatorAnswer {
   reply: string;
@@ -26,6 +28,8 @@ export interface CalculatorAnswer {
   told: string;
   /** The key of the one thing this reply asks for (core 0.5.0). Sent back as `asked` on the next turn. */
   asking?: string;
+  /** The chips that answer the question the reply ends with (calvin 0.11.0, violet 0.11.0; rule 43), checked here again. */
+  answers: string[];
 }
 
 /** Thrown with a message that is already fit to show a reader. */
@@ -50,6 +54,9 @@ export async function askCalculator(
   signal?: AbortSignal
 ): Promise<CalculatorAnswer> {
   const body: Record<string, unknown> = { messages: history, door: 'free-site', turn };
+  /* Rule 42: which of the agent's tabs is open, one fact in the door's facts (core 0.6.4). */
+  const tab = openTabOf(name);
+  if (tab) body.openTab = tab;
   if (opts.opened) body.opened = true;
   if (opts.introduced) body.introduced = true;
   if (opts.leftForNow.length) body.leftForNow = opts.leftForNow;
@@ -86,6 +93,7 @@ export async function askCalculator(
     values: object(data.values),
     refused: Array.isArray(data.refused) ? data.refused.filter((m): m is string => typeof m === 'string') : [],
     told: typeof data.told === 'string' ? data.told.trim().slice(0, 600) : '',
+    answers: answersFrom(data.answers),
     ...(typeof data.asking === 'string' && /^[\w.-]{1,60}$/.test(data.asking) ? { asking: data.asking } : {}),
   };
 }
