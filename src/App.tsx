@@ -1056,7 +1056,7 @@ export default function App() {
           in the left rail opens the print dialog on it. */}
       {/* Core's one report frame (core 0.6.4, rules 45 to 52), with each agent's part. A calculator counts only where it was
           called and its figure shows here; a closed desk's figure is never in the report. */}
-      <ScreeningReport record={record} showPerson={showPerson} carbon={carbon !== null} water={counted.water !== null} />
+      <ScreeningReport record={record} pin={visit.pin} carbon={carbon !== null} water={counted.water !== null} />
     </div>
   );
 }

@@ -888,6 +888,13 @@ body {
   color: var(--ink-3);
   font-weight: 400;
 }
+/* Rule 37 (30 Nov 2026): the project's name is the card's heading, at the body size in the heading weight, on one line
+   with its fold control and the (i). Tokens only. */
+.wb-rail-name-box.wb-rail-name-heading {
+  margin-top: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
 
 /* The (i) beside the record's eyebrow. Its explainer is the title, on hover
    and on focus, and the accessible label carries the same words. */

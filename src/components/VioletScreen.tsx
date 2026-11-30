@@ -18,25 +18,7 @@ import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
 import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/violet/screen';
-import type { D3Input } from '@waterbots/violet';
 import { leavePart } from '../lib/reportParts';
-
-/*
- * HER SCREEN'S OWN WORDS FOR HER WAY OF COUNTING AND HER VIEW, word for word, and her screen's way of showing a number:
- * her report part takes them (`violetReportPart`), and violet 0.11.0 keeps them inside her screen without exporting
- * them. Listed for core: when her package exports them, these go.
- */
-const OPTION_WORDS: Record<D3Input['option'], string> = {
-  metered: 'From meter readings',
-  capacity: 'From what the system can supply (motor pumps, treatment plants)',
-  beneficiaries: 'From the people served (handpumps, household systems)',
-};
-const VIEW_WORDS: Record<D3Input['view'], string> = { 'ex-ante': 'Before the project runs', 'ex-post': 'After the project runs' };
-function shownValue(v: number | string | null): string {
-  if (v === null) return '';
-  if (typeof v === 'string') return v === 'full' ? 'full access' : v === 'limited' ? 'limited access' : v;
-  return v.toLocaleString('en', { maximumFractionDigits: 2 });
-}
 import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
@@ -132,14 +114,8 @@ export default function VioletScreen({
     leavePart('water', () => {
       const d3 = seat.current;
       if (!counted.current || d3.stop !== null || d3.result.vwbM3PerYear === null) return null;
-      return violetReportPart({
-        input: d3.input,
-        result: d3.result,
-        optionLabel: OPTION_WORDS[d3.input.option],
-        viewLabel: VIEW_WORDS[d3.input.view],
-        noteLines: violetAgentNoteLines(d3.result),
-        shown: shownValue,
-      });
+      /* Her words and her number style are her package's (violet 0.12.0). */
+      return violetReportPart({ input: d3.input, result: d3.result, noteLines: violetAgentNoteLines(d3.result) });
     });
     return () => leavePart('water', undefined);
   }, []);

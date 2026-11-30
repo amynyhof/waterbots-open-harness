@@ -216,27 +216,12 @@ export default function NavRail({
 
       {open ? (
         <div style={{ padding: '14px 12px 0', overflowY: 'auto', overflowX: 'hidden', minHeight: 0 }}>
-          {/* "PROJECT" ONCE (rule 37, 29 Nov 2026): one heading, the project's name under it, then the record's facts.
-              The heading folds the facts away and opens them again; its count says how many facts are on the record.
-              The explainer sits behind the (i). */}
-          <div style={{ margin: '0 0 10px', paddingLeft: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
-              type="button"
-              className="eyebrow wb-record-toggle"
-              onClick={() => {
-                setPeek(false);
-                setRecordOpen(!recordShown);
-              }}
-              aria-expanded={recordShown}
-              aria-controls="wb-record-facts"
-            >
-              Project
-              {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
-              <RecordCaret open={recordShown} />
-            </button>
-            <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
-              i
-            </span>
+          {/* "PROJECT" ONCE, WITH THE PROJECT'S NAME AS THE HEADING (rule 37; the maintainer, 30 Nov 2026): the one
+              word "Project" over the card, the name itself as the card's heading, then the record's facts under it. The
+              small count and caret beside the name fold the facts away and open them again (rule 38); the explainer sits
+              behind the (i). */}
+          <div className="eyebrow" style={{ margin: '0 0 10px', paddingLeft: 4 }}>
+            Project
           </div>
 
           {/* The project card. One card, one project — the visit's. */}
@@ -268,10 +253,11 @@ export default function NavRail({
               {/* THE PROJECT NAME IS EASY TO FIX (the shared console page of 26 Nov 2026, rule 10):
                   always a box, whoever gave the name. A name typed here is the visitor's own and is
                   never overwritten (src/lib/visit.ts). From rule 37 it has no visible label of its own:
-                  the heading above says "Project", and the box's light hint says "Type a name". */}
+                  the word above says "Project", the name is the card's heading, and the box's light hint says "Type a
+                  name". */}
               <input
                 id="wb-project-name"
-                className="wb-rail-name wb-rail-name-box"
+                className="wb-rail-name wb-rail-name-box wb-rail-name-heading"
                 type="text"
                 aria-label={RECORD_TITLES.name}
                 value={context.name}
@@ -280,6 +266,23 @@ export default function NavRail({
                 maxLength={160}
                 style={{ flex: 1, minWidth: 0 }}
               />
+              <button
+                type="button"
+                className="wb-record-toggle"
+                onClick={() => {
+                  setPeek(false);
+                  setRecordOpen(!recordShown);
+                }}
+                aria-expanded={recordShown}
+                aria-controls="wb-record-facts"
+                aria-label={recordShown ? 'Hide the facts' : 'Show the facts'}
+              >
+                {rows.length > 0 && <span className="wb-record-count">{rows.length}</span>}
+                <RecordCaret open={recordShown} />
+              </button>
+              <span className="wb-info" role="img" tabIndex={0} aria-label={RECORD_EXPLAINER} title={RECORD_EXPLAINER}>
+                i
+              </span>
             </div>
           </div>
 

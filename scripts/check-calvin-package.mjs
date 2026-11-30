@@ -27,6 +27,9 @@
  * On 30 Nov 2026, family 4: core-v0.6.4, calvin-v0.11.0, violet-v0.11.0, phoebe-v0.4.0 and bridget-v0.4.0 together
  * (Wellington stays at 0.3.0): core's one report frame and each agent's part of it, one calculator run for screen, chat
  * and report, Calvin's and Violet's chips, and the open tab in the door's facts. No sum changed.
+ * Later on 30 Nov 2026: core-v0.6.5, calvin-v0.11.1, violet-v0.12.0, phoebe-v0.4.1 and bridget-v0.4.1 together: short forms
+ * spelled out in every part, each thing said once, Violet's words from her package and her turn from her run, and
+ * Bridget's part reading the site's pin. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -52,32 +55,32 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.11.0';
-const VIOLET_RELEASE = 'violet-v0.11.0';
+const RELEASE = 'calvin-v0.11.1';
+const VIOLET_RELEASE = 'violet-v0.12.0';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.11.0.tgz',
-    version: '0.11.0',
-    sha256: '773948bdb3408849e1ef878cf122aa7bcaca591a2d329dde779dfa899022f207',
-    integrity: 'sha512-BilfI9kGKv/AAF2wCqpQ3T9nYgV1lJJGiSjRp+AuxtT3avCKwnxvtCBhzluEjz+6v2SCuGqjqy1CODCBwi8UvA==',
+    file: 'vendor/waterbots/waterbots-calvin-0.11.1.tgz',
+    version: '0.11.1',
+    sha256: '8ccd5c0c5bafdfd911450a76c096cf8656476a09ab67ce82bfca4e5f43575993',
+    integrity: 'sha512-XFHi+MI4KeJy2kD+um0WhrCMbYNwGWR2tvFlwoT2ykNJHgEQmZXMRaqomb0FFQx0YsP7reHOo9cI4HoY8PfiKA==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.11.0.tgz',
-    version: '0.11.0',
-    sha256: '85ffb5373d0512b76c762eeffbd2d2d1db0f9b72e647f1d6c3c5f14b637be987',
-    integrity: 'sha512-5tdnZeVbjQTpUqK//E5YE/d6wmWt+wXxLKz+MB9AGwzsrTL2AtjReVNtsXZA8NT39935H4DuRY0PGvdEBkgLaw==',
+    file: 'vendor/waterbots/waterbots-violet-0.12.0.tgz',
+    version: '0.12.0',
+    sha256: '5bcb876e92f53d8f107f6971764182c726483649a00e30f678e3e8732490a821',
+    integrity: 'sha512-tZG9xL+GrnlG08JzeDZteb7KxYxy30mEmL4Q8ZvbICSs8el/Tx00aHf0Pe6/ID33gAJ6F6z+uRYdnwe6TkXXCA==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.4.tgz',
-    version: '0.6.4',
-    sha256: '36181665a468d650acf212fd51b678b98ef753b28bab0c2dff1124f311d74d47',
-    integrity: 'sha512-SqG9kccupr54xdd69fcp0wMWl7RuuXM2hyqeOTtrDQr0I1Sq613cP1c1uHVPS4fKBYgyF2L2FfdorRh1IeWOvA==',
+    file: 'vendor/waterbots/waterbots-core-0.6.5.tgz',
+    version: '0.6.5',
+    sha256: 'a6030ff0f82fce067ca58deac81dff2a68d41c0e663863dfcc85c63700f240d4',
+    integrity: 'sha512-9XZd3l+jv7XgFBuIozJwN5CukNBLU+SvkEuMQ0PvoZdNOj6n2wSfOZc4NBqbCxdacIpGsZ3PbPkZXFCos6GC3g==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.4.0.tgz',
-    version: '0.4.0',
-    sha256: '3f0469694293352cc0e52b0ce95e4e0d385d5e7d8ea770686ebeb076aed9eb3e',
-    integrity: 'sha512-gQkOepcTPkUVU//Id1j8uCD5niwzoKpHzCwkGpeBI6rp/k0OKa0DhhjHUEOXvfVJTAy431QUUHihYec7ekdJYA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.4.1.tgz',
+    version: '0.4.1',
+    sha256: '28c844b629d5573de0a42a42b01c23d6aa91c531e3e7e24a6448205a2bc01b2b',
+    integrity: 'sha512-MXfUkfrA/lVXNqfJ7LlLiHNztEF2G/dhIz44C5RiXQ6Fn3Xd+IVt2sG7i5U4Y8vW4rNs4sfnPQ61+O3rQzJUBA==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.3.0.tgz',
@@ -86,10 +89,10 @@ const FILES = {
     integrity: 'sha512-CMAZHaNHZwxneKyoyXKja+wzjDT/CYfpNe3Mxk6sQazCBMZWdN+uwOWpukSlvPamCa4+/+3lLYBmL4OeRvMVDQ==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.4.0.tgz',
-    version: '0.4.0',
-    sha256: '6aeb958866913e03f3f6e78767d41a8078e3e24e120aee69c0b89a66b00ee258',
-    integrity: 'sha512-Zopsv2ipI0jpVZGiaWCtGB5ZF0PrT4hlyLCx9vqhsR9VMlJumWBJBnDxAYCy8L/KJE2BBr0aF65ijMwuIBVcVA==',
+    file: 'vendor/waterbots/waterbots-bridget-0.4.1.tgz',
+    version: '0.4.1',
+    sha256: 'ca36a172bffb1e5ee336128129f01f04065a2f2d92bf68670a81c0aa3e5757b7',
+    integrity: 'sha512-Aopnr7d2bznNN6kKY0WHqjID+4uqsGyKL8SwGhJX/rW1l3dObzT69G6/VLTjubkd9OG3yg/s2uWZ4oV67dk0DA==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -705,7 +708,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const app = readFileSync(join('src', 'App.tsx'), 'utf8');
   const at = (text, what) => text.indexOf(what);
   /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
-  const order = ['Collapse</span>', '              Project\n', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 30 Nov 2026 (rule 37) "Project" is the one word over the card, and the name is the card's heading. */
+  const order = ['Collapse</span>', '            Project\n          </div>', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
   expect(
     'rule 18 and rule 37: the rail reads Collapse, Project (its name, then its facts), the progress (with Export), Register your interest, then waterbots.ai; "project" once',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project record|Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
@@ -796,7 +800,13 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
        footer of its own, and hands core the five agents' parts, the default footer line and its contact line. */
     'rules 45 to 52: the report is core\'s ScreeningReport with the five parts (record, funding, partners, carbon, water), the default footer line and this site\'s contact line',
     /<CoreScreeningReport/.test(report) && /recordRows\(record, \{ countryName \}\)/.test(report) && /phoebeReportPart\(record\)/.test(report) &&
-      /bridgetReportPart\(record\)/.test(report) && /partNow\('carbon'\)/.test(report) && /partNow\('water'\)/.test(report) &&
+      /* From core 0.6.5 and bridget 0.4.1: Bridget's part reads the site's pin, and the footer's second line is the
+         maintainer's of 29 Nov 2026, word for word, the address an email link. Violet's part takes her own words. */
+      report.includes('bridgetReportPart(record, { pin })') && /partNow\('carbon'\)/.test(report) && /partNow\('water'\)/.test(report) &&
+      report.includes('<Plain text="Questions about this report: " />') && report.includes('<a href="mailto:hello@waterbots.ai">hello@waterbots.ai</a>') &&
+      !/To talk this through/.test(report) &&
+      readFileSync(join('src', 'components', 'VioletScreen.tsx'), 'utf8').includes('violetReportPart({ input: d3.input, result: d3.result, noteLines: violetAgentNoteLines(d3.result) })') &&
+      !/OPTION_WORDS|VIEW_WORDS|shownValue/.test(readFileSync(join('src', 'components', 'VioletScreen.tsx'), 'utf8')) &&
       /contact=\{/.test(report) && !/kept=/.test(report) &&
       !/<header|<footer|<h1|MASTHEAD|DIRECTIONAL|open\.waterbots\.ai|Prepared \{/.test(report) &&
       !/REPORT_PAGE_TITLE|document\.title =/.test(exporter),
@@ -816,6 +826,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     /calvinRunTools\(\(\) => \{[\s\S]{0,120}calculatorRun\(state/.test(calvinTurn) && /calvinRecordTools\(/.test(calvinTurn) &&
       /violetRunTools\(\(\) => \{[\s\S]{0,120}d3Run\(input, d3Stop\(facts\)\)/.test(violetTurn) && /violetRecordTools\(/.test(violetTurn) &&
       relay.includes('const agentTools = agent.tools(body.turn, facts);') &&
+      /* From violet 0.12.0 her turn's block, too, is built only from her screen's run. */
+      violetTurn.includes('return violetRunContext(d3Run(input, d3Stop(facts)), {') && !violetTurn.includes('violetChatContext') &&
       !/calvinToolsFor|violetToolsFor/.test(readFileSync(join('api', 'calvin.ts'), 'utf8') + readFileSync(join('api', 'violet.ts'), 'utf8')),
     'a chat\'s tools do not read its screen\'s run'
   );

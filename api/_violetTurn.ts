@@ -8,7 +8,7 @@
 
 import type { AgentTool } from '@waterbots/core/agent';
 import { newProjectRecord, type ProjectFacts } from '@waterbots/core/record';
-import { computeD3, d3Run, d3Stop, guardVioletReply, violetAsks, violetChatContext, violetRecordTools, violetRunTools, type D3Input, type VioletReply } from '@waterbots/violet';
+import { d3Run, d3Stop, guardVioletReply, violetAsks, violetRecordTools, violetRunContext, violetRunTools, type D3Input, type VioletReply } from '@waterbots/violet';
 import { AGENT_RULES_MD } from './_agentRules.generated.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 import type { ReplyGuard, TurnParts } from './_calculatorChat.js';
@@ -50,11 +50,11 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
   const input = readD3Input(t.input);
   if (!input) return null;
   try {
-    return violetChatContext({
+    /* HER BLOCK FROM HER SCREEN'S ONE RUN (violet 0.12.0): the run her screen makes from what it holds, with the screen's
+       own stop for the record's facts, so her chat reads the figure her screen and her report show. */
+    return violetRunContext(d3Run(input, d3Stop(facts)), {
       place: 'free-site',
       projectName: oneLine(t.projectName, 160),
-      input,
-      result: computeD3(input),
       refusals: Array.isArray(t.refusals) ? t.refusals.map((r) => oneLine(r, 200)).filter((r) => r !== '').slice(0, 8) : [],
       facts,
       chosen: t.chosen === true,

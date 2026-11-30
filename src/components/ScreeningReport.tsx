@@ -15,11 +15,15 @@
  *      when the report is drawn (src/lib/reportParts.ts).
  * A section with nothing to say is left out, and core numbers the rest; it also gives the sources, the versions, the
  * appendix with each calculator's full working, and the accuracy line. The site passes the day of the export, the
- * default footer line, and its own contact line.
+ * default footer line, and the footer line the maintainer approved on 29 Nov 2026, the same on both sites, word for word:
+ * "Questions about this report: hello@waterbots.ai". This site's own words go through core's `Plain` (core 0.6.5), so
+ * any short form in them is spelled out at first use. Bridget's part reads the pin the site holds (bridget 0.4.1).
  */
 
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { Plain } from '@waterbots/core/shortForms';
+import type { MapPin } from '../lib/visit';
 import {
   RecordTable,
   ScreeningReport as CoreScreeningReport,
@@ -40,14 +44,14 @@ const countryName = (iso: string) => COUNTRIES.find((c) => c.iso === iso)?.name;
 
 export default function ScreeningReport({
   record,
-  showPerson,
+  pin,
   carbon,
   water,
 }: {
   /** The shared project record, as it stands (J3). */
   record: ProjectRecord;
-  /** A path is unlikely, so the box to send the project to the team is offered: the contact line says so. */
-  showPerson: boolean;
+  /** The basin pinned with Bridget, as the site holds it, for her section (bridget 0.4.1). */
+  pin: MapPin | null;
   /** Calvin's figure counts in this screening: he was called, and his figure shows. */
   carbon: boolean;
   /** Violet's figure counts in this screening. */
@@ -71,7 +75,7 @@ export default function ScreeningReport({
   };
   const phoebeLooked = Object.keys(record.pathways).length > 0 || Object.keys(record.eligibility ?? {}).length > 0;
   const funding = phoebeLooked ? phoebeReportPart(record) : undefined;
-  const partners = record.place.basin ? bridgetReportPart(record) : undefined;
+  const partners = record.place.basin || pin ? bridgetReportPart(record, { pin }) : undefined;
   const carbonPart: CalculatorPart | undefined = carbon ? (partNow('carbon') ?? undefined) : undefined;
   const waterPart: CalculatorPart | undefined = water ? (partNow('water') ?? undefined) : undefined;
 
@@ -88,8 +92,8 @@ export default function ScreeningReport({
       {...(waterPart ? { water: waterPart } : {})}
       contact={
         <>
-          To talk this through with a person, write to hello@waterbots.ai
-          {showPerson ? ', or tick "Send my project to the WaterBots team" beside the save button and save the project' : ''}.
+          <Plain text="Questions about this report: " />
+          <a href="mailto:hello@waterbots.ai">hello@waterbots.ai</a>
         </>
       }
     />
