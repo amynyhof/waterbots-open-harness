@@ -1,6 +1,6 @@
 /**
  * Violet's desk — the water calculator's seat on the agent screen, and her own crew member from 23 Nov 2026
- * (J5, item A23). Until then her D-3 screen sat under Calvin's "Water benefits" chip.
+ * (J5, item A23). Until then her D-3 screen sat under Calvin's old water chip.
  *
  * HER SEAT WORD AND HER JOB LINE ARE THE CREW LIST'S. The seat word is held to it by scripts/check-roster.mjs;
  * the job line is read from it (src/lib/rosterLine.ts).
@@ -211,7 +211,7 @@ export default function VioletScreen({
                 Calvin's, in core's words for the fact. */}
             {!closed && unsaid !== null && (
               <div style={{ padding: '14px 18px 0' }}>
-                <RecordFacts missing={[unsaid]} />
+                <RecordFacts missing={[unsaid]} agent="Violet" />
               </div>
             )}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. */}

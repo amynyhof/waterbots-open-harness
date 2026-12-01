@@ -205,7 +205,7 @@ export function noCalculatorFor(map: AgentMap, agent: AgentId): boolean {
   return !call.called && (call.because === 'not covered yet' || call.because === 'another kind of project');
 }
 
-/** The same for Violet: water benefits stay in play with no calculator. The sentence is the maintainer's. */
+/** The same for Violet: volumetric water benefits stay in play with no calculator. The sentence is the maintainer's. */
 export function waterHasNoCalculator(map: AgentMap): boolean {
   return noCalculatorFor(map, 'violet');
 }

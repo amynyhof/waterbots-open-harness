@@ -893,6 +893,15 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       css.includes('width: clamp(var(--chat-rail), 30vw, 480px);') && !/RecordFacts/.test(calvin),
     'the joining line, the chat\'s width or Calvin\'s header has moved'
   );
+  /* The maintainer's ruling of 1 Dec 2026: Violet's Tool tab sends the visitor to her own chat for a missing fact. */
+  const violetDesk = readFileSync(join('src', 'components', 'VioletScreen.tsx'), 'utf8');
+  const calculator = readFileSync(join('src', 'components', 'CalvinCalculator.tsx'), 'utf8');
+  expect(
+    'Violet\'s Tool tab reads "Still needed: [fact]. Tell Violet in the chat." and never "Tell Wellington"',
+    violetDesk.includes('<RecordFacts missing={[unsaid]} agent="Violet" />') &&
+      calculator.includes("Still needed: {missing.join(', ')}. Tell {agent} in the chat.") && !/Tell Wellington/.test(calculator),
+    'Violet\'s missing-fact line has moved'
+  );
 }
 
 console.log(failures ? `\nFAILED — ${failures} of ${passes + failures} checks did not hold.\n` : `\nPASSED — ${passes} checks: the release, the lockfile and the package's own cases.\n`);

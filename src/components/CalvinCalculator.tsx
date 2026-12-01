@@ -246,18 +246,18 @@ function PartForReport({ calc, project, shown }: { calc: CalculatorState; projec
 
 /**
  * The console's header: only what the record still lacks, in a visitor's
- * words, and nothing when it lacks nothing. The record is filled by talking to
- * Wellington; the left rail has no box for the place, so the line no longer
- * says to type it there.
+ * words, and nothing when it lacks nothing. The left rail has no box for the place, so the line never says to type it
+ * there. FROM 1 DEC 2026 (the maintainer's ruling) it sends the visitor to the agent whose tab it is, in her chat:
+ * "Still needed: [fact]. Tell Violet in the chat." It is a backup only; the agent asks for the fact herself.
  */
-export function RecordFacts({ missing }: { missing: string[] }) {
+export function RecordFacts({ missing, agent }: { missing: string[]; agent: string }) {
   /* A project a calculator does not count gives no figure, and core says why in its own words on the calculator's screen,
      or the agent map does not call the calculator at all (core 0.4.0, 26 Nov 2026): no line of this site's says it. */
   if (missing.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>
       <p className="t-caption" style={{ margin: 0, color: 'var(--ink-2)' }}>
-        Still needed: {missing.join(', ')}. Tell Wellington.
+        Still needed: {missing.join(', ')}. Tell {agent} in the chat.
       </p>
     </div>
   );

@@ -345,7 +345,7 @@ export default function App() {
     const record = projectRecord({ visit: visitRef.current, sheet: sheetRef.current, carbon: carbonRef.current });
     return nextStep(record, siteMap(record, metFrom(reachedRef.current)));
   });
-  /* The maintainer's sentence, where water benefits stay in play with no calculator (25 Nov 2026). */
+  /* The maintainer's sentence, where volumetric water benefits stay in play with no calculator (25 Nov 2026). */
   const noticeNow = useRef<() => string>(() => {
     const record = projectRecord({ visit: visitRef.current, sheet: sheetRef.current, carbon: carbonRef.current });
     return waterHasNoCalculator(siteMap(record)) ? NO_CALCULATOR_YET : '';

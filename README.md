@@ -2,7 +2,7 @@
 
 An interactive world map of HydroSHEDS watershed basins, coloured by water stress, and an
 eligibility console where an AI agent helps you work out whether a water stewardship project can
-generate a countable water benefit.
+generate a countable volumetric water benefit.
 
 It deploys standalone and is linked from [waterbots.ai](https://waterbots.ai).
 
@@ -142,7 +142,7 @@ the same thirty messages a day.
 - **Quantification step.** Two desks, both calculators from the open core and both ex-ante. On
   Calvin's, **carbon credits**: `@waterbots/calvin` 0.8.0 from the release `calvin-v0.8.0`, Gold
   Standard's *Emission Reductions from Safe Drinking Water Supply*, V1.0 and V2.0, its engine doing
-  every sum. On Violet's, **water benefits**: **VWBA 2.0 · D-3 Volume Provided**,
+  every sum. On Violet's, **volumetric water benefits**: **VWBA 2.0 · D-3 Volume Provided**,
   `@waterbots/violet` 0.8.0 from `violet-v0.8.0`, for household and community water supply: people served come from
   the project record, every result says "Draft — pending expert review", and **a blank
   without-project volume is never read as zero**. This site works none of either figure out.
@@ -459,7 +459,7 @@ book's own — each says so below:
   name and his calculator's labels are set in **Deep Reef `#0C7C85`**, its text shade, in
   `--deep-reef` through `--bot-calvin-text`: 4.96:1 on white, the maintainer's ruling of 1 Nov 2026.
 - **Violet's identity colour** — **Orchid `#A457D4`**, the same ruling, in `--orchid` through
-  `--bot-violet`. Violet is the water benefits agent, her own crew member from 23 Nov 2026.
+  `--bot-violet`. Violet is the volumetric water benefits agent, her own crew member from 23 Nov 2026.
   At 4.29:1 on white it never carries text, so her name is set in ink until she has a darker text shade,
   and her initial is drawn until she has a portrait.
 - **Warning text is a darkened coral** — **`#BF4949`**, in `--state-warn-text`. The book's §2.5

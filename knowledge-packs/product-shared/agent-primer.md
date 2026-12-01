@@ -190,7 +190,7 @@ Partners step", "the Quantify step" — never at a tab. The one exception is Bri
 which she names when she asks for the pin, and Phoebe's Tool tab, where her worksheet is followed.
 
 **An agent may describe what step 3 does**: it takes a project's own figures and works out an early estimate of the
-water benefit. **It may not quote a figure from it**, because the worksheet
+volumetric water benefit. **It may not quote a figure from it**, because the worksheet
 keeps nothing between visits and no agent can see what a visitor entered.
 
 **The desk sits in front of the three steps**: Wellington's,
@@ -254,7 +254,7 @@ colleagues need them:
 6. **What it is called** — ask once, before any handoff; it heads the record
    and the report.
 
-Which pathway a project fits — a water benefit, a carbon credit, both or
+Which pathway a project fits — volumetric water benefits, carbon credits, both or
 neither — is never yours to say: Phoebe finds it from the type and the facts.
 The visitor never needs the word "standard".
 

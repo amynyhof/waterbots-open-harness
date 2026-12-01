@@ -70,7 +70,7 @@ export const CALVIN_NOT_LIVE_LINE =
 
 /**
  * THE TOOL TAB HOLDS HIS CARBON CALCULATOR, the open core's (CalvinCalculator.tsx), locked to ex-ante.
- * FROM 23 NOV 2026 THE "WATER BENEFITS" CHIP IS GONE (J5): Violet is her own crew member and her D-3 screen is on
+ * FROM 23 NOV 2026 THE OLD WATER CHIP IS GONE (J5): Violet is her own crew member and her D-3 screen is on
  * her own desk (VioletScreen.tsx), which moved out of here whole. With one calculator there is nothing to choose,
  * so the row of chips went with it.
  */

@@ -35,7 +35,7 @@ figures it says so and sends the reader to the link.
 - **Whether a safe-water project can enter Gold Standard's methodology**, row by row,
   only the rows its technology class and version open. Every "not yet" arrives with a
   route forward.
-- **One verdict per pathway.** A project may qualify as a water benefit and not as a
+- **One verdict per pathway.** A project may qualify for volumetric water benefits and not as a
   carbon project, or the other way round. "Eligible" from her never means eligible
   everywhere.
 

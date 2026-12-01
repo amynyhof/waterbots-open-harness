@@ -139,7 +139,7 @@ export function wellingtonAsk(
   /** What comes next on the map, and what the console does at the end of the steps (24 Nov 2026, src/lib/steps.ts). */
   getNext?: () => NextStep,
   ending?: Ending,
-  /** The maintainer's sentence, where water benefits stay in play and no calculator covers this kind of project yet. */
+  /** The maintainer's sentence, where volumetric water benefits stay in play and no calculator covers this kind of project yet. */
   getNotice?: () => string
 ): Ask {
   /* THERE IS ALWAYS A WAY ON (24 Nov 2026). A hand-off, or the report and Save at the end, from the map whatever his
@@ -160,7 +160,7 @@ export function wellingtonAsk(
     return all.length ? all : undefined;
   }
 
-  /* Where water benefits stay in play with no calculator, the sentence shows under his turn at the end of a step, once
+  /* Where volumetric water benefits stay in play with no calculator, the sentence shows under his turn at the end of a step, once
      the next step is Quantify or none (25 Nov 2026). From the map, never from his prose. */
   function notice(meta?: AskMeta): string {
     const next = getNext?.();

@@ -1,5 +1,12 @@
 # Changelog — product-shared
 
+## 0.8.1 — 1 Dec 2026
+
+- The maintainer's standing rule of 1 Dec 2026: "water benefits" is never written without "volumetric".
+  `plain-words.md` names the funding path "volumetric water benefits", and `agent-primer.md` says "volumetric
+  water benefit" where step 3's estimate and Phoebe's pathways are named. `BUILD_STATUS_SHEET.md` is the
+  maintainer's copy and is not edited here.
+
 ## 0.8.0 — 23 Nov 2026
 
 - `roster.yaml`, version 0.4.1, carried byte for byte from the paid site on the maintainer's word: the lobby chat

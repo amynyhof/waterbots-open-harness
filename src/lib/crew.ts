@@ -96,7 +96,7 @@ export const CREW: CrewMember[] = [
   },
   {
     /* HER OWN CREW MEMBER FROM 23 NOV 2026 (J5), the maintainer's word. Until then her D-3 screen sat
-       under Calvin's "Water benefits" chip. The seat word is the roster's. */
+       under Calvin's old water chip. The seat word is the roster's. */
     name: 'Violet',
     role: 'Volumetric water benefits calculator',
     /* HER PORTRAIT FROM 29 NOV 2026 (the shared console page, rule 31): the crew sheet's (V antennas, V-point chin), drawn

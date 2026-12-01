@@ -155,7 +155,7 @@ const target =
 const opener =
   "Let me help you find which impact pathway might suit your project. I'll use the eligibility quiz in the Tool tab, so follow along if you want. If you're ready, tell me… how do people get their drinking water today?";
 const fourAndAQuestion =
-  'The project is planned. Planned is normal. A well is a new source. Water benefits count the new water. Carbon credits count the fuel saved. Who will use the water?';
+  'The project is planned. Planned is normal. A well is a new source. Volumetric water benefits count the new water. Carbon credits count the fuel saved. Who will use the water?';
 expect(
   'the limit is four sentences and 400 characters (proposed 13 Nov 2026; hers to move)',
   PHOEBE_REPLY_LIMIT.sentences === 4 && PHOEBE_REPLY_LIMIT.chars === 400,
