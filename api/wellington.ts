@@ -98,7 +98,7 @@ const MAX_TOKENS = 16000;
  */
 const EFFORT = 'medium' as const;
 
-/* HOW LONG A CALL MAY TAKE, AND HOW MANY (1 Dec 2026, the first of Grok's flags on #212): at most two calls per visitor
+/* HOW LONG A CALL MAY TAKE, AND HOW MANY (1 Dec 2026, the first flag from the outside review of #212): at most two calls per visitor
    message, every pass and every try counted, each given what is left of the turn's 100 seconds and never more than 40,
    and no hidden try inside the library. All of it is in ./_turnCalls.ts, where scripts/check-wellington.mjs runs it. */
 

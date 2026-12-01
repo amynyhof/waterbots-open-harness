@@ -1340,7 +1340,7 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
 // }
 
 /* ---------------------------------------------------------------------------
-   His calls to the model: at most two a message, never past the turn (1 Dec 2026, the first of Grok's flags on #212).
+   His calls to the model: at most two a message, never past the turn (1 Dec 2026, the first flag from the outside review of #212).
 --------------------------------------------------------------------------- */
 
 console.log('\n  His calls to the model: at most two a message, never past the turn\n');
@@ -1526,7 +1526,7 @@ console.log('\n  His calls to the model: at most two a message, never past the t
 }
 
 /* ---------------------------------------------------------------------------
-   The rail is Phoebe's own progress (1 Dec 2026, the second of Grok's flags on #212).
+   The rail is Phoebe's own progress (1 Dec 2026, the second flag from the outside review of #212).
 --------------------------------------------------------------------------- */
 
 console.log('\n  The rail is Phoebe\'s own progress, criterion by criterion\n');

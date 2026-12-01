@@ -1,6 +1,6 @@
 /**
  * WELLINGTON'S CALLS TO THE MODEL, ONE VISITOR MESSAGE AT A TIME (the maintainer's paste of 1 Dec 2026, family 4, the
- * first of Grok's three flags on #212).
+ * first of the three flags from the outside review of #212).
  *
  * The flag: the library behind the call tried again on its own (maxRetries 1), each call's time was worked out once at
  * the start, and his second pass could call again, so one message could reach the model four times and run past the
