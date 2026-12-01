@@ -77,6 +77,8 @@ if (compileApi.status !== 0) {
   process.exit(1);
 }
 writeFileSync(join(apiOut, 'package.json'), '{"type":"module"}');
+/* His calls (./_turnCalls.ts) load the model's library, so the compiled folder sees this site's installed packages. */
+symlinkSync(join(process.cwd(), 'node_modules'), join(apiOut, 'node_modules'), 'junction');
 const loadApi = (name) => import(pathToFileURL(join(apiOut, name)).href);
 
 // const { validate } = await loadApi('_wellingtonAnswer.js');
@@ -1337,8 +1339,252 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
 //   );
 // }
 
+/* ---------------------------------------------------------------------------
+   His calls to the model: at most two a message, never past the turn (1 Dec 2026, the first of Grok's flags on #212).
+--------------------------------------------------------------------------- */
+
+console.log('\n  His calls to the model: at most two a message, never past the turn\n');
+
+{
+  const { MAX_MODEL_CALLS, CALL_TIMEOUT_MS, TURN_BUDGET_MS, MIN_CALL_MS, OutOfTurn, turnCalls, wellingtonClient } = await loadApi('_turnCalls.js');
+  /* The library's own errors, so the check meets what the service sends. */
+  const { APIConnectionTimeoutError, APIError } = await import('@anthropic-ai/sdk');
+  /* A made-up clock, so a reply 40 seconds slow takes no time at all here. */
+  const clock = () => {
+    let t = 0;
+    return { now: () => t, wait: (ms) => (t += ms), at: () => t };
+  };
+  const stuck = (c) => async (timeout) => {
+    c.wait(timeout);
+    throw new APIConnectionTimeoutError();
+  };
+  const slowAnswer = (c, ms, answer) => async (timeout) => {
+    if (ms > timeout) return stuck(c)(timeout);
+    c.wait(ms);
+    return answer;
+  };
+  const inside = (calls, c0) => calls.timeouts.every((t) => t <= CALL_TIMEOUT_MS);
+  expect(
+    'the numbers: two calls a message, 40 seconds a call at most, 100 seconds a turn, 15 seconds left to start one',
+    MAX_MODEL_CALLS === 2 && CALL_TIMEOUT_MS === 40_000 && TURN_BUDGET_MS === 100_000 && MIN_CALL_MS === 15_000,
+    JSON.stringify({ MAX_MODEL_CALLS, CALL_TIMEOUT_MS, TURN_BUDGET_MS, MIN_CALL_MS })
+  );
+
+  /* Every reply is stuck: one try and one more, then the visitor is told and offered Try again. */
+  {
+    const c = clock();
+    const calls = turnCalls({ now: c.now });
+    let thrown = null;
+    try {
+      await calls.call(stuck(c));
+    } catch (error) {
+      thrown = error;
+    }
+    expect(
+      'every reply stuck: two calls, then it stops, inside the 100 seconds',
+      calls.made === 2 && thrown instanceof APIConnectionTimeoutError && c.at() <= TURN_BUDGET_MS && inside(calls),
+      JSON.stringify({ made: calls.made, at: c.at(), timeouts: calls.timeouts, thrown: thrown?.constructor?.name })
+    );
+  }
+
+  /* The handler's own loop, played with made-up replies: a slow first answer that promises a look-up, then a stuck second
+     pass. The second pass is the second call, and nothing tries again after it. */
+  const playTurn = async (c, replies) => {
+    const calls = turnCalls({ now: c.now });
+    let outcome = 'answer';
+    for (let pass = 1; ; pass += 1) {
+      if (pass > 1 && !calls.canCall()) { outcome = 'out of time'; break; }
+      let reply;
+      try {
+        /* The reply for this call: by then the call is counted, so the first is reply 0 and its try again reply 1. */
+        reply = await calls.call((timeout) => replies[Math.min(calls.made - 1, replies.length - 1)](timeout));
+      } catch (error) {
+        outcome = error instanceof OutOfTurn ? 'out of time' : error.constructor.name;
+        break;
+      }
+      if (reply === 'look-up' && pass === 1) continue;
+      outcome = reply;
+      break;
+    }
+    return { calls, outcome };
+  };
+  {
+    const c = clock();
+    const { calls, outcome } = await playTurn(c, [slowAnswer(c, 35_000, 'look-up'), stuck(c)]);
+    expect(
+      'a slow answer that promises a look-up, then a stuck second pass: two calls, the second given only what is left',
+      calls.made === 2 && outcome === 'APIConnectionTimeoutError' && c.at() <= TURN_BUDGET_MS &&
+        calls.timeouts[0] === 40_000 && calls.timeouts[1] === 40_000 && inside(calls),
+      JSON.stringify({ made: calls.made, outcome, at: c.at(), timeouts: calls.timeouts })
+    );
+  }
+  {
+    const c = clock();
+    const { calls, outcome } = await playTurn(c, [stuck(c), slowAnswer(c, 30_000, 'look-up'), slowAnswer(c, 1_000, 'answer')]);
+    expect(
+      'a stuck call, a fresh try that promises a look-up: no third call, and the visitor is told the turn ran out',
+      calls.made === 2 && outcome === 'out of time' && c.at() <= TURN_BUDGET_MS && inside(calls),
+      JSON.stringify({ made: calls.made, outcome, at: c.at(), timeouts: calls.timeouts })
+    );
+  }
+  {
+    const c = clock();
+    const { calls, outcome } = await playTurn(c, [slowAnswer(c, 39_000, 'look-up'), slowAnswer(c, 39_000, 'answer')]);
+    expect(
+      'two slow answers in a row, 39 seconds each: two calls, an answer, inside the 100 seconds',
+      calls.made === 2 && outcome === 'answer' && c.at() <= TURN_BUDGET_MS,
+      JSON.stringify({ made: calls.made, outcome, at: c.at(), timeouts: calls.timeouts })
+    );
+  }
+  {
+    /* Time is worked out just before each call: with 70 seconds gone, a call gets 30, not 40. */
+    const c = clock();
+    const calls = turnCalls({ now: c.now });
+    c.wait(70_000);
+    await calls.call(async () => 'answer');
+    c.wait(20_000);
+    let refused = null;
+    try {
+      await calls.call(async () => 'answer');
+    } catch (error) {
+      refused = error;
+    }
+    expect(
+      'each call is given what is left, worked out just before it, and none starts with under 15 seconds left',
+      calls.timeouts[0] === 30_000 && calls.made === 1 && refused instanceof OutOfTurn && !calls.canCall(),
+      JSON.stringify({ timeouts: calls.timeouts, made: calls.made, refused: refused?.name })
+    );
+  }
+  {
+    const tried = async (error) => {
+      const c = clock();
+      const calls = turnCalls({ now: c.now });
+      try {
+        await calls.call(async () => { c.wait(8_000); throw error; });
+      } catch {}
+      return calls.made;
+    };
+    const made = {
+      late400: await tried(APIError.generate(400, { error: { message: 'made up' } }, 'made up', new Headers())),
+      overloaded: await tried(APIError.generate(529, { error: { message: 'made up' } }, 'made up', new Headers())),
+      rateLimit: await tried(APIError.generate(429, { error: { message: 'made up' } }, 'made up', new Headers())),
+      refusedKey: await tried(APIError.generate(401, { error: { message: 'made up' } }, 'made up', new Headers())),
+    };
+    expect(
+      'a late 400 or a failure behind the service gets one more try; a rate limit or a refused key does not',
+      made.late400 === 2 && made.overloaded === 2 && made.rateLimit === 1 && made.refusedKey === 1,
+      JSON.stringify(made)
+    );
+  }
+
+  /* The real library, with a reply that never comes: the client tries nothing on its own, so the site's two calls are the
+     only two that reach the service. Times are shrunk so this takes under a second. */
+  {
+    let fetches = 0;
+    const neverAnswers = (_url, init) => {
+      fetches += 1;
+      return new Promise((_, reject) => {
+        const signal = init?.signal;
+        const stop = () => reject(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
+        if (signal?.aborted) stop();
+        signal?.addEventListener('abort', stop);
+      });
+    };
+    const client = wellingtonClient('made-up-key-for-the-check', neverAnswers);
+    const calls = turnCalls({ budgetMs: 900, capMs: 300, minMs: 100 });
+    const began = Date.now();
+    let thrown = null;
+    try {
+      await calls.call((timeout) =>
+        client.messages.create({ model: 'made-up', max_tokens: 16, messages: [{ role: 'user', content: 'Hello' }] }, { timeout })
+      );
+    } catch (error) {
+      thrown = error;
+    }
+    const took = Date.now() - began;
+    expect(
+      'the real library with a reply that never comes: two calls reach the service, not four, and the turn ends inside its time',
+      fetches === 2 && calls.made === 2 && thrown instanceof APIConnectionTimeoutError && took < 900,
+      JSON.stringify({ fetches, made: calls.made, thrown: thrown?.constructor?.name, took })
+    );
+  }
+
+  const handler = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  expect(
+    'his handler makes every call through the count: one client with no hidden try, one call site, inside calls.call',
+    /const client = wellingtonClient\(apiKey\);/.test(handler) &&
+      !/new Anthropic\(/.test(handler) && !/maxRetries/.test(handler) &&
+      (handler.match(/messages\.create\(/g) ?? []).length === 1 &&
+      /calls\.call\(\(timeout\) => client\.messages\.create\(/.test(handler) &&
+      /\{ timeout \}\n    \)\);/.test(handler) &&
+      /if \(pass > 1 && !calls\.canCall\(\)\) return undelivered\(outOfTime\(\)\);/.test(handler) &&
+      /if \(error instanceof OutOfTurn\) return undelivered\(outOfTime\(\)\);/.test(handler) &&
+      /error instanceof Anthropic\.APIConnectionTimeoutError/.test(handler) &&
+      /new Anthropic\(\{ apiKey, maxRetries: 0, /.test(readFileSync(join('api', '_turnCalls.ts'), 'utf8')),
+    'a call goes round the count, or the library may try again on its own'
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   The rail is Phoebe's own progress (1 Dec 2026, the second of Grok's flags on #212).
+--------------------------------------------------------------------------- */
+
+console.log('\n  The rail is Phoebe\'s own progress, criterion by criterion\n');
+
+{
+  const { railTally } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
+  const her = await import('@waterbots/phoebe');
+  const packsOf = (sheet) =>
+    her.HER_PACKS.filter((pack) => her.section(pack) !== undefined).map((pack) => ({ pack, context: her.contextFor(sheet, pack, '') }));
+  const all = her.eligibilityProgress(her.EMPTY_SHEET, packsOf(her.EMPTY_SHEET));
+  const water = all.find((p) => p.pack === 'vwba-2.0');
+  const carbon = all.find((p) => p.pack === 'gs-paa-v2.0');
+  const rows = (pack, states) => states.map(([id, state]) => ({ pack, id, state, because: 'made up for the check', ...(state === 'fixable' ? { routes: [] } : {}) }));
+  const sheets = {
+    empty: her.EMPTY_SHEET,
+    'part-answered': her.applyUpdates(her.EMPTY_SHEET, {
+      rows: [
+        ...rows('vwba-2.0', [[water.criteria[0].id, 'met'], [water.criteria[1].id, 'unknown']]),
+        ...rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met'], [carbon.criteria[1].id, 'blocked'], [carbon.criteria[2].id, 'fixable']]),
+      ],
+    }),
+    'fully answered': her.applyUpdates(her.EMPTY_SHEET, {
+      rows: [
+        ...rows('vwba-2.0', water.criteria.map((c, i) => [c.id, i === 1 ? 'fixable' : 'met'])),
+        ...rows('gs-paa-v2.0', carbon.criteria.map((c, i) => [c.id, i === 2 ? 'blocked' : 'met'])),
+      ],
+    }),
+    'one path does not apply': her.applyUpdates(her.EMPTY_SHEET, {
+      pathways: [{ pack: 'vwba-2.0', id: her.pathwayRows('vwba-2.0')[0].id, state: 'does-not-apply', because: 'made up for the check' }],
+      rows: rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met']]),
+    }),
+  };
+  const shape = (paths) =>
+    paths.map((p) => ({ pack: p.pack, name: p.name, met: p.met, of: p.of, line: p.line, criteria: p.criteria.map((c) => [c.id, c.name, c.mark, c.markWords]) }));
+  for (const [label, sheet] of Object.entries(sheets)) {
+    const rail = railTally(EMPTY_VISIT, sheet);
+    const hers = her.eligibilityProgress(sheet, packsOf(sheet));
+    const closed = rail.filter((p) => p.closed).map((p) => [p.pack, p.closed]);
+    const expectClosed = label === 'one path does not apply' ? [['vwba-2.0', her.PATHWAY_LABEL['does-not-apply']]] : [];
+    expect(
+      `the rail on the ${label} sheet: her criteria in her order, her marks, her "N of M"${label === 'one path does not apply' ? ', and that path shown as closed' : ''}`,
+      JSON.stringify(shape(rail)) === JSON.stringify(shape(hers)) && JSON.stringify(closed) === JSON.stringify(expectClosed),
+      JSON.stringify({ rail: shape(rail), hers: shape(hers), closed })
+    );
+  }
+  /* The sheets above are not empty of meaning: the part-answered one has met, open and not met marks, and the full one none open. */
+  const marks = (sheet) => railTally(EMPTY_VISIT, sheet).flatMap((p) => p.criteria.map((c) => c.mark));
+  expect(
+    'the made-up sheets reach every mark: met, open and not met part-way; nothing open when fully answered',
+    ['met', 'open', 'not-met'].every((m) => marks(sheets['part-answered']).includes(m)) &&
+      !marks(sheets['fully answered']).includes('open') && marks(sheets.empty).every((m) => m === 'open'),
+    JSON.stringify({ part: marks(sheets['part-answered']), full: marks(sheets['fully answered']) })
+  );
+}
+
 /* ------------------------------------------------------------------------- */
 
+unlinkSync(join(apiOut, 'node_modules'));
 rmSync(apiOut, { recursive: true, force: true });
 /* The link first, so nothing behind it is touched. */
 unlinkSync(join(libOut, 'node_modules'));
