@@ -30,7 +30,8 @@
  * (src/styles/tokens.css).
  */
 
-import { useRef, type MutableRefObject, type ReactNode } from 'react';
+import { crewMember } from '../lib/crew';
+import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
@@ -48,18 +49,18 @@ import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
 import ScreenChat from '../screen/ScreenChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import HandOff from './HandOff';
-import { CalvinCarbon, RecordFacts, type CalvinSummary } from './CalvinCalculator';
+import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
 import { CALVIN_PACKAGE_VERSION, CALVIN_RELEASE } from '../lib/calvinProject';
 import { GS_SDWS_LEGACY_V1, GS_SDWS_PAA_V2 } from '../lib/gsSdws';
 
 export const CALVIN: AgentHost = {
   name: 'Calvin',
-  role: 'Carbon credits calculator',
+  /* One role word per agent, the crew file's (the shared console page of 26 Nov 2026, rule 7; A14). */
+  role: crewMember('Calvin').role,
   portrait: calvinPortrait,
   colourToken: '--bot-calvin',
   nameToken: '--bot-calvin-text',
   composerPlaceholder: 'Reply to Calvin',
-  composerNote: 'Nothing is kept between visits.',
   thinkingLine: 'Calvin is working it out…',
 };
 
@@ -69,7 +70,7 @@ export const CALVIN_NOT_LIVE_LINE =
 
 /**
  * THE TOOL TAB HOLDS HIS CARBON CALCULATOR, the open core's (CalvinCalculator.tsx), locked to ex-ante.
- * FROM 23 NOV 2026 THE "WATER BENEFITS" CHIP IS GONE (J5): Violet is her own crew member and her D-3 screen is on
+ * FROM 23 NOV 2026 THE OLD WATER CHIP IS GONE (J5): Violet is her own crew member and her D-3 screen is on
  * her own desk (VioletScreen.tsx), which moved out of here whole. With one calculator there is nothing to choose,
  * so the row of chips went with it.
  */
@@ -153,6 +154,10 @@ export default function CalvinScreen({
     const calc = seat.current;
     return countsNow.current && calc !== null && calc.result !== null && calc.missingFacts.length === 0 && !calc.fnrbRefusal && !calc.filedFnrbRefusal;
   };
+  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
+     the person was on another tab, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
+  const tabNow = useRef<string>('chat');
   const { chat, tab, setTab, composerId } = useCalculatorChat({
     host: CALVIN,
     name: 'Calvin',
@@ -191,7 +196,10 @@ export default function CalvinScreen({
         const householdSize = fill?.filled.includes('householdSizeOverride') && typeof value.householdSizeOverride === 'number' ? value.householdSizeOverride : undefined;
         if (served !== undefined || householdSize !== undefined) onTold({ population: { ...(served !== undefined ? { served } : {}), ...(householdSize !== undefined ? { householdSize } : {}) } });
         await settled();
-        return { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
+        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
+        return out;
       },
       asks: () => seat.current?.asks ?? [],
       figure: shows,
@@ -207,12 +215,16 @@ export default function CalvinScreen({
     onDone,
   });
 
+  tabNow.current = tab;
   return (
     <AgentScreen
       host={CALVIN}
       active={tab}
-      onActiveChange={setTab}
-      dots={{ chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: closed ? (
           <>
@@ -232,8 +244,9 @@ export default function CalvinScreen({
               <CalvinTool
                 project={project}
                 place="free-site"
-                /* Only when the record lacks something: an empty header would still draw its frame. */
-                header={(missing) => (missing.length > 0 && project.notCoveredYet === undefined ? <RecordFacts missing={missing} /> : null)}
+                /* NO LINE OF THIS SITE'S ABOVE HIS CALCULATOR (the coach's decision, 1 Dec 2026): "Still needed: ... Tell
+                   Wellington." named the wrong fact on the walk of 30 Nov, and Calvin is the one asking. His package's own line,
+                   under it, says which fact is missing. */
                 onSummary={onSummary}
                 screening
                 seat={seat}

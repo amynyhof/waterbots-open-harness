@@ -4,11 +4,12 @@
  * In its own module with no SDK, so the check script can load it compiled as the platform compiles it.
  */
 
-import { calvinAsks, calvinChatContext, guardCalvinReply, type CalvinReply, type CalvinTurn } from '@waterbots/calvin/agent';
-import { carbonAnswer, type ProjectFacts } from '@waterbots/core/record';
+import { calculatorRun, calvinAsks, calvinChatContext, calvinRecordTools, calvinRunTools, guardCalvinReply, type CalvinReply, type CalvinTurn } from '@waterbots/calvin/agent';
+import type { AgentTool } from '@waterbots/core/agent';
+import { carbonAnswer, newProjectRecord, type ProjectFacts } from '@waterbots/core/record';
 import { AGENT_RULES_MD } from './_agentRules.generated.js';
 import type { ReplyGuard, TurnParts } from './_calculatorChat.js';
-import { FREE_SITE_DOOR } from './_door.js';
+import { freeSiteDoor } from './_door.js';
 import { CALVIN_KNOWLEDGE_MD, CALVIN_PROMPT_MD } from './_calvinPrompt.generated.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
@@ -77,7 +78,7 @@ export function calvinBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       leftForNow: parts.leftForNow,
       refused: parts.refused,
       /* This door's facts, and whether the visitor has talked with him before (calvin 0.9.0). */
-      door: FREE_SITE_DOOR,
+      door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
     });
   } catch {
@@ -103,8 +104,30 @@ export function calvinGuard(turn: unknown, leftForNow: readonly string[], facts:
     /* An out-of-range number's message, read before he answers: for the question he asked, or else the one his screen asks next. */
     const notCoveredYet = oneLine(t.notCoveredYet, 120);
     const next = asked ?? calvinAsks(calc, { transition: t.transition === true, ...(notCoveredYet ? { notCoveredYet } : {}), ...answers(facts) }).find((ask) => !leftForNow.includes(ask.key))?.key;
-    return { check: (reply, messages) => guard(reply, messages, asked), outOfRange: (messages) => guard({ reply: '', handBack: 'none', leftForNow: [] }, messages, next).outOfRange };
+    return { check: (reply, messages) => guard(reply, messages, asked), outOfRange: (messages) => guard({ reply: '', handBack: 'none', leftForNow: [], answers: [] }, messages, next).outOfRange };
   } catch {
     return null;
   }
+}
+
+/**
+ * HIS CHAT READS HIS SCREEN'S ONE RUN (calvin 0.11.0; the maintainer, 29 Nov 2026). The turn carries what his screen holds,
+ * and his package makes the run from it exactly as the screen does (`calculatorRun`), so the figure his chat reads is the
+ * figure on his screen and in the report. Before his screen has sent its state, the run his screen would start from for the
+ * record's facts (`calvinRecordTools`). The model types no value of its own.
+ */
+export function calvinTools(turn: unknown, facts: ProjectFacts): readonly AgentTool[] {
+  const t = typeof turn === 'object' && turn !== null ? (turn as Record<string, unknown>) : {};
+  const state = readCalcState(t.state);
+  if (state) {
+    const options = { transition: t.transition === true, sliders: t.sliders === true };
+    return calvinRunTools(() => {
+      try {
+        return calculatorRun(state as unknown as CalvinTurn['state'], options);
+      } catch {
+        return null;
+      }
+    });
+  }
+  return calvinRecordTools({ ...newProjectRecord(), facts: { ...newProjectRecord().facts, ...facts } }, { exAnteOnly: true, exAnteSliders: true });
 }

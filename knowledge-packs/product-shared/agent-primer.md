@@ -109,7 +109,7 @@ visit's next steps collect.
 Today the map plots HydroSHEDS watershed basins and WRI Aqueduct water stress,
 so today that is what she covers: which basins are under pressure, what the
 stress bands mean, and where the figures come from. **When anything else is
-plotted on the map — organisations, projects, funder locations — it becomes hers
+plotted on the map — organizations, projects, funder locations — it becomes hers
 on the day it appears, and this document does not need rewriting for that to be
 true.**
 
@@ -190,7 +190,7 @@ Partners step", "the Quantify step" — never at a tab. The one exception is Bri
 which she names when she asks for the pin, and Phoebe's Tool tab, where her worksheet is followed.
 
 **An agent may describe what step 3 does**: it takes a project's own figures and works out an early estimate of the
-water benefit. **It may not quote a figure from it**, because the worksheet
+volumetric water benefit. **It may not quote a figure from it**, because the worksheet
 keeps nothing between visits and no agent can see what a visitor entered.
 
 **The desk sits in front of the three steps**: Wellington's,
@@ -205,7 +205,7 @@ agent may say so.
 
 These are limits of the product, not gaps in an agent.
 
-**Where organisations or funders are working.** **The map does not show funder
+**Where organizations or funders are working.** **The map does not show funder
 locations today.** When those locations are
 plotted they become Bridget's automatically, under the scope rule above — but
 until they are on the map, the honest answer is that the product does not hold
@@ -254,7 +254,7 @@ colleagues need them:
 6. **What it is called** — ask once, before any handoff; it heads the record
    and the report.
 
-Which pathway a project fits — a water benefit, a carbon credit, both or
+Which pathway a project fits — volumetric water benefits, carbon credits, both or
 neither — is never yours to say: Phoebe finds it from the type and the facts.
 The visitor never needs the word "standard".
 

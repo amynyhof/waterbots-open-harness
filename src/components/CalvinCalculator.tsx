@@ -40,30 +40,26 @@
  * with it, so its report prints.
  */
 
-import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { useEffect, useRef, type MutableRefObject, type ReactNode } from 'react';
+import { isoDay } from '@waterbots/core/report';
+import { siteExportMode } from '../lib/exportReport';
+import { leavePart } from '../lib/reportParts';
 import {
   CalculatorLens,
   CalculatorWork,
-  ReportView,
+  calvinReportPart,
   useCalculatorState,
   type CalculatorState,
   type CalvinProject,
 } from '@waterbots/calvin/screen';
 import type { NoteLine } from '@waterbots/core/notes';
 import type { Place } from '@waterbots/core/places';
-import '@waterbots/calvin/styles.css';
+/* Core's base classes (this site's scoped copy, in calvin.css) first, then his own stylesheet over them, as calvin
+   0.10.1 builds it: his text sizes (14 pixels and up) and tap sizes (44) are his, and win over the base's. */
 import '../styles/calvin.css';
+import '@waterbots/calvin/styles.css';
 import { CALVIN_PACKAGE_VERSION } from '../lib/calvinProject';
 
-/**
- * WHERE CALVIN'S WORKING GOES IN THE SCREENING REPORT — the maintainer's word of
- * 16 Nov 2026 on #174. During a screening the one export is "Export screening
- * report" in the left rail, and it carries Calvin's figure and his full working.
- * The screening report (ScreeningReport.tsx) holds an empty place with this id;
- * the calculator on Quantify draws the package's own report into it.
- */
-export const SCREENING_WORKING_SLOT = 'wb-report-calvin-working';
 
 export default function CalvinCalculator({
   calc,
@@ -165,7 +161,14 @@ function CalvinCarbonState({
   onSummary?: (summary: CalvinSummary) => void;
   screening: boolean;
 }) {
-  const calc = useCalculatorState(project, { exAnteOnly: true, unpinFigureBlock: true, hideExportButton: screening, place });
+  const calc = useCalculatorState(project, {
+    exAnteOnly: true,
+    unpinFigureBlock: true,
+    hideExportButton: screening,
+    place,
+    /* Rule 22 (calvin 0.10.1): his Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
+    exportMode: siteExportMode(),
+  });
   if (seat) seat.current = calc;
   /* THE COUNT FOLLOWS THE RECORD. The core reads the number served only when
      it opens, so a count said afterwards is handed on, the way a record save
@@ -199,63 +202,62 @@ function CalvinCarbonState({
   return (
     <>
       <CalvinCalculator calc={calc} project={project} header={header?.(missing)} />
-      {screening && shown && <WorkingInReport calc={calc} project={project} />}
+      {screening && <PartForReport calc={calc} project={project} shown={Boolean(shown)} />}
     </>
   );
 }
 
 /**
- * CALVIN'S FULL WORKING, IN THE SCREENING REPORT. The package's own ReportView,
- * given the same values its CalculatorWork gives it, drawn into the screening
- * report's place for it: print-only, like the rest of that report. A new project
- * has no V1.0 side, so the transition sections stay out, as on his screen.
+ * CALVIN'S PART OF THE ONE SCREENING REPORT (core 0.6.4, calvin 0.11.0; rules 45 to 52). His package makes it from his
+ * screen's own run (`calvinReportPart`): his section, his full working for the appendix, his assumed values and his
+ * version, as data for core's frame, never a second report inside it. It is made when the report is drawn, at export
+ * (src/lib/reportParts.ts), with the day of the export. A new project has no V1.0 side, so the transition parts stay out,
+ * as on his screen. Draws nothing here.
  */
-function WorkingInReport({ calc, project }: { calc: CalculatorState; project: CalvinProject }) {
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setSlot(document.getElementById(SCREENING_WORKING_SLOT)), []);
-  /* The time it is printed, set as the print dialog opens. */
-  const [printedAt, setPrintedAt] = useState(() => new Date().toLocaleString('en-GB'));
+function PartForReport({ calc, project, shown }: { calc: CalculatorState; project: CalvinProject; shown: boolean }) {
+  const now = useRef({ calc, project, shown });
+  now.current = { calc, project, shown };
   useEffect(() => {
-    const before = () => flushSync(() => setPrintedAt(new Date().toLocaleString('en-GB')));
-    window.addEventListener('beforeprint', before);
-    return () => window.removeEventListener('beforeprint', before);
+    leavePart('carbon', () => {
+      const { calc: c, project: p, shown: s } = now.current;
+      if (!s || !c.result || !c.paaResult) return null;
+      const legacy = c.transition && c.legacyResult && c.waterfall ? c.legacyResult : null;
+      return calvinReportPart({
+        project: p,
+        state: c.state,
+        result: c.result,
+        legacyER: legacy ? legacy.result.ER : undefined,
+        paaER: c.paaResult.result.ER,
+        waterfall: legacy && c.waterfall ? c.waterfall : undefined,
+        warning: c.warning,
+        /* His day is the export's, as the report reads it (calvin 0.11.0: a day, YYYY-MM-DD). */
+        generatedAt: isoDay(new Date()),
+        appVersion: CALVIN_PACKAGE_VERSION,
+        canonPopulation: p.population?.served,
+        creditingPeriodYears: c.creditingPeriodYears,
+        tables: c.tables,
+        noteLines: c.noteLines,
+      });
+    });
+    return () => leavePart('carbon', undefined);
   }, []);
-  if (!slot || !calc.result || !calc.paaResult) return null;
-  const legacy = calc.transition && calc.legacyResult && calc.waterfall ? calc.legacyResult : null;
-  return createPortal(
-    <ReportView
-      project={project}
-      state={calc.state}
-      result={calc.result}
-      legacyER={legacy ? legacy.result.ER : undefined}
-      paaER={calc.paaResult.result.ER}
-      waterfall={legacy && calc.waterfall ? calc.waterfall : undefined}
-      warning={calc.warning}
-      generatedAt={printedAt}
-      appVersion={CALVIN_PACKAGE_VERSION}
-      canonPopulation={project.population?.served}
-      creditingPeriodYears={calc.creditingPeriodYears}
-      tables={calc.tables}
-      noteLines={calc.noteLines}
-    />,
-    slot,
-  );
+  return null;
 }
 
 /**
  * The console's header: only what the record still lacks, in a visitor's
- * words, and nothing when it lacks nothing. The record is filled by talking to
- * Wellington; the left rail has no box for the place, so the line no longer
- * says to type it there.
+ * words, and nothing when it lacks nothing. The left rail has no box for the place, so the line never says to type it
+ * there. FROM 1 DEC 2026 (the maintainer's ruling) it sends the visitor to the agent whose tab it is, in her chat:
+ * "Still needed: [fact]. Tell Violet in the chat." It is a backup only; the agent asks for the fact herself.
  */
-export function RecordFacts({ missing }: { missing: string[] }) {
+export function RecordFacts({ missing, agent }: { missing: string[]; agent: string }) {
   /* A project a calculator does not count gives no figure, and core says why in its own words on the calculator's screen,
      or the agent map does not call the calculator at all (core 0.4.0, 26 Nov 2026): no line of this site's says it. */
   if (missing.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>
       <p className="t-caption" style={{ margin: 0, color: 'var(--ink-2)' }}>
-        Still needed: {missing.join(', ')}. Tell Wellington.
+        Still needed: {missing.join(', ')}. Tell {agent} in the chat.
       </p>
     </div>
   );

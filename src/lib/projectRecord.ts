@@ -37,7 +37,7 @@ import {
   type ProjectRecord,
 } from '@waterbots/core/record';
 import type { StandardId } from '@waterbots/core/standards';
-import { READ_HERE as HER_READS, addPhoebeResults, packFor as herPackFor, pathwayForPack as herPathwayForPack, type Sheet } from '@waterbots/phoebe';
+import { PATHWAY_NAME as PHOEBE_PATHWAY_NAME, READ_HERE as HER_READS, addPhoebeResults, packFor as herPackFor, pathwayForPack as herPathwayForPack, type Sheet } from '@waterbots/phoebe';
 import { addVioletFacts, addVioletResults, violetGivenFacts } from '@waterbots/violet';
 import type { D3Input, D3Result } from '@waterbots/violet/engine';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
@@ -205,7 +205,7 @@ export function noCalculatorFor(map: AgentMap, agent: AgentId): boolean {
   return !call.called && (call.because === 'not covered yet' || call.because === 'another kind of project');
 }
 
-/** The same for Violet: water benefits stay in play with no calculator. The sentence is the maintainer's. */
+/** The same for Violet: volumetric water benefits stay in play with no calculator. The sentence is the maintainer's. */
 export function waterHasNoCalculator(map: AgentMap): boolean {
   return noCalculatorFor(map, 'violet');
 }
@@ -291,7 +291,7 @@ export function stepsDone(record: ProjectRecord, map: AgentMap): ('eligibility' 
   return mapForWellington(record, map).done;
 }
 
-/** Each pathway's plain name, as the screens say it. */
-export const PATHWAY_NAME: Partial<Record<StandardId, string>> = { vwba: 'Water benefits', carbon: 'Carbon credits' };
+/** Each pathway's name, as the screens say it: Phoebe's package's (`PATHWAY_NAME`, phoebe 0.5.0). */
+export const PATHWAY_NAME: Partial<Record<StandardId, string>> = { vwba: PHOEBE_PATHWAY_NAME['vwba-2.0'], carbon: PHOEBE_PATHWAY_NAME['gs-paa-v2.0'] };
 
 export type { MapNote };

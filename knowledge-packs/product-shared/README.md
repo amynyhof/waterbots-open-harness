@@ -1,6 +1,6 @@
 # product-shared — journey, roster, pathway (open)
 
-**Version 0.8.0.** Shared facts for the open free pathway. No tools folder — this
+**Version 0.8.1.** Shared facts for the open free pathway. No tools folder — this
 pack is not a seat with tools.
 
 **The project-type list lives here from 23 Sep 2026**, at
@@ -56,7 +56,7 @@ The first three phases after the desk are this site’s tools. The last three be
 to the paid platform and are never clickable here. Naming them is allowed and is
 not a claim that they run on this site.
 
-There is no organisation, programme, or consortium layer on this rail.
+There is no organization, programme, or consortium layer on this rail.
 
 ## Roster (open)
 

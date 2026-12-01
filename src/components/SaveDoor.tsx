@@ -16,6 +16,7 @@
  * drawn quiet.
  */
 
+import { SAVE_WORDS } from '@waterbots/core/consoleWords';
 import { MAX_HUMAN_NOTE_CHARS, type PersonAsk, type SealState } from '../lib/handoff';
 
 export interface SaveDoor {
@@ -29,7 +30,10 @@ export interface SaveDoor {
   onPerson: (next: PersonAsk) => void;
 }
 
-/** The menu's one button once something is on the record. Its waiting words are short, so the row never wraps. */
+/**
+ * The menu's one button once something is on the record. Its waiting words are short, so the row never wraps. While it
+ * saves and once it has saved, its words are core's, the paid site's (SAVE_WORDS, core 0.6.2), so both sites say the same.
+ */
 export function MenuSave({ save, blue }: { save: SaveDoor; blue: boolean }) {
   const { sealing } = save;
   const busy = sealing.kind === 'sealing' || sealing.kind === 'sealed';
@@ -41,8 +45,8 @@ export function MenuSave({ save, blue }: { save: SaveDoor; blue: boolean }) {
       disabled={busy}
       aria-busy={sealing.kind === 'sealing' || undefined}
     >
-      {sealing.kind === 'sealing' && 'Saving…'}
-      {sealing.kind === 'sealed' && 'Saved'}
+      {sealing.kind === 'sealing' && SAVE_WORDS.saving}
+      {sealing.kind === 'sealed' && SAVE_WORDS.saved}
       {(sealing.kind === 'idle' || sealing.kind === 'failed') && 'Save and sign up'}
     </button>
   );

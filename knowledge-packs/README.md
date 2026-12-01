@@ -16,7 +16,7 @@ rewritten for the open rail. It is not a paste of any private tree.
 
 **Open only.** The free pathway on this site: Dispatches (the desk), then Eligibility,
 Partners, Quantify. Plan, Monitor, and Communicate are named on the journey bar and
-stay gated here. There is no organisation, programme, or consortium layer in this
+stay gated here. There is no organization, programme, or consortium layer in this
 tree.
 
 A **pathway** is that road of phases. That is the word this tree uses.
@@ -85,7 +85,7 @@ yet. That is Wellington today.
   [`phoebe-eligibility/vwba-2.0/cards/`](./phoebe-eligibility/vwba-2.0/cards/), and
   [`src/lib/phoebeCards.ts`](../src/lib/phoebeCards.ts) reads them from here. The pack
   is the home, by the maintainer's ruling.
-- Organisation, programme, or consortium folders.
+- Organization, programme, or consortium folders.
 - Kind in any URL. That rule is unchanged and lives on the receiver, not here.
 
 ## Citations

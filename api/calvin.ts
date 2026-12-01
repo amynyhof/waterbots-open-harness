@@ -5,9 +5,9 @@
  * NAMED METHOD EXPORTS, NOT A DEFAULT EXPORT — load-bearing; scripts/check-api-exports.mjs fails the build otherwise.
  */
 
-import { CALVIN_ANSWER_SCHEMA, CALVIN_CHAT, CALVIN_OPENED, calvinToolsFor, readCalvinAnswer } from '@waterbots/calvin/agent';
+import { CALVIN_ANSWER_SCHEMA, CALVIN_CHAT, CALVIN_OPENED, readCalvinAnswer } from '@waterbots/calvin/agent';
 import { answerCalculatorChat, problem } from './_calculatorChat.js';
-import { calvinBlock, calvinGuard, CALVIN_SYSTEM_PROMPT } from './_calvinTurn.js';
+import { calvinBlock, calvinGuard, calvinTools, CALVIN_SYSTEM_PROMPT } from './_calvinTurn.js';
 import { CALVIN } from './_cap.js';
 
 /** Most of the budget is spent before the first visible word. Stated, like the others'. */
@@ -25,8 +25,8 @@ export async function POST(req: Request): Promise<Response> {
     system: CALVIN_SYSTEM_PROMPT,
     openedTurn: CALVIN_OPENED,
     schema: CALVIN_ANSWER_SCHEMA,
-    /* The record decides his tools, never the model (calvin 0.8.0). */
-    tools: calvinToolsFor,
+    /* His tools read his screen's one run (calvin 0.11.0): the model types no value. */
+    tools: calvinTools,
     block: calvinBlock,
     guard: calvinGuard,
     read: readCalvinAnswer,

@@ -55,9 +55,10 @@ import { AGENT_RULES_MD } from './_agentRules.generated.js';
 import { CARRIED, WELLINGTON, countOneMessage, timeUntilReset } from './_cap.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
-import { FREE_SITE_DOOR } from './_door.js';
+import { freeSiteDoor } from './_door.js';
 import { foundPathways, readCarried, readSheet } from './_record.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
+import { MAX_MODEL_CALLS, OutOfTurn, TURN_BUDGET_MS, turnCalls, wellingtonClient } from './_turnCalls.js';
 
 /**
  * HIS INSTRUCTIONS, his package's for the Free site, built once at module load from the texts this site holds: core's
@@ -97,11 +98,9 @@ const MAX_TOKENS = 16000;
  */
 const EFFORT = 'medium' as const;
 
-/** How long the relay waits for the model before giving up. Phoebe's 120 seconds, same reasoning. */
-const CALL_TIMEOUT_MS = 120_000;
-
-/** A 400 that arrives after this long is a failure during generation, not a malformed request. One retry. */
-const LATE_400_MS = 5_000;
+/* HOW LONG A CALL MAY TAKE, AND HOW MANY (1 Dec 2026, the first flag from the outside review of #212): at most two calls per visitor
+   message, every pass and every try counted, each given what is left of the turn's 100 seconds and never more than 40,
+   and no hidden try inside the library. All of it is in ./_turnCalls.ts, where scripts/check-wellington.mjs runs it. */
 
 /** A conversation this long has left the desk behind. */
 const MAX_TURNS = 40;
@@ -250,7 +249,8 @@ export async function POST(req: Request): Promise<Response> {
     pass,
     messages: said,
     ...(asked ? { asked } : {}),
-    door: FREE_SITE_DOOR,
+    /* With the tab he has open (rule 42, core 0.6.4). */
+    door: freeSiteDoor((body as Record<string, unknown>).openTab),
   });
 
   /* Shape first, then whether we can actually answer — same order as Phoebe's,
@@ -331,15 +331,23 @@ export async function POST(req: Request): Promise<Response> {
     return response;
   };
 
-  const client = new Anthropic({ apiKey });
+  const client = wellingtonClient(apiKey);
 
   let response: Anthropic.Message;
   let parsed: unknown;
   let answer: WellingtonAnswer;
-  const calledAt = Date.now();
+  /* The turn's two calls and its 100 seconds, counted from here, just before the first call. */
+  const calls = turnCalls({
+    onRetry: (error, elapsed) =>
+      console.error(`wellington: a call failed after ${(elapsed / 1000).toFixed(1)}s (${String(pick(error, 'name') ?? pick(error, 'status'))}) — one more try`),
+  });
+  const outOfTime = (): Response => {
+    console.error(`wellington: the turn ran out of its ${TURN_BUDGET_MS / 1000}s before an answer came back`);
+    return problem(504, 'Wellington took too long to answer, so the console stopped waiting. This is a fault on our side, not something you did. Try again.');
+  };
 
   const callModel = (pass: number): Promise<Anthropic.Message> =>
-    client.messages.create(
+    calls.call((timeout) => client.messages.create(
       {
         model: MODEL,
         max_tokens: MAX_TOKENS,
@@ -356,26 +364,17 @@ export async function POST(req: Request): Promise<Response> {
           format: { type: 'json_schema', schema: WELLINGTON_RESPONSE_SCHEMA },
         },
       },
-      { timeout: CALL_TIMEOUT_MS }
-    );
+      { timeout }
+    ));
 
   /* ONE ANSWER, IN THE SAME TURN — 24 Nov 2026 (api/_lookUp.ts). A reply that ends by promising a look-up is never
      sent: the same question goes again once, and if that does not end in an answer the visitor is told so. */
   for (let pass = 1; ; pass += 1) {
+  if (pass > 1 && !calls.canCall()) return undelivered(outOfTime());
   try {
-    try {
-      response = await callModel(pass);
-    } catch (first) {
-      const status = pick(first, 'status');
-      const elapsed = Date.now() - calledAt;
-      const lateFourHundred = status === 400 && elapsed > LATE_400_MS;
-      if (!lateFourHundred) throw first;
-      console.error(
-        `wellington: a 400 arrived after ${(elapsed / 1000).toFixed(1)}s, which is too late to be a malformed request — retrying once`
-      );
-      response = await callModel(pass);
-    }
+    response = await callModel(pass);
   } catch (error) {
+    if (error instanceof OutOfTurn) return undelivered(outOfTime());
     return undelivered(fromApiError(error));
   }
 
@@ -508,8 +507,10 @@ function fromApiError(error: unknown): Response {
   if (typeof status === 'number' && status >= 500) {
     return problem(503, 'The service behind Wellington is having trouble right now. Try again in a moment.');
   }
-  if (pick(error, 'name') === 'APIConnectionTimeoutError' || pick(error, 'name') === 'AbortError') {
-    return problem(504, 'Wellington took too long to answer and the request was stopped. Try again.');
+  /* The library's own class, never its `name`: its timeout error is named plain "Error" (found 1 Dec 2026). */
+  if (error instanceof Anthropic.APIConnectionTimeoutError || pick(error, 'name') === 'AbortError') {
+    console.error(`wellington: the model sent nothing back within the call's time, on every try (at most ${MAX_MODEL_CALLS} calls a turn)`);
+    return problem(504, 'Wellington took too long to answer, so the console stopped waiting. This is a fault on our side, not something you did. Try again.');
   }
   console.error('wellington: unexpected API error —', String(pick(error, 'message') ?? error).slice(0, 400));
   return problem(502, 'Wellington could not answer that one. This is a fault on our side rather than something you did — asking again usually works.');

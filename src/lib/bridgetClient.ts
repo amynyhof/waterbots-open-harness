@@ -15,6 +15,7 @@
 import type { CarriedRecord } from './phoebeClient';
 import { answersFrom } from './chips';
 import type { MapPin } from './visit';
+import { openTabOf } from '../chat/openTab';
 
 /** The hand-back, the same closed list as Phoebe's (api/_handBack.ts). An unknown value is "none". */
 export type HandBack = 'none' | 'wellington';
@@ -43,6 +44,9 @@ export async function askBridget(
   opts?: { opened?: boolean; introduced?: boolean; pinned?: boolean; gps?: 'found' | 'outside' | 'failed' }
 ): Promise<BridgetAnswer> {
   const body: Record<string, unknown> = { messages: history, phone: visit.phone, door: 'free-site' };
+  /* Rule 42: which of her tabs is open, one fact in the door's facts (core 0.6.4). */
+  const tab = openTabOf('Bridget');
+  if (tab) body.openTab = tab;
   if (visit.record) body.record = visit.record;
   if (visit.place.trim()) body.place = visit.place.trim();
   if (visit.pin) {

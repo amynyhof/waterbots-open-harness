@@ -126,7 +126,7 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 - **J4.** The agent map. ONE map, kept in the core, reads the project's facts and the door, and says which agents are in play, which method applies, and what comes next. It is worked out from facts, so the same project always gets the same agents. Wellington leads from it on both sites. It replaces one-off rules. It must cover at least: on "likely" or "more to learn" a pathway's calculator agent is called and shows; on "unlikely" it is not called, and the visitor is told what would change it; with no pathway forward Bridget is not called and Wellington points to the WaterBots team; a transitioning project also sees the legacy calculator (today it does not); one entry for each carbon method. Session C proposes the design FIRST; the maintainer approves it before anyone builds it.
 - **J5.** Finalize all five current agents in v1: Wellington, Phoebe, Bridget, Calvin and Violet, each as an installable package in the core. Bridget's map data needs a rights check before it goes into a public repo. Violet becomes her own crew member on both sites, through the shared spec.
 - **J6.** Moved to family 10, Project data and evidence, on 26 Nov 2026. Still in this ruled scope.
-- **J7.** The maintainer signs off the first water-benefit activity type (safe drinking water supply). No building.
+- **J7.** The maintainer signs off the first volumetric water benefit activity type (safe drinking water supply). No building.
 - **J8.** Reword the 30 lines the seed checks catch on the paid site, before the next agent moves into the core.
 - **J9.** Close the gaps against the agent rules: agents never talk about their own limits (rule 6); a build rule for a needed fact left blank (rule 11); no repeat introductions (rule 17); the link to the WaterBots team and the consulting page (rule 13; the address waits on the maintainer).
 
@@ -197,7 +197,9 @@ line above Calvin's calculator (`RecordFacts`) names what his package's list say
 said no single technology, it named "technology", a word the site no longer asks for, and sent the visitor to Wellington while
 Calvin asks for the fact himself. It was there before core 0.5.0. The words are the maintainer's. Moved here from Console and
 surfaces on 26 Nov 2026. A shared job: core's F1.6 (Calvin's missing facts still name "technology") is the same job, and core
-releases first.
+releases first. **Ruled 1 Dec 2026:** the line above Calvin's calculator is gone (the coach's decision), and Violet's Tool tab
+reads "Still needed: [fact]. Tell Violet in the chat.", a backup only; Violet asking for the fact herself is family 1, in core.
+Built in #212.
 
 ### 2 · Calculators and methods
 
@@ -251,7 +253,7 @@ name, and M14's justified sub-national area. The card sets are sealed until a re
 card and plain-words line against a grade-6 target; printed, never enforced. Not built.
 
 **K14 · Knowledge the agent rules left behind.** v1 (coach, for the maintainer, 26 Nov) · BONES. Found 22 Nov 2026.
-- Rule 7: Wellington's basic facts about water benefits and carbon credits live in his instructions, not in a pack with a source.
+- Rule 7: Wellington's basic facts about volumetric water benefits and carbon credits live in his instructions, not in a pack with a source.
 - The shared roster still carries live-or-coming facts that the build status sheet now holds, such as "his chat is not live yet" and the journey table's State column.
 
 **C2 · Two sealed cards point at retired pages: a routine knowledge update.** After v1 · BONES. Her ruling of 22 Nov 2026: the sealed cards stay as they are, and these fixes wait for the routine knowledge updates of this family. The water eligibility cards point at "Pace and posture" in the old `AGENT_RULES.md`, and the carbon eligibility cards at `CITATIONS.md` (retired in #192). Every other old pointer was fixed on 22 Nov 2026.

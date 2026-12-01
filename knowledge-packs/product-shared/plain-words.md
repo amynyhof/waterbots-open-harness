@@ -21,7 +21,7 @@ Its partner is [`before-and-after.md`](./before-and-after.md): whole sentences, 
 | eligibility criteria, criterion, requirement | what a project needs to qualify |
 | water stewardship activity | a water project |
 | volumetric water benefit (VWB), volume provided | how much water the project gives people each year |
-| pathway | funding path: water benefits, carbon credits |
+| pathway | funding path: volumetric water benefits, carbon credits |
 | technology class | the kind of water system: a new source, or cleaning water people already have |
 | methodology, the method | the rules for counting |
 | emission reductions | carbon kept out of the air |

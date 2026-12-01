@@ -111,7 +111,7 @@ they stand here.
   project yet.
 - **Not covered yet** is core's own answer from core 0.3.0 (25 Nov 2026): community level treatment, institutional
   treatment and a new or alternative supply get no carbon figure, and treatment of any kind gets no water figure.
-- **One fixed sentence** (the maintainer's, 25 Nov 2026), where water benefits stay in play and no calculator covers the
+- **One fixed sentence** (the maintainer's, 25 Nov 2026), where volumetric water benefits stay in play and no calculator covers the
   kind of project yet: `NO_CALCULATOR_YET` in `src/lib/projectRecord.ts`. It shows under Wellington's turn as Quantify
   comes up, on Violet's desk and in the report.
 - **One export during a screening.** On Quantify Calvin's and Violet's own exports are hidden

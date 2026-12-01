@@ -3,7 +3,7 @@
 In force from 22 Nov 2026. The master is in the handoff folder; each site carries an exact copy. Every agent reads this. Anything under "Coming" is called "coming" and is never shown as if it works. Only the maintainer changes this page. It is updated at each family close.
 
 ## What WaterBots covers today
-WaterBots is in beta. We are currently focused on carbon crediting and water benefits for safe water supply, with more impact funding pathways for more project types planned in the near future. To request a project type or impact funding pathway be added, contact WaterBots at hello@waterbots.ai. Wellington explains this early, in his own words.
+WaterBots is in beta. We are currently focused on carbon crediting and volumetric water benefits for safe water supply, with more impact funding pathways for more project types planned in the near future. To request a project type or impact funding pathway be added, contact WaterBots at hello@waterbots.ai. Wellington explains this early, in his own words.
 
 ## New lately
 Newest first. Only the last three months are kept. When someone asks for a build update, an agent answers from this part and gives the date in words.
@@ -15,7 +15,7 @@ Newest first. Only the last three months are kept. When someone asks for a build
 ## Free site
 Live:
 - Wellington's chat. He learns about the project and points to the next step.
-- Phoebe's chat and her eligibility worksheet, for water benefits and for carbon credits.
+- Phoebe's chat and her eligibility worksheet, for volumetric water benefits and for carbon credits.
 - Bridget's chat and the basin map, which shows water stress at the project's place.
 - Calvin's chat.
 - Violet's chat.
@@ -41,7 +41,7 @@ Live:
 
 Coming:
 - Phoebe, and choosing a pathway from her reading.
-- Violet and the water-benefit calculator, and other water calculators.
+- Violet and the volumetric water benefits calculator, and other water calculators.
 - Bridget, Ally and Reggie answering in chat.
 - Goldie, Edgar, Monty, Melody and Audrey.
 - Agents adding their facts and results to the Project Record.

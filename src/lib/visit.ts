@@ -25,6 +25,7 @@
  */
 
 import { factsWithKind, type GivenKindFacts } from '@waterbots/core/projectKinds';
+import { RECORD_TITLES } from '@waterbots/core/report';
 import type { ProjectStage as ProjectStageId, ProjectTypeId } from '@waterbots/core/record';
 import {
   HER_PACKS,
@@ -33,11 +34,15 @@ import {
   counts,
   nothingLeftToAsk as nothingLeftOn,
   onePathDone as onePathDoneOn,
+  PATHWAY_LABEL,
   pathwayState,
   readiness,
   section,
   stateOf,
   verdictRows,
+  eligibilityProgress,
+  pathwayName,
+  type PathwayProgress,
   type Sheet,
 } from '@waterbots/phoebe';
 import type { Surface } from './surfaces';
@@ -555,8 +560,10 @@ export interface DeskRow {
 
 const group = (n: number) => n.toLocaleString('en-GB');
 
-/** Each funding path by its plain name, as Phoebe says it in chat (14 Nov 2026). */
-const PLAIN_PATH: Record<string, string> = { water: 'Water benefits', carbon: 'Carbon credits' };
+/** Each funding path by its name, keyed by her section: her package's `pathwayName` (phoebe 0.5.0, rule 53), never this site's. */
+const PLAIN_PATH: Record<string, string> = Object.fromEntries(
+  HER_PACKS.flatMap((pack) => (section(pack) ? [[section(pack)!.sectionId, pathwayName(pack)]] : []))
+);
 
 /** What each read means, in a visitor's words, for the right panel (14 Nov 2026). */
 const PLAIN_READ: Record<string, string> = {
@@ -576,6 +583,60 @@ const PLAIN_READ: Record<string, string> = {
  * because a row that named a number while the benefit was incomplete would be
  * claiming more than the worksheet does. The save row is always last.
  */
+/**
+ * One funding path's progress on Phoebe's worksheet, for the left rail: her package's own (`eligibilityProgress`, phoebe
+ * 0.5.0): the name, "N of M criteria met", and each criterion she will ask about by name, marked met, open or not met.
+ */
+export interface RailTally extends PathwayProgress {
+  /** Her pathway test says this path does not fit the project: her package's word for it, in place of the count. */
+  closed?: string;
+}
+
+/**
+ * PROGRESS IN THE LEFT RAIL, NOT THE CHAT (the shared console page of 26 Nov 2026, rule 2): Phoebe's tally, as data,
+ * drawn from her verdicts and never her prose.
+ *
+ * FROM 1 DEC 2026 (rules 57 and 59, the walks of 30 Nov): every pathway she reads shows FROM THE MOMENT SHE STARTS, not
+ * only once she has looked at one of its rows, so her progress takes the record's place at once; and each reads in full
+ * words, "2 of 4 criteria met". FROM PHOEBE 0.5.0 (1 Dec 2026, rules 54 and 59) all of it is her package's
+ * (`eligibilityProgress`, `PROGRESS_WORDS`): the name, the line and each criterion by name with its mark. This site draws
+ * it in the rail's own type (rule 21's floor) and adds nothing but her own word for a path that does not apply.
+ */
+export function railTally(visit: Visit, sheet: Sheet): RailTally[] {
+  const packs = HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => ({ pack, context: contextFor(sheet, pack, herClass(visit)) }));
+  return eligibilityProgress(sheet, packs).map((path) => {
+    const context = packs.find((p) => p.pack === path.pack)!.context;
+    const closed = pathwayState(sheet, path.pack, context) === 'does-not-apply' ? PATHWAY_LABEL['does-not-apply'] : undefined;
+    return { ...path, ...(closed ? { closed } : {}) };
+  });
+}
+
+/** The rail's progress beyond Phoebe's tally (rule 40): how many of the three steps have closed, and each one's line. */
+export interface RailProgress {
+  done: number;
+  of: number;
+  lines: string[];
+}
+
+/** A figure as the screening report prints it: up to one decimal, in the report's own number style. */
+const figureWords = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 1 });
+
+/**
+ * PROGRESS FOLLOWS EACH STEP AS IT CLOSES (the shared console page, rule 40; the maintainer's walk of 29 Nov 2026, when
+ * nothing moved for Bridget's step and Calvin's figure never showed). The bar counts the steps the journey bar marks done
+ * (`journeyProgress`); the lines say what each closed step found: Bridget's basin, in her crew line's words, and each
+ * calculator's first figure as soon as it is worked out, in the report's words and units. Drawn from the visit alone.
+ */
+export function railProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null): RailProgress {
+  const steps = journeyProgress(visit, sheet, carbon);
+  const lines: string[] = [];
+  if (visit.pin) lines.push(crewStatus(visit, sheet, carbon).map);
+  if (carbon) lines.push(`${PLAIN_PATH.carbon}: ${figureWords(carbon.er)} tCO₂e a year`);
+  const m3 = visit.water?.result.vwbM3PerYear;
+  if (m3 !== null && m3 !== undefined) lines.push(`${PLAIN_PATH.water}: ${figureWords(m3)} m³ a year`);
+  return { done: Object.values(steps).filter(Boolean).length, of: Object.keys(steps).length, lines };
+}
+
 export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
   const rows: DeskRow[] = [];
 
@@ -598,7 +659,7 @@ export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
        pathway reads not enough known yet"). It now says the funding path and
        what the read means, as Phoebe does in chat. The read itself is still
        worked out from the rows and never from prose. */
-    const name = PLAIN_PATH[part.sectionId] ?? part.sectionName;
+    const name = pathwayName(pack);
     let sentence = '';
     if (state === 'does-not-apply') {
       sentence = `${name} do not fit this project. Phoebe's worksheet says why.`;
@@ -803,7 +864,8 @@ export function inviteSurface(visit: Visit): Surface | null {
    -------------------------------------------------------------------------- */
 
 /** Whether each of the three open phases has something from this visit. */
-export function journeyProgress(visit: Visit, sheet: Sheet): Record<'eligibility' | 'partners' | 'quantify', boolean> {
+/* From 29 Nov 2026 (rule 40) Quantify is done when either calculator has its first figure: Calvin's counted too. */
+export function journeyProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null = null): Record<'eligibility' | 'partners' | 'quantify', boolean> {
   return {
     eligibility: HER_PACKS.some((pack) =>
       verdictRows(pack, contextFor(sheet, pack, herClass(visit))).some(
@@ -811,7 +873,7 @@ export function journeyProgress(visit: Visit, sheet: Sheet): Record<'eligibility
       )
     ),
     partners: visit.pin !== null,
-    quantify: visit.water !== null,
+    quantify: visit.water !== null || carbon !== null,
   };
 }
 
@@ -822,8 +884,6 @@ export function journeyProgress(visit: Visit, sheet: Sheet): Record<'eligibility
    "Phoebe: water likely · carbon unlikely".
    -------------------------------------------------------------------------- */
 
-/** Each funding path's short name in a status line. */
-const SHORT_PATH: Record<string, string> = { water: 'water', carbon: 'carbon' };
 
 /**
  * Where one funding path stands, in rule 14's three words: likely, more to learn,
@@ -884,10 +944,12 @@ export function crewStatus(
   const c = visit.context;
   const asked = [c.does, c.type, c.stage, c.place.trim(), ...(WATER_SUPPLY_TYPES.includes(c.type) ? [c.served ? 'x' : ''] : [])];
   const known = asked.filter(Boolean).length;
-  const wellington = known === 0 ? READY.desk : known === asked.length ? 'Has your project' : `Knows ${known} of ${asked.length} details`;
+  /* NO COUNT IN THE RIGHT RAIL (rule 56, the walks of 30 Nov 2026): "Knows 4 of 5 details" went. How much is left shows in
+     the record itself, where every fact is listed and the empty ones say "not given yet". */
+  const wellington = known === 0 ? READY.desk : known === asked.length ? 'Has your project' : 'Hearing about your project';
 
   const paths = HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => ({
-    name: SHORT_PATH[section(pack)!.sectionId] ?? section(pack)!.sectionName,
+    name: pathwayName(pack),
     status: pathStatus(visit, sheet, pack),
   }));
   const phoebe = paths.every((p) => p.status === 'not started')
@@ -901,6 +963,51 @@ export function crewStatus(
   const calvin = !carbon ? READY.quantification : visit.calvinDone ? 'Carbon estimate ready' : 'Estimate started';
   const violet = !visit.water ? READY.water : visit.water.result.vwbM3PerYear !== null && visit.violetDone ? 'Water estimate ready' : 'Estimate started';
   return { desk: wellington, eligibility: phoebe, map: bridget, quantification: calvin, water: violet };
+}
+
+/**
+ * WHAT IS STILL OPEN WITH EACH AGENT, in plain words (rules 62 and 63, the walks of 30 Nov 2026), worked out from the
+ * visit and the worksheet alone, never from anyone's prose:
+ * - Wellington: each fact of the record he asks for that is not given yet, by the record's own title.
+ * - Phoebe: each criterion she has still to ask about, or could not settle, on a path still in play, by her package's
+ *   own title for it. A path that does not fit the project, or reads unlikely, has nothing open.
+ * - Bridget: the basin, until it is pinned.
+ * - Calvin and Violet: their estimate, until a figure from the visitor's answers ends their part.
+ * The shell shows these only for an agent the visitor has met and moved on from.
+ */
+export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]> {
+  const c = visit.context;
+  const facts: [string, boolean][] = [
+    [RECORD_TITLES.does, c.does !== ''],
+    [RECORD_TITLES.type, c.type !== ''],
+    [RECORD_TITLES.stage, c.stage !== ''],
+    ...(WATER_SUPPLY_TYPES.includes(c.type) ? [[RECORD_TITLES.served, c.served !== null] as [string, boolean]] : []),
+    [RECORD_TITLES.location, c.place.trim() !== '' || visit.pin !== null],
+  ];
+  const criteria: string[] = [];
+  for (const pack of HER_PACKS) {
+    const part = section(pack);
+    if (!part) continue;
+    const context = contextFor(sheet, pack, herClass(visit));
+    if (pathwayState(sheet, pack, context) === 'does-not-apply' || readiness(sheet, pack, context) === 'likely-not') continue;
+    const name = pathwayName(pack);
+    for (const row of verdictRows(pack, context)) {
+      const state = stateOf(sheet, pack, row.id).state;
+      if (state === 'unchecked' || state === 'unknown') criteria.push(`${name}: ${row.title}`);
+    }
+  }
+  return {
+    desk: facts.filter(([, given]) => !given).map(([title]) => `${title}: not given yet`),
+    eligibility: criteria,
+    map: visit.pin ? [] : ['The basin is not pinned on the map yet'],
+    quantification: visit.calvinDone ? [] : ['The carbon estimate is not finished yet'],
+    water: visit.violetDone ? [] : ['The water estimate is not finished yet'],
+  };
+}
+
+/** A crew card's line for open items (rule 63): "1 item outstanding", "3 items outstanding". */
+export function outstandingWords(n: number): string {
+  return `${n} ${n === 1 ? 'item' : 'items'} outstanding`;
 }
 
 /**

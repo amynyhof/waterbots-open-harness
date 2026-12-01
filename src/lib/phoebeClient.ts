@@ -22,6 +22,7 @@ import { answersFrom } from './chips';
 import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '../chat/evidence';
 import type { KindFacts } from './visit';
+import { openTabOf } from '../chat/openTab';
 
 /**
  * The hand-back — contract line 8, item A15, step 4, 21 Sep 2026. A field
@@ -158,7 +159,11 @@ export async function askPhoebe(
       eligibilityDone?: true;
       door?: 'free-site' | 'agent-commons';
       stream?: true;
+      openTab?: string;
     } = { messages: history };
+    /* Rule 42: which of her tabs is open, one fact in the door's facts (core 0.6.4). */
+    const tab = openTabOf('Phoebe');
+    if (tab) body.openTab = tab;
     if (opts?.door) body.door = opts.door;
     if (opts?.onLive) body.stream = true;
     if (record) body.record = record;

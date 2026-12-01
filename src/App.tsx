@@ -11,7 +11,7 @@
  * visit's project; the right column is the host's dock, or the crew list when
  * the desk is open. The look is the saved production desk's, brought in by
  * the maintainer's hand; nothing else of it is — not its data, not its live
- * composer, not organisations, roles or saving.
+ * composer, not organizations, roles or saving.
  *
  * THE VISIT LIVES HERE. Everything this console knows about the project in
  * front of it — the eligibility rows Phoebe is filling in, the pinned basin,
@@ -72,7 +72,7 @@ import { readCarriedFacts, readCarriedQuestion, withoutCarried } from './lib/car
 import { pageFromPath, pathForInterest, pathForPage, type Page } from './lib/pages';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
-import JourneyBar from './components/JourneyBar';
+import JourneyBar, { JourneySteps } from './components/JourneyBar';
 import Desk from './components/Desk';
 import CrewRail from './components/CrewRail';
 import ScreeningReport from './components/ScreeningReport';
@@ -83,10 +83,12 @@ import { noFigureWords } from '@waterbots/core/agentMap';
 import { NO_CALCULATOR_YET, callOf, calledSurfaces, closedBy, counted as countedBy, mapForWellington, metFrom, nextStep, noCalculatorFor, projectRecord, siteMap, waterHasNoCalculator, type MapNote, type NextStep } from './lib/projectRecord';
 import { toldVisit, turnFacts } from './lib/told';
 import type { GivenFacts } from '@waterbots/core/record';
-import { onward, type Ending } from './lib/steps';
-import { d3InputFromRecord, violetAgentNoteLines } from '@waterbots/violet';
-import { computeD3 } from '@waterbots/violet/engine';
+import { cameBack, continueButton, continueTo, onward, type Ending } from './lib/steps';
+import StillOpen from './components/StillOpen';
+import { CREW } from './lib/crew';
 import type { CarbonFigure, VisitContext } from './lib/visit';
+import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
+import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
 import type { AgentTurn, TurnButton } from './chat/evidence';
 import Commons from './components/Commons';
 import InterestPage from './components/InterestPage';
@@ -107,10 +109,12 @@ import CalvinScreen from './components/CalvinScreen';
 import NotCalled, { NoCalculatorYet } from './components/NotCalled';
 import VioletScreen from './components/VioletScreen';
 import SiteMenu from './components/SiteMenu';
-import { usePhone } from './lib/phone';
+import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
+import { DeskHandOff, WayOnAbove } from './chat/deskHandOff';
+import { RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, type Surface } from './lib/surfaces';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
@@ -125,6 +129,7 @@ import {
   handedOver,
   inviteFor,
   journeyProgress,
+  railProgress,
   learnedContext,
   openedEligibility,
   pathStatus,
@@ -135,25 +140,13 @@ import {
   type Learned,
   type MapPin,
   type Teller,
+  railTally,
+  stillOpen,
+  outstandingWords,
   type Visit,
   type WaterEstimate,
 } from './lib/visit';
 
-/**
- * Prints the screening report and nothing else (S21). The page is marked while
- * it prints, so Calvin's own report, from the open core, stays out of it
- * (src/styles/base.css). The mark comes off when printing ends.
- */
-function printScreeningReport() {
-  const body = document.body;
-  const done = () => {
-    body.classList.remove('wb-print-screening');
-    window.removeEventListener('afterprint', done);
-  };
-  body.classList.add('wb-print-screening');
-  window.addEventListener('afterprint', done);
-  window.print();
-}
 
 export default function App() {
   const [status, setStatus] = useState<MapStatus | null>(null);
@@ -232,11 +225,19 @@ export default function App() {
      maintainer's word of 29 Oct 2026 (src/lib/phone.ts). A step change, a
      page change or a wider window closes whichever is open. */
   const phone = usePhone();
-  const [drawer, setDrawer] = useState<'project' | 'crew' | null>(null);
+  /* Under 1280 pixels the crew is a drawer, opened from "Crew" (the shared console page, rule 19). True on a phone too. */
+  const narrow = useNarrow();
+  const [drawer, setDrawer] = useState<'menu' | null>(null);
+  /* What the site said after an export that opened no print window (rule 13). */
+  const [exportSaid, setExportSaid] = useState('');
+  const exportReport = useCallback(() => {
+    setExportSaid('');
+    void printScreeningReport().then((outcome) => setExportSaid(saidFor(outcome)));
+  }, []);
   const closeDrawer = useCallback(() => setDrawer(null), []);
   useEffect(() => {
     setDrawer(null);
-  }, [surface, page, phone]);
+  }, [surface, page, phone, narrow]);
 
   /* The worksheet lives here so Phoebe's answers and the rows she is filling
      in cannot disagree. It is plain component state and nothing writes it to
@@ -344,12 +345,12 @@ export default function App() {
     const record = projectRecord({ visit: visitRef.current, sheet: sheetRef.current, carbon: carbonRef.current });
     return nextStep(record, siteMap(record, metFrom(reachedRef.current)));
   });
-  /* The maintainer's sentence, where water benefits stay in play with no calculator (25 Nov 2026). */
+  /* The maintainer's sentence, where volumetric water benefits stay in play with no calculator (25 Nov 2026). */
   const noticeNow = useRef<() => string>(() => {
     const record = projectRecord({ visit: visitRef.current, sheet: sheetRef.current, carbon: carbonRef.current });
     return waterHasNoCalculator(siteMap(record)) ? NO_CALCULATOR_YET : '';
   });
-  const endingRef = useRef<Ending>({ open: setSurface, report: printScreeningReport, save: () => undefined });
+  const endingRef = useRef<Ending>({ open: setSurface, report: () => undefined, save: () => undefined });
   const ask = useMemo(
     () =>
       wellingtonAsk(
@@ -497,12 +498,10 @@ export default function App() {
      shown elsewhere only once the visitor has opened Quantify. */
   const [calvinSummary, setCalvinSummary] = useState<CalvinSummary>(NO_SUMMARY);
   const [seenQuantify, setSeenQuantify] = useState(false);
-  const [seenWater, setSeenWater] = useState(false);
   useEffect(() => {
     if (surface === 'quantification') setSeenQuantify(true);
     if (surface === 'water') {
       seenWaterRef.current = true;
-      setSeenWater(true);
     }
   }, [surface]);
   const carbonSeen: CarbonFigure | null = seenQuantify ? calvinSummary.figure : null;
@@ -535,11 +534,6 @@ export default function App() {
   useEffect(() => {
     if (crewShown.size !== calledBefore.size) setCalledBefore(crewShown);
   }, [crewShown, calledBefore]);
-  /* Violet's notes for the report: from what the visitor set, or from the record alone once they have seen her desk. */
-  const violetNotes = useMemo(() => {
-    if (visit.water) return violetAgentNoteLines(visit.water.result as unknown as ReturnType<typeof computeD3>);
-    return seenWater ? violetAgentNoteLines(computeD3(d3InputFromRecord(facts, 'ex-ante'))) : [];
-  }, [visit.water, seenWater, facts]);
 
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When an
      agent's step is done he joins the visitor in that agent's chat with the
@@ -594,10 +588,18 @@ export default function App() {
      a member's line shows once it says what they found, or while their step
      is in view; until then the card is the face, the name and the role. */
   const crewAll = useMemo(() => crewStatus(counted, sheet, carbon), [counted, sheet, carbon]);
+  /* What is still open with each agent, in plain words (rules 62 and 63, src/lib/visit.ts). */
+  const open = useMemo(() => stillOpen(counted, sheet), [counted, sheet]);
   const crew = useMemo(() => {
     const news = crewNews(crewAll);
     const shown: Partial<Record<Surface, string>> = {};
     for (const key of Object.keys(crewAll) as Surface[]) if (news[key] || key === surface) shown[key] = crewAll[key];
+    /* A CREW CARD WITH OPEN ITEMS (rule 63, the walks of 30 Nov 2026): an agent the visitor has met and moved on from, who
+       still has something open, reads "1 item outstanding" (or "N items outstanding") in place of its usual line. The
+       card opens that agent's desk, where the same items are named in plain words (rule 62). */
+    for (const key of Object.keys(crewAll) as Surface[]) {
+      if (key !== surface && reached.has(key) && open[key].length > 0) shown[key] = outstandingWords(open[key].length);
+    }
     /* A closed desk's card, where it had already shown, says so and never that it is ready (J4). A calculator with no
        figure here says core's words for it, the same sentence as its desk (`noFigureWords`, core 0.5.0). */
     for (const key of closedDesks) {
@@ -607,8 +609,9 @@ export default function App() {
       shown[key] = words ?? 'Unlikely for this project';
     }
     return shown;
-  }, [crewAll, surface, closedDesks, map]);
-  const progress = useMemo(() => journeyProgress(counted, sheet), [counted, sheet]);
+  }, [crewAll, surface, closedDesks, map, reached, open]);
+  /* Calvin's figure counts toward Quantify too (rule 40, 29 Nov 2026). */
+  const progress = useMemo(() => journeyProgress(counted, sheet, carbon), [counted, sheet, carbon]);
 
   /* THE BRIDGE (item S7, built 8 Sep 2026). The click seals the visit as it
      stands — the record with its source tags, the pin, the worksheet, each
@@ -644,7 +647,63 @@ export default function App() {
     }
   }, [counted, sheet, person, showPerson]);
 
-  endingRef.current = { open: setSurface, report: printScreeningReport, save: () => void onSeal() };
+  /* A DESK OPENS AT ITS TOP (the shared console page of 26 Nov 2026, rule 5; S34).
+     Each desk keeps its own scroll while hidden, so moving from Calvin's long desk
+     to Violet's short one could open hers part way down, looking blank. On every
+     move, the desk now in view starts at its top. Only scrolled boxes that show
+     are touched, after the move has drawn. */
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      for (const box of document.querySelectorAll<HTMLElement>('.wb-page-console div')) {
+        if (box.scrollTop > 0 && getComputedStyle(box).visibility === 'visible') box.scrollTop = 0;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [surface]);
+
+  /* A WARNING BEFORE UNSAVED WORK IS LOST (the shared console page of 26 Nov 2026,
+     rule 12; RULINGS.md section 5; S36). Leaving or reloading with something on the
+     record, and before the save has sent it, the browser asks first. A browser
+     shows its own words for this; no site can set them. The save's own move to
+     the paid site is not stopped.
+
+     THE WORDS ARE CORE'S, the paid site's (leaveWarning, core 0.6.2; the
+     maintainer, 28 Nov 2026). This site has one of its three cases: unsaved
+     work. A save that is still running is never warned about here, because the
+     save itself is what moves the visitor on, and nothing may stop it. Nothing
+     names what the work is on, so core says "this page". */
+  const unsaved = somethingOnRecord(visit) && sealing.kind !== 'sealing' && sealing.kind !== 'sealed';
+  useEffect(() => {
+    const warning = leaveWarning({ unsaved, saving: false });
+    if (!warning) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      /* Most browsers show their own words in place of a site's. */
+      event.returnValue = warning.body;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
+  /* The rail and the crew: beside the chat from 1280 pixels, inside the one menu below it (rule 26). */
+  /* The right rail's place for a desk's chat (rule 42). */
+  const [chatSlot, setChatSlot] = useState<HTMLDivElement | null>(null);
+  const phoebeStarted = reached.has('eligibility') || progress.eligibility;
+  const railProps = {
+    context: visit.context,
+    onTyped,
+    report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
+    /* From the moment Phoebe starts, every pathway she reads (rule 57, 1 Dec 2026). */
+    tally: phoebeStarted ? railTally(visit, sheet) : [],
+    /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines, the pinned basin for Location, and whether Phoebe has started. */
+    progress: railProgress(counted, sheet, carbon),
+    pin: visit.pin,
+    phoebeStarted,
+    phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),
+    onInterest: () => navigate(pathForInterest()),
+  };
+
+  endingRef.current = { open: setSurface, report: exportReport, save: () => void onSeal() };
   /* The way on from each desk, by what the map says is next. */
   const next = useMemo(() => nextStep(record, map), [record, map]);
   const wayOn = (here: Surface) => onward(next, endingRef.current, here);
@@ -660,6 +719,10 @@ export default function App() {
     },
     [setSurface]
   );
+  const crewProps = { active: surface, status: crew, onNavigate: openFromCrew, shown: crewShown };
+  /* Rule 62 (1 Dec 2026): the visitor is back on a desk they had moved on from, and who "Continue with" goes to. */
+  const cameBackHere = onConsole && cameBack(surface, reached);
+  const continueOn = cameBackHere ? continueTo(surface, crewShown, reached, open) : null;
 
   const onDesk = surface === 'desk';
   const onMap = surface === 'map';
@@ -677,10 +740,10 @@ export default function App() {
   const onBridgetMeet = useCallback((showing: boolean) => setMeetOn((m) => (m.map === showing ? m : { ...m, map: showing })), []);
   const meetInView =
     onConsole &&
-    !(phone && drawer !== null) &&
+    !(narrow && drawer !== null) &&
     ((onDesk && meetShowing(chat.turns, reached)) || (onEligibility && meetOn.eligibility) || (onMap && meetOn.map));
   /* Save is the site menu's one button (21 Nov 2026). On a phone an open panel covers the menu, so it counts only while no panel is open. */
-  const saveInView = onConsole && somethingOnRecord(visit) && (!phone || drawer === null);
+  const saveInView = onConsole && somethingOnRecord(visit) && (!narrow || drawer === null);
   /* A page with a form of its own — the interest form, and the supporters page from 18 Nov 2026 — makes its Send the blue one. */
   const blue = blueButton({ meet: meetInView, save: saveInView, form: onInterest || onSupporters });
 
@@ -750,28 +813,37 @@ export default function App() {
           map. The rail collapses instead, and the map holds a zoom floor so it
           stays readable rather than shrinking to a postage stamp. */}
       <Reached.Provider value={reached}>
+      <WayOnAbove.Provider value={cameBackHere && continueOn ? surface : null}>
+      {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. */}
+      {/* Where the band above the desk holds "Continue with [next agent]" (rule 62), the tab row does not hold a second way on. */}
+      <DeskHandOff.Provider value={(here) => (cameBackHere && here === surface && continueOn ? [] : wayOn(here).filter((button) => button.handoff !== undefined))}>
+      <RailChat.Provider value={{ node: narrow ? null : chatSlot, surface }}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
         style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
         aria-hidden={!onConsole}
       >
-        <NavRail
-          context={visit.context}
-          onTyped={onTyped}
-          report={{ show: somethingOnRecord(visit), onExport: printScreeningReport }}
-          onInterest={() => navigate(pathForInterest())}
-          drawer={phone ? { open: drawer === 'project', onClose: closeDrawer } : undefined}
-        />
+        {!narrow && <NavRail {...railProps} />}
 
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <JourneyBar
             active={surface}
             progress={progress}
-            phone={phone ? { onProject: () => setDrawer('project'), onCrew: () => setDrawer('crew') } : undefined}
+            menu={narrow ? { open: drawer === 'menu', onOpen: () => setDrawer('menu') } : undefined}
           />
 
           <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-            <main style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
+            <main style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              {/* GOING BACK TO A MET AGENT (rule 62, 1 Dec 2026): what is still open with them, and "Continue with [next
+                  agent]", across the top of the desk. */}
+              {cameBackHere && (
+                <StillOpen
+                  agent={CREW.find((member) => member.surface === surface)?.name ?? ''}
+                  items={open[surface]}
+                  onward={continueOn ? continueButton(continueOn, () => setSurface(continueOn)) : undefined}
+                />
+              )}
+              <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
               {/* THE DESK STAYS MOUNTED, hidden when off-surface, because it
                   holds Wellington's conversation. Unmounting threw the
                   transcript away when a visitor stepped to a tab he had sent
@@ -919,25 +991,61 @@ export default function App() {
                   closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
                 />
               </div>
+              </div>
             </main>
 
             {/* The right column is the crew on every step; Save is in the
                 site menu from 21 Nov 2026, so it is reachable from every step.
                 The host docks that stood here on the map and on quantification
                 are retired; each agent's screen holds its own chat in the centre. */}
-            <CrewRail
-              active={surface}
-              status={crew}
-              onNavigate={openFromCrew}
-              shown={crewShown}
-              drawer={phone ? { open: drawer === 'crew', onClose: closeDrawer } : undefined}
-            />
+            {/* Rule 42 (29 Nov 2026): the place in the right rail where the desk in view draws its chat while one of its
+                other tabs is open; the crew steps aside while it does (base.css). */}
+            {!narrow && (
+              <div className="wb-right-rail">
+                <div ref={setChatSlot} className="wb-rail-chat" />
+                <CrewRail {...crewProps} />
+              </div>
+            )}
           </div>
         </div>
 
-        {/* The shade behind an open panel on a phone; a tap on it closes the panel. */}
-        {phone && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
+        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the crew, the steps and the rail, in one panel
+            that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs and its
+            hand-off stay on the page (rule 29, 29 Nov 2026). */}
+        {narrow && (
+          <div
+            id="wb-console-menu"
+            className={`chrome wb-drawer wb-drawer-left wb-console-menu${drawer === 'menu' ? ' is-open' : ''}`}
+            role="dialog"
+            aria-label="Menu"
+            aria-hidden={drawer !== 'menu'}
+          >
+            <div className="wb-console-menu-head">
+              <span className="eyebrow">Menu</span>
+              <button type="button" className="wb-drawer-close" onClick={closeDrawer} aria-label="Close the menu">
+                Close
+              </button>
+            </div>
+            {/* THE MENU'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): the crew, the
+                steps, the scope sentence, then the rail from its top. This site has no project tabs. */}
+            <section className="wb-console-menu-part">
+              <CrewRail {...crewProps} embedded />
+            </section>
+            <section className="wb-console-menu-part" aria-label="Steps">
+              <div className="eyebrow">Steps</div>
+              <JourneySteps active={surface} progress={progress} />
+            </section>
+            <p className="t-caption wb-rail-scope wb-console-menu-scope">{SCOPE_NOTE}</p>
+            <section className="wb-console-menu-part">
+              <NavRail {...railProps} embedded />
+            </section>
+          </div>
+        )}
+        {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
       </div>
+      </RailChat.Provider>
+      </DeskHandOff.Provider>
+      </WayOnAbove.Provider>
       </Reached.Provider>
 
       {/* THE AGENT COMMONS (item S18, slices 2 and 3): the shelf, and a pack
@@ -978,17 +1086,9 @@ export default function App() {
 
       {/* S21 — the screening report, print-only; "Export screening report"
           in the left rail opens the print dialog on it. */}
-      <ScreeningReport
-        visit={counted}
-        sheet={sheet}
-        showPerson={showPerson}
-        carbon={carbon}
-        record={record}
-        map={map}
-        /* A project he does not cover has no values of his to note (23 Nov 2026). */
-        calvinNotes={seenQuantify && counts.calvin ? calvinSummary.noteLines : []}
-        violetNotes={violetNotes}
-      />
+      {/* Core's one report frame (core 0.6.4, rules 45 to 52), with each agent's part. A calculator counts only where it was
+          called and its figure shows here; a closed desk's figure is never in the report. */}
+      <ScreeningReport record={record} pin={visit.pin} carbon={carbon !== null} water={counted.water !== null} />
     </div>
   );
 }

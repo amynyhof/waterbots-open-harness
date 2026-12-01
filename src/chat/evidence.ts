@@ -150,9 +150,8 @@ export interface AgentHost {
   colourToken: string;
   /** Where the accent itself may not carry text: the token the name above a bubble is set in (Reef and Orchid, the brand book). */
   nameToken?: string;
-  /** Composer placeholder and the standing note beneath it; no note, no line. */
+  /** Composer placeholder. No agent's own note sits by the typing box (the shared console page, rule 27). */
   composerPlaceholder: string;
-  composerNote?: string;
   /** Shown while a request is in flight. Agent-specific wording. */
   thinkingLine: string;
   /** The small label beside an abstained turn. Phoebe's is "no card for this". */

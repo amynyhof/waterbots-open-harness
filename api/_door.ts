@@ -9,7 +9,7 @@
  * In its own module with no dependency, so the check script can load it compiled as the platform compiles it.
  */
 
-import type { DoorFacts } from '@waterbots/core/places';
+import { AGENT_TABS, type DoorFacts } from '@waterbots/core/places';
 
 export const DOORS = ['free-site', 'agent-commons'] as const;
 
@@ -21,6 +21,15 @@ export const DOORS = ['free-site', 'agent-commons'] as const;
  */
 export const FREE_SITE_DOOR: DoorFacts = { savedProject: false, changesKept: 'on save', recordPage: false };
 export type Door = (typeof DOORS)[number];
+
+/**
+ * THIS SITE'S DOOR FACTS FOR ONE TURN, with the tab the person has open (rule 42; core 0.6.4, `openTab`): the one fact the
+ * agent is told about the tab, on core's list of tab names. A tab not on the list is not passed; nothing is guessed.
+ */
+export function freeSiteDoor(openTab: unknown): DoorFacts {
+  const tab = AGENT_TABS.find((t) => t === openTab);
+  return tab ? { ...FREE_SITE_DOOR, openTab: tab } : FREE_SITE_DOOR;
+}
 
 export function readDoor(value: unknown): Door | null {
   return DOORS.find((d) => d === value) ?? null;

@@ -29,6 +29,7 @@ import { D3Screen, type D3State } from '@waterbots/violet/screen';
 import type { Place } from '@waterbots/core/places';
 import type { ProjectRecord } from '@waterbots/core/record';
 import type { WaterEstimate } from '../lib/visit';
+import { siteExportMode } from '../lib/exportReport';
 import '@waterbots/violet/styles.css';
 import '../styles/violet.css';
 
@@ -60,6 +61,8 @@ export default function VioletWater({
         /* This site has no Project Record page, so her screen never points to one (violet 0.9.0). */
         recordPage={false}
         hideExportButton={hideExportButton}
+        /* Rule 22 (violet 0.10.1): her Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
+        exportMode={siteExportMode()}
       />
     </div>
   );

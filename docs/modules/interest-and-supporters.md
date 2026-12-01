@@ -16,7 +16,7 @@ The two sign-up pages' own rulings. The whole site's are in [RULINGS.md](../../R
 - The four agents are the board's first entries, each with the crew's icon, a "WaterBots agent" tag and
   one line in its own voice (`src/lib/supporters.ts`). The reclining Wellington sits beside the heading.
 - The form: name, email, a role (required, one of Project developer, Consultant, Funder, Auditor,
-  Researcher, Other), an optional title and organisation, and a comment. It saves where Register your
+  Researcher, Other), an optional title and organization, and a comment. It saves where Register your
   interest saves (`/api/interest`), marked `source: 'supporters'`.
 - **Post** opens a pop-up with Wellington's icon, the words "Everything except your email will show on
   this page.", and "Post" and "Go back", in the site's one modal style. Post puts the entry on the board

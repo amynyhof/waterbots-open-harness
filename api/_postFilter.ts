@@ -2,7 +2,7 @@
  * The filter in front of the supporters board — the maintainer's word of 18 Nov 2026 on #176: block
  * sexually explicit words, the worst rude words and obvious spam, and show a plain message when a
  * post is blocked. It reads only what would go on the page (the name and comment, and the title and
- * organisation where the form shows them), and it says only "blocked" or not: it never names the word.
+ * organization where the form shows them), and it says only "blocked" or not: it never names the word.
  *
  * KEPT SHORT ON PURPOSE. A long list blocks real people: "stopcock" is a plumbing word, Scunthorpe a
  * town, and water work speaks of sanitation and of women's safety at the water point. So:

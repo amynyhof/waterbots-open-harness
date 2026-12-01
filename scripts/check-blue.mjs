@@ -109,7 +109,9 @@ const walk = (dir) => {
 };
 walk('src');
 const users = files.filter((f) => /btn-primary|wb-save-button|wb-site-menu-signup|wb-form-send|primary: true/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/')).sort();
-const allowed = ['src/chat/Transcript.tsx', 'src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteMenu.tsx', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
+/* From 29 Nov 2026 (rule 44) src/lib/steps.ts marks the end of a screening's "Save and sign up" primary: it is the latest turn's
+   primary button, so meetShowing counts it and the site menu's own button is quiet. Still one blue. */
+const allowed = ['src/chat/Transcript.tsx', 'src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteMenu.tsx', 'src/lib/steps.ts', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
 expect(
   'no other file draws a solid blue button',
   users.every((f) => allowed.includes(f)),
@@ -120,8 +122,9 @@ console.log('\n  The agents lead (21 Nov 2026)');
 const journey = readFileSync(join('src', 'components', 'JourneyBar.tsx'), 'utf8');
 const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
 expect(
-  'the steps on top are a progress line: only the phone row\'s Project and Crew click',
-  (journey.match(/<button/g) ?? []).length === 2 && !/onNavigate/.test(journey) && /AFTER_SAVE_LABEL/.test(journey) && !/GATED_NOTE/.test(journey),
+  'the steps on top are a progress line: only the slim bar\'s menu button clicks',
+  /* From family 4 (rule 26) one button: the slim bar's menu button under 1280 pixels. The steps themselves never click. */
+  (journey.match(/<button/g) ?? []).length === 1 && /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) && !/onNavigate/.test(journey) && /AFTER_SAVE_LABEL/.test(journey) && !/GATED_NOTE/.test(journey),
   'the bar still clicks, or Plan, Monitor and Communicate are not one mark'
 );
 expect(
@@ -152,7 +155,8 @@ expect(
 );
 expect(
   'on a phone, Save is the blue one only while no panel covers the menu',
-  /const saveInView = onConsole && somethingOnRecord\(visit\) && \(!phone \|\| drawer === null\);/.test(app),
+  /* From family 4 (rule 19) a panel can cover the menu under 1280 pixels too: the crew is a drawer there. */
+  /const saveInView = onConsole && somethingOnRecord\(visit\) && \(!narrow \|\| drawer === null\);/.test(app),
   'Save counts as in view under an open panel'
 );
 expect(

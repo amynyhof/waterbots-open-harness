@@ -37,9 +37,11 @@
 
 import { useContext, type CSSProperties } from 'react';
 import { Reached } from './reached';
+import { HideHandOffs, RowHandOffs, allInRow } from './deskHandOff';
 import AgentFace from '../components/AgentFace';
 import AnswerBody from './AnswerBody';
-import type { AgentHost, AgentTurn, Turn } from './evidence';
+import type { AgentHost, AgentTurn, Turn, TurnButton } from './evidence';
+import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 
 export default function Transcript({
   host,
@@ -48,6 +50,8 @@ export default function Transcript({
   error,
   live = null,
   thinkingHost,
+  joining = false,
+  onRetry = null,
 }: {
   host: AgentHost;
   turns: Turn[];
@@ -60,8 +64,15 @@ export default function Transcript({
   live?: string | null;
   /** Who is thinking, when it is not the host: Wellington, writing his hand-off line (24 Nov 2026). */
   thinkingHost?: AgentHost;
+  /**
+   * The host is joining after a hand-off and has not spoken yet (rule 64, the walks of 30 Nov 2026): the wait reads
+   * "[Name] is joining…", with the host's own face, whoever is writing in the meantime.
+   */
+  joining?: boolean;
+  /** Sends the failed turn again (30 Nov 2026): drawn under the plain message, so a failed turn always has a way on. */
+  onRetry?: (() => void) | null;
 }) {
-  const thinker = thinkingHost ?? host;
+  const thinker = joining ? host : thinkingHost ?? host;
   const accent = { '--turn-accent': `var(${thinker.colourToken})` } as CSSProperties;
 
   return (
@@ -88,7 +99,7 @@ export default function Transcript({
             <span />
             <span />
           </span>
-          <span className="wb-thinking-line">{thinker.thinkingLine}</span>
+          <span className="wb-thinking-line">{joining ? `${host.name} is joining…` : thinker.thinkingLine}</span>
         </div>
       )}
 
@@ -106,6 +117,11 @@ export default function Transcript({
           <p className="t-caption" style={{ margin: 0, lineHeight: 1.6 }}>
             {error}
           </p>
+          {onRetry && (
+            <button type="button" className="wb-row-action" onClick={onRetry} style={{ marginTop: 6 }}>
+              Try again
+            </button>
+          )}
         </div>
       )}
     </>
@@ -138,9 +154,10 @@ function HostBubble({ host, turn, latest = false }: { host: AgentHost; turn: Age
       <HostFace host={who} />
       <div className="wb-turn-body">
         <div className="wb-turn-who">
-          <span>
-            {who.name} · {who.role}
-          </span>
+          {/* NAME AND ROLE ONCE (the shared console page, rule 10; rule 36, the walk of 29 Nov 2026): the screen's
+              header names its host and its role, so the host's own bubbles carry only the face. Someone else speaking
+              here, such as Wellington in another agent's chat, keeps both. */}
+          {who.name !== host.name && <span>{`${who.name} · ${who.role}`}</span>}
           {turn.abstained && (
             <span className="t-caption" style={{ fontSize: 10.5, color: 'var(--ink-3)', textTransform: 'none', letterSpacing: 0 }}>
               {who.abstainedLabel ?? 'no card for this'}
@@ -173,31 +190,24 @@ function HostBubble({ host, turn, latest = false }: { host: AgentHost; turn: Age
 export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
   /* A Meet button whose agent this visit has reached is drawn quiet (21 Nov 2026). */
   const reached = useContext(Reached);
-  if (!turn.buttons?.length) return null;
+  /* Below 1280 pixels a hand-off the tab row shows is not shown again here (the coach, 29 Nov 2026; deskHandOff.ts). */
+  const row = useContext(RowHandOffs);
+  /* On a desk the visitor came back to, the band above holds the one way on (rule 62, deskHandOff.ts). */
+  const hide = useContext(HideHandOffs);
+  const buttons = hide ? (turn.buttons ?? []).filter((button) => button.handoff === undefined) : turn.buttons ?? [];
+  if (!buttons.length) return null;
   return (
-    <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      {turn.buttons.map((button) => {
+    <div className={allInRow(buttons, row) ? 'wb-turn-buttons wb-in-row' : 'wb-turn-buttons'} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {buttons.map((button) => {
         /* Every hand-off has one format, in the next agent's colour (24 Nov 2026). */
-        if (button.handoff) {
-          return (
-            <button
-              key={button.label}
-              type="button"
-              className="wb-handoff"
-              style={{ '--handoff': `var(${button.handoff.token})` } as CSSProperties}
-              onClick={button.go}
-            >
-              <AgentFace portrait={button.handoff.portrait} name={button.handoff.name} size={20} />
-              {button.label}
-            </button>
-          );
-        }
+        if (button.handoff) return <HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />;
         const blue = button.primary && !(button.reaches && reached.has(button.reaches));
         return (
           <button
             key={button.label}
             type="button"
-            className={blue ? 'btn btn-primary' : 'wb-chip'}
+            /* "Keep chatting" has a blue outline (the shared console page of 26 Nov 2026, rule 4). */
+            className={blue ? 'btn btn-primary' : button.label === KEEP_CHATTING ? 'wb-chip wb-chip-keep' : 'wb-chip'}
             style={blue ? { padding: '6px 14px', fontSize: 13 } : undefined}
             onClick={button.go}
           >
@@ -206,6 +216,28 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
         );
       })}
     </div>
+  );
+}
+
+/**
+ * ONE HAND-OFF BUTTON, wherever it is drawn: under a turn, and at the end of a desk's tab row (src/chat/deskHandOff.ts).
+ * IT NEVER READS AS A TITLE (the shared console page, rule 28): it is outlined all round like the book's other buttons,
+ * in the next agent's colour as a keyline (§2.6), with that agent's face before the words and an arrow after them, the
+ * book's quiet line-glyph for "go on" (§6). The words are core's (src/lib/steps.ts).
+ */
+export function HandOffButton({ button, inRow = false }: { button: TurnButton; inRow?: boolean }) {
+  if (!button.handoff) return null;
+  return (
+    <button
+      type="button"
+      className={inRow ? 'wb-handoff wb-in-row' : 'wb-handoff'}
+      style={{ '--handoff': `var(${button.handoff.token})` } as CSSProperties}
+      onClick={button.go}
+    >
+      <AgentFace portrait={button.handoff.portrait} name={button.handoff.name} size={20} />
+      <span className="wb-handoff-words">{button.label}</span>
+      <span className="wb-handoff-arrow" aria-hidden>→</span>
+    </button>
   );
 }
 

@@ -7,7 +7,7 @@
  * asks to be removed, and the form says how to ask. Nothing deletes on its
  * own.** The keeping line under the form says so, and the box says how.
  *
- * Name, organisation, email, what interests you, and a box, unticked, to agree
+ * Name, organization, email, what interests you, and a box, unticked, to agree
  * that the details are kept. Opened from a Commons "Coming soon" row, the
  * module is already chosen and named. A hidden field only a robot fills. The
  * Send button is the one blue button on this page (src/lib/blue.ts).
@@ -135,7 +135,7 @@ export default function InterestPage({ shown, onSupporters }: { shown: boolean; 
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </Field>
-            <Field label="Organisation">
+            <Field label="Organization">
               <input
                 className="wb-form-input"
                 type="text"

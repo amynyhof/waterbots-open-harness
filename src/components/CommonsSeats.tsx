@@ -40,11 +40,24 @@
 
 import { useMemo, useRef, useState } from 'react';
 import type { CalvinProject } from '@waterbots/calvin/screen';
-import { checkEntry, emptyRecord, type ProjectRecord } from '@waterbots/core/record';
+import { HOME_USES, carbonAnswer, checkEntry, newProjectRecord, waterAnswer, type HomeUse, type ProjectRecord, type Source } from '@waterbots/core/record';
+import {
+  FACT_LABEL,
+  KIND_FACTS,
+  TREATMENTS,
+  WATER_SOURCES,
+  factsWithKind,
+  knownKindFacts,
+  type Answer,
+  type GivenKindFacts,
+  type KindFact,
+  type YesNoFact,
+} from '@waterbots/core/projectKinds';
 import { COUNTRIES } from '@waterbots/calvin/engine';
+import { calvinProjectFromRecord } from '@waterbots/calvin/agent';
 import type { AgentTurn, AskMeta } from '../chat/evidence';
 import { useConversation } from '../chat/useConversation';
-import { EMPTY_SHEET, HER_PACKS, applyUpdates, contextFor, worksheetCaption, type Sheet } from '@waterbots/phoebe';
+import { EMPTY_SHEET, HER_PACKS, applyUpdates, type Sheet } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import '../styles/phoebe.css';
@@ -71,7 +84,7 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
   async function ask(
     history: { role: 'user' | 'agent'; text: string }[],
     signal: AbortSignal,
-    _meta?: AskMeta,
+    meta?: AskMeta,
     onLive?: (text: string | null) => void
   ): Promise<AgentTurn> {
     /* No record: the Commons carries no visit. The seat's own rows do go,
@@ -84,7 +97,14 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
       })),
       null,
       signal,
-      { sheet: carriedSheet(sheet, HER_PACKS), loaded: loaded.current, onLive, door: 'agent-commons' }
+      {
+        sheet: carriedSheet(sheet, HER_PACKS),
+        loaded: loaded.current,
+        onLive,
+        door: 'agent-commons',
+        /* Her opened turn: nobody has introduced her here, so she says who she is (rule 17). */
+        ...(meta?.opened ? { opened: true } : {}),
+      }
     );
     if (answer.loaded) loaded.current = answer.loaded;
     if (answer.showTool) setToolDot(true);
@@ -93,21 +113,12 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
     if (moved || answer.sorts.length > 0) {
       setSheet((current) => applyUpdates(current, verdicts));
     }
-    const after = applyUpdates(sheet, verdicts);
     return {
       role: 'agent',
       text: answer.reply,
       evidence: answer.evidence,
       abstained: answer.abstained,
-      /* The shown line — contract line 5 — from her verdicts alone. */
-      ...(moved
-        ? {
-            caption: worksheetCaption(
-              after,
-              HER_PACKS.map((pack) => ({ pack, context: contextFor(after, pack, '') }))
-            ),
-          }
-        : {}),
+      /* No line under her turn (Phoebe 0.3.0): progress is never a line in the chat. */
       /* The way back to the shelf, from the field alone. */
       ...(answer.handBack === 'wellington' ? { action: { label: 'Back to the shelf', go: onBack } } : {}),
       ...(answer.handBack === 'wellington'
@@ -159,13 +170,59 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
  * from 14 Nov 2026 — takes its project facts from this small form, in the
  * lens's header, the slot a host fills. The facts stay in this page and are
  * never sent anywhere. Nothing is filled in for the visitor.
+ *
+ * FROM 29 NOV 2026 (S33, the maintainer's word; Calvin's and Violet's 0.8.0 notes) each seat keeps a temporary record
+ * started from core's `newProjectRecord`, and Calvin's project is built from it with his own `calvinProjectFromRecord`.
+ * Under today's project rules both calculators need the water source and the treatment, so the form asks for them, and
+ * then for each further fact core says is still to be said. Every word is core's: each question is core's fact label
+ * (`FACT_LABEL`), and each choice is the words core's own record line uses for that value (`knownKindFacts`). Nothing
+ * here guesses a kind of project.
  */
 interface CommonsFacts {
   country: string;
-  technology: '' | 'CWS' | 'HWT';
   served: string;
   unit: 'people' | 'households';
+  /** The source, the treatment and each further fact core asked, as the visitor chose them. */
+  kind: GivenKindFacts;
+  /** Whether people use the water at home, when core asks it. */
+  homeUse?: HomeUse;
 }
+
+const NO_FACTS: CommonsFacts = { country: '', served: '', unit: 'people', kind: {} };
+
+/** Where a fact typed here came from, on the temporary record. */
+const TYPED_HERE: Source = { by: 'person', note: 'typed in the Agent Commons' };
+
+/** The seat's temporary record: core's new record, holding only what the visitor chose here. */
+function commonsRecord(facts: CommonsFacts): ProjectRecord {
+  const out = newProjectRecord();
+  out.facts = { ...out.facts, ...factsWithKind(facts.kind, 'person') };
+  if (facts.homeUse !== undefined) out.facts.homeUse = { value: facts.homeUse, source: TYPED_HERE };
+  const served = servedOf(facts);
+  if (served !== undefined) out.facts.population = { value: { mode: facts.unit, served }, source: TYPED_HERE };
+  if (facts.country) out.place.country = { value: facts.country, source: TYPED_HERE };
+  return out;
+}
+
+/** The fact core still needs before a figure can show, or none. */
+function stillToSay(answer: Answer): KindFact | 'homeUse' | null {
+  if (answer.says !== 'ask') return null;
+  return answer.fix ? 'treatment' : answer.fact;
+}
+
+/** A fact's question: core's label, with a capital letter to start it. */
+function question(fact: KindFact | 'homeUse'): string {
+  const words = FACT_LABEL[fact];
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A choice's words: the words core's own record line uses for that value, after its colon. */
+function choiceWords(given: GivenKindFacts): string {
+  const line = knownKindFacts(factsWithKind(given))[0] ?? '';
+  return line.slice(line.indexOf(': ') + 2);
+}
+
+const YES_NO = HOME_USES.filter((word) => word !== 'not sure');
 
 /** The count typed, when core's fact check takes it. A count below zero is refused where it is entered (J3). */
 function servedOf(facts: CommonsFacts): number | undefined {
@@ -186,27 +243,110 @@ function servedProblem(facts: CommonsFacts): string | null {
       : 'A count has to be a whole number.';
 }
 
-function CommonsFactsForm({ facts, onChange, agent = 'Calvin', servedOnly = false }: { facts: CommonsFacts; onChange: (next: CommonsFacts) => void; agent?: string; servedOnly?: boolean }) {
+function CommonsFactsForm({
+  facts,
+  onChange,
+  answer,
+  agent = 'Calvin',
+  withCountry = true,
+}: {
+  facts: CommonsFacts;
+  onChange: (next: CommonsFacts) => void;
+  /** What the seat's calculator says about the facts so far (core's answer), so the form asks the fact still needed. */
+  answer: Answer;
+  agent?: string;
+  withCountry?: boolean;
+}) {
   const problem = servedProblem(facts);
   const id = `commons-${agent.toLowerCase()}`;
-  const label = { display: 'block', fontSize: 12, color: 'var(--ink-2)', margin: '8px 0 3px' } as const;
+  const label = { display: 'block', fontSize: 14, color: 'var(--ink-2)', margin: '8px 0 3px' } as const;
+  const next = stillToSay(answer);
+  /* A new source or treatment is a new kind of project, so the further facts said for the old one come off. */
+  const setKind = (key: 'waterSource' | 'treatment', value: string) => {
+    const kind: GivenKindFacts = { waterSource: facts.kind.waterSource, treatment: facts.kind.treatment };
+    if (value === '') delete kind[key];
+    else Object.assign(kind, { [key]: value });
+    onChange({ ...facts, kind, homeUse: undefined });
+  };
+  /* The yes-or-no facts already said, and the one core asks next, in core's order. */
+  const yesNo = KIND_FACTS.filter(
+    (fact): fact is YesNoFact => fact !== 'waterSource' && fact !== 'treatment' && (facts.kind[fact] !== undefined || fact === next)
+  );
   return (
     <div style={{ marginBottom: 12 }}>
       <p className="t-caption" style={{ margin: 0, color: 'var(--ink-2)' }}>
         Tell {agent} about your project. Nothing here is kept.
       </p>
-      {!servedOnly && (<>
-      <label style={label} htmlFor="commons-calvin-system">The water system</label>
+      <label style={label} htmlFor={`${id}-source`}>{question('waterSource')}</label>
       <select
-        id="commons-calvin-system"
+        id={`${id}-source`}
         className="wb-rail-input"
-        value={facts.technology}
-        onChange={(e) => onChange({ ...facts, technology: e.target.value as CommonsFacts['technology'] })}
+        value={facts.kind.waterSource ?? ''}
+        onChange={(e) => setKind('waterSource', e.target.value)}
       >
         <option value="">Choose one</option>
-        <option value="CWS">A new water source a community collects from</option>
-        <option value="HWT">Water made safe in the home</option>
+        {WATER_SOURCES.map((value) => (
+          <option key={value} value={value}>
+            {choiceWords({ waterSource: value })}
+          </option>
+        ))}
       </select>
+      <label style={label} htmlFor={`${id}-treatment`}>{question('treatment')}</label>
+      <select
+        id={`${id}-treatment`}
+        className="wb-rail-input"
+        value={facts.kind.treatment ?? ''}
+        onChange={(e) => setKind('treatment', e.target.value)}
+      >
+        <option value="">Choose one</option>
+        {TREATMENTS.map((value) => (
+          <option key={value} value={value}>
+            {choiceWords({ treatment: value })}
+          </option>
+        ))}
+      </select>
+      {yesNo.map((fact) => (
+        <div key={fact}>
+          <label style={label} htmlFor={`${id}-${fact}`}>{question(fact)}</label>
+          <select
+            id={`${id}-${fact}`}
+            className="wb-rail-input"
+            value={facts.kind[fact] === undefined ? '' : facts.kind[fact] ? 'yes' : 'no'}
+            onChange={(e) => {
+              const kind = { ...facts.kind };
+              if (e.target.value === '') delete kind[fact];
+              else kind[fact] = e.target.value === 'yes';
+              onChange({ ...facts, kind });
+            }}
+          >
+            <option value="">Choose one</option>
+            {YES_NO.map((word) => (
+              <option key={word} value={word}>
+                {word}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+      {(next === 'homeUse' || facts.homeUse !== undefined) && (
+        <>
+          <label style={label} htmlFor={`${id}-homeUse`}>{question('homeUse')}</label>
+          <select
+            id={`${id}-homeUse`}
+            className="wb-rail-input"
+            value={facts.homeUse ?? ''}
+            onChange={(e) => onChange({ ...facts, homeUse: e.target.value === '' ? undefined : (e.target.value as HomeUse) })}
+          >
+            <option value="">Choose one</option>
+            {HOME_USES.map((word) => (
+              <option key={word} value={word}>
+                {word}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+      {withCountry && (<>
       <label style={label} htmlFor="commons-calvin-country">The country</label>
       <select
         id="commons-calvin-country"
@@ -246,7 +386,7 @@ function CommonsFactsForm({ facts, onChange, agent = 'Calvin', servedOnly = fals
         </select>
       </div>
       {problem && (
-        <p role="alert" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--state-warn-text)' }}>
+        <p role="alert" style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--state-warn-text)' }}>
           {problem}
         </p>
       )}
@@ -255,22 +395,23 @@ function CommonsFactsForm({ facts, onChange, agent = 'Calvin', servedOnly = fals
 }
 
 export function CalvinCommonsSeat() {
-  const [facts, setFacts] = useState<CommonsFacts>({ country: '', technology: '', served: '', unit: 'people' });
-  const project: CalvinProject = useMemo(() => {
-    const served = servedOf(facts);
-    return {
+  const [facts, setFacts] = useState<CommonsFacts>(NO_FACTS);
+  const project: CalvinProject = useMemo(
+    () => ({
+      /* His project from the seat's temporary record, as his 0.8.0 notes ask (S33, 29 Nov 2026). */
+      ...calvinProjectFromRecord(commonsRecord(facts)),
       name: 'Your project',
       standards: ['carbon'],
       /* No Project Record page at this door either (calvin 0.9.0). */
       recordPage: false,
-      ...(facts.technology ? { technology: facts.technology } : {}),
-      ...(facts.country ? { country: facts.country } : {}),
-      ...(served !== undefined ? { population: { mode: facts.unit, served } } : {}),
-    };
-  }, [facts]);
-  /* The calculator holds its own state and opens again once a technology is
-     chosen, as on the console (CalvinCarbon, 16 Nov 2026); the count typed
-     afterwards is handed on there. */
+    }),
+    [facts]
+  );
+  /* Core's answer on the whole record, so a fact it asks beyond the kind (home use) is asked too. */
+  const answer = useMemo(() => carbonAnswer(commonsRecord(facts).facts), [facts]);
+  /* The calculator holds its own state and opens again once the kind of
+     project is worked out, as on the console (CalvinCarbon, 16 Nov 2026); the
+     count typed afterwards is handed on there. */
 
   return (
     <AgentScreen
@@ -283,7 +424,7 @@ export function CalvinCommonsSeat() {
           <CalvinTool
             project={project}
             place="agent-commons"
-            header={() => <CommonsFactsForm facts={facts} onChange={setFacts} />}
+            header={() => <CommonsFactsForm facts={facts} onChange={setFacts} answer={answer} />}
           />
         ),
         pack: <KnowledgePackTab view={CALVIN_PACK} />,
@@ -295,19 +436,15 @@ export function CalvinCommonsSeat() {
 
 /**
  * VIOLET'S SEAT, her own from 23 Nov 2026 (J5). The Commons holds no record, so she keeps a temporary one of the
- * same shape from what the visitor types: how many it serves. The rest she asks on her own screen. Her export
+ * same shape from what the visitor types: the source, the treatment and how many it serves. From 29 Nov 2026 (S33)
+ * it starts from core's `newProjectRecord`, as her 0.8.0 notes ask. The rest she asks on her own screen. Her export
  * stays here, because the Commons has no screening report, and it carries her notes.
  */
 export function VioletCommonsSeat() {
-  const [facts, setFacts] = useState<CommonsFacts>({ country: '', technology: '', served: '', unit: 'people' });
-  const record: ProjectRecord = useMemo(() => {
-    const served = servedOf(facts);
-    const out = emptyRecord();
-    if (served !== undefined) {
-      out.facts.population = { value: { mode: facts.unit, served }, source: { by: 'person', note: 'typed in the Agent Commons' } };
-    }
-    return out;
-  }, [facts]);
+  const [facts, setFacts] = useState<CommonsFacts>(NO_FACTS);
+  const record: ProjectRecord = useMemo(() => commonsRecord(facts), [facts]);
+  /* Core's answer on the whole record: for a new source it also asks whether people use the water at home. */
+  const answer = useMemo(() => waterAnswer(commonsRecord(facts).facts), [facts]);
   return (
     <AgentScreen
       host={VIOLET}
@@ -318,7 +455,7 @@ export function VioletCommonsSeat() {
         tool: (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 'none', background: 'var(--card)', borderBottom: '1px solid var(--line)', padding: '12px 18px 2px' }}>
-              <CommonsFactsForm facts={facts} onChange={setFacts} agent="Violet" servedOnly />
+              <CommonsFactsForm facts={facts} onChange={setFacts} answer={answer} agent="Violet" withCountry={false} />
             </div>
             <VioletWater record={record} place="agent-commons" />
           </div>

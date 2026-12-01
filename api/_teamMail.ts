@@ -33,6 +33,7 @@ import {
   ROW_STATE_IDS,
   classFor,
   contextFor,
+  pathwayName,
   pathwayState,
   readiness,
   section,
@@ -177,8 +178,8 @@ export function composeTeamMail(seal: SealBody, forTeam: TeamPathway[]): TeamMai
     const pathway = forTeam.find((p) => p.pack === pack) ?? { pack, states: {}, blocked: {}, sorts: [] };
     const context = contextOf(pathway, gsClass);
     const state = pathwayState(sheetOf(pathway), pack, context);
-    const title = found.sectionName.replace(/^The /, '');
-    const heading = title.charAt(0).toUpperCase() + title.slice(1);
+    /* The pathway's name is her package's (pathwayName, phoebe 0.5.0, rule 53), not her tool file's section name. */
+    const heading = pathwayName(pack);
     if (state === 'does-not-apply') {
       lines.push(`${heading}: ${PATHWAY_STATE_LABEL[state]}.`);
     } else {

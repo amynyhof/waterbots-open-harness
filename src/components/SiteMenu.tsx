@@ -120,7 +120,7 @@ export default function SiteMenu({
   const saving = save !== undefined && save.show;
 
   return (
-    <header ref={header} className="chrome wb-site-menu">
+    <header ref={header} className={folded ? "chrome wb-site-menu is-console" : "chrome wb-site-menu"}>
       <div className="wb-site-menu-band">
         <a className="wordmark wb-site-menu-wordmark" href={MENU_HOME.href} title="WaterBots.AI — home">
           WaterBots<span className="dot-ai">.AI</span>

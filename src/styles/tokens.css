@@ -256,8 +256,13 @@
 
   /* --- Crew identity on Frost -------------------------------------------
      The roster's base hues. Read from the token, never by re-typing a hex,
-     so a roster change lands everywhere at once. */
-  --bot-wellington: var(--tide);
+     so a roster change lands everywhere at once.
+
+     FROM 28 NOV 2026 THE FIVE AGENTS OF THIS SITE TAKE THEIR COLOURS FROM
+     CORE'S LIST (AGENT_COLOURS, core 0.6.2), the maintainer's decision:
+     Wellington, Phoebe and her antenna, Bridget, Calvin and Violet. Their
+     --bot-* tokens are set by src/lib/agentColours.ts, and none is typed
+     here. The notes below on each one's colour stay as the record of why. */
   --bot-audrey: var(--iris);
   --bot-ally: #3da8bd; /* sister cyan */
   --bot-vector: var(--mint);
@@ -291,7 +296,6 @@
      row; an identity may only be a bubble, a portrait, a surface accent or a
      keyline. Surf as a dot means live; Surf as a portrait means Bridget.
      Break the form rule and the collision is real. */
-  --bot-bridget: var(--surf);
 
   /* Phoebe (beta) — Eligibility and Feasibility specialist. Maintainer ruling,
      22 Aug 2026: she is Anemone, the muted berry-magenta BRAND.md holds in
@@ -318,13 +322,11 @@
      and washes. THE ACCENT IS NOT. At 3.36:1 it clears the 3:1 bar for a
      non-text graphic, which is all it is asked to do — it draws the antenna
      stroke in her portrait and nothing else. Never set type in it. Her name is
-     set in --ink to match the house pattern, as it was before.
+     set in her colour: core's list says so (nameIn), and at 5.40:1 it may.
 
      One value, not two. There is one brand and one set of surfaces, so an
      agent colour is a single value — this needed saying while a second theme
      existed and no longer does. */
-  --bot-phoebe: #a04e7e;
-  --bot-phoebe-accent: #c36e9f;
 
   /* Calvin — the free screening calculator, and the host of the Quantification
      step. HE IS REEF FROM 31 OCT 2026, the maintainer's ruling. He was Plum
@@ -357,12 +359,11 @@
 
      Form still carries the meaning, per §2.6: Reef as a portrait, a keyline or
      a wash means Calvin. It is never a status dot. */
-  --bot-calvin: var(--reef);
+  /* His text shade is the site's; core's list does not hold it. */
   --bot-calvin-text: var(--deep-reef);
 
   /* Violet — the VWBA agent, who will host the D-n modules on the Commons (item
      A23). Orchid, the maintainer's ruling of 31 Oct 2026. Not on the roster and
      not on this site yet: the token is ready for the day she arrives by the
      maintainer's hand. Never text (4.29:1 on white). */
-  --bot-violet: var(--orchid);
 }

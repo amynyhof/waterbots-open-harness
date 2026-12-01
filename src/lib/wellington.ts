@@ -13,6 +13,8 @@
  * he is named on this site. Not "Floor manager", and not "host" as a title.
  */
 
+import { crewMember } from './crew';
+import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
 import type { AgentHost, AgentTurn, Ask, AskMeta, TurnAction, TurnButton } from '../chat/evidence';
 import { chipsFor } from './chips';
@@ -26,7 +28,8 @@ import { HER_PACKS, type Sheet } from '@waterbots/phoebe';
 
 export const WELLINGTON: AgentHost = {
   name: 'Wellington',
-  role: 'Team Lead',
+  /* One role word per agent, the crew file's (rule 7; A14). */
+  role: crewMember('Wellington').role,
   portrait: wellingtonPortrait,
   colourToken: '--bot-wellington',
   composerPlaceholder: 'Reply to Wellington',
@@ -68,7 +71,7 @@ const REFUSED_LINE = {
 
 /**
  * THE BUTTONS IN THE CHAT AT A HANDOFF — the maintainer's word of 14 Nov 2026
- * (W17). A route to a colleague draws the hand-off, "Step 2 of 3: Partners.
+ * (W17). A route to a colleague draws the hand-off, "Step 2: Partners.
  * Meet Bridget", which opens that step (24 Nov 2026, src/lib/steps.ts), and
  * "Keep chatting", which puts the cursor back in his chat box. Where the map's
  * next step has another agent beside the one he routes to, theirs is drawn too.
@@ -97,7 +100,7 @@ function deskOf(meta?: AskMeta): Surface | undefined {
 }
 
 function keepChatting(composerId: string): TurnButton {
-  return { label: 'Keep chatting', go: () => document.getElementById(composerId)?.focus() };
+  return { label: KEEP_CHATTING, go: () => document.getElementById(composerId)?.focus() };
 }
 
 /** The visit as the relay expects it, or nothing when every field is blank. */
@@ -136,7 +139,7 @@ export function wellingtonAsk(
   /** What comes next on the map, and what the console does at the end of the steps (24 Nov 2026, src/lib/steps.ts). */
   getNext?: () => NextStep,
   ending?: Ending,
-  /** The maintainer's sentence, where water benefits stay in play and no calculator covers this kind of project yet. */
+  /** The maintainer's sentence, where volumetric water benefits stay in play and no calculator covers this kind of project yet. */
   getNotice?: () => string
 ): Ask {
   /* THERE IS ALWAYS A WAY ON (24 Nov 2026). A hand-off, or the report and Save at the end, from the map whatever his
@@ -157,7 +160,7 @@ export function wellingtonAsk(
     return all.length ? all : undefined;
   }
 
-  /* Where water benefits stay in play with no calculator, the sentence shows under his turn at the end of a step, once
+  /* Where volumetric water benefits stay in play with no calculator, the sentence shows under his turn at the end of a step, once
      the next step is Quantify or none (25 Nov 2026). From the map, never from his prose. */
   function notice(meta?: AskMeta): string {
     const next = getNext?.();

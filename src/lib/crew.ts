@@ -25,13 +25,23 @@
 import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
 import calvinPortrait from '../../brand/assets/bots/calvin.svg';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
+import violetPortrait from '../../brand/assets/bots/violet.svg';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
+import type { AgentId } from '@waterbots/core/record';
+import { nameInColour } from './agentColours';
 import type { Surface } from './surfaces';
+
+/** Where core's colour list sets the agent's name (core 0.6.2, nameIn): in the colour, or in ink. Never guessed here. */
+function nameInCore(id: AgentId): boolean {
+  const inColour = nameInColour(id);
+  if (inColour === undefined) throw new Error(`Core's colour list does not say where ${id}'s name is set.`);
+  return inColour;
+}
 
 export interface CrewMember {
   name: string;
   role: string;
-  /** Empty where the brand book has no portrait yet: the initial is drawn instead (components/AgentFace.tsx). */
+  /** The agent's real portrait (rule 31: no placeholder letters, from 29 Nov 2026). */
   portrait: string;
   /** The identity token, read and never re-typed. */
   token: string;
@@ -50,7 +60,7 @@ export const CREW: CrewMember[] = [
     role: 'Team Lead',
     portrait: wellingtonPortrait,
     token: '--bot-wellington',
-    nameInAccent: true,
+    nameInAccent: nameInCore('wellington'),
     surface: 'desk',
   },
   {
@@ -58,7 +68,7 @@ export const CREW: CrewMember[] = [
     role: 'Eligibility',
     portrait: phoebePortrait,
     token: '--bot-phoebe',
-    nameInAccent: true,
+    nameInAccent: nameInCore('phoebe'),
     surface: 'eligibility',
   },
   {
@@ -68,8 +78,8 @@ export const CREW: CrewMember[] = [
     role: 'Partners',
     portrait: bridgetPortrait,
     token: '--bot-bridget',
-    /* Surf is 2.04:1 on white and never carries text. */
-    nameInAccent: false,
+    /* Surf is 2.04:1 on white and never carries text: core's list sets her name in ink. */
+    nameInAccent: nameInCore('bridget'),
     surface: 'map',
   },
   {
@@ -86,11 +96,13 @@ export const CREW: CrewMember[] = [
   },
   {
     /* HER OWN CREW MEMBER FROM 23 NOV 2026 (J5), the maintainer's word. Until then her D-3 screen sat
-       under Calvin's "Water benefits" chip. The seat word is the roster's. */
+       under Calvin's old water chip. The seat word is the roster's. */
     name: 'Violet',
     role: 'Volumetric water benefits calculator',
-    /* The brand book holds no portrait of her yet, so her initial is drawn. Never invented. */
-    portrait: '',
+    /* HER PORTRAIT FROM 29 NOV 2026 (the shared console page, rule 31): the crew sheet's (V antennas, V-point chin), drawn
+       in the house form, 120 by 120, and recoloured from Iris to Orchid #A457D4, her colour in core's list. Until then her
+       initial was drawn. */
+    portrait: violetPortrait,
     token: '--bot-violet',
     /* Orchid is 4.29:1 on white and has no text shade yet, so her name is set in ink, as Bridget's is. */
     nameInAccent: false,

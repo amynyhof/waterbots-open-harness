@@ -10,8 +10,8 @@
  * IT HOLDS NO CONVERSATION. The Conversation arrives from whoever owns it —
  * the shell for Wellington, Phoebe's own seat for Phoebe — and this draws it.
  * One conversation per agent, one composer per screen (BRAND.md §6). No
- * scripted messages, no fake typing, no memory: a reload empties it and the
- * composer's note says so.
+ * scripted messages, no fake typing, no memory: a reload empties it, and the
+ * left rail's record says nothing is kept between visits.
  *
  * SHARED CHAT LANGUAGE — carried by the maintainer on 13 Sep 2026 from paid
  * docs/chat/SHARED_CHAT.md (this repository does not read the paid tree).
@@ -29,6 +29,16 @@ import Transcript from '../chat/Transcript';
 import type { AgentHost } from '../chat/evidence';
 import type { Conversation } from '../chat/useConversation';
 import { ScreenMore } from './AgentScreen';
+import { BETA_NOTE } from '@waterbots/core/consoleWords';
+import { WELLINGTON } from '../lib/wellington';
+
+/**
+ * ONE QUIET LINE BELOW THE TYPING BOX, AND NOTHING ELSE (the shared console page, rule 27, the maintainer's word of
+ * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is core's BETA_NOTE,
+ * whole (core 0.6.3): "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no agent's own
+ * note sits by it. What WaterBots covers today is core's SCOPE_NOTE, in the left rail, which is in the menu under 1280
+ * pixels (NavRail.tsx).
+ */
 
 /** Shared chat column: 816px. */
 export const SCREEN_COLUMN = 816;
@@ -80,7 +90,11 @@ export default function ScreenChat({
             turns={chat.turns}
             pending={chat.pending || waitingFor !== undefined}
             thinkingHost={waitingFor}
+            /* "[Name] is joining…" (rule 64): after a hand-off, until the agent of this desk has spoken. Wellington's own desk
+               is where a screening starts, so nobody joins there. */
+            joining={host.name !== WELLINGTON.name && (waitingFor !== undefined || chat.pending) && chat.turns.every((turn) => turn.role === 'agent' && turn.speaker !== undefined)}
             error={chat.error}
+            onRetry={chat.retry}
             live={chat.live}
           />
         </div>
@@ -88,8 +102,7 @@ export default function ScreenChat({
 
       {/* The one composer, at the bottom of the centre. Strip 16/12 around
           the 816 column; the textarea and the button on one baseline. The
-          label is for screen readers. The note beneath states the settings
-          at caption size. */}
+          label is for screen readers. One quiet line beneath it (rule 27). */}
       <div
         className="chrome"
         style={{
@@ -117,7 +130,7 @@ export default function ScreenChat({
               }}
               placeholder={host.composerPlaceholder}
               aria-label={`Message ${host.name}`}
-              aria-describedby={host.composerNote ? `${composerId}-note` : undefined}
+              aria-describedby={`${composerId}-beta`}
               style={{ flex: 1, minWidth: 0 }}
             />
             <button
@@ -129,11 +142,10 @@ export default function ScreenChat({
               {chat.pending ? 'Sending…' : 'Send'}
             </button>
           </div>
-          {host.composerNote && (
-            <p id={`${composerId}-note`} className="t-caption" style={{ margin: '6px 0 0', fontSize: 11 }}>
-              {host.composerNote}
-            </p>
-          )}
+          {/* Rule 27: the one short grey line under the typing box. */}
+          <p id={`${composerId}-beta`} className="wb-beta-note">
+            {BETA_NOTE}
+          </p>
         </div>
       </div>
     </>

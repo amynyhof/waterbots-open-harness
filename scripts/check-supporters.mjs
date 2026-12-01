@@ -11,11 +11,11 @@
  * over HTTP on this machine, so the approval command and the removal script run as she runs them, in
  * their own processes. What is checked:
  *   - Register your interest posts nothing, and says where to post;
- *   - a post: its rules (a role from her six, a title and an organisation that may be empty), the
+ *   - a post: its rules (a role from her six, a title and an organization that may be empty), the
  *     filter on every field shown, the card and the key in the answer, the key's hash alone kept,
  *     the email to the poster with the private link, and no email in any supporter entry;
  *   - edit and delete with the post's own key, through the same rules, the role, title and
- *     organisation among what an edit changes; another key changes nothing;
+ *     organization among what an edit changes; another key changes nothing;
  *   - hide keeps a post off and keeps the sign-up; a person's removal takes their post off too;
  *   - the command reads the store keys from .env.local, with nothing to type first;
  *   - the page's words are the server's and hers, word for word, and the page is as she said.
@@ -209,7 +209,7 @@ expect(
   JSON.stringify(entry)
 );
 expect(
-  'the card shows the title, the organisation and the role, as given',
+  'the card shows the title, the organization and the role, as given',
   posted.shown?.title === 'Made-up Title' && posted.shown?.organisation === 'Made-up Org' && posted.shown?.role === 'funder' &&
     (await shownList()).some((s) => s.id === posted.edit?.id && s.title === 'Made-up Title' && s.organisation === 'Made-up Org' && s.role === 'funder'),
   JSON.stringify(posted.shown)
@@ -491,7 +491,7 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
     );
   }
   expect(
-    'an edit changes the title, organisation and role too',
+    'an edit changes the title, organization and role too',
     /label="Title \(optional\)"[\s\S]*label="Title \(optional\)"/.test(page) && /setFields\(\{ \.\.\.fields, role \}\)/.test(page) && /editPost\(own, fields\)/.test(page) && /\.\.\.fields \}\)/.test(client),
     'an edit does not reach every field'
   );

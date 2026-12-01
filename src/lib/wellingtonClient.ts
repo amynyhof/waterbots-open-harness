@@ -28,6 +28,7 @@ import { answersFrom } from './chips';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';
 import type { KindFacts, Learned, Served } from './visit';
+import { openTabOf } from '../chat/openTab';
 
 export type WellingtonRoute = 'none' | 'eligibility' | 'quantification' | 'water' | 'map' | 'paid';
 
@@ -80,6 +81,14 @@ const REFUSED = ['below zero', 'zero', 'not a whole number', 'not a number'] as 
  */
 let lastAsking: string | undefined;
 
+/**
+ * THE CONSOLE NEVER WAITS FOREVER (the maintainer's walk of 30 Nov 2026). His relay gives a turn 100 seconds
+ * (api/wellington.ts); past 130 the console stops waiting on its own, whatever happened on the way, and says so in plain
+ * words. The chat then offers "Try again" (src/chat/useConversation.ts).
+ */
+const ANSWER_DEADLINE_MS = 130_000;
+const TOO_LONG = 'Wellington took too long to answer, so the console stopped waiting. This is a fault on our side, not something you did. Try again.';
+
 export async function askWellington(
   history: { role: 'user' | 'assistant'; content: string }[],
   signal?: AbortSignal,
@@ -101,6 +110,24 @@ export async function askWellington(
    */
   found: { sheet?: FoundSheet[]; returned?: boolean; at?: AskMeta['at']; to?: Surface; map?: MapNote } = {}
 ): Promise<WellingtonAnswer> {
+  /* One stop for both: the visitor leaving (the chat's own signal) and the deadline. */
+  const stop = new AbortController();
+  let late = false;
+  const timer = setTimeout(() => {
+    late = true;
+    stop.abort();
+  }, ANSWER_DEADLINE_MS);
+  const leave = () => stop.abort();
+  if (signal?.aborted) stop.abort();
+  signal?.addEventListener('abort', leave);
+  try {
+    return await asked(stop.signal, () => late);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', leave);
+  }
+
+  async function asked(signal: AbortSignal, isLate: () => boolean): Promise<WellingtonAnswer> {
   let response: Response;
   try {
     const body: {
@@ -115,10 +142,14 @@ export async function askWellington(
       map?: MapNote;
       door?: 'free-site';
       asked?: string;
+      openTab?: string;
     } = {
       messages: history,
       door: 'free-site',
     };
+    /* Rule 42: which of his tabs is open, one fact in the door's facts (core 0.6.4). */
+    const tab = openTabOf('Wellington');
+    if (tab) body.openTab = tab;
     /* The agent map (J4, 23 Nov 2026), worked out by core from the shared record. He leads from it. */
     if (found.map) body.map = found.map;
     if (lastAsking) body.asked = lastAsking;
@@ -137,6 +168,7 @@ export async function askWellington(
       signal,
     });
   } catch (error) {
+    if (isLate()) throw new WellingtonError(TOO_LONG);
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new WellingtonError(
       'Wellington could not be reached. That is usually the connection rather than him.'
@@ -146,7 +178,9 @@ export async function askWellington(
   let payload: unknown;
   try {
     payload = await response.json();
-  } catch {
+  } catch (error) {
+    if (isLate()) throw new WellingtonError(TOO_LONG);
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new WellingtonError(
       response.ok
         ? 'Wellington answered in a shape this console could not read.'
@@ -204,4 +238,5 @@ export async function askWellington(
     abstentionTopic: typeof data.abstentionTopic === 'string' ? data.abstentionTopic : undefined,
     refused: REFUSED.find((r) => r === data.refused),
   };
+  }
 }

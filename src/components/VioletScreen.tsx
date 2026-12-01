@@ -1,6 +1,6 @@
 /**
  * Violet's desk — the water calculator's seat on the agent screen, and her own crew member from 23 Nov 2026
- * (J5, item A23). Until then her D-3 screen sat under Calvin's "Water benefits" chip.
+ * (J5, item A23). Until then her D-3 screen sat under Calvin's old water chip.
  *
  * HER SEAT WORD AND HER JOB LINE ARE THE CREW LIST'S. The seat word is held to it by scripts/check-roster.mjs;
  * the job line is read from it (src/lib/rosterLine.ts).
@@ -9,14 +9,16 @@
  * hook (`useD3State`), held here so the chat fills it. In the Agent Commons her chat is not live.
  *
  * HER COLOUR IS ORCHID, read from her token. Orchid never carries text (4.29:1 on white) and has no text shade
- * yet, so her name is set in ink. The brand book holds no portrait of her, so her initial is drawn (AgentFace).
+ * yet, so her name is set in ink. Her portrait, from 29 Nov 2026, is the crew sheet's in Orchid (rule 31; crew.ts).
  */
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { crewMember } from '../lib/crew';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
-import { useD3State } from '@waterbots/violet/screen';
+import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/violet/screen';
+import { leavePart } from '../lib/reportParts';
 import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
@@ -36,15 +38,16 @@ import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
 import HandOff from './HandOff';
 import VioletWater from './VioletWater';
+import violetPortrait from '../../brand/assets/bots/violet.svg';
 
 export const VIOLET: AgentHost = {
   name: 'Violet',
-  role: 'Volumetric water benefits calculator',
-  portrait: '',
+  /* One role word per agent, the crew file's (the shared console page of 26 Nov 2026, rule 7; A14). */
+  role: crewMember('Violet').role,
+  portrait: violetPortrait,
   colourToken: '--bot-violet',
   nameToken: '--ink',
   composerPlaceholder: 'Reply to Violet',
-  composerNote: 'Nothing is kept between visits.',
   thinkingLine: 'Violet is working it out…',
 };
 
@@ -103,12 +106,29 @@ export default function VioletScreen({
   const state = useD3State({ record, place: 'free-site', lockView: 'ex-ante', onChange: (input, result) => onWater({ input, result }) });
   const seat = useRef(state);
   seat.current = state;
+  /* HER PART OF THE ONE SCREENING REPORT (core 0.6.4, violet 0.11.0; rules 45 to 52): made by her package from her screen's
+     own state when the report is drawn, at export (src/lib/reportParts.ts). Only with a figure, and never at a closed desk. */
+  const counted = useRef(counts);
+  counted.current = counts;
+  useEffect(() => {
+    leavePart('water', () => {
+      const d3 = seat.current;
+      if (!counted.current || d3.stop !== null || d3.result.vwbM3PerYear === null) return null;
+      /* Her words and her number style are her package's (violet 0.12.0). */
+      return violetReportPart({ input: d3.input, result: d3.result, noteLines: violetAgentNoteLines(d3.result) });
+    });
+    return () => leavePart('water', undefined);
+  }, []);
   const recordRef = useRef(record);
   recordRef.current = record;
   const countsNow = useRef(counts);
   countsNow.current = counts;
   const shows = (): boolean => countsNow.current && seat.current.stop === null && seat.current.result.vwbM3PerYear !== null;
 
+  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
+     the person was on another tab, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
+  const tabNow = useRef<string>('chat');
   const { chat, tab, setTab, composerId } = useCalculatorChat({
     host: VIOLET,
     name: 'Violet',
@@ -136,7 +156,10 @@ export default function VioletScreen({
         const population = Object.fromEntries(Object.entries(values.population ?? {}).filter(([key]) => fill?.filled.includes(`population.${key}`)));
         if (Object.keys(population).length > 0) onTold({ population });
         await settled();
-        return { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
+        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
+        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
+        return out;
       },
       asks: () => seat.current.asks,
       figure: shows,
@@ -161,12 +184,16 @@ export default function VioletScreen({
     if (ended) onDone();
   }, [ended, onDone]);
 
+  tabNow.current = tab;
   return (
     <AgentScreen
       host={VIOLET}
       active={tab}
-      onActiveChange={setTab}
-      dots={{ chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: closed ? (
           <>
@@ -184,7 +211,7 @@ export default function VioletScreen({
                 Calvin's, in core's words for the fact. */}
             {!closed && unsaid !== null && (
               <div style={{ padding: '14px 18px 0' }}>
-                <RecordFacts missing={[unsaid]} />
+                <RecordFacts missing={[unsaid]} agent="Violet" />
               </div>
             )}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. */}

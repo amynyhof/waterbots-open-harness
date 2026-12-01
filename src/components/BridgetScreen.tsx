@@ -53,6 +53,7 @@
  * never text, so her name is set in ink, as everywhere else.
  */
 
+import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, useState } from 'react';
 import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
@@ -89,7 +90,8 @@ import BasinMap, { type MapStatus } from './BasinMap';
 
 export const BRIDGET: AgentHost = {
   name: 'Bridget',
-  role: 'Map',
+  /* One role word per agent, the crew file's (the shared console page of 26 Nov 2026, rule 7; A14). */
+  role: crewMember('Bridget').role,
   portrait: bridgetPortrait,
   colourToken: '--bot-bridget',
   composerPlaceholder: 'Reply to Bridget',
@@ -267,6 +269,8 @@ export default function BridgetScreen({
      reader who pans away and comes back is left where they were. No single
      country named, no move — the map's own view is the whole world. */
   const [focus, setFocus] = useState<{ box: Bbox; key: number } | null>(null);
+  /* THE MAP TAB'S DOT (rule 41), as Phoebe's Tool tab has: on when the map moved for the person, off when they open it. */
+  const [toolDot, setToolDot] = useState(false);
   const focusedPlace = useRef<string | null>(null);
   const shownPlace = useRef<string | null>(null);
   useEffect(() => {
@@ -274,6 +278,8 @@ export default function BridgetScreen({
     if (focusedPlace.current !== place) {
       focusedPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
+      /* Rule 41 (29 Nov 2026): the map moved to a new place while the person was elsewhere, so its tab has the dot. */
+      if (box && tab !== 'tool') setToolDot(true);
     }
     if (tab === 'tool' && shownPlace.current !== place) {
       shownPlace.current = place;
@@ -305,7 +311,11 @@ export default function BridgetScreen({
       host={BRIDGET}
       toolLabel={MAP_TAB}
       active={tab}
-      onActiveChange={setTab}
+      onActiveChange={(next) => {
+        setTab(next);
+        if (next === 'tool') setToolDot(false);
+      }}
+      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
         chat: <ScreenChat host={BRIDGET} chat={chat} composerId="wb-bridget-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
         tool: (

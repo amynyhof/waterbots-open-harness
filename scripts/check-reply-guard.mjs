@@ -151,18 +151,18 @@ const { PHOEBE_REPLY_LIMIT, isLongPhoebeReply: isLongReply, cardWordsIn } = awai
 
 console.log('\n  How long a reply runs (Phoebe, 13 Nov 2026)');
 const target =
-  "Solar is good news for carbon. For water benefits, you'd count how much water the borehole gives people each year. Next: how do the villagers get drinking water today, and do they boil it?";
+  "Solar is good news for carbon. For volumetric water benefits, you count how much water the well gives each year. Next: how do people get their water today, and do they boil it?";
 const opener =
   "Let me help you find which impact pathway might suit your project. I'll use the eligibility quiz in the Tool tab, so follow along if you want. If you're ready, tell me… how do people get their drinking water today?";
 const fourAndAQuestion =
-  'The project is planned. Planned is normal. A well is a new source. Water benefits count the new water. Carbon credits count the fuel saved. Who will use the water?';
+  'The project is planned. Planned is normal. A well is a new source. Volumetric water benefits count the new water. Carbon credits count the fuel saved. Who will use the water?';
 expect(
   'the limit is four sentences and 400 characters (proposed 13 Nov 2026; hers to move)',
   PHOEBE_REPLY_LIMIT.sentences === 4 && PHOEBE_REPLY_LIMIT.chars === 400,
   JSON.stringify(PHOEBE_REPLY_LIMIT)
 );
 expect(
-  'her prompt’s own target reply is three sentences and passes',
+  'a target reply of three sentences passes',
   replyLength(target).sentences === 3 && !isLongReply(target),
   JSON.stringify(replyLength(target))
 );
@@ -251,7 +251,7 @@ expect(
   ['water', 'people', 'the', 'village', 'community'].map((w) => `${w} ${syllables(w)}`).join(', ')
 );
 expect(
-  'Phoebe’s own target reply reads at grade 6 or under',
+  'a target reply reads at grade 6 or under',
   readingGrade(target) <= READING_GRADE.average && !isHardReply(target),
   `grade ${readingGrade(target)}`
 );
