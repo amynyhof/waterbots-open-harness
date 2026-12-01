@@ -46,7 +46,7 @@ repository.
 |---|---|---|---|
 | 1 | **Eligibility** — can this project generate a countable benefit? | Free | Worksheet built; Phoebe live, on both pathways from 26 Sep 2026 |
 | 2 | **Basin map / Partners** — where is the water stress, and who else is working there? | Free | Map built; the partner layer is item D1 |
-| 3 | **Ex-ante quantification** — what benefit would this project produce? | Free | Built 1 Sep 2026; both calculators are the open core's: carbon (calvin 0.7.0) on Calvin's desk and water (Violet's D-3, violet 0.7.0) on hers, each with the agent's chat from 25 Nov 2026 |
+| 3 | **Ex-ante quantification** — what benefit would this project produce? | Free | Built 1 Sep 2026; both calculators are the open core's: carbon (calvin 0.11.2) on Calvin's desk and water (Violet's D-3, violet 0.12.1) on hers, each with the agent's chat from 25 Nov 2026 |
 | 4 | **Project management** — running the project after it starts | Paid | Not in this repository |
 
 **The desk sits in front of all four**: Wellington's, where the visit starts. From 14 Nov 2026 his next steps
@@ -90,7 +90,7 @@ the proposal to install Calvin from the open core, merged with her word on its o
 | # | Step, in one line | Depends on | Done when |
 |---|---|---|---|
 | 1 | **React 19 under the map**, so the open core's calculator screens can run here (#156, §9). | Nothing outside this repository. | Before-and-after map pictures she has passed; every check and the build pass. |
-| 2 | **Calvin's carbon calculator from the open core** on his Tool tab, V1 and V2, simple view and sliders on (A21). | The open core (Session C): the eight changes in #156 §1, sliders and the simple view. Pinned to the open core release that includes the sliders, as a release file. | Proofs P1 to P5 of #156 pass; she has passed the before-and-after table and the tab in the browser; **`carried/` is removed from this repository in the same swap, required for v1** (ruling 1 Nov 2026: the paid repository keeps the private original as the archive). **14 Nov 2026: calvin 0.2.0 installed, ex-ante with sliders, `carried/` deleted; P1 to P3 run. 0.2.0 has no simple view, and shows a new project no figure without a filed V1.0 fNRB: both for Session C.** Now 0.6.0, from 23 Nov 2026 (A21). |
+| 2 | **Calvin's carbon calculator from the open core** on his Tool tab, V1 and V2, simple view and sliders on (A21). | The open core (Session C): the eight changes in #156 §1, sliders and the simple view. Pinned to the open core release that includes the sliders, as a release file. | Proofs P1 to P5 of #156 pass; she has passed the before-and-after table and the tab in the browser; **`carried/` is removed from this repository in the same swap, required for v1** (ruling 1 Nov 2026: the paid repository keeps the private original as the archive). **14 Nov 2026: calvin 0.2.0 installed, ex-ante with sliders, `carried/` deleted; P1 to P3 run. 0.2.0 has no simple view, and shows a new project no figure without a filed V1.0 fNRB: both for Session C.** Now 0.11.2, from 1 Dec 2026 (#212). |
 | 3 | **Wellington asks the core facts first**: type and class, country, how many served, people or households, and whether it is already registered for carbon (the transition). | Her rewrite of his instructions, freeing room for the new question; the gate holds. Step 2. | The record holds the new fields; one measured run; his prompt under the gate. |
 | 4 | **Calvin's chat**, on the open core's prompt, asking only what is missing (A21). | The core's `prompt.md` read against AGENT_RULES.md (#156, open point C). Steps 2 and 3. | One measured run; on a walk he opens with his facts filled and asks at most household size and, for a transition, the filed V1.0 fraction of non-renewable biomass (fNRB). |
 | 5 | **The water figure from the open core's VWBA D-3 module**, in place of this site's `vwbaD3.ts`. | Session C builds the module, with the test cases worked by hand and every step cited, in a pinned open core release. Step 2. | The hand-worked cases pass here; she has passed the water figure in the browser. |
@@ -99,7 +99,7 @@ the proposal to install Calvin from the open core, merged with her word on its o
 | 8 | **The save carries every input the figures rest on**, never a computed number (old step 7). | Steps 2 to 5. The paid site's receiver reads them: her carry (O14), its item #243. | A test visit saved here opens on the paid site with every input filled. |
 | 9 | **The v1 walks**: whole screenings, counted and compared. | Everything above; the paid site runs the same open core release. | Questions counted on each walk and the average reported; the paid site's carbon and VWBA figures on each saved project equal the screening's, or each difference is explained or shown in the paid site's report after the save; written in BUILD_LOG; she has watched one. |
 
-**After v1, not needed for the finish line:** A14; npm (v2); S23, benchmarks and pass rates, Phoebe's 80% among them (v2). The Commons left this line on 26 Nov 2026, when the maintainer moved it to v1.
+**After v1, not needed for the finish line:** npm (v2); S23, benchmarks and pass rates, Phoebe's 80% among them (v2). The Commons left this line on 26 Nov 2026, when the maintainer moved it to v1.
 
 - **Wellington's prompt gate is 35,772 characters (25 Nov 2026, measured 35,272), and Phoebe's largest case 209,982** (measured plus 500, family 1's second pull request). The limits stay. From her ruling of 22 Nov 2026 a session raises them itself by measured plus 500, without asking, and states the old and new size in its pull request.
 - **Her own walk of the preview stands in for the measured walk on everyday pull requests** (her ruling of 22 Nov 2026). The measured walk runs once before v1, when the model key has a safe home (A32).
@@ -136,10 +136,6 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 Calvin's engine and screens from the open core, React 19, Wellington asks the core facts first. Ruled; six open.
 Done when his screening numbers match the paid site's calculators run on the saved project's inputs (the v1 fence; her ruling, 10 Oct 2026). Baseline marker: `--tide-text` (chosen 9 Oct 2026; teal dropped). **21 Nov 2026: calvin 0.4.0 installed from the release (#178), with `unpinFigureBlock` on everywhere and `hideExportButton` on Quantify, where the left rail's screening report is the one export; the Commons keeps his export; no figure changed.** **22 Nov 2026: calvin 0.5.0 from calvin-violet-v0.5.0, tiles pinned, his intro gone; no sum changed.** **22 Nov 2026: calvin 0.5.1 from calvin-violet-v0.5.1 (J1), a missing value a blank box; no sum changed.** **23 Nov 2026: calvin 0.6.0 from calvin-v0.6.0, his place and his notes in the export; no sum changed.** **25 Nov 2026: calvin 0.7.0, his chat on his package's own instructions; no sum changed. Its measured run is owed.**
 
-**A14 · Screen host role words — one home.** Step 6, before or with A22 · BONES. `BridgetScreen.tsx` says
-`role: 'Map'` where her crew card says "Partners"; `PhoebeScreen.tsx` carries its own too. The chat header
-draws them and `check-roster` does not read them. Her ruling is owed: the field goes and the header reads the crew file, or the check reads the records. Not fixed, by her word of 18 Sep 2026.
-
 **A27 · Agent door bug.** v1 · BONES. Her word of 12 Nov 2026: in the Agent Commons, Phoebe tells visitors to go to Wellington. In the Commons,
 every agent works alone and asks for what she needs herself; on the sites, she hands back to Wellington. Each module must know which door it is at (see the plug-in contract). **22 Nov 2026 (#193):** rule 21 names four doors. Phoebe has one set of instructions at the Free site and the Agent Commons, and nothing tells her which door she is at; she can only guess from whether the visitor's record came with the message. Wellington and Bridget are at the Free site door only. **Built 23 Nov 2026 (J2):** each host names the door, and Phoebe's relay tells her which one she is at. Waits on the maintainer's walk.
 
@@ -163,12 +159,16 @@ the build log as it stood at #193, in GitHub's history). The D-3 swap and the wa
 **Her rulings of 21 Nov 2026 for it** (whole in the build log as it stood at #193, in GitHub's history): the words are "likely", "more to learn" and "unlikely",
 never "ruled out"; on likely the host calls that pathway's calculator agent and it shows; on more to learn the same, flagged as
 missing information; on unlikely it is not called and does not show, the visitor is told what would change it and may browse it
-in the Commons. This replaces "the water calculator always shows". Built from a shared spec on both sites, not here alone. **Built here 23 Nov 2026 on core's agent map (J4).** Left, found while building it, for the maintainer's word: Phoebe's step counts as done when one path is done and the other is only started, so the other mostly reads "more to learn"; her rows are not cleared when a fact changes; the Agent Commons rows for Calvin and Violet still say "Coming soon", so an unlikely path's calculator cannot be opened there yet. For Session C: the map asks about four pathways and this site reads two.
+in the Commons. This replaces "the water calculator always shows". Built from a shared spec on both sites, not here alone. **Built here 23 Nov 2026 on core's agent map (J4).** Left, found while building it, for the maintainer's word: Phoebe's step counts as done when one path is done and the other is only started, so the other mostly reads "more to learn"; her rows are not cleared when a fact changes; the Agent Commons rows for Calvin and Violet said "Coming soon" (from 28 Nov 2026, #212, both open there, on core's live list). For Session C: the map asks about four pathways and this site reads two.
 
 **A23 · Calvin's VWBA row becomes Violet's.** v1 · BONES. Her word of 30 Oct 2026: the VWBA agent is Violet, host of the
 D-n modules in the Commons; not on the roster yet, by her hand. **Moved to v1 on her ruling of 21 Nov 2026:** Violet becomes her own
-crew member on the v1 road, through the shared spec with both sites. Until then her D-3 screen sits under Calvin's "Water
-benefits" chip (22 Nov 2026). Her Orchid (4.29:1) needs a darker text shade when she is built, as Calvin has Deep Reef (1 Nov 2026). **Built 23 Nov 2026 (J5):** her own seat and desk, from the crew list. Left, by the maintainer's hand: her portrait (her initial is drawn), her Orchid text shade (her name is ink), and the brand book's §6, which still says no agent called Violet.
+crew member on the v1 road, through the shared spec with both sites. Her Orchid (4.29:1) needs a darker text shade, as Calvin has Deep Reef (1 Nov 2026). **Built 23 Nov 2026 (J5):** her own seat and desk, from the crew list. **29 Nov 2026 (#212):** her portrait, drawn from the crew sheet, and her row in the brand book, on the maintainer's word. Left, by the maintainer's hand: her Orchid text shade (her name is ink; the brand book says "Not ruled yet").
+
+**A36 · A calculator agent asks for a missing fact herself.** v1 (coach, for the maintainer, 26 Nov), carried from S37 · WALKTHROUGH. S37's part here
+was built in #212: the line above Calvin's calculator is gone, and Violet's Tool tab reads "Still needed: [fact]. Tell Violet in the chat.",
+a backup only. Left, in core (its F1.6), core releases first: Violet asking for the fact herself in the chat, and Calvin's missing facts
+no longer naming "technology". His Agent Commons screen still says the record "is missing the source: new, restored or in use".
 
 **A33 · Waiting on core: what the walks of 26 Nov 2026 found.** v1 (coach, for the maintainer, 26 Nov), all four lines · BONES. Found on the preview walks of pull request 202, with
 the real model. Not this repository's to build: each comes back in a core release, installed here. The rest of the first walk's
@@ -191,15 +191,6 @@ Since core 0.4.0 nobody is asked for a kind or a class, but this site's rulings 
 asks the type and, for drinking water, its class), `save-and-carry.md` (the save carries `gsClass`), `phoebe.md` (her sorts include
 the technology class) and `console.md` (a kind of project); and road step 3 here still reads "type and class". A shared job: core's
 own rulings for Phoebe, Wellington and Bridget are core's part (Session C). Rulings pages change on the maintainer's words.
-
-**S37 · "Still needed: technology. Tell Wellington."** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Found on the walk of 26 Nov 2026. This site's own
-line above Calvin's calculator (`RecordFacts`) names what his package's list says is missing. Once the source and the treatment
-said no single technology, it named "technology", a word the site no longer asks for, and sent the visitor to Wellington while
-Calvin asks for the fact himself. It was there before core 0.5.0. The words are the maintainer's. Moved here from Console and
-surfaces on 26 Nov 2026. A shared job: core's F1.6 (Calvin's missing facts still name "technology") is the same job, and core
-releases first. **Ruled 1 Dec 2026:** the line above Calvin's calculator is gone (the coach's decision), and Violet's Tool tab
-reads "Still needed: [fact]. Tell Violet in the chat.", a backup only; Violet asking for the fact herself is family 1, in core.
-Built in #212.
 
 ### 2 · Calculators and methods
 
@@ -267,9 +258,16 @@ coming to the paid site; the build status sheet says it is live there. The card 
 at this site alone, and nine of her own lines from this site's instructions are handed in there word for word, card T4's line
 among them. Whether each stays, moves into her package or goes is the maintainer's to say.
 
+**K18 · Phoebe's three card files still say "organisation".** After v1 · BONES. Found in family 4 (#212), when every other place a person
+or an agent reads the word changed to "organization". Her three card files must match her package byte for byte, so they change
+with her next release (Session C).
+
 ### 4 · Console and surfaces
 
 What belongs here: what a visitor sees and clicks, the same on both sites: layout, navigation, header, Save, words, phone, design, report.
+
+**Family 4's sprint closed on 1 Dec 2026.** Its one pull request, #212, merged that day. What it finished is in the build log; what
+it found is filed below and in families 1, 3, 5 and 8.
 
 **A26 · Wellington's rewrite.** Step 3 · v1 · BONES. Built 5 Nov 2026 as approved; her walks' fixes, the voice card and "Wellington comes to you" 12–14 Nov 2026. His prompt is 35,272 against a gate of 35,772, measured 25 Nov 2026 in family 1's second pull request. Waiting on the one measured walk before v1 (A32).
 **Family 4 check (29 Nov 2026): not done.** Built; it waits on the one measured walk before v1 (A32), which needs the model key.
@@ -281,12 +279,6 @@ What belongs here: what a visitor sees and clicks, the same on both sites: layou
 without answers, exportable as an easy-to-read, properly cited document. The screening report is the first
 export, in the phase-tags shape. **A first version is built on her word of 14 Nov 2026 (#173)**: print-only, from the left rail, growing with the visit, in the feel of the core's ReportView. From 16 Nov 2026 (#174) it is the one export on Quantify, and it carries Calvin's figure and his full working.
 **Family 4 check (29 Nov 2026): done in #212.** "Export report (PDF)" in the left rail, on core's print part, opening its own tab when no print window opens. It waits on her printing one from a real walk.
-
-**S25 · Tap size on phones.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Her word of 31 Oct 2026, after her preview check of #167. Every control a
-visitor taps, measured at phone width against a size she rules; S24's 44px for the main site's menu is the same question
-there. Proposal first, with the measurements. This includes the map's + and - buttons, on both sites, the shared page first (the
-coach's list of 26 Nov 2026; core's plan will point here).
-**Family 4 check (29 Nov 2026): done in #212.** 44 pixels at every width, from core's tap token, the map's + and − buttons included.
 
 **A10 · Wellington's answers run long.** After v1 · BONES. The target is two or three plain sentences; his
 replies ran four or five. Done is a measured pass on the length rule, counts and not impressions, and a
@@ -304,17 +296,12 @@ real only, and an agent opens alone: docs/modules/commons.md. Its 28 Oct 2026 re
 **Family 4 check (29 Nov 2026): not done.** After v1; slice 4 waits on the grader's file.
 
 **S24 · The site on a phone.** After v1 · WALKTHROUGH. Her word of 29 Oct 2026: built.
-Waits on her check on a real phone; a 44px tap area for the main site's menu is hers to carry (S25).
+Waits on her check on a real phone; a 44px tap area for the main site's menu is hers to carry (this site's 44 pixels were built in #212).
 **Family 4 check (29 Nov 2026): built.** After v1; it waits on her check on a real phone.
 
 **S23 · The Commons check.** v1 (coach, for the maintainer, 26 Nov), with the Commons · PARTNER. It was v2, her word of 30 Oct 2026; it was old step 4. Phoebe and
 Calvin work on the Commons with no memory; Bridget introduces herself; Calvin's two cards on one engine. No proposal.
 **Family 4 check (29 Nov 2026): done in #212, as far as it can be checked without the model.** Phoebe and Calvin carry no memory on the Commons; Calvin's two versions are one card on one engine; Bridget introduces herself on the console and does not open on the Commons (core's live list). Not walked with the real model.
-
-**S26 · The Commons list in its own content file.** v1 (coach, for the maintainer, 26 Nov), with the Commons · PARTNER. It was v2, her word of 31 Oct 2026. The list of
-modules lives in code, `src/lib/commonsShelf.ts`; it moves to a content file of its own, so a row changes without
-touching code. Proposal first.
-**Family 4 check (29 Nov 2026): done in #212.** `src/content/commons-modules.json`.
 
 **S27 · VWBA D-1 to D-9 rows on the Commons.** After v1 (coach, for the maintainer, 26 Nov): a new feature, not an existing agent's home · PARTNER. v2, her word of 31 Oct 2026. One row for each of
 the VWBA methods D-1 to D-9 on the Commons list, each with a real status, never an invented one; Violet hosts them (A23).
@@ -365,33 +352,25 @@ symbols and the Beta sticker are gone (calvin 0.5.0); Violet's labels sit above 
 rows for the calculators and Phoebe, and the "beta" at the bottom left.
 **Family 4 check (29 Nov 2026): not part of family 4's v1 work.** After v1; its open lines stand.
 
-**S32 · The Agent Commons shows its own typed list.** v1 (coach, for the maintainer, 26 Nov) · PARTNER. Found 26 Nov 2026. The Commons list is typed in this
-site's code (`src/lib/commonsShelf.ts`) and does not read the installed packages, so an agent installed from the core does not
-appear there by itself. The maintainer expected packaged agents to appear. With S26.
-**Family 4 check (29 Nov 2026): done in #212.** Core's reader lists the installed agents, from each package's own card.
+**S38 · The Tool tab tidy: full-body Wellington art.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37).
+The rest of the item was built in #212. Left: full-body Wellington art, which comes from the brand book, by the maintainer's hand.
 
-**S33 · The Commons changes in Calvin's and Violet's release notes.** v1 (coach, for the maintainer, 26 Nov) · PARTNER. Found 26 Nov 2026. Calvin 0.8.0 asks for his
-project built from the record in the Agent Commons too, and Violet 0.8.0 for her temporary record there to start from core's new
-record. Not made: the paste of 26 Nov 2026 said to change nothing in the Commons.
-**Family 4 check (29 Nov 2026): done in #212.** Calvin's and Violet's Commons seats start from core's `newProjectRecord`, and Calvin's project is built with his `calvinProjectFromRecord`. The form asks the water source, the treatment and each further fact core says is still needed, in core's own words.
+**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** After v1 · BONES. Waiting. Found in
+family 4 (#212). `api/bridget.ts` and `api/_calculatorChat.ts` know a timeout by its name, which the AI library never gives (it calls
+its timeout error plain "Error"). So a stuck call there says the agent could not answer, not that it took too long. Wellington's was
+fixed in #212 by knowing the error by the library's own class, the way Phoebe's already was.
 
-**S34 · A desk opens at the last desk's scroll position.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Found on the walk of 26 Nov 2026. Moving from
-Calvin's long chat to Violet's desk kept the scroll position, so her short desk looked blank until scrolled up.
-**Family 4 check (29 Nov 2026): done in #212.** Every desk opens at its top.
+**S40 · Leaving the site by a link warns only in the browser's words.** After v1 · PARK. Found in family 4 (#212). A browser shows its
+own words before a page closes, never a site's, so core's title and its two buttons cannot show there. An in-page warning for the
+links that leave the site would be new design. The maintainer's to say.
 
-**S35 · The four look-only items of 24 Nov 2026.** v1 (coach, for the maintainer, 26 Nov), all four · WALKTHROUGH. The beta note above the
-typing box; the left rail as wide as the crew rail, holding the tally; the blue "Keep chatting" outline; soft shading on the map.
-**Family 4 check (29 Nov 2026): done in #212.** The beta line (under the typing box from rule 27), the left rail's width and Phoebe's tally, the blue "Keep chatting" outline, and soft shading on the map.
+**S41 · Phoebe does not speak first in the Agent Commons.** After v1 · PARK. Found in family 4 (#212). On the console she opens with
+her own greeting; on the Commons she waits, because speaking first would spend a model call on every visit. The maintainer's to say.
 
-**S36 · No warning before unsaved work is lost.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. Rulings section 5: the site warns a user before unsaved work
-is lost. Found on the coach's list of 26 Nov 2026: no such warning is there yet.
-**Family 4 check (29 Nov 2026): done in #212.** Core's leave warning, in the paid site's words.
-
-**S38 · The Tool tab tidy.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37), for both sites, the
-shared page first: "Wellington, Team Lead" shows twice; the project name should be easy to fix; Bridget's name colour; full-body
-Wellington art. Which of these this site shows is not yet checked. The colour and the art come from the brand book, by the
-maintainer's hand.
-**Family 4 check (29 Nov 2026): done in #212, but for the full-body Wellington art.** "Wellington, Team Lead" shows once, the project name is always a box, and Bridget's name is in ink (core's list). The art waits on the brand book, by her hand.
+**S42 · Waiting on core: two looks family 4 found.** After v1 · WALKTHROUGH. Not this repository's to build (Session C).
+- Core's "The report is open in its own tab" line shows in its warning colour, although the tab did open.
+- Calvin's status boxes ("The calculator can't run yet", "Pump emissions needed") set their text at 14 pixels, the floor for small
+  text. Whether text in a box should be 16 is core's to say.
 
 ### 5 · v1 proof and grading
 
@@ -403,6 +382,8 @@ What belongs here: showing it works: real-filing matches, same numbers, whole-jo
 model key has not been on this machine since at least 31 Oct 2026. The walk scripts can point at another address (`WB_BASE`), so a
 walk could run against a preview, whose server holds the key; that uses her credit and the preview's daily limit. **Her ruling of 22 Nov 2026:** her own walk of the preview stands in for the
 measured walk on everyday pull requests. The measured walk runs once before v1, when the model key has a safe home.
+**Left from family 4 (#212), for a walk with the real model:** a whole screening, with Phoebe's readings, the pin, Calvin's working
+and Violet's figure in the report; "Meet Violet" when Calvin finishes (rule 61), in the code in core's words; and S23's Commons check.
 
 ### 6 · Data and map
 
@@ -454,7 +435,9 @@ orchestration on 26 Nov 2026. See O19: the platform ends the call at 60 seconds,
 
 **O19 · The platform cuts off the agent relays at 60 seconds.** v1 (coach, for the maintainer, 26 Nov) · BONES. Found, not chased (the coach's list of 26 Nov
 2026). Every agent relay here sets `maxDuration = 60`, so the platform ends a call at 60 seconds, while the relays' own
-`CALL_TIMEOUT_MS` is 120 seconds and never fires. Not looked into further.
+`CALL_TIMEOUT_MS` is 120 seconds and never fires. Not looked into further. **30 Nov 2026 (#212):** Vercel's logs for a preview show a
+limit of 5 minutes, so the `maxDuration = 60` in each relay is not what Vercel uses here; the files were left alone. Wellington's turn
+now has its own budget of 100 seconds. Whether this item still stands is the maintainer's to say.
 
 **O16 · Real-project figures in the carried bundle, public since #132.** Step 5 · BONES. The sweep of 3 Oct 2026
 found one real filing's figures in `presets.ts`, `emissions-legacy.ts` and `MANIFEST.md` (`carried/` deleted 14 Nov 2026). #244 is the paid site's
@@ -521,6 +504,12 @@ waits for the engineer. The list from #194, line numbers as merged in #194 (comm
     - The structure checks stay on: the whole agent rules page in each agent, no older rule left, the status sheet present, the gates,
       and the machinery that does not depend on wording.
 
+12. **Found at family 4's close, 1 Dec 2026**, in a file the sprint changed: `src/lib/projectRecord.ts` exports `pathwayForPack` and
+    `packFor` (lines 53 and 56, copies of Phoebe's package's own), `answerFor` (line 63) and `stepsDone` (line 290), and nothing
+    uses them, the checks included. Line numbers as merged in #212.
+
+**1 Dec 2026, at family 4's close:** items 7 and 8 are already gone from the code, and `walkGrades` (below) now comes from core's package.
+
 Kept, though they look unused, because something planned needs them: `walkGrades` in `api/_reply.ts` (lines 213–217) and the
 three measure scripts (A32); `PROJECT_MAPPING_NOTE` in `src/lib/site.ts` (lines 18–21; projects on the map are coming);
 `scripts/build-basins.mjs` and `scripts/build-stress.mjs` (they rebuild the map's data); `scripts/check-basemap-key.mjs` (run
@@ -530,6 +519,7 @@ by hand; it needs the real key); the automerge job in `.github/workflows/lanes.y
 - `CLAUDE.md` says this session's settings deny `gh pr merge`; on 22 Nov 2026 two merges ran from the session on her word. The
   line is out of date (lane 3).
 - `check-phoebe`, `check-tool` and `check-handoff` run on this machine but not in GitHub's checks. Adding them needs her yes.
+  In family 4 `check-handoff` failed unseen from 29 Nov to 1 Dec 2026 (it still looked for core's old stage word); fixed in #212.
 - `.github/workflows/names.yml` has a comment pointing at a deleted proposal, kept because the name scan stays exactly as it is.
 - The knowledge packs' CHANGELOGs keep old card wording ("Old wording:"), copies of dead text; with C1.
 - A Vercel preview needs a sign-in, so a session cannot take a picture of one; pictures come from a local server.
@@ -537,6 +527,13 @@ by hand; it needs the real key); the automerge job in `.github/workflows/lanes.y
 **C5 · Trufflehog read nothing on pull requests until #196.** After v1 · BONES. Found 22 Nov 2026: its check passed on #193 to #196 after
 scanning 0 chunks and 0 bytes, most likely because it was told to scan from `main`, which a pull request's checkout does not have. #196 gives
 it no base and no head. Session C and Session A cannot read this repository; the coach asks them to check their own.
+
+**C6 · Old branches on this machine and on GitHub.** After v1 · BONES. Found at family 4's close, 1 Dec 2026. This machine holds 39
+branches whose pull requests merged, with nothing on them that GitHub lacks; GitHub still holds 2 of them
+(`docs-family7-filing`, #213, and `docs/close-family-8-2026-11-22`, #195). This machine's safety check stopped the session from
+deleting them. Five more hold work that is not on `main`: `agents/phoebe-plain` (2 commits never pushed after #171 merged),
+`agents/wellington-rewrite` (1 commit after #170 merged; GitHub's copy is different again), `build/violet-d3-2026-11-22` (#190,
+closed), `docs/build-plan-facts-2026-11-21` (#181, closed) and `phoebe-plain-update` (no pull request). Which go is the maintainer's to say.
 
 **SP1 · A separate GitHub account for sessions.** After v1 · BONES. A second account that can open pull requests but
 cannot merge, enforced by branch protection (only the maintainer's account may merge). First on this list: the deny
@@ -562,6 +559,11 @@ what is off.
 name scan's list is in two places, the maintainer's file and each repository's secret `NAMES_TO_BLOCK`, and she changes them by
 hand. A shared job for all three repositories: one command that updates her file and every repository's secret together. Which
 repository holds it is hers to say. Proposal first.
+
+**SP9 · A listed name in three of `main`'s commit messages.** After v1 · BONES. Found at family 4's close, 1 Dec 2026. The name scan
+reads files, never commit messages. The outside review's tool name, which is on the block list, is in the messages of #149, #152
+and #212 on `main`: #212's squash merge kept a message from one of its commits. Changing them would rewrite `main`'s history,
+which no session does. Tied to the friction list of this close: whether that name stays on the list is the maintainer's to say.
 
 ### 9 · Experts and partners
 
