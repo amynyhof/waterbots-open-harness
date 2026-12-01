@@ -18,6 +18,9 @@
  *
  * NO MEMORY. Nothing is stored, here or anywhere else. A reload empties the
  * conversation.
+ *
+ * A FAILED TURN CAN BE TRIED AGAIN (the maintainer's walk of 30 Nov 2026). The plain message says what happened, and
+ * "Try again" sends the same words, or the same opened turn, once more. The question is not drawn twice.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -38,6 +41,8 @@ export interface Conversation {
   /** The reply so far while it streams in, or null. Replaced by the answer. */
   live: string | null;
   error: string | null;
+  /** Sends the turn that failed again, when the last turn failed; otherwise null. */
+  retry: (() => void) | null;
   /** Send the draft. Does nothing while a turn is in flight or the draft is blank. */
   send: () => Promise<void>;
   /**
@@ -66,20 +71,25 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
   const [live, setLive] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /* The turn that failed, kept so "Try again" can send it once more: the visitor's words, or an opened turn. */
+  const [failed, setFailed] = useState<{ text: string; meta?: AskMeta } | { opened: AskMeta } | null>(null);
+
   const inFlight = useRef<AbortController | null>(null);
   const turnsRef = useRef<Turn[]>([]);
   turnsRef.current = turns;
   useEffect(() => () => inFlight.current?.abort(), []);
 
-  const sendText = useCallback(
-    async (text: string, meta?: AskMeta) => {
+  const run = useCallback(
+    async (text: string, meta: AskMeta | undefined, before: Turn[]) => {
       const question = text.trim();
       if (!question || pending) return null;
 
-      const history: Turn[] = [...turns, { role: 'user', text: question }];
+      const history: Turn[] = [...before, { role: 'user', text: question }];
+      turnsRef.current = history;
       setTurns(history);
       setDraft('');
       setError(null);
+      setFailed(null);
       setPending(true);
 
       const controller = new AbortController();
@@ -87,10 +97,13 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
 
       try {
         const answer: AgentTurn = await ask(forAsk(history), controller.signal, meta, setLive);
-        setTurns([...history, answer]);
+        const next = [...history, answer];
+        turnsRef.current = next;
+        setTurns(next);
         return answer;
       } catch (failure) {
         if (failure instanceof DOMException && failure.name === 'AbortError') return null;
+        setFailed({ text: question, ...(meta ? { meta } : {}) });
         /* An adapter throws only messages already fit for a reader. Anything
            else gets a plain one rather than a stack trace or a silence. */
         setError(
@@ -105,8 +118,10 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
         inFlight.current = null;
       }
     },
-    [ask, pending, turns, hostName]
+    [ask, pending, hostName]
   );
+
+  const sendText = useCallback((text: string, meta?: AskMeta) => run(text, meta, turns), [run, turns]);
 
   const send = useCallback(async () => void (await sendText(draft)), [sendText, draft]);
 
@@ -126,6 +141,7 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
   const askOpened = useCallback(async (meta: AskMeta = { opened: true }): Promise<AgentTurn | null> => {
     if (pending) return null;
     setError(null);
+    setFailed(null);
     setPending(true);
     const controller = new AbortController();
     inFlight.current = controller;
@@ -138,6 +154,7 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
       return answer;
     } catch (failure) {
       if (failure instanceof DOMException && failure.name === 'AbortError') return null;
+      setFailed({ opened: meta });
       setError(
         failure instanceof Error && failure.message
           ? failure.message
@@ -151,5 +168,16 @@ export function useConversation(ask: Ask, hostName: string): Conversation {
     }
   }, [ask, pending, hostName]);
 
-  return { turns, draft, setDraft, pending, live, error, send, sendText, seed, append, askOpened };
+  /* The failed question comes off the thread and is sent again, so it shows once. */
+  const retry = useCallback(() => {
+    if (!failed || pending) return;
+    if ('opened' in failed) void askOpened(failed.opened);
+    else {
+      const now = turnsRef.current;
+      const last = now[now.length - 1];
+      void run(failed.text, failed.meta, last?.role === 'user' && last.text === failed.text ? now.slice(0, -1) : now);
+    }
+  }, [failed, pending, askOpened, run]);
+
+  return { turns, draft, setDraft, pending, live, error, retry: error && failed && !pending ? retry : null, send, sendText, seed, append, askOpened };
 }

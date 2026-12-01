@@ -90,6 +90,7 @@ export default function ScreenChat({
             pending={chat.pending || waitingFor !== undefined}
             thinkingHost={waitingFor}
             error={chat.error}
+            onRetry={chat.retry}
             live={chat.live}
           />
         </div>

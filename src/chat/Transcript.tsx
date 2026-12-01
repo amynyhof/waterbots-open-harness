@@ -50,6 +50,7 @@ export default function Transcript({
   error,
   live = null,
   thinkingHost,
+  onRetry = null,
 }: {
   host: AgentHost;
   turns: Turn[];
@@ -62,6 +63,8 @@ export default function Transcript({
   live?: string | null;
   /** Who is thinking, when it is not the host: Wellington, writing his hand-off line (24 Nov 2026). */
   thinkingHost?: AgentHost;
+  /** Sends the failed turn again (30 Nov 2026): drawn under the plain message, so a failed turn always has a way on. */
+  onRetry?: (() => void) | null;
 }) {
   const thinker = thinkingHost ?? host;
   const accent = { '--turn-accent': `var(${thinker.colourToken})` } as CSSProperties;
@@ -108,6 +111,11 @@ export default function Transcript({
           <p className="t-caption" style={{ margin: 0, lineHeight: 1.6 }}>
             {error}
           </p>
+          {onRetry && (
+            <button type="button" className="wb-row-action" onClick={onRetry} style={{ marginTop: 6 }}>
+              Try again
+            </button>
+          )}
         </div>
       )}
     </>

@@ -2277,6 +2277,11 @@ button.wb-info {
 .wb-report-button:hover {
   border-color: var(--ink-4);
 }
+/* Export and its note at the rail's foot, just above Register your interest (30 Nov 2026), on the rail's own 12px sides. */
+.wb-rail-export {
+  flex: none;
+  padding: 0 12px;
+}
 
 /* THE SCREENING REPORT (S21) is print-only: hidden on screen. From 27 Nov 2026 (family 4)
    core's print part (@waterbots/core/print, with its rules in report.css, which

@@ -300,8 +300,8 @@ export default function NavRail({
           )}
 
           {/* THE RAIL'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): Collapse, the project
-              and its record, then the progress of the current work, then Register your interest at the foot. The Export
-              button sits with the progress, where the paid site keeps its calculator's Export (place 7). */}
+              and its record, then the progress of the current work, then Register your interest at the foot. From 30 Nov 2026 the Export
+              button sits at the foot, just above Register your interest (below). */}
           {/* PROGRESS, IN THE RAIL (rule 2; rule 40, 29 Nov 2026): a small bar beside the word, for the steps closed so
               far, then the counts. Phoebe 0.3.0's tally, per funding path, in her own words; then each closed step's line:
               Bridget's basin, and each calculator's first figure as soon as it is worked out. */}
@@ -343,23 +343,6 @@ export default function NavRail({
             </div>
           )}
 
-          {/* S21 — the screening report, with the progress (rule 18). Quiet: blue is for the one main next step. */}
-          {report.show && (
-            <>
-              <button type="button" className="wb-report-button" onClick={report.onExport} style={{ marginTop: 10 }}>
-                {EXPORT_BUTTON}
-              </button>
-              <p className="wb-report-how">{exportHow}</p>
-              {report.said && (
-                <p className="wb-report-said" role="status">
-                  {report.said}{' '}
-                  <button type="button" className="wb-link-button" onClick={report.onDismiss}>
-                    Close
-                  </button>
-                </p>
-              )}
-            </>
-          )}
 
         </div>
       ) : (
@@ -381,6 +364,26 @@ export default function NavRail({
       )}
 
       <div style={{ flex: 1 }} />
+
+      {/* S21, THE EXPORT AT THE RAIL'S FOOT (the maintainer's walk of 30 Nov 2026): "Export report (PDF)" and its note sit
+          at the bottom of the rail, just above Register your interest, so they stay in one place while the record above
+          fills and scrolls. Quiet: blue is for the one main next step. */}
+      {open && report.show && (
+        <div className="wb-rail-export">
+          <button type="button" className="wb-report-button" onClick={report.onExport}>
+            {EXPORT_BUTTON}
+          </button>
+          <p className="wb-report-how">{exportHow}</p>
+          {report.said && (
+            <p className="wb-report-said" role="status">
+              {report.said}{' '}
+              <button type="button" className="wb-link-button" onClick={report.onDismiss}>
+                Close
+              </button>
+            </p>
+          )}
+        </div>
+      )}
 
       {/* REGISTER YOUR INTEREST — pinned to the foot of the rail, just above
           waterbots.ai and below everything else, the maintainer's word of
