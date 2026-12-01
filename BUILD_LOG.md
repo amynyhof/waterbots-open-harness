@@ -19,51 +19,11 @@ GitHub's history keeps everything else. Newest last.
 - 25 Nov 2026: the carry out to the open core, Wellington, Phoebe and Bridget, from main after #200 (`0f16957`): 99 files in the handoff folder, packing list `8d58bacdf4cd70ed1e9bf9143d8c15c42d3f887809622737fdeb3217b4ef3999` (SHA-256).
 - 25 Nov 2026: `BUILD_STATUS_SHEET.md` `3b60c90c58aa833d70a1f53e8f37bbaf7b0dbd3b9112f19362dbbd5f5f6e3eb8` (SHA-256).
 - 26 Nov 2026: the releases core-v0.5.0 `187a49e7b7acbda4a646a296a8aded5c54dd4ebaf4853a6d254730e50f2abf71`, calvin-v0.9.0 `5f6c77ca0a33fa25b8964f9e88a50e5baa58f6c9d9e7a97d6906e6808af47e14`, violet-v0.9.0 `408a12f9920e2eda6744aad5f7f5253a5d33ea4ef4387e55ebdadb3ece931679`, phoebe-v0.2.0 `c9abb169f203d0d7cbf47df122d70ecd0411ca06ae3872f2b94d6a85ccd55a55`, wellington-v0.2.0 `18145856f460b23386a7e318de2ee3ded4986d1ed37ccb6c05e940b32dda49f9` and bridget-v0.2.0 `c09f50a8813b3dd599ad846bcea423beedde1b012bce32b74462ecd5960132ea` (SHA-256), installed in one step, one copy of core, in place of the three of 25 Nov. The releases of earlier that day (core-v0.4.0 and the five agents' before these) were installed first in the same pull request.
+- 1 Dec 2026 (#212): the releases core 0.6.6 `ee1c797137219ec97f3cd05d3442ded2da933966074342155bc5f28bedd511a2`, calvin 0.11.2 `ba9f29c69a7c6370a47f5322e5dfc67f1505139cb01ef6d37be8cd109b2068e6`, violet 0.12.1 `72f037e2eea3adf6c46c33704753a2e8390f63ef2dc6afa967abb0daf98291bb`, phoebe 0.5.0 `ff3c672824f1007ec472f2ab75375ee579f30c0688ea04a86e5b18d2f65e7445`, bridget 0.4.2 `a4b5efb73eb40ffec21aae34eed6ae674ee1da55c708db53856a99759095d787` and wellington 0.3.1 `d91b482f6a3d340db1c93c7cf3d75ed64e25f9c7921a1a2d2c03990771410195` (SHA-256), installed together, in place of the six of 26 Nov. On the way, in the same pull request: core 0.6.0 to 0.6.5 with their agents, 27 to 30 Nov 2026.
+- 1 Dec 2026 (#212): `AGENT_RULES.md` `8f470fb77238ccbad5b1e6318deb8283c6ccbe74fcef286997994fbf294503ed` and the build status sheet `2f0f3c22096282eadad2f327d4fa4cd0a097facdb8d15ded19a2b3d8abd8334f` (SHA-256), each brought in line with its master word for word.
 
 ## Finished items, one line each
 
-- 26 Aug 2026: #2 Phoebe's step 4: the daily cap, the abstention log, and the token budget fix behind item A4
-- 26 Aug 2026: #3 Docs amended: session close-out — step 4 live in production, confirmed after merge
-- 26 Aug 2026: #4 Docs amended: the bridge logged, "Knowledge Pack" made canon, the design canon noted as incoming
-- 27 Aug 2026: #5 Docs amended: how big a step is, ruled by risk rather than by count
-- 27 Aug 2026: #6 Docs amended: session close-out for 26 Aug 2026 — relay folder restored, card gate's false alarm logged and ruled
-- 27 Aug 2026: #7 Docs amended: the export step logged as a gap, and put up for a ruling next session
-- 27 Aug 2026: #8 Fixed: pin line endings so the card gate stops failing on a clean tree
-- 27 Aug 2026: #9 Docs amended: three rulings logged — sessions, pull requests, and the export step
-- 27 Aug 2026: #10 Docs amended: the design canon received and logged, with its colour ruling
-- 27 Aug 2026: #11 Fixed: pull two card surfaces up to full published white
-- 27 Aug 2026: #12 Fixed: the basemap needs a key now — Voyager, keyed, and guarded
-- 28 Aug 2026: #13 Docs amended: the agent handoff primer written — item A3, step one of two
-- 28 Aug 2026: #14 Docs amended: session close-out, 27 Aug 2026 — five landings and a live fault closed
-- 28 Aug 2026: #15 Docs amended: Phoebe fails a third of ordinary questions — logged as A6, top priority
-- 28 Aug 2026: #16 Docs amended: visible corrections over rewritten history, now a rule
-- 28 Aug 2026: #17 Built: diagnosis instrumentation for item A6 — make the failures explain themselves
-- 28 Aug 2026: #18 Docs amended: item A4's headroom claim corrected — there is no headroom
-- 28 Aug 2026: #19 Docs amended: item A6 gains the diagnosis — every fault fails late
-- 28 Aug 2026: #20 Fixed: Phoebe runs on Opus 5 — the empty-answer rate falls from 12% to 2%
-- 28 Aug 2026: #21 Docs amended: the session opening becomes a ritual, in two parts
-- 29 Aug 2026: #22 Fixed: a reply too short to be an answer is refused rather than delivered
-- 29 Aug 2026: #23 Fixed: the relay now has a timeout of its own, and one narrow retry
-- 29 Aug 2026: #24 Built: the agent handoff primer reaches Phoebe — rung 2 is live
-- 29 Aug 2026: #25 Docs amended: the free calculator agent is named Calvin — canon
-- 29 Aug 2026: #26 Docs amended: session close-out, 28 Aug 2026 — reliability fixed, the primer live
-- 29 Aug 2026: #27 Docs amended: the design canon is marked superseded by the brand book
-- 29 Aug 2026: #28 Docs amended: the return to the brand book is logged as item S9
-- 29 Aug 2026: #29 Fixed: a false comment about --chrome is struck and corrected in place
-- 30 Aug 2026: #30 Built: the landing surface moves to the brand book's published values
-- 30 Aug 2026: #31 Built: the dark theme is retired and the theme switch goes with it
-- 30 Aug 2026: #32 Built: the neutrals take the brand book's names — --fg-* becomes --ink-*
-- 30 Aug 2026: #33 Built: Bridget is settled as Surf #14C8D9
-- 30 Aug 2026: #34 Docs amended: three process rulings enter canon — bundling, record-once, thin reads
-- 30 Aug 2026: #35 Built: the book's treatment — chrome retired, shadows, accent-tinted panels
-- 30 Aug 2026: #36 Built: the frame steps back — content keeps the warm canvas, the frame goes Frost
-- 30 Aug 2026: #37 Built: the basemap wash at 13% — the map's richness, with the ramp untouched
-- 30 Aug 2026: #38 Docs amended: session close-out, 29-30 Aug 2026 — the return to the brand book
-- 31 Aug 2026: #39 Docs: brand book version 4 logged as arrived, S9 closed out, six items archived
-- 31 Aug 2026: #40 Docs: design work starts from an image — maintainer's ruling into canon
-- 31 Aug 2026: #41 Built: the three shadow values take the book's published §4
-- 31 Aug 2026: #42 Built: the map's two warning messages take a darkened coral that clears 4.5:1
-- 31 Aug 2026: #43 Docs: session close-out, 30 Aug 2026 — version 4, and the book corrected back
 - 1 Sep 2026: #44 Docs amended: three corrections to the Eligibility card set, and the module rebuilt
 - 1 Sep 2026: #45 Built: the Quantification step and the VWBA 2.0 D-3 screening pack
 - 1 Sep 2026: #46 Docs amended: Calvin takes the primer's third post
@@ -221,3 +181,22 @@ GitHub's history keeps everything else. Newest last.
 - 26 Nov 2026: #203 Family 1 close, steps 1 to 3 and 7: the sprint's findings in their families, family 10 added, J1 out
 - 26 Nov 2026: #202 Built: family 1, third pull request — all five agents from their packages (J5), core's new record, the save's new shape `handoff/2` (E1); then core's fix release: an agent fills a fact only when the visitor gave it, each door's facts, no Project Record page on either calculator, a changed fact takes Phoebe's readings and "What it does" off, Violet's first turn, Bridget's words of 31 October back (A33, in part), one copy of Calvin's engine data (O18)
 - 26 Nov 2026: D3 finished: every map data file's licence is in the README: HydroBASINS (HydroSHEDS), WRI Aqueduct 4.0, and Natural Earth's public-domain country boxes under "Basemap" (the coach, for the maintainer, 26 Nov).
+- 26 Nov 2026: #204 Family 1 close, after #202: finished work to the build log, the walks' findings in their families
+- 26 Nov 2026: #205 Family 1 close, step 4: two comments that said a refused fact shows a line under the reply
+- 26 Nov 2026: #206, #208, #209 and #210 Plan syncs: the ten families, the coach's v1 marks, and the Agent Commons in v1
+- 26 Nov 2026: #207 The build status sheet of 26 Nov 2026, carried byte for byte
+- 26 Nov 2026: #211 D3 finished, and the Commons items marked
+- 27 Nov 2026: #213 Filing: findable projects on the map (P1, v1) and a funder lane (P2, v2), and the Commons rulings page brought up to date
+- 29 Nov 2026: #214 The family 4 check, one mark on each of its 27 items
+- 1 Dec 2026: #212 Built: family 4, Console and surfaces, this site's part, with core 0.6.6 and the five agents' releases installed. It finished these items:
+  - S25: 44-pixel taps at every width, from core's tap token, the map's + and − buttons included.
+  - S26: the Agent Commons list in its own content file, `src/content/commons-modules.json`.
+  - S32: the Agent Commons lists the installed agents, through core's reader.
+  - S33: Calvin's and Violet's Commons seats start from core's new record.
+  - S34: every desk opens at its top.
+  - S35: the four look-only items of 24 Nov 2026.
+  - S36: core's warning before unsaved work is lost.
+  - S37, this site's part: the line above Calvin's calculator gone, and Violet's "Still needed" line (core's part is A36).
+  - S38, but for the full-body Wellington art.
+  - A14: each screen's role word comes from the crew file.
+  - Also: this site's parts of the shared console page's rules, up to rule 65; Wellington's two-call limit per message; the rail tested against Phoebe's own progress.
