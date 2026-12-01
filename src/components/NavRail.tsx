@@ -33,7 +33,8 @@ import { useEffect, useRef, useState } from 'react';
 import { SITE_LABEL, SITE_URL } from '../lib/site';
 import { pathForInterest } from '../lib/pages';
 import { typeWords as projectType } from '@waterbots/core/projectWords';
-import { WATER_SUPPLY_TYPES, servedWords, tallyWords, type MapPin, type Provenance, type RailProgress, type RailTally, type VisitContext } from '../lib/visit';
+import { PROGRESS_WORDS } from '@waterbots/phoebe';
+import { WATER_SUPPLY_TYPES, servedWords, type MapPin, type Provenance, type RailProgress, type RailTally, type VisitContext } from '../lib/visit';
 import { RECORD_TITLES, locationWords, stageHint, stageWords } from '../lib/recordTitles';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
@@ -338,10 +339,13 @@ export default function NavRail({
           {/* PROGRESS NAMES ITS STEP (rule 54, the walks of 30 Nov 2026): "Eligibility progress" while Phoebe works, then
               "Progress". From the moment she starts, every pathway she reads is listed, each in full words, "2 of 4
               criteria met" (rules 57 and 59), so her progress takes the folded record's place at once. */}
+          {/* FROM PHOEBE 0.5.0 (1 Dec 2026) her progress is her package's: the heading's words (`PROGRESS_WORDS`), each path's
+              line and each criterion by name, marked met, open or not met. Drawn here in the rail's own type, not her
+              component's, whose 13-pixel text is under rule 21's floor. */}
           {(tally.length > 0 || progress.done > 0 || progress.lines.length > 0) && (
-            <div className="wb-rail-tally" aria-label={phoebeWorking ? 'Eligibility progress' : 'Progress'}>
+            <div className="wb-rail-tally" aria-label={phoebeWorking ? PROGRESS_WORDS.heading : 'Progress'}>
               <div className="wb-rail-progress-head">
-                <span className="eyebrow">{phoebeWorking ? 'Eligibility progress' : 'Progress'}</span>
+                <span className="eyebrow">{phoebeWorking ? PROGRESS_WORDS.heading : 'Progress'}</span>
                 <span
                   className="wb-rail-progress-bar"
                   role="progressbar"
@@ -356,7 +360,16 @@ export default function NavRail({
               {tally.map((t) => (
                 <div key={t.pack} className="wb-rail-tally-path">
                   <div className="wb-rail-tally-name">{t.name}</div>
-                  <div className="wb-rail-tally-states">{tallyWords(t)}</div>
+                  <div className="wb-rail-tally-states">{t.closed ?? t.line}</div>
+                  {!t.closed && (
+                    <ul className="wb-rail-criteria" aria-label={`${t.name}: the criteria`}>
+                      {t.criteria.map((c) => (
+                        <li key={c.id} className={`wb-rail-criterion is-${c.mark}`}>
+                          {c.name}: <span className="wb-rail-criterion-mark">{c.markWords}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ))}
               {progress.lines.map((line) => (

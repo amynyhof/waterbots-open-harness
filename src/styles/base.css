@@ -2323,6 +2323,28 @@ button.wb-info {
   line-height: 1.5;
   color: var(--ink-2);
 }
+/* Rule 59, from Phoebe 0.5.0 (1 Dec 2026): under each path, every criterion she will ask about, by name, with its mark in
+   her words: met, open or not met. The words carry the mark, never a colour of this site's; open ones stay in the
+   quieter ink. Tokens only. */
+.wb-rail-criteria {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.wb-rail-criterion {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.wb-rail-criterion + .wb-rail-criterion {
+  margin-top: 2px;
+}
+.wb-rail-criterion.is-open {
+  color: var(--ink-3);
+}
+.wb-rail-criterion-mark {
+  font-weight: 600;
+}
 .wb-rail-tally-row {
   display: flex;
   justify-content: space-between;
@@ -2721,7 +2743,7 @@ body.wb-report-tab .wb-screening-report {
    From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
    the floor stops at their edge and their sizes are theirs. */
 .wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
-  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-chip,
+  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-rail-criterion, .wb-chip,
   .wb-handoff, .wb-record-toggle, .wb-rail-name-label, .wb-menu-bar-name, .wb-drawer-close,
   .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
 .wb-app .wb-journey span:not([aria-hidden]),

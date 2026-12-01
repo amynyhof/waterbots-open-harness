@@ -40,8 +40,9 @@ import {
   section,
   stateOf,
   verdictRows,
-  worksheetTally,
-  type TallyLine,
+  eligibilityProgress,
+  pathwayName,
+  type PathwayProgress,
   type Sheet,
 } from '@waterbots/phoebe';
 import type { Surface } from './surfaces';
@@ -559,8 +560,10 @@ export interface DeskRow {
 
 const group = (n: number) => n.toLocaleString('en-GB');
 
-/** Each funding path by its plain name, as Phoebe says it in chat (14 Nov 2026). */
-const PLAIN_PATH: Record<string, string> = { water: 'Volumetric water benefits', carbon: 'Carbon credits' };
+/** Each funding path by its name, keyed by her section: her package's `pathwayName` (phoebe 0.5.0, rule 53), never this site's. */
+const PLAIN_PATH: Record<string, string> = Object.fromEntries(
+  HER_PACKS.flatMap((pack) => (section(pack) ? [[section(pack)!.sectionId, pathwayName(pack)]] : []))
+);
 
 /** What each read means, in a visitor's words, for the right panel (14 Nov 2026). */
 const PLAIN_READ: Record<string, string> = {
@@ -580,13 +583,11 @@ const PLAIN_READ: Record<string, string> = {
  * because a row that named a number while the benefit was incomplete would be
  * claiming more than the worksheet does. The save row is always last.
  */
-/** One funding path's progress on Phoebe's worksheet, for the left rail: how many of its criteria are met, of how many. */
-export interface RailTally {
-  pack: string;
-  /** The pathway's name, every time the same (rule 53): "Volumetric water benefits", "Carbon credits". */
-  name: string;
-  met: number;
-  of: number;
+/**
+ * One funding path's progress on Phoebe's worksheet, for the left rail: her package's own (`eligibilityProgress`, phoebe
+ * 0.5.0): the name, "N of M criteria met", and each criterion she will ask about by name, marked met, open or not met.
+ */
+export interface RailTally extends PathwayProgress {
   /** Her pathway test says this path does not fit the project: her package's word for it, in place of the count. */
   closed?: string;
 }
@@ -597,25 +598,17 @@ export interface RailTally {
  *
  * FROM 1 DEC 2026 (rules 57 and 59, the walks of 30 Nov): every pathway she reads shows FROM THE MOMENT SHE STARTS, not
  * only once she has looked at one of its rows, so her progress takes the record's place at once; and each reads in full
- * words, "2 of 4 criteria met". The met count and the criteria are her package's (`worksheetTally`, `verdictRows`); the
- * words are this site's rail. The criteria listed by name under each path wait for her package's next release.
+ * words, "2 of 4 criteria met". FROM PHOEBE 0.5.0 (1 Dec 2026, rules 54 and 59) all of it is her package's
+ * (`eligibilityProgress`, `PROGRESS_WORDS`): the name, the line and each criterion by name with its mark. This site draws
+ * it in the rail's own type (rule 21's floor) and adds nothing but her own word for a path that does not apply.
  */
 export function railTally(visit: Visit, sheet: Sheet): RailTally[] {
-  const lines = new Map<string, TallyLine>(
-    worksheetTally(sheet, HER_PACKS.map((pack) => ({ pack, context: contextFor(sheet, pack, herClass(visit)) }))).map((line) => [line.pack, line])
-  );
-  return HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => {
-    const context = contextFor(sheet, pack, herClass(visit));
-    const line = lines.get(pack);
-    const met = line?.states.find((s) => s.state === 'met')?.count ?? 0;
-    const closed = pathwayState(sheet, pack, context) === 'does-not-apply' ? PATHWAY_LABEL['does-not-apply'] : undefined;
-    return { pack, name: PLAIN_PATH[section(pack)!.sectionId] ?? section(pack)!.sectionName, met, of: line?.rows ?? verdictRows(pack, context).length, ...(closed ? { closed } : {}) };
+  const packs = HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => ({ pack, context: contextFor(sheet, pack, herClass(visit)) }));
+  return eligibilityProgress(sheet, packs).map((path) => {
+    const context = packs.find((p) => p.pack === path.pack)!.context;
+    const closed = pathwayState(sheet, path.pack, context) === 'does-not-apply' ? PATHWAY_LABEL['does-not-apply'] : undefined;
+    return { ...path, ...(closed ? { closed } : {}) };
   });
-}
-
-/** "2 of 4 criteria met", in full words (rule 59). One criterion is "1 of 1 criterion met". */
-export function tallyWords(t: RailTally): string {
-  return t.closed ?? `${t.met} of ${t.of} ${t.of === 1 ? 'criterion' : 'criteria'} met`;
 }
 
 /** The rail's progress beyond Phoebe's tally (rule 40): how many of the three steps have closed, and each one's line. */
@@ -666,7 +659,7 @@ export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
        pathway reads not enough known yet"). It now says the funding path and
        what the read means, as Phoebe does in chat. The read itself is still
        worked out from the rows and never from prose. */
-    const name = PLAIN_PATH[part.sectionId] ?? part.sectionName;
+    const name = pathwayName(pack);
     let sentence = '';
     if (state === 'does-not-apply') {
       sentence = `${name} do not fit this project. Phoebe's worksheet says why.`;
@@ -891,8 +884,6 @@ export function journeyProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure
    "Phoebe: water likely · carbon unlikely".
    -------------------------------------------------------------------------- */
 
-/** Each funding path's short name in a status line. */
-const SHORT_PATH: Record<string, string> = { water: 'Volumetric water benefits', carbon: 'Carbon credits' };
 
 /**
  * Where one funding path stands, in rule 14's three words: likely, more to learn,
@@ -958,7 +949,7 @@ export function crewStatus(
   const wellington = known === 0 ? READY.desk : known === asked.length ? 'Has your project' : 'Hearing about your project';
 
   const paths = HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => ({
-    name: SHORT_PATH[section(pack)!.sectionId] ?? section(pack)!.sectionName,
+    name: pathwayName(pack),
     status: pathStatus(visit, sheet, pack),
   }));
   const phoebe = paths.every((p) => p.status === 'not started')
@@ -999,7 +990,7 @@ export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]>
     if (!part) continue;
     const context = contextFor(sheet, pack, herClass(visit));
     if (pathwayState(sheet, pack, context) === 'does-not-apply' || readiness(sheet, pack, context) === 'likely-not') continue;
-    const name = PLAIN_PATH[part.sectionId] ?? part.sectionName;
+    const name = pathwayName(pack);
     for (const row of verdictRows(pack, context)) {
       const state = stateOf(sheet, pack, row.id).state;
       if (state === 'unchecked' || state === 'unknown') criteria.push(`${name}: ${row.title}`);

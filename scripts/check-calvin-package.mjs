@@ -30,6 +30,9 @@
  * Later on 30 Nov 2026: core-v0.6.5, calvin-v0.11.1, violet-v0.12.0, phoebe-v0.4.1 and bridget-v0.4.1 together: short forms
  * spelled out in every part, each thing said once, Violet's words from her package and her turn from her run, and
  * Bridget's part reading the site's pin. No sum changed.
+ * On 1 Dec 2026: core-v0.6.6, calvin-v0.11.2, violet-v0.12.1, phoebe-v0.5.0, bridget-v0.4.2 and wellington-v0.3.1 together:
+ * the pathway named "Volumetric water benefits" everywhere (rule 53), Phoebe's eligibility progress for the rail (rules 54
+ * and 59), and Calvin's production slider beside what people use. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -55,44 +58,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.11.1';
-const VIOLET_RELEASE = 'violet-v0.12.0';
+const RELEASE = 'calvin-v0.11.2';
+const VIOLET_RELEASE = 'violet-v0.12.1';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.11.1.tgz',
-    version: '0.11.1',
-    sha256: '8ccd5c0c5bafdfd911450a76c096cf8656476a09ab67ce82bfca4e5f43575993',
-    integrity: 'sha512-XFHi+MI4KeJy2kD+um0WhrCMbYNwGWR2tvFlwoT2ykNJHgEQmZXMRaqomb0FFQx0YsP7reHOo9cI4HoY8PfiKA==',
+    file: 'vendor/waterbots/waterbots-calvin-0.11.2.tgz',
+    version: '0.11.2',
+    sha256: 'ba9f29c69a7c6370a47f5322e5dfc67f1505139cb01ef6d37be8cd109b2068e6',
+    integrity: 'sha512-PUULmpmr0mt6K/CPRF0wLH2jZxUwE6GJQM1YV3N2AtztIzmUBlAtSTIEspZxlQgKhKXaA/JlcnpB5XTcFxXjUQ==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.12.0.tgz',
-    version: '0.12.0',
-    sha256: '5bcb876e92f53d8f107f6971764182c726483649a00e30f678e3e8732490a821',
-    integrity: 'sha512-tZG9xL+GrnlG08JzeDZteb7KxYxy30mEmL4Q8ZvbICSs8el/Tx00aHf0Pe6/ID33gAJ6F6z+uRYdnwe6TkXXCA==',
+    file: 'vendor/waterbots/waterbots-violet-0.12.1.tgz',
+    version: '0.12.1',
+    sha256: '72f037e2eea3adf6c46c33704753a2e8390f63ef2dc6afa967abb0daf98291bb',
+    integrity: 'sha512-qBS5WzgfS5MNRwHx86ibcg0vUH+z0u+jxNGqOmy52iQ62xu0b90tzZetax4HKa1qvG0wNuoWIARrqT9XM+pMMg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.5.tgz',
-    version: '0.6.5',
-    sha256: 'a6030ff0f82fce067ca58deac81dff2a68d41c0e663863dfcc85c63700f240d4',
-    integrity: 'sha512-9XZd3l+jv7XgFBuIozJwN5CukNBLU+SvkEuMQ0PvoZdNOj6n2wSfOZc4NBqbCxdacIpGsZ3PbPkZXFCos6GC3g==',
+    file: 'vendor/waterbots/waterbots-core-0.6.6.tgz',
+    version: '0.6.6',
+    sha256: 'ee1c797137219ec97f3cd05d3442ded2da933966074342155bc5f28bedd511a2',
+    integrity: 'sha512-ykbgib4B5MUaiGqo+Svt10YFXT/F58NB4NrHFjVmlnF62+lYjPMQL/IVWK5GijGno2bOnt7Z3BHFx9xhSJy2kQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.4.1.tgz',
-    version: '0.4.1',
-    sha256: '28c844b629d5573de0a42a42b01c23d6aa91c531e3e7e24a6448205a2bc01b2b',
-    integrity: 'sha512-MXfUkfrA/lVXNqfJ7LlLiHNztEF2G/dhIz44C5RiXQ6Fn3Xd+IVt2sG7i5U4Y8vW4rNs4sfnPQ61+O3rQzJUBA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.5.0.tgz',
+    version: '0.5.0',
+    sha256: 'ff3c672824f1007ec472f2ab75375ee579f30c0688ea04a86e5b18d2f65e7445',
+    integrity: 'sha512-qoTHAIYNBYVRnoCrF6/fkSwevSMdZU0Sqq2SXxuzTdNqDxYt3LQDWNGhp3ZxHWachhQrhO6A611FOWjlxjMAsg==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.3.0.tgz',
-    version: '0.3.0',
-    sha256: '087b57bfbee3c2f35852d12716f62af45323bbd1107231753735742129043190',
-    integrity: 'sha512-CMAZHaNHZwxneKyoyXKja+wzjDT/CYfpNe3Mxk6sQazCBMZWdN+uwOWpukSlvPamCa4+/+3lLYBmL4OeRvMVDQ==',
+    file: 'vendor/waterbots/waterbots-wellington-0.3.1.tgz',
+    version: '0.3.1',
+    sha256: 'd91b482f6a3d340db1c93c7cf3d75ed64e25f9c7921a1a2d2c03990771410195',
+    integrity: 'sha512-Vk9ZBRANYqVOGILEJG470Ae695XSKVO+c1A2saZPciTpL36jFCFnAH2Hq8ODwgULu2f0Wqp4/iKcxe3An6jyfw==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.4.1.tgz',
-    version: '0.4.1',
-    sha256: 'ca36a172bffb1e5ee336128129f01f04065a2f2d92bf68670a81c0aa3e5757b7',
-    integrity: 'sha512-Aopnr7d2bznNN6kKY0WHqjID+4uqsGyKL8SwGhJX/rW1l3dObzT69G6/VLTjubkd9OG3yg/s2uWZ4oV67dk0DA==',
+    file: 'vendor/waterbots/waterbots-bridget-0.4.2.tgz',
+    version: '0.4.2',
+    sha256: 'a4b5efb73eb40ffec21aae34eed6ae674ee1da55c708db53856a99759095d787',
+    integrity: 'sha512-l3Zv9xIRMTM30bLAIeRkgUVmBUlIemqGWPimoZySXkkFLMW0yA5ML81VLogHwbAz95TCwRp65djdHZYRmaOj/A==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -862,14 +865,20 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
   const named = ['src/lib/visit.ts', 'src/lib/projectRecord.ts', 'src/lib/interest.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
   expect(
+    /* From phoebe 0.5.0 (1 Dec 2026) the rail, the record and Wellington's block take her package's pathwayName; the interest
+       form's own label keeps the words. */
     'rule 53: the pathway is "Volumetric water benefits" in this site\'s words, never "Water benefits" alone',
-    named.every((text) => text.includes("'Volumetric water benefits'") && !/'Water benefits'/.test(text)),
+    named.every((text) => !/'Water benefits'/.test(text)) &&
+      named.slice(2, 4).every((text) => text.includes("'Volumetric water benefits'")) &&
+      named[0].includes('pathwayName(pack)') && named[1].includes("PHOEBE_PATHWAY_NAME['vwba-2.0']") && named[4].includes('const name = pathwayName(pack);'),
     'a loose name for the pathway is back'
   );
   expect(
-    'rules 54, 57 and 59: "Eligibility progress" while Phoebe works; every pathway from the moment she starts; "N of M criteria met"',
-    rail.includes("{phoebeWorking ? 'Eligibility progress' : 'Progress'}") && rail.includes('{tallyWords(t)}') && !/looked at/.test(rail) &&
-      visit.includes("`${t.met} of ${t.of} ${t.of === 1 ? 'criterion' : 'criteria'} met`") &&
+    /* From phoebe 0.5.0 (1 Dec 2026) the heading, each path's line and each criterion by name with its mark are her package's. */
+    'rules 54, 57 and 59: "Eligibility progress" while Phoebe works; every pathway from the moment she starts; "N of M criteria met"; each criterion named, met, open or not met',
+    rail.includes('{phoebeWorking ? PROGRESS_WORDS.heading : \'Progress\'}') && rail.includes('{t.closed ?? t.line}') &&
+      rail.includes('{c.name}: <span className="wb-rail-criterion-mark">{c.markWords}</span>') && !/looked at|tallyWords/.test(rail) &&
+      visit.includes('return eligibilityProgress(sheet, packs).map((path) => {') && !/worksheetTally/.test(visit) &&
       app.includes('tally: phoebeStarted ? railTally(visit, sheet) : [],') && app.includes('phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),'),
     'the eligibility progress has moved'
   );
@@ -901,6 +910,16 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     violetDesk.includes('<RecordFacts missing={[unsaid]} agent="Violet" />') &&
       calculator.includes("Still needed: {missing.join(', ')}. Tell {agent} in the chat.") && !/Tell Wellington/.test(calculator),
     'Violet\'s missing-fact line has moved'
+  );
+  /* Calvin 0.11.2 (1 Dec 2026): his stylesheet hides the empty production slider's thumb, and the water produced is
+     filled from his chat only as the answer to his own question for it, so his last reply's `asking` goes back as `asked`. */
+  expect(
+    'calvin 0.11.2: his stylesheet is imported, and his last question goes back to his guard as `asked` on every turn',
+    calculator.includes("import '@waterbots/calvin/styles.css';") &&
+      readFileSync(join('src', 'screen', 'useCalculatorChat.ts'), 'utf8').includes('asked: asking.current') &&
+      readFileSync(join('api', '_calvinTurn.ts'), 'utf8').includes('guardCalvinReply(reply, { state: calc, messages, facts, ...(key ? { asked: key } : {}) })') &&
+      readFileSync(join('api', '_calvinTurn.ts'), 'utf8').includes('check: (reply, messages) => guard(reply, messages, asked)'),
+    'his stylesheet or his asked has moved'
   );
 }
 

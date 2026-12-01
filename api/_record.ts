@@ -27,6 +27,7 @@ import {
   section,
   stateOf,
   verdictRows,
+  pathwayName,
   type RowStatus,
   type Sheet,
 } from '@waterbots/phoebe';
@@ -107,7 +108,6 @@ export function readSheet(value: unknown): Sheet | null {
 }
 
 /** Each pathway's plain name, as Wellington says it. */
-const PATHWAY_NAME: Record<string, string> = { water: 'Volumetric water benefits', carbon: 'Carbon credits' };
 
 /** Her package's read, in rule 14's three words. */
 const READ_WORD = { 'likely-eligible': 'likely', 'not-enough-known': 'more to learn', 'likely-not': 'unlikely' } as const;
@@ -128,7 +128,8 @@ export function foundPathways(sheet: Sheet | null, record: ProjectRecord | null)
     const rows = verdictRows(pack, context);
     const looked = rows.some((row) => stateOf(sheet, pack, row.id).state !== 'unchecked');
     const titled = (ids: string[]) => ids.map((id) => ({ id, title: rows.find((row) => row.id === id)?.title ?? id }));
-    const name = PATHWAY_NAME[part.sectionId] ?? part.sectionName;
+    /* Her package's name for the path (phoebe 0.5.0; Wellington 0.3.1's FoundPathway.name). */
+    const name = pathwayName(pack);
     if (pathwayState(sheet, pack, context) === 'does-not-apply') {
       out.push({ name, read: 'does not apply', looked: true, blocked: [], open: [] });
       continue;
