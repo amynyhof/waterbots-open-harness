@@ -37,7 +37,7 @@
 
 import { useContext, type CSSProperties } from 'react';
 import { Reached } from './reached';
-import { RowHandOffs, allInRow } from './deskHandOff';
+import { HideHandOffs, RowHandOffs, allInRow } from './deskHandOff';
 import AgentFace from '../components/AgentFace';
 import AnswerBody from './AnswerBody';
 import type { AgentHost, AgentTurn, Turn, TurnButton } from './evidence';
@@ -50,6 +50,7 @@ export default function Transcript({
   error,
   live = null,
   thinkingHost,
+  joining = false,
   onRetry = null,
 }: {
   host: AgentHost;
@@ -63,10 +64,15 @@ export default function Transcript({
   live?: string | null;
   /** Who is thinking, when it is not the host: Wellington, writing his hand-off line (24 Nov 2026). */
   thinkingHost?: AgentHost;
+  /**
+   * The host is joining after a hand-off and has not spoken yet (rule 64, the walks of 30 Nov 2026): the wait reads
+   * "[Name] is joining…", with the host's own face, whoever is writing in the meantime.
+   */
+  joining?: boolean;
   /** Sends the failed turn again (30 Nov 2026): drawn under the plain message, so a failed turn always has a way on. */
   onRetry?: (() => void) | null;
 }) {
-  const thinker = thinkingHost ?? host;
+  const thinker = joining ? host : thinkingHost ?? host;
   const accent = { '--turn-accent': `var(${thinker.colourToken})` } as CSSProperties;
 
   return (
@@ -93,7 +99,7 @@ export default function Transcript({
             <span />
             <span />
           </span>
-          <span className="wb-thinking-line">{thinker.thinkingLine}</span>
+          <span className="wb-thinking-line">{joining ? `${host.name} is joining…` : thinker.thinkingLine}</span>
         </div>
       )}
 
@@ -186,10 +192,13 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
   const reached = useContext(Reached);
   /* Below 1280 pixels a hand-off the tab row shows is not shown again here (the coach, 29 Nov 2026; deskHandOff.ts). */
   const row = useContext(RowHandOffs);
-  if (!turn.buttons?.length) return null;
+  /* On a desk the visitor came back to, the band above holds the one way on (rule 62, deskHandOff.ts). */
+  const hide = useContext(HideHandOffs);
+  const buttons = hide ? (turn.buttons ?? []).filter((button) => button.handoff === undefined) : turn.buttons ?? [];
+  if (!buttons.length) return null;
   return (
-    <div className={allInRow(turn.buttons, row) ? 'wb-turn-buttons wb-in-row' : 'wb-turn-buttons'} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      {turn.buttons.map((button) => {
+    <div className={allInRow(buttons, row) ? 'wb-turn-buttons wb-in-row' : 'wb-turn-buttons'} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {buttons.map((button) => {
         /* Every hand-off has one format, in the next agent's colour (24 Nov 2026). */
         if (button.handoff) return <HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />;
         const blue = button.primary && !(button.reaches && reached.has(button.reaches));

@@ -107,7 +107,7 @@ export function readSheet(value: unknown): Sheet | null {
 }
 
 /** Each pathway's plain name, as Wellington says it. */
-const PATHWAY_NAME: Record<string, string> = { water: 'Water benefits', carbon: 'Carbon credits' };
+const PATHWAY_NAME: Record<string, string> = { water: 'Volumetric water benefits', carbon: 'Carbon credits' };
 
 /** Her package's read, in rule 14's three words. */
 const READ_WORD = { 'likely-eligible': 'likely', 'not-enough-known': 'more to learn', 'likely-not': 'unlikely' } as const;

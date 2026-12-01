@@ -292,6 +292,6 @@ export function stepsDone(record: ProjectRecord, map: AgentMap): ('eligibility' 
 }
 
 /** Each pathway's plain name, as the screens say it. */
-export const PATHWAY_NAME: Partial<Record<StandardId, string>> = { vwba: 'Water benefits', carbon: 'Carbon credits' };
+export const PATHWAY_NAME: Partial<Record<StandardId, string>> = { vwba: 'Volumetric water benefits', carbon: 'Carbon credits' };
 
 export type { MapNote };

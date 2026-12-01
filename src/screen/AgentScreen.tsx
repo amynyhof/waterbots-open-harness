@@ -43,7 +43,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentHost } from '../chat/evidence';
-import { DeskHandOff, RowHandOffs } from '../chat/deskHandOff';
+import { DeskHandOff, HideHandOffs, RowHandOffs, WayOnAbove } from '../chat/deskHandOff';
 import { RailChat } from '../chat/railChat';
 import { noteOpenTab } from '../chat/openTab';
 import { HandOffButton } from '../chat/Transcript';
@@ -132,6 +132,9 @@ export default function AgentScreen({
   /* The desk's hand-off, from the shell; none in the Agent Commons, which has no journey. */
   const surface = CREW.find((member) => member.name === host.name)?.surface;
   const handoffsFor = useContext(DeskHandOff);
+  /* Rule 62: the band above this desk holds the way on, so its chat leaves out older hand-offs. */
+  const wayOnAbove = useContext(WayOnAbove);
+  const hideHandOffs = surface !== undefined && wayOnAbove === surface;
   const handoffs = surface ? handoffsFor(surface) : [];
   /* What the row shows, so the chat does not show it again below 1280 pixels (the coach, 29 Nov 2026). */
   const rowLabels = handoffs.map((button) => button.label).join('\n');
@@ -153,6 +156,7 @@ export default function AgentScreen({
   return (
     <ScreenMore.Provider value={tabsShown ? null : () => { setTabsShown(true); setActive('pack'); }}>
     <RowHandOffs.Provider value={inRow}>
+    <HideHandOffs.Provider value={hideHandOffs}>
     <div className="wb-screen" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {(tabsShown || handoffs.length > 0) && (
       <div className={tabsShown ? 'wb-tabs' : 'wb-tabs wb-tabs-next-only'} style={accent}>
@@ -227,6 +231,7 @@ export default function AgentScreen({
           rail.node!
         )}
     </div>
+    </HideHandOffs.Provider>
     </RowHandOffs.Provider>
     </ScreenMore.Provider>
   );

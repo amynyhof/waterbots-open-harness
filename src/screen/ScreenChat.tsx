@@ -30,6 +30,7 @@ import type { AgentHost } from '../chat/evidence';
 import type { Conversation } from '../chat/useConversation';
 import { ScreenMore } from './AgentScreen';
 import { BETA_NOTE } from '@waterbots/core/consoleWords';
+import { WELLINGTON } from '../lib/wellington';
 
 /**
  * ONE QUIET LINE BELOW THE TYPING BOX, AND NOTHING ELSE (the shared console page, rule 27, the maintainer's word of
@@ -89,6 +90,9 @@ export default function ScreenChat({
             turns={chat.turns}
             pending={chat.pending || waitingFor !== undefined}
             thinkingHost={waitingFor}
+            /* "[Name] is joining…" (rule 64): after a hand-off, until the agent of this desk has spoken. Wellington's own desk
+               is where a screening starts, so nobody joins there. */
+            joining={host.name !== WELLINGTON.name && (waitingFor !== undefined || chat.pending) && chat.turns.every((turn) => turn.role === 'agent' && turn.speaker !== undefined)}
             error={chat.error}
             onRetry={chat.retry}
             live={chat.live}

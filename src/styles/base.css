@@ -895,6 +895,33 @@ body {
   font-size: var(--fs-body);
   font-weight: 600;
 }
+/* Rule 55 (1 Dec 2026): a given name is plain text at the heading's size, with a small pencil to fix it. Tokens only. */
+.wb-rail-name-text {
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.wb-rail-pencil {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.wb-rail-pencil:hover,
+.wb-rail-pencil:focus-visible {
+  color: var(--ink);
+}
+.wb-record-toggle {
+  min-width: 32px;
+  justify-content: center;
+  color: var(--ink-3);
+}
 
 /* The (i) beside the record's eyebrow. Its explainer is the title, on hover
    and on focus, and the accessible label carries the same words. */
@@ -2214,8 +2241,11 @@ button.wb-info {
   display: flex;
   min-height: 0;
 }
+/* RULE 65 (the walks of 30 Nov 2026): on an agent's Tool tab the chat beside it keeps a comfortable reading width, and the
+   tool takes the rest. The crew's 372 pixels gave a chat line of about 40 characters; from 1280 pixels the chat takes
+   30% of the window, at least the crew's width and at most 480 pixels, about 55 to 60 characters a line. */
 .wb-rail-chat {
-  width: var(--chat-rail);
+  width: clamp(var(--chat-rail), 30vw, 480px);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2252,6 +2282,46 @@ button.wb-info {
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--ink-3);
+}
+/* Rule 62 (1 Dec 2026): what is still open with an agent the visitor came back to, across the top of the desk, with the
+   way on beside it. The desk's own quiet frame: paper, a hairline under it. Tokens only. */
+.wb-still-open {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 18px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.wb-still-open-words {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.wb-still-open-head {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.wb-still-open-list {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.wb-still-open-next {
+  flex: none;
+}
+/* Rule 59: each pathway's name, then its count in full words under it. */
+.wb-rail-tally-name {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 .wb-rail-tally-row {
   display: flex;
@@ -2651,7 +2721,7 @@ body.wb-report-tab .wb-screening-report {
    From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
    the floor stops at their edge and their sizes are theirs. */
 .wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
-  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-chip,
+  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-chip,
   .wb-handoff, .wb-record-toggle, .wb-rail-name-label, .wb-menu-bar-name, .wb-drawer-close,
   .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
 .wb-app .wb-journey span:not([aria-hidden]),

@@ -83,7 +83,9 @@ import { noFigureWords } from '@waterbots/core/agentMap';
 import { NO_CALCULATOR_YET, callOf, calledSurfaces, closedBy, counted as countedBy, mapForWellington, metFrom, nextStep, noCalculatorFor, projectRecord, siteMap, waterHasNoCalculator, type MapNote, type NextStep } from './lib/projectRecord';
 import { toldVisit, turnFacts } from './lib/told';
 import type { GivenFacts } from '@waterbots/core/record';
-import { onward, type Ending } from './lib/steps';
+import { cameBack, continueButton, continueTo, onward, type Ending } from './lib/steps';
+import StillOpen from './components/StillOpen';
+import { CREW } from './lib/crew';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
 import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
@@ -111,7 +113,7 @@ import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
-import { DeskHandOff } from './chat/deskHandOff';
+import { DeskHandOff, WayOnAbove } from './chat/deskHandOff';
 import { RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, type Surface } from './lib/surfaces';
 import { useConversation } from './chat/useConversation';
@@ -139,6 +141,8 @@ import {
   type MapPin,
   type Teller,
   railTally,
+  stillOpen,
+  outstandingWords,
   type Visit,
   type WaterEstimate,
 } from './lib/visit';
@@ -584,10 +588,18 @@ export default function App() {
      a member's line shows once it says what they found, or while their step
      is in view; until then the card is the face, the name and the role. */
   const crewAll = useMemo(() => crewStatus(counted, sheet, carbon), [counted, sheet, carbon]);
+  /* What is still open with each agent, in plain words (rules 62 and 63, src/lib/visit.ts). */
+  const open = useMemo(() => stillOpen(counted, sheet), [counted, sheet]);
   const crew = useMemo(() => {
     const news = crewNews(crewAll);
     const shown: Partial<Record<Surface, string>> = {};
     for (const key of Object.keys(crewAll) as Surface[]) if (news[key] || key === surface) shown[key] = crewAll[key];
+    /* A CREW CARD WITH OPEN ITEMS (rule 63, the walks of 30 Nov 2026): an agent the visitor has met and moved on from, who
+       still has something open, reads "1 item outstanding" (or "N items outstanding") in place of its usual line. The
+       card opens that agent's desk, where the same items are named in plain words (rule 62). */
+    for (const key of Object.keys(crewAll) as Surface[]) {
+      if (key !== surface && reached.has(key) && open[key].length > 0) shown[key] = outstandingWords(open[key].length);
+    }
     /* A closed desk's card, where it had already shown, says so and never that it is ready (J4). A calculator with no
        figure here says core's words for it, the same sentence as its desk (`noFigureWords`, core 0.5.0). */
     for (const key of closedDesks) {
@@ -597,7 +609,7 @@ export default function App() {
       shown[key] = words ?? 'Unlikely for this project';
     }
     return shown;
-  }, [crewAll, surface, closedDesks, map]);
+  }, [crewAll, surface, closedDesks, map, reached, open]);
   /* Calvin's figure counts toward Quantify too (rule 40, 29 Nov 2026). */
   const progress = useMemo(() => journeyProgress(counted, sheet, carbon), [counted, sheet, carbon]);
 
@@ -676,15 +688,18 @@ export default function App() {
   /* The rail and the crew: beside the chat from 1280 pixels, inside the one menu below it (rule 26). */
   /* The right rail's place for a desk's chat (rule 42). */
   const [chatSlot, setChatSlot] = useState<HTMLDivElement | null>(null);
+  const phoebeStarted = reached.has('eligibility') || progress.eligibility;
   const railProps = {
     context: visit.context,
     onTyped,
     report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
-    tally: railTally(visit, sheet),
+    /* From the moment Phoebe starts, every pathway she reads (rule 57, 1 Dec 2026). */
+    tally: phoebeStarted ? railTally(visit, sheet) : [],
     /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines, the pinned basin for Location, and whether Phoebe has started. */
     progress: railProgress(counted, sheet, carbon),
     pin: visit.pin,
-    phoebeStarted: reached.has('eligibility') || progress.eligibility,
+    phoebeStarted,
+    phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),
     onInterest: () => navigate(pathForInterest()),
   };
 
@@ -705,6 +720,9 @@ export default function App() {
     [setSurface]
   );
   const crewProps = { active: surface, status: crew, onNavigate: openFromCrew, shown: crewShown };
+  /* Rule 62 (1 Dec 2026): the visitor is back on a desk they had moved on from, and who "Continue with" goes to. */
+  const cameBackHere = onConsole && cameBack(surface, reached);
+  const continueOn = cameBackHere ? continueTo(surface, crewShown, reached, open) : null;
 
   const onDesk = surface === 'desk';
   const onMap = surface === 'map';
@@ -795,8 +813,10 @@ export default function App() {
           map. The rail collapses instead, and the map holds a zoom floor so it
           stays readable rather than shrinking to a postage stamp. */}
       <Reached.Provider value={reached}>
+      <WayOnAbove.Provider value={cameBackHere && continueOn ? surface : null}>
       {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. */}
-      <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
+      {/* Where the band above the desk holds "Continue with [next agent]" (rule 62), the tab row does not hold a second way on. */}
+      <DeskHandOff.Provider value={(here) => (cameBackHere && here === surface && continueOn ? [] : wayOn(here).filter((button) => button.handoff !== undefined))}>
       <RailChat.Provider value={{ node: narrow ? null : chatSlot, surface }}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
@@ -813,7 +833,17 @@ export default function App() {
           />
 
           <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-            <main style={{ flex: 1, minWidth: 0, minHeight: 0, position: 'relative' }}>
+            <main style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              {/* GOING BACK TO A MET AGENT (rule 62, 1 Dec 2026): what is still open with them, and "Continue with [next
+                  agent]", across the top of the desk. */}
+              {cameBackHere && (
+                <StillOpen
+                  agent={CREW.find((member) => member.surface === surface)?.name ?? ''}
+                  items={open[surface]}
+                  onward={continueOn ? continueButton(continueOn, () => setSurface(continueOn)) : undefined}
+                />
+              )}
+              <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
               {/* THE DESK STAYS MOUNTED, hidden when off-surface, because it
                   holds Wellington's conversation. Unmounting threw the
                   transcript away when a visitor stepped to a tab he had sent
@@ -961,6 +991,7 @@ export default function App() {
                   closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
                 />
               </div>
+              </div>
             </main>
 
             {/* The right column is the crew on every step; Save is in the
@@ -1014,6 +1045,7 @@ export default function App() {
       </div>
       </RailChat.Provider>
       </DeskHandOff.Provider>
+      </WayOnAbove.Provider>
       </Reached.Provider>
 
       {/* THE AGENT COMMONS (item S18, slices 2 and 3): the shelf, and a pack

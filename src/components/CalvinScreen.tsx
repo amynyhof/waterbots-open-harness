@@ -49,7 +49,7 @@ import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
 import ScreenChat from '../screen/ScreenChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import HandOff from './HandOff';
-import { CalvinCarbon, RecordFacts, type CalvinSummary } from './CalvinCalculator';
+import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
 import { CALVIN_PACKAGE_VERSION, CALVIN_RELEASE } from '../lib/calvinProject';
 import { GS_SDWS_LEGACY_V1, GS_SDWS_PAA_V2 } from '../lib/gsSdws';
 
@@ -244,8 +244,9 @@ export default function CalvinScreen({
               <CalvinTool
                 project={project}
                 place="free-site"
-                /* Only when the record lacks something: an empty header would still draw its frame. */
-                header={(missing) => (missing.length > 0 && project.notCoveredYet === undefined ? <RecordFacts missing={missing} /> : null)}
+                /* NO LINE OF THIS SITE'S ABOVE HIS CALCULATOR (the coach's decision, 1 Dec 2026): "Still needed: ... Tell
+                   Wellington." named the wrong fact on the walk of 30 Nov, and Calvin is the one asking. His package's own line,
+                   under it, says which fact is missing. */
                 onSummary={onSummary}
                 screening
                 seat={seat}

@@ -35,7 +35,7 @@ export const INTEREST_KEY = 'interest:signups';
 /** The closed list of interests, in the form's order. The ids are what is kept. */
 export const INTERESTS = [
   { id: 'carbon', label: 'Carbon credits' },
-  { id: 'water', label: 'Water benefits' },
+  { id: 'water', label: 'Volumetric water benefits' },
   { id: 'partners', label: 'Partners and funders' },
   { id: 'commons', label: 'The Agent Commons' },
   { id: 'other', label: 'Something else' },

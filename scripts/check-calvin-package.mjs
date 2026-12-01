@@ -654,7 +654,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     transcript.includes('if (button.handoff) return <HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />;') &&
       transcript.includes('<span className="wb-handoff-arrow" aria-hidden>→</span>') &&
       screen.includes('<HandOffButton key={button.label} button={button} />') && screen.includes('className="wb-tabs-next"') &&
-      app.includes('<DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>') &&
+      /* From 1 Dec 2026 (rule 62) a desk the visitor came back to holds its way on in the band above it, so its row holds none. */
+      app.includes('<DeskHandOff.Provider value={(here) => (cameBackHere && here === surface && continueOn ? [] : wayOn(here).filter((button) => button.handoff !== undefined))}>') &&
       !/MenuTabs/.test(app) && !existsSync(join('src', 'components', 'MenuTabs.tsx')) &&
       !/\.wb-page-console \.wb-tabs \{\s*display: none/.test(css) &&
       /@media \(min-width: 1280px\) \{\s*\.wb-tabs-next,\s*\.wb-tabs-next-only \{\s*display: none;/.test(css),
@@ -694,7 +695,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     desk.includes('export const RowHandOffs = createContext<ReadonlySet<string>>') && desk.includes('export function allInRow(') &&
       screen.includes('<RowHandOffs.Provider value={inRow}>') &&
       transcript.includes('<HandOffButton key={button.label} button={button} inRow={row.has(button.label)} />') &&
-      transcript.includes('allInRow(turn.buttons, row)') && handOff.includes('allInRow(wayOn, row)') &&
+      transcript.includes('allInRow(buttons, row)') && handOff.includes('allInRow(wayOn, row)') &&
       css.includes('@media (max-width: 1279px) {\n  .wb-in-row {\n    display: none !important;') &&
       (css.match(/\.wb-in-row/g) ?? []).length === 1,
     'the chat no longer marks the row\'s hand-off, or the rule hides it at 1280 and over'
@@ -709,10 +710,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const at = (text, what) => text.indexOf(what);
   /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
   /* From 30 Nov 2026 (rule 37) "Project" is the one word over the card, and the name is the card's heading. */
-  const order = ['Collapse</span>', '            Project\n          </div>', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 1 Dec 2026 (rule 55) the one label over the card is "Project record". */
+  const order = ['Collapse</span>', '            Project record\n          </div>', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
   expect(
-    'rule 18 and rule 37: the rail reads Collapse, Project (its name, then its facts), the progress (with Export), Register your interest, then waterbots.ai; "project" once',
-    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project record|Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
+    'rule 18, rule 37 and rule 55: the rail reads Collapse, Project record (its name, then its facts), the progress (with Export), Register your interest, then waterbots.ai; "project" once',
+    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
     `places at ${order.join(', ')}`
   );
@@ -844,6 +846,52 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       relay.includes('openTab: body.openTab,') && clients.every((c) => /if \(tab\) body\.openTab = tab;/.test(c)) &&
       agentScreen.includes('noteOpenTab(host.name, active);'),
     'an agent is not told which tab is open'
+  );
+}
+
+/* Family 4, from the walks of 30 Nov 2026 (the shared console page, rules 53 to 65, this site's parts; built 1 Dec 2026). */
+{
+  const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const rail = strip(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8'));
+  const visit = strip(readFileSync(join('src', 'lib', 'visit.ts'), 'utf8'));
+  const steps = strip(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8'));
+  const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
+  const chat = strip(readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8'));
+  const transcript = strip(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8'));
+  const calvin = strip(readFileSync(join('src', 'components', 'CalvinScreen.tsx'), 'utf8'));
+  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
+  const named = ['src/lib/visit.ts', 'src/lib/projectRecord.ts', 'src/lib/interest.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
+  expect(
+    'rule 53: the pathway is "Volumetric water benefits" in this site\'s words, never "Water benefits" alone',
+    named.every((text) => text.includes("'Volumetric water benefits'") && !/'Water benefits'/.test(text)),
+    'a loose name for the pathway is back'
+  );
+  expect(
+    'rules 54, 57 and 59: "Eligibility progress" while Phoebe works; every pathway from the moment she starts; "N of M criteria met"',
+    rail.includes("{phoebeWorking ? 'Eligibility progress' : 'Progress'}") && rail.includes('{tallyWords(t)}') && !/looked at/.test(rail) &&
+      visit.includes("`${t.met} of ${t.of} ${t.of === 1 ? 'criterion' : 'criteria'} met`") &&
+      app.includes('tally: phoebeStarted ? railTally(visit, sheet) : [],') && app.includes('phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),'),
+    'the eligibility progress has moved'
+  );
+  expect(
+    'rules 55 and 56: "Project record"; a given name is text with a pencil; no (i) or count; every fact listed, the empty ones "not given yet"; no count in the crew',
+    rail.includes('Project record') && rail.includes('className="wb-rail-pencil"') && rail.includes('named && !editing') &&
+      !/wb-info|RECORD_EXPLAINER|wb-record-count/.test(rail) && rail.includes("const NOT_GIVEN = 'not given yet';") && !/\.filter\(\(row\) => row\.value !== ''\)/.test(rail) &&
+      !/Knows \$\{known\} of/.test(visit),
+    'the project record has moved'
+  );
+  expect(
+    'rules 60 to 63: no hand-off points back; a desk the visitor came back to says what is still open and "Continue with"; a card with open items says "N items outstanding"',
+    steps.includes("surface !== here && !behind(surface, here)") && steps.includes('label: `Continue with ${agent.name}`') &&
+      app.includes('<StillOpen') && app.includes('shown[key] = outstandingWords(open[key].length);') &&
+      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && transcript.includes('const hide = useContext(HideHandOffs);'),
+    'the way forward has moved'
+  );
+  expect(
+    'rules 64 and 65: "[Name] is joining…" after a hand-off; the chat beside a Tool tab keeps a reading width; no "Still needed" line of this site\'s above Calvin\'s calculator',
+    transcript.includes('`${host.name} is joining…`') && chat.includes('joining={host.name !== WELLINGTON.name') &&
+      css.includes('width: clamp(var(--chat-rail), 30vw, 480px);') && !/RecordFacts/.test(calvin),
+    'the joining line, the chat\'s width or Calvin\'s header has moved'
   );
 }
 

@@ -427,7 +427,7 @@ const approved = (date: string) => `approved ${date}`;
 
 const WATER_SECTION: PackSection = {
   key: 'water',
-  label: 'Water pathway',
+  label: 'Volumetric water benefits pathway',
   tags: [FIRST.document],
   version: WATER_PACK.version,
   source: sourceLine(WATER_PACK, FIRST),

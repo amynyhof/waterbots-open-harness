@@ -66,12 +66,51 @@ export function onward(next: NextStep, ending: Ending, here?: Surface): TurnButt
   ];
   if (next.kind === 'gather') return [];
   if (next.kind === 'call') {
+    /* A SCREENING MOVES FORWARD (rule 60, the walks of 30 Nov 2026): the main button always points to the next step, and
+       nothing sends a person back. A hand-off to a step before the one in view is left out; the visitor can still open
+       that agent from the crew, because people are guided, not locked in. */
     const ahead = next.surfaces
-      .filter((surface) => surface !== here)
+      .filter((surface) => surface !== here && !behind(surface, here))
       .map((surface) => handoffButton(surface, () => ending.open(surface), next.steps))
       .filter((button): button is TurnButton => button !== undefined);
     /* The last calculator's own desk: nobody else is ahead, and a figure they cannot finish must not hold the visitor. */
     return ahead.length === 0 && (here === 'quantification' || here === 'water') ? end : ahead;
   }
   return end;
+}
+
+/** The desks in the journey's order: Wellington's, then Phoebe's, Bridget's, Calvin's and Violet's. */
+const ORDER: readonly Surface[] = ['desk', 'eligibility', 'map', 'quantification', 'water'];
+const place = (surface: Surface) => ORDER.indexOf(surface);
+
+/** A desk on an earlier step than the one in view. Calvin and Violet share Step 3, so neither is behind the other. */
+function behind(surface: Surface, here?: Surface): boolean {
+  if (here === undefined) return false;
+  const number = (s: Surface) => (s === 'desk' ? 0 : stepOf(s)?.number ?? 0);
+  return number(surface) < number(here);
+}
+
+/**
+ * GOING BACK TO A MET AGENT (rule 62, the walks of 30 Nov 2026): the visitor is on a desk they had moved on from, because
+ * a desk further along the journey has been opened.
+ */
+export function cameBack(here: Surface, reached: ReadonlySet<Surface>): boolean {
+  return [...reached].some((surface) => place(surface) > place(here));
+}
+
+/**
+ * Who "Continue with [next agent]" goes to from a desk the visitor came back to (rule 62): the first agent further along
+ * whose part is still open, else the furthest agent the visitor has met. Only agents the map has called, or that the
+ * visitor has met, are counted.
+ */
+export function continueTo(here: Surface, called: ReadonlySet<Surface>, reached: ReadonlySet<Surface>, open: Record<Surface, readonly string[]>): Surface | null {
+  const ahead = ORDER.filter((surface) => place(surface) > place(here) && (called.has(surface) || reached.has(surface)));
+  return ahead.find((surface) => open[surface].length > 0) ?? [...ahead].reverse().find((surface) => reached.has(surface)) ?? null;
+}
+
+/** "Continue with Calvin", in the next agent's colour, as every hand-off is (rule 62). */
+export function continueButton(surface: Surface, go: () => void): TurnButton | undefined {
+  const agent = CREW.find((member) => member.surface === surface);
+  if (!agent) return undefined;
+  return { label: `Continue with ${agent.name}`, handoff: { token: agent.token, portrait: agent.portrait, name: agent.name }, reaches: surface, go };
 }
