@@ -1,5 +1,8 @@
 # BUILD_PLAN.md — the one plan file
 
+**Next free number:** A37 · C7 · CM2 · D4 · E2 · J10 · K19 · O20 · P3 · S43 · SP10 · V2-3. Every pull request that files an item
+moves it (the maintainer, 2 Dec 2026).
+
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
 
 **V1 is done when both parts hold.**
@@ -84,7 +87,7 @@ The finish line is the fence above and nothing else. These are the conditions ea
 
 ## Road to v1 — this repository's work, in order (30 Oct 2026)
 
-Only the work here that the finish line needs, in the engineer's order, for her to move. Step 1 is done (#164); steps 2, 3, 6 and 7 have work built, each recorded in its item; steps 4, 8 and 9 are not built. **Step 5 is built (22 Nov 2026) and stays open on one line:** Violet's hand-worked cases pass here once Session C ships them inside her package, in a later release (her ruling C, 22 Nov 2026). It rests on #156,
+Only the work here that the finish line needs, in the engineer's order, for her to move. Step 1 is done (#164); steps 2, 3, 4, 6 and 7 have work built, each recorded in its item; steps 8 and 9 are not built. **Step 4, Calvin's chat, is built** (25 Nov 2026, #200, on his package's own instructions); its measured run is owed (A32). **Step 5 is built (22 Nov 2026) and stays open on one line:** Violet's hand-worked cases pass here once Session C ships them inside her package, in a later release (her ruling C, 22 Nov 2026). It rests on #156,
 the proposal to install Calvin from the open core, merged with her word on its open points. The old step numbers (1 to 8) stay on items as names; old steps 1 to 3 are done, 24–26 Sep 2026, in the log.
 
 | # | Step, in one line | Depends on | Done when |
@@ -348,14 +351,14 @@ the brand book's §2.5 has no stopped state that is not an error. A raise for th
 
 **S31 · The walk of 21 Nov 2026 — what the visitor sees.** After v1 · WALKTHROUGH. Four findings from her walk (full list:
 the build log as it stood at #193, in GitHub's history). Closed on 22 Nov 2026, waiting on her eyeball: Calvin's intro with "on the left", the line of method
-symbols and the Beta sticker are gone (calvin 0.5.0); Violet's labels sit above their boxes on a phone. Still open: the Commons
-rows for the calculators and Phoebe, and the "beta" at the bottom left.
+symbols and the Beta sticker are gone (calvin 0.5.0); Violet's labels sit above their boxes on a phone. The Commons rows for
+Calvin and Violet are done (#212; the maintainer, 2 Dec 2026). Still open: Phoebe's Commons row, and the "beta" at the bottom left.
 **Family 4 check (29 Nov 2026): not part of family 4's v1 work.** After v1; its open lines stand.
 
 **S38 · The Tool tab tidy: full-body Wellington art.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37).
 The rest of the item was built in #212. Left: full-body Wellington art, which comes from the brand book, by the maintainer's hand.
 
-**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** After v1 · BONES. Waiting. Found in
+**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** After v1 (the maintainer, 2 Dec 2026) · BONES. Waiting. Found in
 family 4 (#212). `api/bridget.ts` and `api/_calculatorChat.ts` know a timeout by its name, which the AI library never gives (it calls
 its timeout error plain "Error"). So a stuck call there says the agent could not answer, not that it took too long. Wellington's was
 fixed in #212 by knowing the error by the library's own class, the way Phoebe's already was.
@@ -437,7 +440,7 @@ orchestration on 26 Nov 2026. See O19: the platform ends the call at 60 seconds,
 2026). Every agent relay here sets `maxDuration = 60`, so the platform ends a call at 60 seconds, while the relays' own
 `CALL_TIMEOUT_MS` is 120 seconds and never fires. Not looked into further. **30 Nov 2026 (#212):** Vercel's logs for a preview show a
 limit of 5 minutes, so the `maxDuration = 60` in each relay is not what Vercel uses here; the files were left alone. Wellington's turn
-now has its own budget of 100 seconds. Whether this item still stands is the maintainer's to say.
+now has its own budget of 100 seconds. The item stays as it is for now (the maintainer, 2 Dec 2026).
 
 **O16 · Real-project figures in the carried bundle, public since #132.** Step 5 · BONES. The sweep of 3 Oct 2026
 found one real filing's figures in `presets.ts`, `emissions-legacy.ts` and `MANIFEST.md` (`carried/` deleted 14 Nov 2026). #244 is the paid site's
@@ -518,8 +521,6 @@ by hand; it needs the real key); the automerge job in `.github/workflows/lanes.y
 **C4 · Leftovers from the clean-up of 22 Nov 2026.** After v1 · BONES. Written down, not chased.
 - `CLAUDE.md` says this session's settings deny `gh pr merge`; on 22 Nov 2026 two merges ran from the session on her word. The
   line is out of date (lane 3).
-- `check-phoebe`, `check-tool` and `check-handoff` run on this machine but not in GitHub's checks. Adding them needs her yes.
-  In family 4 `check-handoff` failed unseen from 29 Nov to 1 Dec 2026 (it still looked for core's old stage word); fixed in #212.
 - `.github/workflows/names.yml` has a comment pointing at a deleted proposal, kept because the name scan stays exactly as it is.
 - The knowledge packs' CHANGELOGs keep old card wording ("Old wording:"), copies of dead text; with C1.
 - A Vercel preview needs a sign-in, so a session cannot take a picture of one; pictures come from a local server.
@@ -528,12 +529,13 @@ by hand; it needs the real key); the automerge job in `.github/workflows/lanes.y
 scanning 0 chunks and 0 bytes, most likely because it was told to scan from `main`, which a pull request's checkout does not have. #196 gives
 it no base and no head. Session C and Session A cannot read this repository; the coach asks them to check their own.
 
-**C6 · Old branches on this machine and on GitHub.** After v1 · BONES. Found at family 4's close, 1 Dec 2026. This machine holds 39
-branches whose pull requests merged, with nothing on them that GitHub lacks; GitHub still holds 2 of them
-(`docs-family7-filing`, #213, and `docs/close-family-8-2026-11-22`, #195). This machine's safety check stopped the session from
-deleting them. Five more hold work that is not on `main`: `agents/phoebe-plain` (2 commits never pushed after #171 merged),
-`agents/wellington-rewrite` (1 commit after #170 merged; GitHub's copy is different again), `build/violet-d3-2026-11-22` (#190,
-closed), `docs/build-plan-facts-2026-11-21` (#181, closed) and `phoebe-plain-update` (no pull request). Which go is the maintainer's to say.
+**C6 · Old branches on this machine and on GitHub.** After v1 · BONES. Found at family 4's close, 1 Dec 2026. **Her ruling of 2 Dec
+2026:** delete every branch whose work is merged, here and on GitHub; keep the five that hold work not on `main`:
+`agents/phoebe-plain` (2 commits never pushed after #171 merged), `agents/wellington-rewrite` (1 commit after #170 merged; GitHub's
+copy is different again), `build/violet-d3-2026-11-22` (#190, closed), `docs/build-plan-facts-2026-11-21` (#181, closed) and
+`phoebe-plain-update` (no pull request). **Left:** this machine's safety check still stops a session from deleting branches (2 Dec
+2026), so the 40 merged ones here and 3 on GitHub (`docs-family7-filing`, `docs/close-family-4-2026-12-01` and
+`docs/close-family-8-2026-11-22`) are still there.
 
 **SP1 · A separate GitHub account for sessions.** After v1 · BONES. A second account that can open pull requests but
 cannot merge, enforced by branch protection (only the maintainer's account may merge). First on this list: the deny
@@ -559,11 +561,6 @@ what is off.
 name scan's list is in two places, the maintainer's file and each repository's secret `NAMES_TO_BLOCK`, and she changes them by
 hand. A shared job for all three repositories: one command that updates her file and every repository's secret together. Which
 repository holds it is hers to say. Proposal first.
-
-**SP9 · A listed name in three of `main`'s commit messages.** After v1 · BONES. Found at family 4's close, 1 Dec 2026. The name scan
-reads files, never commit messages. The outside review's tool name, which is on the block list, is in the messages of #149, #152
-and #212 on `main`: #212's squash merge kept a message from one of its commits. Changing them would rewrite `main`'s history,
-which no session does. Tied to the friction list of this close: whether that name stays on the list is the maintainer's to say.
 
 ### 9 · Experts and partners
 
