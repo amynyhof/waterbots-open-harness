@@ -200,3 +200,5 @@ GitHub's history keeps everything else. Newest last.
   - S38, but for the full-body Wellington art.
   - A14: each screen's role word comes from the crew file.
   - Also: this site's parts of the shared console page's rules, up to rule 65; Wellington's two-call limit per message; the rail tested against Phoebe's own progress.
+- 2 Dec 2026: SP9 closed: the outside review's tool name is off the maintainer's block list (her file and all three secrets), so the three commit messages on `main` hold no listed name.
+- 2 Dec 2026: Built: check-phoebe, check-tool and check-handoff join GitHub's checks (C4's line), and the maintainer's friction rulings of family 4's close go into CLAUDE.md.

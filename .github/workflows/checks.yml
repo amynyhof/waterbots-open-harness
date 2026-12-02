@@ -29,7 +29,8 @@ jobs:
         run: |
           set -e
           # check-roster is not in this list: `npm run build` below runs it first, so it runs once.
-          for c in basins stress palette cards api-exports visitor-id cap reply-guard gs-sdws calvin-package wellington lanes blue interest supporters; do
+          # check-phoebe, check-tool and check-handoff joined on 2 Dec 2026 (the maintainer's ruling at family 4's close).
+          for c in basins stress palette cards api-exports visitor-id cap reply-guard gs-sdws calvin-package wellington lanes blue interest supporters phoebe tool handoff; do
             echo "::group::check-$c"
             node "scripts/check-$c.mjs"
             echo "::endgroup::"

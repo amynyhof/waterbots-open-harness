@@ -7,6 +7,10 @@ WaterBots is in beta. We are currently focused on carbon crediting and volumetri
 
 ## New lately
 Newest first. Only the last three months are kept. When someone asks for a build update, an agent answers from this part and gives the date in words.
+- 1 December 2026: on the paid site, all five agents now have a desk and a chat: Wellington, Phoebe, Calvin, Violet and Bridget. What one agent learns goes into the project record for the others to use.
+- 1 December 2026: on the paid site, the Export button gives one report with the same layout as the free site, and the console now fits a phone and every width up to a wide screen.
+- 1 December 2026: on the paid site, you add projects from inside an organization, invite people by email with a role, and everyone you add is told.
+- 1 December 2026: on the free site, the screening has a cleaner layout on every screen size. The left side shows your project record and Phoebe's eligibility progress, criterion by criterion, and the site warns you before unsaved work is lost.
 - 26 November 2026: on the free site, all five agents now work together to understand your project. What one agent learns, the others can use, so their tools give you answers that fit your project.
 - 25 November 2026: on the free site, Calvin and Violet now chat with you. They ask for the facts they need and fill in their calculators as you answer.
 - 22 November 2026: We are working on how our agents talk with you. They are becoming experts in their own areas, and on the free site and the paid site they now speak in a warmer voice, with simpler, more natural answers. Ask them your questions. They are glad to help.
@@ -22,6 +26,8 @@ Live:
 - The Quantify step: a carbon estimate from Calvin's calculator, and a water figure from Violet's calculator. Violet's results are a draft until an outside expert has checked her method.
 - The screening report.
 - Saving a project to the paid site.
+- Phoebe's eligibility progress in the left rail.
+- A warning before unsaved work is lost.
 
 Coming:
 - Bridget finding other projects and funders on the map.
@@ -38,19 +44,25 @@ Live:
 - The Project Record page.
 - The Map tab with the basin map, the Library of documents, and Reports.
 - The Consulting page, where a user can reach the WaterBots team by email.
+- Phoebe's chat and her eligibility progress in the left rail.
+- Violet's chat and the volumetric water benefits calculator, on a project that names volumetric water benefits. Her results are a draft until an outside expert has checked her method.
+- Bridget's chat.
+- A page that lists the installed agents.
+- Manage inside the console.
 
 Coming:
-- Phoebe, and choosing a pathway from her reading.
-- Violet and the volumetric water benefits calculator, and other water calculators.
-- Bridget, Ally and Reggie answering in chat.
+- Choosing a pathway from Phoebe's reading.
+- Other water calculators.
+- Reggie answering in chat.
 - Goldie, Edgar, Monty, Melody and Audrey.
 - Agents adding their facts and results to the Project Record.
 - Calling Wellington by typing @wellington.
-- Monitoring, payments and a layout for phones.
+- Monitoring and payments.
 
 ## Agent Commons
 Live:
 - Phoebe answers in the Agent Commons.
+- Calvin's and Violet's calculators open in the Agent Commons.
 
 Coming:
 - The other agents in the Agent Commons.
