@@ -701,40 +701,6 @@ body {
   color: var(--ink-3);
 }
 
-/* ---------------------------------------------------------------------------
-   The console's journey bar and crew rail — 2 Sep 2026, item S11; the tab row left on 7 Sep, item S15.
-
-   The look is the production console's, from the saved desk the maintainer
-   brought in by hand. A phase marker is a hollow status dot; a tab is quiet
-   text that takes Tide when current; a crew row rises one plane when current.
-   Nothing here paints an accent fill behind a name — §2.6, the form factor
-   carries the meaning.
---------------------------------------------------------------------------- */
-
-/* A progress line from 21 Nov 2026, not a menu: nothing on it clicks. */
-.wb-phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px;
-  background: transparent;
-  border: 0;
-  font-family: var(--font-sans);
-  cursor: default;
-}
-
-.wb-phase-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--ink-4);
-  flex: none;
-  transition:
-    border-color var(--dur) var(--ease),
-    background var(--dur) var(--ease);
-}
-
 
 /* The desk's project-context fields and a dispatch row's one action.
 
@@ -815,12 +781,6 @@ body {
 .wb-rail-name::placeholder {
   color: var(--ink-3);
   font-weight: 600;
-}
-/* THE NAME BOX — the maintainer's word of 21 Nov 2026: a clear place to type
-   the project's name, a label over a box, as the site's other inputs are. */
-.wb-rail-name-label {
-  font-size: 11.5px;
-  color: var(--ink-2);
 }
 .wb-rail-name-box {
   display: block;
@@ -926,24 +886,6 @@ body {
   color: var(--ink-4);
 }
 
-/* The journey bar collapsed: each phase is its number in a 18px ring. The
-   ring takes the dot's colours — Tide when current or filled, quiet
-   otherwise — and the label moves to the title. Ruling 2b, 5 Sep 2026. */
-.wb-phase-number {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--ink-4);
-  font-size: 9.5px;
-  line-height: 1;
-  flex: none;
-  transition:
-    border-color var(--dur) var(--ease),
-    background var(--dur) var(--ease);
-}
-
 /* ---------------------------------------------------------------------------
    The agent screen — item S16, slice 2, 9 Sep 2026. Built once
    (src/screen/AgentScreen.tsx); the desk is its first consumer.
@@ -969,6 +911,32 @@ body {
   align-items: center;
   flex: 1 1 auto;
   min-width: 0;
+}
+.wb-tabs-tablist {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+/* THE WAY BACK FROM "ABOUT [NAME]" to the tool (3 Dec 2026), in front of the Knowledge pack and Credentials tabs. */
+.wb-tabs-back {
+  flex: none;
+  min-height: 44px;
+  margin-right: 14px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--tide-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* From 1280 pixels a row with no tab and no way back holds nothing (the console's tool has no tabs), so it is not drawn. */
+@media (min-width: 1280px) {
+  .wb-tabs:not(:has(.wb-tab, .wb-tabs-back)) {
+    display: none;
+  }
 }
 .wb-tab {
   font-family: var(--font-sans);
@@ -1748,8 +1716,8 @@ button.wb-info {
 }
 
 /* FAMILY 4, RULE 19 (the shared console page, from the walk of 27 Nov 2026): three layouts. Under 600 pixels, the phone
-   layout below. From 600 to 1279, the chat keeps the middle, the left rail folds to its slim strip, and the crew is a
-   drawer (the drawer rules, next). From 1280, three columns. The Commons' and the content's own narrow rules stay at 900. */
+   layout below. From 600 to 1279, the centre keeps the screen, and the journey and the agent are each a
+   slide-over (the drawer rules, next). From 1280, three columns. The Commons' and the content's own narrow rules stay at 900. */
 @media (max-width: 599px) {
   /* THE PAGE SCROLLS, and the menu goes with it. A screen that holds a chat
      fills exactly what is left below the menu, so its box is in view. */
@@ -1803,7 +1771,7 @@ button.wb-info {
 }
 
 @media (max-width: 1279px) {
-  /* THE LEFT RAIL AND THE CREW SLIDE OVER THE PAGE, one at a time, above the
+  /* THE JOURNEY AND THE AGENT SLIDE OVER THE PAGE, one at a time, above the
      map's own layers; the shade behind closes them. */
   .wb-drawer {
     position: fixed !important;
@@ -2152,34 +2120,9 @@ button.wb-info {
   text-decoration: underline;
   cursor: pointer;
 }
-.wb-rail-tally {
-  margin-top: 16px;
-  padding-left: 4px;
-}
-/* Rule 40 (29 Nov 2026): a small bar beside the word "Progress" for the steps closed so far. Quiet ink on the hairline,
-   never a blue: blue is for the one main next step. Tokens only. */
-.wb-rail-progress-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.wb-rail-progress-bar {
-  flex: 1;
-  max-width: 120px;
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--line);
-  overflow: hidden;
-}
-.wb-rail-progress-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--ink-3);
-}
 /* THE RIGHT RAIL IS THE AGENT WHO IS HELPING (the shared console page of 2 Dec 2026, rules B1 and B2; src/chat/railChat.ts).
    One place in it for each desk's chat, stacked, and the desk in view shows. It replaces rule 42 (29 Nov 2026), which drew the
-   chat here only while another tab was open, and the crew column. Tokens only. */
+   chat here only while another tab was open, and the crew column (gone). Tokens only. */
 .wb-right-rail {
   flex: none;
   display: flex;
@@ -2215,35 +2158,47 @@ button.wb-info {
   display: flex;
   flex-direction: column;
 }
-/* The slide-over's own head: only where the rail is a slide-over (under 1280 pixels). */
-.wb-right-rail .wb-agent-rail-head {
-  display: none;
-}
-/* The left rail's one line that opens the project record in the centre (rule B5; NavRail.tsx). */
-.wb-rail-project {
-  display: flex;
+/* THE RAIL'S HEAD (App.tsx): the agent's name, and "About [name]" (the maintainer, 3 Dec 2026), which shows the agent's Knowledge
+   pack and Credentials in the centre. Under 1280 pixels the rail is the slide-over, and its head also holds Close. */
+.wb-right-rail {
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 0 4px 10px;
 }
-.wb-rail-record-link {
+.wb-right-rail .wb-rail-chat {
+  flex: 1;
+}
+.wb-agent-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 0 14px;
+  min-height: var(--wb-tap, 44px);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+}
+.wb-rail-about {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: var(--wb-tap, 44px);
   padding: 0;
+  margin-left: auto;
   background: transparent;
   border: 0;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--tide-text);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
-.wb-rail-record-link.is-selected {
+.wb-rail-about[aria-pressed='true'] {
   font-weight: 600;
   text-decoration: none;
+}
+.wb-agent-rail-close {
+  display: none;
 }
 /* Export on the folded strip: the icon alone, as Register your interest is (NavRail.tsx). */
 .wb-rail-export-icon {
@@ -2296,9 +2251,11 @@ button.wb-info {
     width: 100%;
     border-left: 0;
   }
+  .wb-right-rail .wb-agent-rail-close {
+    display: inline-flex;
+  }
   .wb-right-rail .wb-agent-rail-head {
-    display: flex;
-    flex: none;
+    border-left: 0;
   }
 }
 /* Rule 38: a fact an agent has just added or changed is marked for a moment, with the brand's quiet Tide wash. */
@@ -2310,50 +2267,6 @@ button.wb-info {
   .wb-record-row {
     transition: background-color var(--dur) var(--ease);
   }
-}
-.wb-rail-tally-path + .wb-rail-tally-path {
-  margin-top: 6px;
-}
-.wb-rail-tally-states {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-/* Rule 59: each pathway's name, then its count in full words under it. */
-.wb-rail-tally-name {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-/* Rule 59, from Phoebe 0.5.0 (1 Dec 2026): under each path, every criterion she will ask about, by name, with its mark in
-   her words: met, open or not met. The words carry the mark, never a colour of this site's; open ones stay in the
-   quieter ink. Tokens only. */
-.wb-rail-criteria {
-  list-style: none;
-  margin: 2px 0 0;
-  padding: 0;
-}
-.wb-rail-criterion {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-.wb-rail-criterion + .wb-rail-criterion {
-  margin-top: 2px;
-}
-.wb-rail-criterion.is-open {
-  color: var(--ink-3);
-}
-.wb-rail-criterion-mark {
-  font-weight: 600;
-}
-.wb-rail-tally-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-2);
 }
 .wb-report-button {
   display: block;
@@ -2628,10 +2541,10 @@ body.wb-report-tab .wb-screening-report {
   color: var(--ink);
 }
 
-/* THE CREW COLUMN NARROWS BETWEEN PHONE AND WIDE LAPTOP — the maintainer's
+/* THE CHAT RAIL NARROWS BETWEEN PHONE AND WIDE LAPTOP — the maintainer's
    tablet walk of #174, 16 Nov 2026: at 1024px the calculator had 428px beside
-   the open left rail and a 372px crew column. The crew is a quiet list now
-   (W27), so 248px holds a face, a name and one status line. */
+   the open left rail and a 372px right rail. Between 901 and 1279 pixels the
+   rail is 248px. */
 @media (min-width: 901px) and (max-width: 1279px) {
   :root {
     --chat-rail: 248px;
@@ -2732,16 +2645,11 @@ body.wb-report-tab .wb-screening-report {
 }
 
 /* RULE 21, TEXT IS READABLE (the shared console page, from the walk of 27 Nov 2026): body text at least 16 pixels; rail
-   and label text at least 14 pixels. These classes and the step bar's words carry the site's small text, so they take
-   the floor; an inline size beneath them gives way. Colour stays as it is; the one label that failed the contrast test
-   ("After you save", --ink-4) takes --ink-3 in JourneyBar.tsx. The (i) mark's glyph is an icon with its own label.
+   and label text at least 14 pixels. These classes carry the site's small text (core's phase bar and rail meet the floor themselves, at 14 pixels), so they take
+   the floor; an inline size beneath them gives way. Colour stays as it is. The (i) mark's glyph is an icon with its own label.
    From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
    the floor stops at their edge and their sizes are theirs. */
-.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
-  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-rail-criterion, .wb-chip,
-  .wb-handoff, .wb-rail-name-label, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-rail-record-link, .wb-drawer-close,
-  .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
-.wb-app .wb-journey span:not([aria-hidden]),
+.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta, .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-about, .wb-tabs-back, .wb-chip, .wb-handoff, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-drawer-close, .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
 .wb-site-menu :is(.wb-site-menu-link, .wb-site-menu-fold-word, .wb-site-menu-readout) {
   font-size: 14px !important;
 }
@@ -2749,8 +2657,19 @@ body.wb-report-tab .wb-screening-report {
 .wb-app .wb-composer {
   font-size: 16px !important;
 }
+/* THE PHASE BAR AND THE LEFT RAIL ARE CORE'S (core 0.7.0, the maintainer, 3 Dec 2026). They carry their own sizes (44 pixels to tap,
+   14 pixels of text) and read their colours from core's token names, which here are this site's own tokens (BRAND.md governs). */
+[data-journey-rail],
+[data-phase-bar] {
+  --fg-3: var(--ink-3);
+  --fg-4: var(--ink-3);
+}
+.wb-phase-bar {
+  padding: 4px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
 /* Rule 20: the two links at the foot of the left rail, and the site menu's fold button, are 44 pixels each way. */
-.wb-app :is(.wb-interest-cta, .wb-rail-link, .wb-rail-record-link, .wb-rail-export-icon) {
+.wb-app :is(.wb-interest-cta, .wb-rail-link, .wb-rail-export-icon) {
   min-height: var(--wb-tap, 44px);
 }
 .wb-site-menu-fold-button {
@@ -2850,30 +2769,6 @@ body.wb-report-tab .wb-screening-report {
 }
 .wb-console-menu-part > .eyebrow {
   margin-bottom: 10px;
-}
-.wb-menu-steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wb-menu-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.wb-menu-steps li[aria-current='step'] {
-  font-weight: 600;
-  color: var(--ink);
-}
-.wb-menu-step-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid;
-  border-radius: var(--r-pill);
 }
 .wb-menu-tabs {
   display: flex;

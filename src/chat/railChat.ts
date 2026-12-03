@@ -25,3 +25,16 @@ export const RailChat = createContext<Partial<Record<Surface, HTMLElement | null
  * Wide screens show the rail always, so they have no use for it.
  */
 export const AgentSpoke = createContext<(surface: Surface, turns: number) => void>(() => undefined);
+
+/**
+ * "ABOUT [NAME]" — the maintainer's decision of 3 Dec 2026: an agent's Knowledge pack and Credentials are no longer tabs beside
+ * its tool. They open from a small "About [name]" link at the head of the right rail, and show in the centre, with a way back
+ * to the tool. Both consoles do it the same way. The shell holds which desk's About is showing (one at a time is in view, and
+ * a step change closes it); the agent screen reads it and draws it in the centre (src/screen/AgentScreen.tsx). The Agent
+ * Commons has no rail and no link, and keeps its tabs.
+ */
+export interface AboutState {
+  shown: Partial<Record<Surface, boolean>>;
+  set: (surface: Surface, shown: boolean) => void;
+}
+export const AgentAbout = createContext<AboutState>({ shown: {}, set: () => undefined });

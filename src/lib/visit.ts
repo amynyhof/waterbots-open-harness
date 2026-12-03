@@ -34,15 +34,12 @@ import {
   counts,
   nothingLeftToAsk as nothingLeftOn,
   onePathDone as onePathDoneOn,
-  PATHWAY_LABEL,
   pathwayState,
   readiness,
   section,
   stateOf,
   verdictRows,
-  eligibilityProgress,
   pathwayName,
-  type PathwayProgress,
   type Sheet,
 } from '@waterbots/phoebe';
 import type { Surface } from './surfaces';
@@ -584,57 +581,48 @@ const PLAIN_READ: Record<string, string> = {
  * claiming more than the worksheet does. The save row is always last.
  */
 /**
- * One funding path's progress on Phoebe's worksheet, for the left rail: her package's own (`eligibilityProgress`, phoebe
- * 0.5.0): the name, "N of M criteria met", and each criterion she will ask about by name, marked met, open or not met.
+ * A figure as the screening report prints it: up to one decimal, in the report's own number style.
  */
-export interface RailTally extends PathwayProgress {
-  /** Her pathway test says this path does not fit the project: her package's word for it, in place of the count. */
-  closed?: string;
-}
-
-/**
- * PROGRESS IN THE LEFT RAIL, NOT THE CHAT (the shared console page of 26 Nov 2026, rule 2): Phoebe's tally, as data,
- * drawn from her verdicts and never her prose.
- *
- * FROM 1 DEC 2026 (rules 57 and 59, the walks of 30 Nov): every pathway she reads shows FROM THE MOMENT SHE STARTS, not
- * only once she has looked at one of its rows, so her progress takes the record's place at once; and each reads in full
- * words, "2 of 4 criteria met". FROM PHOEBE 0.5.0 (1 Dec 2026, rules 54 and 59) all of it is her package's
- * (`eligibilityProgress`, `PROGRESS_WORDS`): the name, the line and each criterion by name with its mark. This site draws
- * it in the rail's own type (rule 21's floor) and adds nothing but her own word for a path that does not apply.
- */
-export function railTally(visit: Visit, sheet: Sheet): RailTally[] {
-  const packs = HER_PACKS.filter((pack) => section(pack) !== undefined).map((pack) => ({ pack, context: contextFor(sheet, pack, herClass(visit)) }));
-  return eligibilityProgress(sheet, packs).map((path) => {
-    const context = packs.find((p) => p.pack === path.pack)!.context;
-    const closed = pathwayState(sheet, path.pack, context) === 'does-not-apply' ? PATHWAY_LABEL['does-not-apply'] : undefined;
-    return { ...path, ...(closed ? { closed } : {}) };
-  });
-}
-
-/** The rail's progress beyond Phoebe's tally (rule 40): how many of the three steps have closed, and each one's line. */
-export interface RailProgress {
-  done: number;
-  of: number;
-  lines: string[];
-}
-
-/** A figure as the screening report prints it: up to one decimal, in the report's own number style. */
 const figureWords = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 1 });
 
 /**
- * PROGRESS FOLLOWS EACH STEP AS IT CLOSES (the shared console page, rule 40; the maintainer's walk of 29 Nov 2026, when
- * nothing moved for Bridget's step and Calvin's figure never showed). The bar counts the steps the journey bar marks done
- * (`journeyProgress`); the lines say what each closed step found: Bridget's basin, in her crew line's words, and each
- * calculator's first figure as soon as it is worked out, in the report's words and units. Drawn from the visit alone.
+ * ONE STATE LINE FOR AN ITEM OF THE LEFT RAIL, by the item's id (core's `RailOptions.lines`, core 0.7.0; the maintainer, 2 and
+ * 3 Dec 2026). The rail's item already says its state in words; this is the line an agent adds under it, from the visit alone:
+ * - Phoebe's item: her package's one line, "N of M criteria met" (`recordEligibilityLines`, passed in). It already counts the
+ *   criteria still open, so "items outstanding" is not said again beside it; it stands in only where she has no line to give.
+ * - Bridget's item: the basin, in her crew line's words, once it is pinned.
+ * - Calvin's and Violet's items: the first figure as soon as it is worked out, in the report's words and units.
+ * - Any item whose desk the visitor has reached: "N items outstanding" (rules 62 and 63), from `stillOpen`, and never for a desk
+ *   the agent map closed. An item not reached yet says nothing beyond its state: nothing is outstanding on work not begun.
+ * Wellington's open facts have no item of their own (the project record is not a journey item, rule B5), so they show on the
+ * record itself, in the centre, as "not given yet".
  */
-export function railProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null): RailProgress {
-  const steps = journeyProgress(visit, sheet, carbon);
-  const lines: string[] = [];
-  if (visit.pin) lines.push(crewStatus(visit, sheet, carbon).map);
-  if (carbon) lines.push(`${PLAIN_PATH.carbon}: ${figureWords(carbon.er)} tCO₂e a year`);
+export function railLines(
+  visit: Visit,
+  sheet: Sheet,
+  carbon: CarbonFigure | null,
+  reached: ReadonlySet<Surface>,
+  closed: readonly Surface[],
+  eligibilityLine: string | undefined
+): Record<string, string> {
+  const open = stillOpen(visit, sheet);
+  const outstanding = (desk: Surface): string | null => {
+    if (!reached.has(desk) || closed.includes(desk)) return null;
+    const n = open[desk].length;
+    return n > 0 ? outstandingWords(n) : null;
+  };
+  const join = (...parts: (string | null | undefined)[]): string | null => {
+    const said = parts.filter((p): p is string => p !== null && p !== undefined && p !== '');
+    return said.length > 0 ? said.join(' · ') : null;
+  };
   const m3 = visit.water?.result.vwbM3PerYear;
-  if (m3 !== null && m3 !== undefined) lines.push(`${PLAIN_PATH.water}: ${figureWords(m3)} m³ a year`);
-  return { done: Object.values(steps).filter(Boolean).length, of: Object.keys(steps).length, lines };
+  const lines: Record<string, string | null> = {
+    'eligibility-check': join(eligibilityLine ?? outstanding('eligibility')),
+    'partners-map': join(visit.pin ? crewStatus(visit, sheet, carbon).map : null, outstanding('map')),
+    'carbon-calculator': join(carbon ? `${PLAIN_PATH.carbon}: ${figureWords(carbon.er)} tCO₂e a year` : null, outstanding('quantification')),
+    'water-benefits-calculator': join(m3 !== null && m3 !== undefined ? `${PLAIN_PATH.water}: ${figureWords(m3)} m³ a year` : null, outstanding('water')),
+  };
+  return Object.fromEntries(Object.entries(lines).filter((entry): entry is [string, string] => entry[1] !== null));
 }
 
 export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
@@ -860,24 +848,6 @@ export function inviteSurface(visit: Visit): Surface | null {
 }
 
 /* --------------------------------------------------------------------------
-   What the journey bar fills in.
-   -------------------------------------------------------------------------- */
-
-/** Whether each of the three open phases has something from this visit. */
-/* From 29 Nov 2026 (rule 40) Quantify is done when either calculator has its first figure: Calvin's counted too. */
-export function journeyProgress(visit: Visit, sheet: Sheet, carbon: CarbonFigure | null = null): Record<'eligibility' | 'partners' | 'quantify', boolean> {
-  return {
-    eligibility: HER_PACKS.some((pack) =>
-      verdictRows(pack, contextFor(sheet, pack, herClass(visit))).some(
-        (row) => stateOf(sheet, pack, row.id).state !== 'unchecked'
-      )
-    ),
-    partners: visit.pin !== null,
-    quantify: visit.water !== null || carbon !== null,
-  };
-}
-
-/* --------------------------------------------------------------------------
    THE CREW'S STATUS — the maintainer's word of 14 Nov 2026 (W27). The right
    panel is the crew, each with one plain line on where their part stands,
    worked out from the visit and the rows alone, never from anyone's prose:
@@ -973,8 +943,8 @@ export function crewStatus(
  *   own title for it. A path that does not fit the project, or reads unlikely, has nothing open.
  * - Bridget: the basin, until it is pinned.
  * - Calvin and Violet: their estimate, until a figure from the visitor's answers ends their part.
- * They are the data for "N items outstanding" on an item of the left rail (the maintainer's answer of 2 Dec 2026, built with the
- * rail in the next part of that pass). Until then nothing shows them: the band across the desk that did is gone.
+ * They are the data for "N items outstanding" on an item of the left rail (the maintainer's answer of 2 Dec 2026), drawn from
+ * 3 Dec 2026 by `railLines` above.
  */
 export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]> {
   const c = visit.context;

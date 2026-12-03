@@ -28,14 +28,14 @@ built next, and why.
 The largest gap: **project points are not placed**, because nothing goes on the map until there is
 registry-verified source data with published coordinates.
 
-**The console has four surfaces, in the production shape**, from 2 Sep 2026, one row from 7 Sep: the journey bar across the top — Dispatches
-first, then six phases, of which Eligibility, Partners and Quantify open this site's tools — and
-the desk opens first. **Wellington's desk** holds the visit's project context and rows that derive
-from the visit and are never invented: Phoebe's eligibility result, the basin pinned on the map,
-Calvin's screening figure, and ~~always, last,~~ **at the foot of the right rail, in view at laptop
-height from the look pass of 8 Sep 2026,** ~~*Save this project and sign up*~~ *Save and sign up*, its words from 16 Nov 2026, at the foot of the left rail. ~~That opens
-waterbots.ai and carries nothing across.~~ **From 8 Sep 2026 that button is the bridge to the paid
-site**: a button with one line under it saying what goes with the visitor — what they said about
+**The console has the production shape** (rebuilt on the open core's parts on 3 Dec 2026, from the shared console page of 2 Dec 2026): the
+phase bar across the top, which is core's `PhaseBar` (six phases, of which Eligibility, Partners and Quantify open this site's tools; the
+later three read "after sign-up" and cannot be picked); the journey in the left rail, which is core's `JourneyRail` (Home, the project's name,
+"Project record", then the phases with their items and each item's state); the work in the centre; and the agent who is helping in the right
+rail. The team lead opens first, and his centre is **the project record**, which holds the visit's project context and rows that derive from
+the visit and are never invented. Phoebe's eligibility result, the basin pinned on the map and the calculators' first figures show as the one
+line under their item in the rail. **Save and sign up** is the site menu's one button, from 21 Nov 2026, and
+**from 8 Sep 2026 it is the bridge to the paid site**: a button with one line under it saying what goes with the visitor — what they said about
 the project, the basin they pinned, where each eligibility criterion stands, and the numbers they
 typed in — and the two things that never do: the results worked out here, and the conversation.
 The click keeps the visit for one hour under a random code and moves the page to waterbots.ai's
@@ -81,21 +81,19 @@ desk. Bridget's row asks for the basin pin once a place is known, and a pin fill
 six phase names as written, point people at a step and never at a tab, and use plain words a
 first-time visitor knows.
 
-**From 9 Sep 2026 every step is an agent screen.** The agent's chat sits in the middle, in bubbles
-— the visitor's on the right, the agent's on the left in its own colour with its portrait — and tabs
-above it: Chat, always; Tool, when the agent has one; Knowledge pack, the cards, versions and sources
-it works from; Credentials, its exam and scores, which say plainly that ~~no exam has been sat~~ the
-grade comes from one public exam run outside this site and that none has been run yet. The
-tab row wears the agent's colour, and the crew card on the right is underlined in the same colour, so
-a visitor can see whose screen it is. There is no "Next phase" chip: next steps live in the right rail only, and a row
-clears once it is taken. **Wellington's** desk is his screen. **Phoebe's** has
-her chat on her tint, the eligibility worksheet as its Tool, and a Knowledge pack assembled from the
-committed cards. **Bridget's** opens on her
-chat, with the map on its own tab, Map, at full width; a pin brings the visitor back to Chat. **Calvin's** opens on Tool, the calculator, and his
-Chat tab says in one plain line that he is not answering here yet. The right column is the crew
-with the save button on every step; the old host panels are gone. Memory is never a tab: what the
-visit knows stays in the record on the left. The screen is built once and offered to production and
-the Agent Commons, which differ from this site only in memory and in how deep the tool goes.
+**From 9 Sep 2026 every step is an agent screen, laid out from 3 Dec 2026 as the shared console page of 2 Dec 2026 says.** The centre is
+the work: the project record for Wellington, the eligibility worksheet for Phoebe, the map for Bridget, the calculators for Calvin and
+Violet. The agent's chat is in the right rail, one continuous conversation for each agent, in bubbles: the visitor's on the right, the
+agent's on the left in its own colour with its portrait. Under 1280 pixels the journey and the agent are each a slide-over opened from the
+slim bar, with a dot on the agent's button while the agent has said something the visitor has not opened. An agent's Knowledge pack (the
+cards, versions and sources it works from) and Credentials (its exam and scores, which say plainly that the grade comes from one public exam
+run outside this site and that none has been run yet) open from a small "About [name]" link at the head of the right rail and show in the
+centre, with a way back to the tool; they are not tabs beside it. The Agent Commons keeps its own screen, with its Chat tab and its tabs: one
+agent screen serves both layouts. There is no "Next phase" chip and no crew column: the way on is the agent's hand-off button in the chat.
+**Phoebe's** centre is the eligibility worksheet, with her criteria by name, and a Knowledge pack assembled from the committed cards.
+**Bridget's** is the map, at full width, and a pin leaves the visitor there with her answer in the rail. **Calvin's** and **Violet's** are the
+calculators, drawn by their packages. Memory is never a tab: what the visit knows stays in the project record. The screen is built once and
+offered to production and the Agent Commons, which differ from this site only in memory and in how deep the tool goes.
 
 **Every page carries the main site's menu, from 28 Oct 2026**: the WaterBots.AI wordmark to
 waterbots.ai, Consulting, Open Source (this site's screening), Agent Commons, and Sign in — the same

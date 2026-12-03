@@ -122,17 +122,20 @@ console.log('\n  The agents lead (21 Nov 2026)');
 const journey = readFileSync(join('src', 'components', 'JourneyBar.tsx'), 'utf8');
 const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
 expect(
-  'the steps on top are a progress line: only the slim bar\'s two buttons click, the menu and the agent',
-  /* From family 4 (rule 26) the slim bar's menu button under 1280 pixels, and from 2 Dec 2026 the agent's button beside it (the
-     agent is a slide-over there). The steps themselves never click: they click from the next part of the pass (B6). */
-  (journey.match(/<button/g) ?? []).length === 2 &&
+  'the phase bar is core\'s and picks a phase only; the slim bar\'s two buttons are the menu and the agent',
+  /* From core 0.7.0 (3 Dec 2026, B6) the bar is core's PhaseBar: it clicks, to pick which phase the left rail shows, and it never
+     changes the agent. This site's own bar drawing is gone. The slim bar under 1280 pixels (rule 26) keeps its menu button, and
+     from 2 Dec 2026 the agent's button beside it (the agent is a slide-over there). */
+  /import \{ PhaseBar \} from '@waterbots\/core\/PhaseBarAndRail'/.test(journey) &&
+    /<PhaseBar\s+record=\{phases\.record\}[\s\S]*?options=\{\{ door: 'free-site', lines: phases\.lines \}\}[\s\S]*?onPick=\{phases\.onPick\}/.test(journey) &&
+    (journey.match(/<button/g) ?? []).length === 2 &&
     /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) &&
     /className="wb-menu-bar-agent"\s+onClick=\{menu\.agent\.onOpen\}/.test(journey) &&
     !/onNavigate/.test(journey) &&
-    /AFTER_SAVE_LABEL/.test(journey) &&
-    !/GATED_NOTE/.test(journey) &&
-    !/Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')),
-  'the bar still clicks, or Plan, Monitor and Communicate are not one mark'
+    !/AFTER_SAVE|GATED_NOTE|JOURNEY\b|Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')) &&
+    /onPick: \(phase: PhaseId\) => setPhaseClicked\(\{ phase, on: surface \}\)/.test(app) &&
+    !/onPick[^\n]*setSurface/.test(app),
+  'the bar is not core\'s, or a click on it changes the screen (and so the agent)'
 );
 expect(
   'the transcript draws a reached Meet button quiet',

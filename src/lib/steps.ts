@@ -3,7 +3,7 @@
  *
  * Step 1 is Eligibility, with Phoebe. Step 2 is Partners, with Bridget. Step 3 is Quantify, with the calculator agent or
  * agents the map calls. What comes next, and each step's number and name, come from the agent map (`nextStep`,
- * src/lib/projectRecord.ts; core's STEPS from 0.3.0); the journey's own words (src/lib/journey.ts) are the same three.
+ * src/lib/projectRecord.ts; core's STEPS from 0.3.0); the journey's own words are core's (src/lib/journey.ts joins them to this site's screens).
  * Nothing here types a step's name a second time.
  *
  * EVERY HAND-OFF BUTTON HAS ONE FORMAT: it names the step, and it wears the next agent's colour. It looks the same
@@ -21,17 +21,19 @@ import { EXPORT_WORDS, handoffLabel, type ConsoleStep } from '@waterbots/core/co
 import { FREE_SITE_DOOR } from '../../api/_door';
 import type { TurnButton } from '../chat/evidence';
 import { CREW } from './crew';
-import { JOURNEY, phaseSurface } from './journey';
+import { openPhases, phaseOf } from '@waterbots/core/journey';
+import { PHASE_OF_SURFACE } from './journey';
 import type { NextStep, StepWords } from './projectRecord';
 import type { Surface } from './surfaces';
 
-/** The steps this site has, in the journey's order and words: where a desk is opened and the map has not named its step. */
-const STEPS = JOURNEY.filter((phase) => phase.surface !== null);
+/** The steps this site has, in core's order and words (the phases the free site opens): where a desk is opened and the map has not named its step. */
+const STEPS = openPhases('free-site').map(phaseOf);
 
-/** The step a desk belongs to: its number, how many there are, and its name. */
+/** The step a desk belongs to: its number, how many there are, and its name. Wellington's desk is no step of its own. */
 export function stepOf(surface: Surface): StepWords | null {
-  const at = STEPS.findIndex((phase) => phase.surface === phaseSurface(surface));
-  return at < 0 ? null : { number: at + 1, of: STEPS.length, label: STEPS[at].label };
+  if (surface === 'desk') return null;
+  const at = STEPS.findIndex((phase) => phase.id === PHASE_OF_SURFACE[surface]);
+  return at < 0 ? null : { number: at + 1, of: STEPS.length, label: STEPS[at].name };
 }
 
 /** The hand-off to one desk, or undefined for Wellington's own. The step is this project's, as the map numbers it. */

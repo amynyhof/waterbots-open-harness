@@ -719,7 +719,7 @@ expect(
   'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
   /chat: <ScreenChat host=\{BRIDGET\}/.test(bridgetSource) &&
     /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
-    /useState<ScreenTab>\('tool'\)/.test(bridgetSource) &&
+    /const mapShown = !aboutShown;/.test(bridgetSource) && !/useState<ScreenTab>/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
     !/wb-hello|wb-bridget-split/.test(readFileSync('src/styles/base.css', 'utf8')),
   'the map is not on its own tab, or the old layout is still on her screen'
@@ -729,13 +729,13 @@ expect(
      visitor on the map, and her answer about it lands in the rail. */
   'a new pin leaves the visitor on the map, with her answer in the rail beside it; her screen holds no jump back to a Chat tab',
   !/setTab\('chat'\)/.test(bridgetSource) && /void chatRef\.current\.askOpened\(\{ pinned: true \}\)/.test(bridgetSource) &&
-    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{setTab\}/.test(bridgetSource) && !/dots=/.test(bridgetSource),
+    !/active=\{tab\}|onActiveChange|setTab\(/.test(bridgetSource) && !/dots=/.test(bridgetSource),
   'a pin moves the visitor off the map, or her screen still holds a Chat tab'
 );
 expect(
-  'B2: the map zooms to the country by itself as soon as the place is known, and again when the Map tab first opens; once per place, through placeBox',
+  'B2: the map zooms to the country by itself as soon as the place is known, and again when the map is first in view; once per place, through placeBox',
   /if \(focusedPlace\.current !== place\) \{\s*focusedPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
-    /if \(tab === 'tool' && shownPlace\.current !== place\) \{\s*shownPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
+    /if \(mapShown && shownPlace\.current !== place\) \{\s*shownPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
     /map\.invalidateSize\(\{ animate: false \}\);\s*map\.fitBounds\(/.test(readFileSync('src/components/BasinMap.tsx', 'utf8')) &&
     /focus=\{focus\}/.test(bridgetSource) &&
     /<FocusView focus=\{focus\} \/>/.test(readFileSync('src/components/BasinMap.tsx', 'utf8')),
@@ -1529,13 +1529,15 @@ console.log('\n  His calls to the model: at most two a message, never past the t
 }
 
 /* ---------------------------------------------------------------------------
-   The rail is Phoebe's own progress (1 Dec 2026, the second flag from the outside review of #212).
+   The left rail's state lines (3 Dec 2026). Core 0.7.0 draws the rail (JourneyRail); this site hands it one line per item. Phoebe's
+   progress is that one line, her package's "N of M criteria met"; the criteria by name stay in her worksheet, in the centre.
+   It replaces the 1 Dec 2026 checks of the rail's criteria block, which is gone.
 --------------------------------------------------------------------------- */
 
-console.log('\n  The rail is Phoebe\'s own progress, criterion by criterion\n');
+console.log('\n  The rail\'s state lines: Phoebe\'s one line, and "N items outstanding"\n');
 
 {
-  const { railTally } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
+  const { railLines, outstandingWords } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
   const her = await import('@waterbots/phoebe');
   const packsOf = (sheet) =>
     her.HER_PACKS.filter((pack) => her.section(pack) !== undefined).map((pack) => ({ pack, context: her.contextFor(sheet, pack, '') }));
@@ -1557,31 +1559,55 @@ console.log('\n  The rail is Phoebe\'s own progress, criterion by criterion\n');
         ...rows('gs-paa-v2.0', carbon.criteria.map((c, i) => [c.id, i === 2 ? 'blocked' : 'met'])),
       ],
     }),
-    'one path does not apply': her.applyUpdates(her.EMPTY_SHEET, {
-      pathways: [{ pack: 'vwba-2.0', id: her.pathwayRows('vwba-2.0')[0].id, state: 'does-not-apply', because: 'made up for the check' }],
-      rows: rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met']]),
-    }),
   };
-  const shape = (paths) =>
-    paths.map((p) => ({ pack: p.pack, name: p.name, met: p.met, of: p.of, line: p.line, criteria: p.criteria.map((c) => [c.id, c.name, c.mark, c.markWords]) }));
+  const everything = new Set(['desk', 'eligibility', 'map', 'quantification', 'water']);
+  const metOf = (sheet) => her.eligibilityProgress(sheet, packsOf(sheet)).reduce((n, p) => n + p.met, 0);
   for (const [label, sheet] of Object.entries(sheets)) {
-    const rail = railTally(EMPTY_VISIT, sheet);
-    const hers = her.eligibilityProgress(sheet, packsOf(sheet));
-    const closed = rail.filter((p) => p.closed).map((p) => [p.pack, p.closed]);
-    const expectClosed = label === 'one path does not apply' ? [['vwba-2.0', her.PATHWAY_LABEL['does-not-apply']]] : [];
+    const hers = her.eligibilityLine(her.eligibilityProgress(sheet, packsOf(sheet)));
+    const lines = railLines(EMPTY_VISIT, sheet, null, everything, [], hers);
     expect(
-      `the rail on the ${label} sheet: her criteria in her order, her marks, her "N of M"${label === 'one path does not apply' ? ', and that path shown as closed' : ''}`,
-      JSON.stringify(shape(rail)) === JSON.stringify(shape(hers)) && JSON.stringify(closed) === JSON.stringify(expectClosed),
-      JSON.stringify({ rail: shape(rail), hers: shape(hers), closed })
+      `Phoebe's item on the ${label} sheet has her package's one line, "N of M criteria met", and no second count beside it`,
+      typeof hers === 'string' && /^\d+ of \d+ criteria met$/.test(hers) && lines['eligibility-check'] === hers,
+      JSON.stringify({ hers, line: lines['eligibility-check'] })
     );
   }
-  /* The sheets above are not empty of meaning: the part-answered one has met, open and not met marks, and the full one none open. */
-  const marks = (sheet) => railTally(EMPTY_VISIT, sheet).flatMap((p) => p.criteria.map((c) => c.mark));
   expect(
-    'the made-up sheets reach every mark: met, open and not met part-way; nothing open when fully answered',
-    ['met', 'open', 'not-met'].every((m) => marks(sheets['part-answered']).includes(m)) &&
-      !marks(sheets['fully answered']).includes('open') && marks(sheets.empty).every((m) => m === 'open'),
-    JSON.stringify({ part: marks(sheets['part-answered']), full: marks(sheets['fully answered']) })
+    'her line follows her verdicts: more met on the part-answered sheet than on the empty one, and every one met only when answered so',
+    metOf(sheets.empty) === 0 && metOf(sheets['part-answered']) === 2 && metOf(sheets['fully answered']) > metOf(sheets['part-answered']),
+    JSON.stringify([metOf(sheets.empty), metOf(sheets['part-answered']), metOf(sheets['fully answered'])])
+  );
+  expect(
+    'where she gives no line, her item says what is outstanding instead (rules 62 and 63)',
+    /^\d+ items? outstanding$/.test(railLines(EMPTY_VISIT, sheets.empty, null, everything, [], undefined)['eligibility-check'] ?? ''),
+    JSON.stringify(railLines(EMPTY_VISIT, sheets.empty, null, everything, [], undefined))
+  );
+  expect(
+    '"N items outstanding" reads "1 item outstanding" and "3 items outstanding"',
+    outstandingWords(1) === '1 item outstanding' && outstandingWords(3) === '3 items outstanding',
+    `${outstandingWords(1)} / ${outstandingWords(3)}`
+  );
+  const reachedMap = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'map']), [], undefined);
+  expect(
+    'an item whose desk has been reached shows what is outstanding on it; one not reached shows nothing beyond its state',
+    reachedMap['partners-map'] === '1 item outstanding' && reachedMap['carbon-calculator'] === undefined && reachedMap['water-benefits-calculator'] === undefined,
+    JSON.stringify(reachedMap)
+  );
+  const reachedCalc = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'quantification']), [], undefined);
+  const closedCalc = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'quantification']), ['quantification'], undefined);
+  expect(
+    'a desk the agent map closed has no outstanding line: nothing is asked of the visitor there',
+    reachedCalc['carbon-calculator'] === '1 item outstanding' && closedCalc['carbon-calculator'] === undefined,
+    JSON.stringify({ reachedCalc, closedCalc })
+  );
+  const railText = readFileSync('src/components/NavRail.tsx', 'utf8');
+  const appText = readFileSync('src/App.tsx', 'utf8');
+  expect(
+    "the left rail draws no criteria and no progress of its own: core's rail, Phoebe's one line passed in, her criteria by name in her worksheet",
+    /<JourneyRail\b/.test(railText) && /door: 'free-site'/.test(railText) &&
+      !/wb-rail-criteri|wb-rail-tally|role="progressbar"|PROGRESS_WORDS|railTally|railProgress/.test(railText + appText) &&
+      /recordEligibilityLines\(record\)\['eligibility-check'\]/.test(appText) &&
+      /EligibilityWorksheet/.test(readFileSync('src/components/PhoebeScreen.tsx', 'utf8')),
+    'the rail draws something of its own, or her line is not passed to it'
   );
 }
 

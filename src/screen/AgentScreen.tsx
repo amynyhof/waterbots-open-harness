@@ -2,10 +2,12 @@
  * The agent screen — built once, used everywhere. Item S16.
  *
  * TWO LAYOUTS ON PURPOSE, ONE SCREEN. Where the shell gives the screen a place in the right rail (this site's console:
- * src/chat/railChat.ts), the agent's chat is drawn in that rail and the centre is the work alone: the tab row holds Tool,
- * Knowledge pack and Credentials, with no Chat tab (the shared console page of 2 Dec 2026, rules B1 and B2). Where there
- * is no rail (the Agent Commons, which keeps its own screen and its Chat tab by the maintainer's answer of 2 Dec 2026), the
- * screen is as it was: the chat in the middle on a Chat tab, and the tool beside it. What differs arrives through the
+ * src/chat/railChat.ts), the agent's chat is drawn in that rail and the centre is the work alone: the tool, with no tab row and
+ * no Chat tab (the shared console page of 2 Dec 2026, rules B1 and B2). The agent's Knowledge pack and Credentials are not tabs
+ * beside the tool there (the maintainer, 3 Dec 2026): they open from the "About [name]" link at the head of the rail and show in
+ * the centre, with a way back to the tool. Where there is no rail (the Agent Commons, which keeps its own screen and its Chat
+ * tab by the maintainer's answer of 2 Dec 2026), the screen is as it was: the chat in the middle on a Chat tab, and the tool,
+ * Knowledge pack and Credentials beside it. What differs arrives through the
  * props and the one context; nothing in here knows which site is hosting it.
  *
  * ONE SCREEN PER AGENT: Tool, only when the agent has one (Phoebe's criteria, Bridget's map, Calvin's calculator,
@@ -34,7 +36,7 @@ import { useContext, useEffect, useMemo, useState, type CSSProperties, type Reac
 import { createPortal } from 'react-dom';
 import type { AgentHost } from '../chat/evidence';
 import { DeskHandOff, RowHandOffs } from '../chat/deskHandOff';
-import { RailChat } from '../chat/railChat';
+import { AgentAbout, RailChat } from '../chat/railChat';
 import { noteOpenTab } from '../chat/openTab';
 import { HandOffButton } from '../chat/Transcript';
 import { CREW } from '../lib/crew';
@@ -100,16 +102,26 @@ export default function AgentScreen({
   /* What the row shows, so the chat does not show it again below 1280 pixels (the coach, 29 Nov 2026). */
   const rowLabels = handoffs.map((button) => button.label).join('\n');
   const inRow = useMemo(() => new Set(rowLabels === '' ? [] : rowLabels.split('\n')), [rowLabels]);
-  /* THE RAIL LAYOUT: the shell gave a rail, and this agent's place in it. Its chat is drawn there, and there is no Chat tab. */
+  /* THE RAIL LAYOUT: the shell gave a rail, and this agent's place in it. Its chat is drawn there, and there is no Chat tab. The
+     centre shows the tool; "About [name]" in the rail's head shows the Knowledge pack and Credentials in its place. */
   const rail = useContext(RailChat);
   const railed = rail !== null && surface !== undefined;
   const place = railed ? rail[surface] ?? null : null;
+  const about = useContext(AgentAbout);
+  const aboutShown = railed && about.shown[surface] === true;
+  const [aboutTab, setAboutTab] = useState<'pack' | 'credentials'>('pack');
+  /* EVERY PANEL STAYS MOUNTED (below): the panels are all of them; the row holds only the tabs a person can click. */
   const order: ScreenTab[] = railed
     ? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']
     : tabs.tool !== undefined ? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials'];
-  const wanted = heldActive ?? ownActive;
+  const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;
+  const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;
   const active = order.includes(wanted) ? wanted : order[0];
   const setActive = (tab: ScreenTab) => {
+    if (railed) {
+      if (tab === 'pack' || tab === 'credentials') setAboutTab(tab);
+      return;
+    }
     setOwnActive(tab);
     onActiveChange?.(tab);
   };
@@ -126,9 +138,17 @@ export default function AgentScreen({
   return (
     <RowHandOffs.Provider value={inRow}>
     <div className="wb-screen" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      {/* The row holds the tabs, and under 1280 pixels the hand-off (rules 28 and 29). On the console the tabs show only while
+          About is open, with the way back to the tool in front of them; from 1280 a row with neither is not drawn (base.css). */}
       <div className="wb-tabs" style={accent}>
-      <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs-list">
-        {order.map((tab) => (
+      <div className="wb-tabs-list">
+      {aboutShown && (
+        <button type="button" className="wb-tabs-back" onClick={() => about.set(surface, false)}>
+          <span aria-hidden>‹ </span>Back to {toolLabel ?? 'the tool'}
+        </button>
+      )}
+      <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs-tablist">
+        {rowTabs.map((tab) => (
           <button
             key={tab}
             type="button"
@@ -143,6 +163,7 @@ export default function AgentScreen({
             {dots?.[tab] && tab !== active && <span className="wb-tab-dot" aria-hidden />}
           </button>
         ))}
+      </div>
       </div>
       {/* Rules 28 and 29: the hand-off, at the row's end, set apart from the tabs. Under 1280 pixels only (base.css). */}
       {handoffs.length > 0 && (
@@ -166,10 +187,11 @@ export default function AgentScreen({
         {order.map((tab) => (
           <div
             key={tab}
-            role="tabpanel"
+            /* A panel with a tab in the row is that tab's; on the console the tool has none, so it is a region named for what it is. */
+            role={rowTabs.includes(tab) ? 'tabpanel' : 'region'}
             className={`wb-tabpanel wb-tabpanel-${tab}${tab === active ? ' is-active' : ''}`}
             id={`wb-panel-${slug}-${tab}`}
-            aria-labelledby={`wb-tab-${slug}-${tab}`}
+            {...(rowTabs.includes(tab) ? { 'aria-labelledby': `wb-tab-${slug}-${tab}` } : { 'aria-label': tab === 'tool' && toolLabel ? toolLabel : LABELS[tab] })}
             aria-hidden={tab !== active}
             style={{
               position: 'absolute',

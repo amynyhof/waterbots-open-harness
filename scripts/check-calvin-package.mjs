@@ -58,44 +58,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.11.2';
-const VIOLET_RELEASE = 'violet-v0.12.1';
+const RELEASE = 'calvin-v0.12.0';
+const VIOLET_RELEASE = 'violet-v0.12.3';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.11.2.tgz',
-    version: '0.11.2',
-    sha256: 'ba9f29c69a7c6370a47f5322e5dfc67f1505139cb01ef6d37be8cd109b2068e6',
-    integrity: 'sha512-PUULmpmr0mt6K/CPRF0wLH2jZxUwE6GJQM1YV3N2AtztIzmUBlAtSTIEspZxlQgKhKXaA/JlcnpB5XTcFxXjUQ==',
+    file: 'vendor/waterbots/waterbots-calvin-0.12.0.tgz',
+    version: '0.12.0',
+    sha256: '4c08e5a05f992dbeb07df3c54fc2b392b770e7c062957bda158acff6c02d9fb2',
+    integrity: 'sha512-CQDBqsjwM6VLvoYmJicrYNku1WaQ1k53s6rAVwh0wT1lteBL8JsNCyO5ZH/M2vAKP0EzXQyeIS0o+4Oy6Ak85g==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.12.1.tgz',
-    version: '0.12.1',
-    sha256: '72f037e2eea3adf6c46c33704753a2e8390f63ef2dc6afa967abb0daf98291bb',
-    integrity: 'sha512-qBS5WzgfS5MNRwHx86ibcg0vUH+z0u+jxNGqOmy52iQ62xu0b90tzZetax4HKa1qvG0wNuoWIARrqT9XM+pMMg==',
+    file: 'vendor/waterbots/waterbots-violet-0.12.3.tgz',
+    version: '0.12.3',
+    sha256: '28c5974cd363696173de165f13d47d0e0abff8c62359ea79d71d05c5897402d3',
+    integrity: 'sha512-wudM/F3uzYF6gQak5ZB0Q1Qfa1yKfn4SW16HLYKEB5sN+m24evhNZgfZiLDmeMe4s9klJTPh/OuwsGwYNhUWrA==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.6.6.tgz',
-    version: '0.6.6',
-    sha256: 'ee1c797137219ec97f3cd05d3442ded2da933966074342155bc5f28bedd511a2',
-    integrity: 'sha512-ykbgib4B5MUaiGqo+Svt10YFXT/F58NB4NrHFjVmlnF62+lYjPMQL/IVWK5GijGno2bOnt7Z3BHFx9xhSJy2kQ==',
+    file: 'vendor/waterbots/waterbots-core-0.7.0.tgz',
+    version: '0.7.0',
+    sha256: 'baacc9f5c53f49da7b2bbe14806f4a0b126dbc3310b59f570e0c09e067d1f606',
+    integrity: 'sha512-PkbmOeJnHtJVOYlCllWPbN4M8gxzkyW6tCdbg/bMlXMWcUuAc03n7CZKXZf+OnIV6xVE0+jd+0i762JYjbPMPg==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.5.0.tgz',
-    version: '0.5.0',
-    sha256: 'ff3c672824f1007ec472f2ab75375ee579f30c0688ea04a86e5b18d2f65e7445',
-    integrity: 'sha512-qoTHAIYNBYVRnoCrF6/fkSwevSMdZU0Sqq2SXxuzTdNqDxYt3LQDWNGhp3ZxHWachhQrhO6A611FOWjlxjMAsg==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.6.0.tgz',
+    version: '0.6.0',
+    sha256: 'ae74d35c8044502c2d31d051854421c3814d00a26d9847558c08be9269599a8e',
+    integrity: 'sha512-wNDghjRXV+iduarvDPdnHEVWf+u2wLP0GMdN+h9F/Uj4U8NzGxtCyZwQDI9wjxvdMaX52iYIEXyGnD+6XMTVaQ==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.3.1.tgz',
-    version: '0.3.1',
-    sha256: 'd91b482f6a3d340db1c93c7cf3d75ed64e25f9c7921a1a2d2c03990771410195',
-    integrity: 'sha512-Vk9ZBRANYqVOGILEJG470Ae695XSKVO+c1A2saZPciTpL36jFCFnAH2Hq8ODwgULu2f0Wqp4/iKcxe3An6jyfw==',
+    file: 'vendor/waterbots/waterbots-wellington-0.3.2.tgz',
+    version: '0.3.2',
+    sha256: '49570b69dd4a8b302c4535cd3eca1791427c2e6d5b2a0d16dd94346ebe594cfe',
+    integrity: 'sha512-+5Uj33ZfIUPuv+ADsxtrlNeZJE+VIbWNIeSDTynk0zlnCxiweMGWhtjIAsg0RDL606KTRM/O0dZjj2j1+AKMSQ==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.4.2.tgz',
-    version: '0.4.2',
-    sha256: 'a4b5efb73eb40ffec21aae34eed6ae674ee1da55c708db53856a99759095d787',
-    integrity: 'sha512-l3Zv9xIRMTM30bLAIeRkgUVmBUlIemqGWPimoZySXkkFLMW0yA5ML81VLogHwbAz95TCwRp65djdHZYRmaOj/A==',
+    file: 'vendor/waterbots/waterbots-bridget-0.4.3.tgz',
+    version: '0.4.3',
+    sha256: '23a3a840b035af97ca8d1c35f40eb0993b801edf7fff125a9de82a118c5def28',
+    integrity: 'sha512-IiVPGHXcIROPdgjct4Im4d0tOG2QlujlfnTUTUAmRAMr9HQzddsFqAG8VMCouUx7/1N69ZLW6BMCvQbtISlalA==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -411,9 +411,11 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
   const holder = readFileSync(join('src', 'components', 'CalvinCalculator.tsx'), 'utf8');
   const css = readFileSync(join('src', 'styles', 'calvin.css'), 'utf8');
   expect(
-    'the calculator is one column: the lens above, the work full width below, in one scroll',
-    /["']wb-calvin wb-calvin-stack/.test(holder) && !/width: 320/.test(holder) && /className="wb-calvin-lens"/.test(holder),
-    'the side column is back'
+    'the calculator is one column: core\'s work surface alone, full width, in one scroll, with the host\'s header on top (calvin 0.12.0, no lens)',
+    /["']wb-calvin wb-calvin-stack/.test(holder) && !/width: 320/.test(holder) &&
+      /<CalculatorWork calc=\{calc\} project=\{project\} appVersion=\{CALVIN_PACKAGE_VERSION\} tab="calculator" header=\{header\} \/>/.test(holder) &&
+      !/CalculatorLens|wb-calvin-lens/.test(holder.replace(/\/\*[\s\S]*?\*\//g, '')),
+    'the side column is back, or the lens is'
   );
   /* From 0.4.0 the package's own switch, unpinFigureBlock, does it (her word of 21 Nov 2026); the CSS override is gone. */
   expect(
@@ -495,11 +497,13 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
 {
   const { createElement } = await import('react');
   const { renderToString } = await import('react-dom/server');
-  const { useCalculatorState, CalculatorLens, CalculatorWork } = await import('@waterbots/calvin/screen');
+  /* From calvin 0.12.0 (3 Dec 2026) `CalculatorLens` is gone: `CalculatorWork` is mounted alone and draws the controls itself,
+     with the host's `header` on top. */
+  const { useCalculatorState, CalculatorWork } = await import('@waterbots/calvin/screen');
   const madeUp = { name: 'Made-up probe', standards: ['carbon'], technology: 'CWS', country: 'KEN', population: { mode: 'people', served: 1600 } };
   const Seat = ({ hide }) => {
     const calc = useCalculatorState(madeUp, { exAnteOnly: true, unpinFigureBlock: true, hideExportButton: hide });
-    return createElement('div', null, createElement(CalculatorLens, { calc }), createElement(CalculatorWork, { calc, project: madeUp, appVersion: 'probe', tab: 'calculator' }));
+    return createElement('div', null, createElement(CalculatorWork, { calc, project: madeUp, appVersion: 'probe', tab: 'calculator', header: createElement('p', null, 'host header probe') }));
   };
   const quantify = renderToString(createElement(Seat, { hide: true }));
   const commons = renderToString(createElement(Seat, { hide: false }));
@@ -591,11 +595,15 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const journey = readFileSync(join('src', 'lib', 'journey.ts'), 'utf8');
   const shelf = readFileSync(join('src', 'lib', 'commonsShelf.ts'), 'utf8');
   const modules = JSON.parse(readFileSync(join('src', 'content', 'commons-modules.json'), 'utf8'));
+  /* From core 0.7.0 (3 Dec 2026) the journey is core's, which reads the live list itself (toolFor); this site keeps no list. */
+  const { toolFor, openPhases } = await import('@waterbots/core/journey');
   expect(
-    'live: Phoebe and Bridget are live on both sites in core\'s list, and this site reads it, with no switch of its own',
+    'live: Phoebe and Bridget are live on both sites in core\'s list, and the journey reads it through core, with no switch of this site\'s own',
     isLive('phoebe', 'free-site') && isLive('phoebe', 'paid-site') && isLive('bridget', 'free-site') && isLive('bridget', 'paid-site') &&
       liveAgents('free-site').length === 5 &&
-      /import \{ isLive \} from '@waterbots\/core\/live';/.test(journey) && /surface: liveHere\(label\) \? OPENS\[label\] : null,/.test(journey) &&
+      ['phoebe', 'bridget', 'calvin', 'violet'].every((agent) => toolFor(agent, 'free-site') !== null) &&
+      JSON.stringify(openPhases('free-site')) === JSON.stringify(['eligibility', 'partners', 'quantify']) &&
+      /from '@waterbots\/core\/journey'/.test(journey) && !/isLive|liveHere|OPENS\b/.test(journey) &&
       /opens: OPENS_HERE\.has\(installed \?\? ''\),/.test(shelf) &&
       !modules.shelf.some((row) => 'opens' in row),
     `free site: ${liveAgents('free-site').join(', ')}`
@@ -715,16 +723,23 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
   /* From 30 Nov 2026 (rule 37) "Project" is the one word over the card, and the name is the card's heading. */
   /* From 2 Dec 2026 (rules B3 and B5) the record is in the centre; the rail keeps the name as text and one line that opens the record. */
-  const order = ['Collapse</span>', 'id="wb-project-name"', '              Project record\n            </button>', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 3 Dec 2026 (core 0.7.0, rules B3 to B5) the rail's top is core's JourneyRail: Home, the name, "Project record" and the journey. */
+  const order = ['Collapse</span>', '<JourneyRail', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  const { JOURNEY_WORDS } = await import('@waterbots/core/consoleWords');
   expect(
-    'rules 18, B3 and B5: the rail reads Collapse, the name and the one line that opens the record, the progress (with Export), Register your interest, then waterbots.ai; the record itself is never drawn in the rail',
+    'rules 18, B3 to B5: the rail reads Collapse, then core\'s rail (Home, the name, "Project record", the journey), Export, Register your interest, then waterbots.ai; the record itself is never drawn in the rail',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
-      !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER/.test(rail) &&
+      JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
+      /import \{ JourneyRail \} from '@waterbots\/core\/PhaseBarAndRail';/.test(rail) && /options=\{\{ door: 'free-site', lines: journey\.lines \}\}/.test(rail) &&
+      !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER|wb-rail-record-link/.test(rail) &&
+      /* Home has no list of projects to go back to on this site: it opens the main site in a new tab, so the visit stays where it is. */
+      app.includes("onHome: () => void window.open(SITE_URL, '_blank', 'noopener,noreferrer'),") &&
+      app.includes('onRecord: openRecord,') &&
       rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
     `places at ${order.join(', ')}`
   );
   const menu = app.slice(at(app, 'id="wb-console-menu"'));
-  const parts = ['<JourneySteps active={surface} progress={progress} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
+  const parts = ['<PhaseBarHere phases={phases} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
   expect(
     'rule 18: below 1280 the menu holds the steps, the scope sentence, then the rail; the crew is gone, and the agent has its own slide-over (O2)',
     parts.every((n, i) => n > 0 && (i === 0 || n > parts[i - 1])) && !/CrewRail/.test(app) &&
@@ -792,10 +807,14 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the record or its titles have moved, or the site types its own'
   );
   expect(
-    'rule 40: a progress bar, Bridget\'s basin and each calculator\'s first figure in the rail; Calvin\'s figure counts toward Quantify',
-    rail.includes('role="progressbar"') && visit.includes('export function railProgress(') &&
-      visit.includes('quantify: visit.water !== null || carbon !== null,') && visit.includes('if (carbon) lines.push('),
-    'the rail\'s progress is not built from each step'
+    'rule 40, and 3 Dec 2026: Bridget\'s basin and each calculator\'s first figure are the state line on their item of core\'s rail; the site keeps no progress bar of its own',
+    /* From core 0.7.0 each phase's state on the bar and each item's state in the rail are core's, read from the project record; what
+       the site adds is one line per item (railLines), which core draws under the item's state. */
+    !/role="progressbar"/.test(rail) && !/export function railProgress\(|export function journeyProgress\(|export function railTally\(/.test(visit) &&
+      visit.includes('export function railLines(') && visit.includes("'carbon-calculator': join(carbon ?") &&
+      visit.includes("'water-benefits-calculator': join(m3 !== null && m3 !== undefined ?") &&
+      visit.includes("'partners-map': join(visit.pin ? crewStatus(visit, sheet, carbon).map : null, outstanding('map')),"),
+    'the rail\'s lines are not built from each step'
   );
   expect(
     /* Rules 41 and 42 (29 Nov 2026) put a dot on the Tool tab and drew the chat in the rail only on a desk's other tabs. Rules B1 and B2
@@ -809,6 +828,26 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       /\.wb-rail-chat-place\.is-active \{\s*visibility: inherit;/.test(css) && !/\.wb-right-rail:has\(/.test(css) &&
       steps.includes("{ label: 'Save and sign up', go: ending.save, primary: true },"),
     'a desk\'s chat is not in the right rail, a Chat tab or a dot is back on the console, or the end has no one blue button'
+  );
+  const aboutApp = readFileSync(join('src', 'App.tsx'), 'utf8');
+  expect(
+    /* The maintainer's decision of 3 Dec 2026: an agent's Knowledge pack and Credentials are no longer tabs beside its tool. They open from a
+       small "About [name]" link at the head of the right rail and show in the centre, with a way back. Both consoles do it the same way. The
+       team lead's centre is the project record. The Agent Commons is unchanged: no rail, no link, its tabs. */
+    'About [name]: the Knowledge pack and Credentials open from a link at the head of the right rail and show in the centre, with a way back to the tool; not tabs beside it; the Agent Commons keeps its tabs',
+    screen.includes("const aboutShown = railed && about.shown[surface] === true;") &&
+      screen.includes("const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;") &&
+      screen.includes("const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;") &&
+      screen.includes("Back to {toolLabel ?? 'the tool'}") &&
+      /export const AgentAbout = createContext<AboutState>/.test(readFileSync(join('src', 'chat', 'railChat.ts'), 'utf8')) &&
+      aboutApp.includes('<AgentAbout.Provider value={about}>') && aboutApp.includes('className="wb-rail-about"') && aboutApp.includes('About {agentName}') &&
+      /useEffect\(\(\) => \{\s*setAboutShown\(\{\}\);\s*\}, \[surface\]\);/.test(aboutApp) &&
+      aboutApp.includes('if (narrow) setDrawer(null);') &&
+      /\.wb-rail-about \{/.test(css) && /\.wb-tabs-back \{/.test(css) &&
+      !/AgentAbout/.test(readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8')) &&
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('toolLabel="Project record"') &&
+      !/showRecord|active=\{tab\}|onActiveChange/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8') + readFileSync(join('src', 'components', 'BridgetScreen.tsx'), 'utf8')),
+    'About [name] has moved, a pack or credentials tab sits beside a console tool again, or the Commons lost its tabs'
   );
   expect(
     /* From core 0.6.4 (30 Nov 2026) the whole frame is core's: this site draws no masthead, title, project details or
@@ -886,29 +925,32 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
   expect(
     /* From phoebe 0.5.0 (1 Dec 2026) the heading, each path's line and each criterion by name with its mark are her package's. */
-    'rules 54, 57 and 59: "Eligibility progress" while Phoebe works; every pathway from the moment she starts; "N of M criteria met"; each criterion named, met, open or not met',
-    rail.includes('{phoebeWorking ? PROGRESS_WORDS.heading : \'Progress\'}') && rail.includes('{t.closed ?? t.line}') &&
-      rail.includes('{c.name}: <span className="wb-rail-criterion-mark">{c.markWords}</span>') && !/looked at|tallyWords/.test(rail) &&
-      visit.includes('return eligibilityProgress(sheet, packs).map((path) => {') && !/worksheetTally/.test(visit) &&
-      app.includes('tally: phoebeStarted ? railTally(visit, sheet) : [],') && app.includes('phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),'),
+    'rules 54, 57 and 59, and 3 Dec 2026 (phoebe 0.6.0): the rail holds Phoebe\'s one line, "N of M criteria met"; each criterion by name, met, open or not met, stays in her worksheet in the centre',
+    /* The rail's criteria block, its "Eligibility progress" heading and its tally are gone (phoebe 0.6.0 removed `EligibilityProgress` and
+       `PROGRESS_WORDS.heading`); core's rail draws her one line under her item, which the site passes from her package. */
+    !/PROGRESS_WORDS|wb-rail-criterion|railTally|tallyWords|looked at/.test(rail + visit + app) &&
+      app.includes("recordEligibilityLines(record)['eligibility-check']") &&
+      visit.includes("'eligibility-check': join(eligibilityLine ?? outstanding('eligibility')),") &&
+      /EligibilityWorksheet/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')),
     'the eligibility progress has moved'
   );
   expect(
     'rules 55 and 56: "Project record"; a given name is text with a pencil; no (i) or count; every fact listed, the empty ones "not given yet"; no count in the crew',
-    /* The record is the centre's from 2 Dec 2026 (ProjectRecord.tsx); the rail's own line for it says "Project record". */
-    rail.includes('Project record') && projectRecord.includes('className="wb-rail-pencil"') && projectRecord.includes('named && !editing') &&
+    /* The record is the centre's from 2 Dec 2026 (ProjectRecord.tsx); the rail's own line for it is core's word, "Project record" (3 Dec 2026). */
+    (await import('@waterbots/core/consoleWords')).JOURNEY_WORDS.projectRecord === 'Project record' && projectRecord.includes('className="wb-rail-pencil"') && projectRecord.includes('named && !editing') &&
       !/wb-info|RECORD_EXPLAINER|wb-record-count/.test(rail + projectRecord) && projectRecord.includes("const NOT_GIVEN = 'not given yet';") && !/\.filter\(\(row\) => row\.value !== ''\)/.test(projectRecord) &&
       !/Knows \$\{known\} of/.test(visit),
     'the project record has moved'
   );
   expect(
     /* Rule 62's band across the desk ("Still open with [agent]" and "Continue with [next agent]") and rule 63's crew card went on 2 Dec 2026:
-       "Continue with" is the hand-off button in the chat, and "N items outstanding" is for the left rail's item in the next part of the pass. */
-    'rules 60 and 61, and 2 Dec 2026: no hand-off points back; the band across the desk and the crew card are gone; the data for "N items outstanding" is kept for the left rail',
+       "Continue with" is the hand-off button in the chat, and "N items outstanding" is the state line on the left rail's item (3 Dec 2026, railLines). */
+    'rules 60 and 61, and 2 and 3 Dec 2026: no hand-off points back; the band across the desk and the crew card are gone; "N items outstanding" is a line on the rail\'s item',
     steps.includes("surface !== here && !behind(surface, here)") && !/cameBack|continueTo|continueButton|Continue with/.test(steps) &&
       !/StillOpen|WayOnAbove|HideHandOffs|outstandingWords/.test(app + transcript) && !existsSync(join('src', 'components', 'StillOpen.tsx')) &&
       !/\.wb-still-open/.test(css) &&
-      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && visit.includes('export function stillOpen('),
+      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && visit.includes('export function stillOpen(') &&
+      visit.includes('const n = open[desk].length;') && visit.includes('if (!reached.has(desk) || closed.includes(desk)) return null;'),
     'the way forward has moved, or the band is back'
   );
   expect(

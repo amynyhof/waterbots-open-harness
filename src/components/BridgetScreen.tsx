@@ -82,7 +82,8 @@ import { citedDocument, toolSummary, toolVersion } from '../lib/toolReadmes';
 import { placeBox } from '../lib/placeBox';
 import type { MapPin } from '../lib/visit';
 import type { Bbox } from '../lib/basins';
-import AgentScreen, { type ScreenTab } from '../screen/AgentScreen';
+import AgentScreen from '../screen/AgentScreen';
+import { AgentAbout } from '../chat/railChat';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackRow, type PackView } from '../screen/KnowledgePackTab';
 import ScreenChat from '../screen/ScreenChat';
@@ -248,11 +249,13 @@ export default function BridgetScreen({
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
 
-  /* The tab is held here, so the shell knows whether the map is the one in view. Her map is the first tab (2 Dec 2026). */
-  const [tab, setTab] = useState<ScreenTab>('tool');
+  /* The map is the one in view unless "About Bridget" is showing her pack or credentials in its place (3 Dec 2026), so the shell
+     knows whether to show the map's own line. */
+  const aboutShown = useContext(AgentAbout).shown.map === true;
+  const mapShown = !aboutShown;
   useEffect(() => {
-    onMapTab?.(tab === 'tool');
-  }, [tab, onMapTab]);
+    onMapTab?.(mapShown);
+  }, [mapShown, onMapTab]);
 
   /* THE MAP ZOOMS TO THE COUNTRY BY ITSELF — the ruling of 31 Oct 2026, made
      firmer on 14 Nov 2026 (B2), after a walk where the visitor was asked to
@@ -270,11 +273,11 @@ export default function BridgetScreen({
       focusedPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
     }
-    if (tab === 'tool' && shownPlace.current !== place) {
+    if (mapShown && shownPlace.current !== place) {
       shownPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
     }
-  }, [tab, place]);
+  }, [mapShown, place]);
 
   /* Each new basin is reported once, after anything in flight has landed. An
      unpin says nothing; pinning the same basin again is not a new one. */
@@ -290,8 +293,6 @@ export default function BridgetScreen({
     <AgentScreen
       host={BRIDGET}
       toolLabel={MAP_TAB}
-      active={tab}
-      onActiveChange={setTab}
       tabs={{
         chat: <ScreenChat host={BRIDGET} chat={chat} composerId="wb-bridget-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
         tool: (

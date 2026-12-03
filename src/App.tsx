@@ -72,9 +72,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readCarriedFacts, readCarriedQuestion, withoutCarried } from './lib/carried';
 import { pageFromPath, pathForInterest, pathForPage, type Page } from './lib/pages';
+import { SITE_URL } from './lib/site';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
-import JourneyBar, { JourneySteps } from './components/JourneyBar';
+import JourneyBar, { PhaseBarHere } from './components/JourneyBar';
 import Desk from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
 import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
@@ -112,12 +113,14 @@ import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
 import { DeskHandOff } from './chat/deskHandOff';
-import { AgentSpoke, RailChat } from './chat/railChat';
+import { AgentAbout, AgentSpoke, RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { CREW } from './lib/crew';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
-import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLines, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import type { PhaseId } from '@waterbots/core/journey';
+import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
 import { phoebeDone } from './lib/visit';
 import {
   EMPTY_VISIT,
@@ -125,8 +128,7 @@ import {
   applyWellingtonRoute,
   handedOver,
   inviteFor,
-  journeyProgress,
-  railProgress,
+  railLines,
   learnedContext,
   openedEligibility,
   pathStatus,
@@ -137,7 +139,6 @@ import {
   type Learned,
   type MapPin,
   type Teller,
-  railTally,
   type Visit,
   type WaterEstimate,
 } from './lib/visit';
@@ -565,9 +566,6 @@ export default function App() {
   }, [needsLine, hePends, surface, askHim]);
   const waitsForHim = (desk: Surface): boolean => handingTo === desk || (needsLine && surface === desk);
 
-  /* Calvin's figure counts toward Quantify too (rule 40, 29 Nov 2026). */
-  const progress = useMemo(() => journeyProgress(counted, sheet, carbon), [counted, sheet, carbon]);
-
   /* THE BRIDGE (item S7, built 8 Sep 2026). The click seals the visit as it
      stands — the record with its source tags, the pin, the worksheet, each
      pack's answers as typed — and on a ticket coming back moves this window
@@ -661,25 +659,56 @@ export default function App() {
   }, [drawer, surface, spoke]);
   const agentUnread = (spoke[surface] ?? 0) > (seenSpoke[surface] ?? 0);
 
-  /* THE RECORD IS ASKED FOR FROM THE LEFT RAIL (rule B5): it opens in the centre, which is the desk's Project record tab. */
-  const [recordAsked, setRecordAsked] = useState(0);
+  /* "ABOUT [NAME]" (the maintainer, 3 Dec 2026): an agent's Knowledge pack and Credentials open from a small link at the head of
+     this rail and show in the centre, with a way back to the tool. Which desk's is showing is held here; a step change closes it. */
+  const [aboutShown, setAboutShown] = useState<Partial<Record<Surface, boolean>>>({});
+  const setAbout = useCallback((desk: Surface, shown: boolean) => setAboutShown((p) => ((p[desk] ?? false) === shown ? p : { ...p, [desk]: shown })), []);
+  useEffect(() => {
+    setAboutShown({});
+  }, [surface]);
+  const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
+
+  /* THE RECORD IS ASKED FOR FROM THE LEFT RAIL (rule B5): it opens in the centre, which is the team lead's screen, showing the record. */
   const openRecord = useCallback(() => {
-    setRecordAsked((n) => n + 1);
+    setAbout('desk', false);
     setSurface('desk');
     setDrawer(null);
-  }, [setSurface]);
+  }, [setSurface, setAbout]);
 
-  const phoebeStarted = reached.has('eligibility') || progress.eligibility;
+  /* THE JOURNEY IS CORE'S (core 0.7.0, the maintainer, 3 Dec 2026): the rail and the bar are drawn from the project record, the
+     phase picked and the item open in the centre, and give the clicks back. THE PICKED PHASE IS ONE VARIABLE (B6): it follows
+     the open item, and stays where the visitor clicked until the open item changes (a pick is kept with the screen it was made
+     on). The bar never changes the agent: only an item, opened in the rail, moves the centre and so the chat beside it. */
+  const openItem = ITEM_OF_SURFACE[surface];
+  const [phaseClicked, setPhaseClicked] = useState<{ phase: PhaseId; on: Surface } | null>(null);
+  const picked: PhaseId = phaseClicked !== null && phaseClicked.on === surface ? phaseClicked.phase : PHASE_OF_SURFACE[surface];
+  /* ONE STATE LINE PER ITEM, from its agent: Phoebe's "N of M criteria met", the basin, a first figure, and "N items outstanding"
+     on an item whose desk has been reached (rules 62 and 63). Wellington's open facts show on the record, in the centre. */
+  const lines = useMemo(
+    () => railLines(counted, sheet, carbon, reached, closedDesks, recordEligibilityLines(record)['eligibility-check']),
+    [counted, sheet, carbon, reached, closedDesks, record]
+  );
+  const phases = { record, picked, openItem, lines, onPick: (phase: PhaseId) => setPhaseClicked({ phase, on: surface }) };
+  const journey = {
+    record,
+    picked,
+    openItem,
+    lines,
+    name: visit.context.name,
+    /* This site has no list of projects to go back to: Home leaves for the main site, where a saved project lives, and in a new
+       tab, so the visit and its unsaved work stay where they are. */
+    onHome: () => void window.open(SITE_URL, '_blank', 'noopener,noreferrer'),
+    onRecord: openRecord,
+    onOpen: (item: string) => {
+      const to = surfaceOfItem(item);
+      if (to === null) return;
+      setAbout(to, false);
+      setSurface(to);
+    },
+  };
   const railProps = {
-    context: visit.context,
+    journey,
     report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
-    /* From the moment Phoebe starts, every pathway she reads (rule 57, 1 Dec 2026). */
-    tally: phoebeStarted ? railTally(visit, sheet) : [],
-    /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines. */
-    progress: railProgress(counted, sheet, carbon),
-    phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),
-    recordInView: surface === 'desk',
-    onOpenRecord: openRecord,
     onInterest: () => navigate(pathForInterest()),
   };
 
@@ -786,6 +815,7 @@ export default function App() {
       <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
       <RailChat.Provider value={places}>
       <AgentSpoke.Provider value={heard}>
+      <AgentAbout.Provider value={about}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
         style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
@@ -796,7 +826,7 @@ export default function App() {
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <JourneyBar
             active={surface}
-            progress={progress}
+            phases={phases}
             menu={narrow ? { open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } } : undefined}
           />
 
@@ -819,7 +849,7 @@ export default function App() {
                 style={{ position: 'absolute', inset: 0, visibility: onDesk ? undefined : 'hidden' }}
                 aria-hidden={!onDesk}
               >
-                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} showRecord={recordAsked} />
+                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} />
               </div>
 
               {/* BRIDGET'S SCREEN, kept mounted, hidden when off-surface — see
@@ -958,9 +988,22 @@ export default function App() {
               className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}
               {...(narrow ? { role: 'dialog', 'aria-label': agentName, 'aria-hidden': drawer !== 'agent' } : {})}
             >
-              <div className="wb-console-menu-head wb-agent-rail-head">
+              <div className="wb-agent-rail-head">
                 <span className="eyebrow">{agentName}</span>
-                <button type="button" className="wb-drawer-close" onClick={closeDrawer} aria-label="Close the chat">
+                {/* ABOUT [NAME] (3 Dec 2026): the agent's Knowledge pack and Credentials, shown in the centre. Both consoles do this the same way. */}
+                <button
+                  type="button"
+                  className="wb-rail-about"
+                  aria-pressed={aboutShown[surface] === true}
+                  onClick={() => {
+                    setAbout(surface, aboutShown[surface] !== true);
+                    /* Under 1280 pixels the rail is a slide-over: it closes, so the centre it just changed is in view. */
+                    if (narrow) setDrawer(null);
+                  }}
+                >
+                  About {agentName}
+                </button>
+                <button type="button" className="wb-drawer-close wb-agent-rail-close" onClick={closeDrawer} aria-label="Close the chat">
                   Close
                 </button>
               </div>
@@ -999,7 +1042,7 @@ export default function App() {
                 sentence, then the rail from its top. The crew column is gone (2 Dec 2026). This site has no project tabs. */}
             <section className="wb-console-menu-part" aria-label="Steps">
               <div className="eyebrow">Steps</div>
-              <JourneySteps active={surface} progress={progress} />
+              <PhaseBarHere phases={phases} />
             </section>
             <p className="t-caption wb-rail-scope wb-console-menu-scope">{SCOPE_NOTE}</p>
             <section className="wb-console-menu-part">
@@ -1009,6 +1052,7 @@ export default function App() {
         )}
         {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
       </div>
+      </AgentAbout.Provider>
       </AgentSpoke.Provider>
       </RailChat.Provider>
       </DeskHandOff.Provider>

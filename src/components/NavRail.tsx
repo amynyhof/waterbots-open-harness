@@ -1,11 +1,14 @@
 /**
- * The left rail — the visit's journey, as far as this site has one.
+ * The left rail — the visit's journey, drawn by the open core.
  *
- * THE PROJECT RECORD LEFT IT ON 2 Dec 2026 (the shared console page, rules B3 and B5): the record is what the agents need
- * to do any work, not a step, so it is drawn in the centre (src/components/ProjectRecord.tsx) and never here as well. The
- * rail keeps the project's name as plain text, and one line under it that opens the record in the centre. Until the open
- * core's journey rail replaces this one, the rest is as it was: the progress of the current work, the Export button, the
- * Register your interest link, the scope sentence and the link to the main site.
+ * THE JOURNEY IS CORE'S (core 0.7.0, `JourneyRail`, the maintainer, 3 Dec 2026): above the project's name "Home", under it
+ * "Project record" (core's word, which opens the record in the centre), then the phases up to the one picked on the bar, each
+ * with its items and their states. This site passes it the project record, the picked phase, the open item and one state line
+ * per item, with `door: "free-site"`, and gets the clicks back. It draws no list of its own and no progress of its own.
+ *
+ * What stays here is what is not the journey: the Export button, the Register your interest link, the scope sentence and the
+ * link to the main site. The project record is drawn once, in the centre (src/components/ProjectRecord.tsx), never here too
+ * (B5). Nothing in the rail appears in two places.
  *
  * Chrome recedes, content rises (BRAND.md §2.3): the rail sits ON the frame, flush and square, never as a card.
  *
@@ -16,11 +19,11 @@
  */
 
 import { useEffect, useState } from 'react';
+import { JourneyRail } from '@waterbots/core/PhaseBarAndRail';
+import type { PhaseId } from '@waterbots/core/journey';
+import type { ProjectRecord } from '@waterbots/core/record';
 import { SITE_LABEL, SITE_URL } from '../lib/site';
 import { pathForInterest } from '../lib/pages';
-import { PROGRESS_WORDS } from '@waterbots/phoebe';
-import type { RailProgress, RailTally, VisitContext } from '../lib/visit';
-import { RECORD_TITLES } from '../lib/recordTitles';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
 import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';
@@ -51,29 +54,33 @@ export interface ReportDoor {
   onDismiss?: () => void;
 }
 
+/** What the journey needs from the shell: core's inputs, and the clicks that come back (rules B3 to B6). */
+export interface JourneyInputs {
+  record: ProjectRecord;
+  /** The phase the bar has picked. */
+  picked: PhaseId;
+  /** The item open in the centre: an item's id, or the record's. */
+  openItem: string;
+  /** One state line per item, by id (src/lib/visit.ts, railLines). */
+  lines: Readonly<Record<string, string>>;
+  /** The project's name, as the record holds it. */
+  name: string;
+  /** "Home": this site has no list of projects, so it leaves for the main site, in a new tab (B4). */
+  onHome: () => void;
+  /** "Project record": opens the record in the centre (B5). */
+  onRecord: () => void;
+  /** An item: opens in the centre (B3). */
+  onOpen: (item: string) => void;
+}
+
 export default function NavRail({
-  context,
+  journey,
   report,
-  tally = [],
-  progress = { done: 0, of: 3, lines: [] },
-  phoebeWorking = false,
-  recordInView = false,
-  onOpenRecord,
   onInterest,
   embedded = false,
 }: {
-  context: VisitContext;
+  journey: JourneyInputs;
   report: ReportDoor;
-  /** Phoebe's progress, per funding path, in the rail and not the chat (rule 2). */
-  tally?: RailTally[];
-  /** The steps closed so far, and each closed step's line: Bridget's basin, each calculator's first figure (rule 40). */
-  progress?: RailProgress;
-  /** Phoebe has started and her part is not done: the progress reads "Eligibility progress" (rule 54). */
-  phoebeWorking?: boolean;
-  /** The project record is what the centre shows now: its line in the rail is marked. */
-  recordInView?: boolean;
-  /** Opens the project record in the centre (rule B5). */
-  onOpenRecord: () => void;
   /** Opens the Register your interest form (16 Nov 2026). */
   onInterest?: () => void;
   /** Under 1280 pixels the rail is drawn inside the one menu: open, full width, no toggle. */
@@ -94,7 +101,7 @@ export default function NavRail({
     return () => window.removeEventListener('resize', onResize);
   }, [touched]);
 
-  const name = context.name.trim() || UNNAMED;
+  const name = journey.name.trim() || UNNAMED;
 
   /* Rule 22, core 0.6.1: the line says what Export will do here, the print window or the report's own tab, in core's words. */
   const exportHow = exportHint(useExportMode(siteExportMode()));
@@ -142,71 +149,19 @@ export default function NavRail({
       )}
 
       {open ? (
-        <div style={{ padding: '14px 12px 0', overflowY: 'auto', overflowX: 'hidden', minHeight: 0 }}>
-          {/* THE PROJECT'S NAME, as plain text, and under it the one line that opens the record in the centre (rules B3 and
-              B5, 2 Dec 2026). The name is typed in the record, never here. */}
-          <div className="wb-rail-project">
-            <span id="wb-project-name" className="wb-rail-name wb-rail-name-text" aria-label={`${RECORD_TITLES.name}: ${name}`}>
-              {name}
-            </span>
-            <button
-              type="button"
-              className={recordInView ? 'wb-rail-record-link is-selected' : 'wb-rail-record-link'}
-              aria-current={recordInView ? 'page' : undefined}
-              onClick={onOpenRecord}
-            >
-              Project record
-            </button>
-          </div>
-
-          {/* PROGRESS, IN THE RAIL (rule 2; rule 40, 29 Nov 2026): a small bar beside the word, for the steps closed so
-              far, then the counts. Phoebe 0.3.0's tally, per funding path, in her own words; then each closed step's line:
-              Bridget's basin, and each calculator's first figure as soon as it is worked out. */}
-          {/* PROGRESS NAMES ITS STEP (rule 54, the walks of 30 Nov 2026): "Eligibility progress" while Phoebe works, then
-              "Progress". From the moment she starts, every pathway she reads is listed, each in full words, "2 of 4
-              criteria met" (rules 57 and 59). */}
-          {/* FROM PHOEBE 0.5.0 (1 Dec 2026) her progress is her package's: the heading's words (`PROGRESS_WORDS`), each path's
-              line and each criterion by name, marked met, open or not met. Drawn here in the rail's own type, not her
-              component's, whose 13-pixel text is under rule 21's floor. */}
-          {(tally.length > 0 || progress.done > 0 || progress.lines.length > 0) && (
-            <div className="wb-rail-tally" aria-label={phoebeWorking ? PROGRESS_WORDS.heading : 'Progress'}>
-              <div className="wb-rail-progress-head">
-                <span className="eyebrow">{phoebeWorking ? PROGRESS_WORDS.heading : 'Progress'}</span>
-                <span
-                  className="wb-rail-progress-bar"
-                  role="progressbar"
-                  aria-label={`${progress.done} of ${progress.of} steps`}
-                  aria-valuemin={0}
-                  aria-valuemax={progress.of}
-                  aria-valuenow={progress.done}
-                >
-                  <span style={{ width: `${progress.of === 0 ? 0 : (100 * progress.done) / progress.of}%` }} />
-                </span>
-              </div>
-              {tally.map((t) => (
-                <div key={t.pack} className="wb-rail-tally-path">
-                  <div className="wb-rail-tally-name">{t.name}</div>
-                  <div className="wb-rail-tally-states">{t.closed ?? t.line}</div>
-                  {!t.closed && (
-                    <ul className="wb-rail-criteria" aria-label={`${t.name}: the criteria`}>
-                      {t.criteria.map((c) => (
-                        <li key={c.id} className={`wb-rail-criterion is-${c.mark}`}>
-                          {c.name}: <span className="wb-rail-criterion-mark">{c.markWords}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-              {progress.lines.map((line) => (
-                <div key={line} className="wb-rail-tally-path">
-                  <div className="wb-rail-tally-row">
-                    <span>{line}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="wb-journey-rail" style={{ padding: '14px 12px 0', overflowY: 'auto', overflowX: 'hidden', minHeight: 0 }}>
+          {/* CORE'S RAIL (B3, B4, B5): Home, the project's name, "Project record", then the journey up to the picked phase,
+              each item with its state and the one line its agent adds. The name is typed in the record, never here. */}
+          <JourneyRail
+            record={journey.record}
+            picked={journey.picked}
+            openItem={journey.openItem}
+            options={{ door: 'free-site', lines: journey.lines }}
+            projectName={name}
+            onHome={journey.onHome}
+            onRecord={journey.onRecord}
+            onOpen={journey.onOpen}
+          />
         </div>
       ) : (
         <div
@@ -229,7 +184,7 @@ export default function NavRail({
       <div style={{ flex: 1 }} />
 
       {/* S21, THE EXPORT AT THE RAIL'S FOOT (the maintainer's walk of 30 Nov 2026): "Export report (PDF)" and its note sit
-          at the bottom of the rail, just above Register your interest, so they stay in one place while the record above
+          at the bottom of the rail, just above Register your interest, so they stay in one place while the journey above
           fills and scrolls. Quiet: blue is for the one main next step. Folded, the strip keeps the button as an icon. */}
       {open && report.show && (
         <div className="wb-rail-export">
@@ -258,7 +213,7 @@ export default function NavRail({
           16 Nov 2026 on #175. It stands out a little as BRAND.md §7's tinted
           panel in Tide (a light fill, a keyline, Tide text, a small icon) and
           is never a solid blue fill, so one blue button holds
-          (src/lib/blue.ts). The record above scrolls; this stays put. With the
+          (src/lib/blue.ts). The journey above scrolls; this stays put. With the
           rail collapsed it is the icon alone, as waterbots.ai is. */}
       {onInterest && (
         <a
