@@ -658,10 +658,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       transcript.includes('<span className="wb-handoff-arrow" aria-hidden>→</span>') &&
       screen.includes('<HandOffButton key={button.label} button={button} />') && screen.includes('className="wb-tabs-next"') &&
       /* From 1 Dec 2026 (rule 62) a desk the visitor came back to holds its way on in the band above it, so its row holds none. */
-      app.includes('<DeskHandOff.Provider value={(here) => (cameBackHere && here === surface && continueOn ? [] : wayOn(here).filter((button) => button.handoff !== undefined))}>') &&
+      /* From 2 Dec 2026 "Continue with [next agent]" is this hand-off button, in the chat; the band across the desk is gone, so the row always holds the hand-off. */
+      app.includes('<DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>') &&
       !/MenuTabs/.test(app) && !existsSync(join('src', 'components', 'MenuTabs.tsx')) &&
       !/\.wb-page-console \.wb-tabs \{\s*display: none/.test(css) &&
-      /@media \(min-width: 1280px\) \{\s*\.wb-tabs-next,\s*\.wb-tabs-next-only \{\s*display: none;/.test(css),
+      /@media \(min-width: 1280px\) \{\s*\.wb-tabs-next \{\s*display: none;/.test(css),
     'the hand-off button, its place in the tab row or the menu has moved'
   );
   const crew = readFileSync(join('src', 'lib', 'crew.ts'), 'utf8');
@@ -713,19 +714,22 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const at = (text, what) => text.indexOf(what);
   /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
   /* From 30 Nov 2026 (rule 37) "Project" is the one word over the card, and the name is the card's heading. */
-  /* From 1 Dec 2026 (rule 55) the one label over the card is "Project record". */
-  const order = ['Collapse</span>', '            Project record\n          </div>', 'id="wb-project-name"', 'id="wb-record-facts"', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 2 Dec 2026 (rules B3 and B5) the record is in the centre; the rail keeps the name as text and one line that opens the record. */
+  const order = ['Collapse</span>', 'id="wb-project-name"', '              Project record\n            </button>', 'PROGRESS, IN THE RAIL', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
   expect(
-    'rule 18, rule 37 and rule 55: the rail reads Collapse, Project record (its name, then its facts), the progress (with Export), Register your interest, then waterbots.ai; "project" once',
+    'rules 18, B3 and B5: the rail reads Collapse, the name and the one line that opens the record, the progress (with Export), Register your interest, then waterbots.ai; the record itself is never drawn in the rail',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
+      !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER/.test(rail) &&
       rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
     `places at ${order.join(', ')}`
   );
   const menu = app.slice(at(app, 'id="wb-console-menu"'));
-  const parts = ['<CrewRail {...crewProps} embedded />', '<JourneySteps active={surface} progress={progress} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
+  const parts = ['<JourneySteps active={surface} progress={progress} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
   expect(
-    'rule 18: below 1280 the menu holds the crew, the steps, the scope sentence, then the rail',
-    parts.every((n, i) => n > 0 && (i === 0 || n > parts[i - 1])),
+    'rule 18: below 1280 the menu holds the steps, the scope sentence, then the rail; the crew is gone, and the agent has its own slide-over (O2)',
+    parts.every((n, i) => n > 0 && (i === 0 || n > parts[i - 1])) && !/CrewRail/.test(app) &&
+      app.includes("className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}") &&
+      app.includes("agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread }"),
     `parts at ${parts.join(', ')}`
   );
   const seats = readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8');
@@ -760,6 +764,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const chat = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
   const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  const projectRecord = readFileSync(join('src', 'components', 'ProjectRecord.tsx'), 'utf8');
   const titles = readFileSync(join('src', 'lib', 'recordTitles.ts'), 'utf8');
   const visit = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
   const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
@@ -777,14 +782,14 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'one of rules 33 to 36 has gone'
   );
   expect(
-    'rules 37 to 39: "Project" once, with "Type a name"; the record open while Wellington gathers, folded when Phoebe starts, a new line marked; the shared titles, "Planning", and the pinned basin in Location',
-    rail.includes("const NAME_PLACEHOLDER = 'Type a name';") && rail.includes('const [recordOpen, setRecordOpen] = useState(true);') &&
-      rail.includes('if (phoebeStarted) setRecordOpen(false);') && rail.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") &&
+    'rules 37 to 39, and B5: the record is the centre while Wellington gathers, with "Type a name"; a new line marked; the shared titles, "Planning", and the pinned basin in Location',
+    projectRecord.includes("const NAME_PLACEHOLDER = 'Type a name';") && projectRecord.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") &&
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('tool: <ProjectRecord context={context} onTyped={onTyped} pin={pin} />') &&
       /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */
       titles.includes("import { RECORD_TITLES, REPORT_STAGE_WORDS } from '@waterbots/core/report';") &&
       titles.includes('return REPORT_STAGE_WORDS[id as ProjectStage]') && !/'Planning'|'Description'|'People served'/.test(titles) &&
-      titles.includes('describePin(pin)') && rail.includes('RECORD_TITLES.location, value: locationWords(context, pin)'),
-    'the left panel or the record\'s titles have moved, or the site types its own'
+      titles.includes('describePin(pin)') && projectRecord.includes('RECORD_TITLES.location, value: locationWords(context, pin)'),
+    'the record or its titles have moved, or the site types its own'
   );
   expect(
     'rule 40: a progress bar, Bridget\'s basin and each calculator\'s first figure in the rail; Calvin\'s figure counts toward Quantify',
@@ -793,12 +798,17 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the rail\'s progress is not built from each step'
   );
   expect(
-    'rules 41, 42 and 44: every agent\'s Tool tab has its dot; the desk\'s chat sits in the right rail on its other tabs; "Save and sign up" is the end\'s one blue button',
-    screens.every((s) => /dots=\{\{ tool: toolDot,/.test(s)) &&
-      screen.includes("const chatInRail = rail.node !== null && surface !== undefined && rail.surface === surface && active !== 'chat';") &&
-      screen.includes('createPortal(') && /\.wb-right-rail:has\(\.wb-rail-chat:not\(:empty\)\) > aside \{\s*display: none !important;/.test(css) &&
+    /* Rules 41 and 42 (29 Nov 2026) put a dot on the Tool tab and drew the chat in the rail only on a desk's other tabs. Rules B1 and B2
+       (2 Dec 2026) replace them: the chat is in the right rail on every desk, so there is no Chat tab and nothing for a dot to guide to. */
+    'rules B1, B2 and 44: every desk\'s chat is in the right rail, with no Chat tab and no tab dot on the console; the Agent Commons keeps its own Chat tab; "Save and sign up" is the end\'s one blue button',
+    screens.every((s) => !/dots=|toolDot|showChat/.test(s)) &&
+      screen.includes('const railed = rail !== null && surface !== undefined;') &&
+      screen.includes("? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']") &&
+      screen.includes("? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials']") &&
+      screen.includes('createPortal(') && screen.includes('TWO LAYOUTS ON PURPOSE, ONE SCREEN') &&
+      /\.wb-rail-chat-place\.is-active \{\s*visibility: inherit;/.test(css) && !/\.wb-right-rail:has\(/.test(css) &&
       steps.includes("{ label: 'Save and sign up', go: ending.save, primary: true },"),
-    'a Tool tab has no dot, the chat does not move beside its tabs, or the end has no one blue button'
+    'a desk\'s chat is not in the right rail, a Chat tab or a dot is back on the console, or the end has no one blue button'
   );
   expect(
     /* From core 0.6.4 (30 Nov 2026) the whole frame is core's: this site draws no masthead, title, project details or
@@ -856,6 +866,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
 {
   const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const rail = strip(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8'));
+  const projectRecord = strip(readFileSync(join('src', 'components', 'ProjectRecord.tsx'), 'utf8'));
   const visit = strip(readFileSync(join('src', 'lib', 'visit.ts'), 'utf8'));
   const steps = strip(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8'));
   const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
@@ -884,17 +895,21 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
   expect(
     'rules 55 and 56: "Project record"; a given name is text with a pencil; no (i) or count; every fact listed, the empty ones "not given yet"; no count in the crew',
-    rail.includes('Project record') && rail.includes('className="wb-rail-pencil"') && rail.includes('named && !editing') &&
-      !/wb-info|RECORD_EXPLAINER|wb-record-count/.test(rail) && rail.includes("const NOT_GIVEN = 'not given yet';") && !/\.filter\(\(row\) => row\.value !== ''\)/.test(rail) &&
+    /* The record is the centre's from 2 Dec 2026 (ProjectRecord.tsx); the rail's own line for it says "Project record". */
+    rail.includes('Project record') && projectRecord.includes('className="wb-rail-pencil"') && projectRecord.includes('named && !editing') &&
+      !/wb-info|RECORD_EXPLAINER|wb-record-count/.test(rail + projectRecord) && projectRecord.includes("const NOT_GIVEN = 'not given yet';") && !/\.filter\(\(row\) => row\.value !== ''\)/.test(projectRecord) &&
       !/Knows \$\{known\} of/.test(visit),
     'the project record has moved'
   );
   expect(
-    'rules 60 to 63: no hand-off points back; a desk the visitor came back to says what is still open and "Continue with"; a card with open items says "N items outstanding"',
-    steps.includes("surface !== here && !behind(surface, here)") && steps.includes('label: `Continue with ${agent.name}`') &&
-      app.includes('<StillOpen') && app.includes('shown[key] = outstandingWords(open[key].length);') &&
-      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && transcript.includes('const hide = useContext(HideHandOffs);'),
-    'the way forward has moved'
+    /* Rule 62's band across the desk ("Still open with [agent]" and "Continue with [next agent]") and rule 63's crew card went on 2 Dec 2026:
+       "Continue with" is the hand-off button in the chat, and "N items outstanding" is for the left rail's item in the next part of the pass. */
+    'rules 60 and 61, and 2 Dec 2026: no hand-off points back; the band across the desk and the crew card are gone; the data for "N items outstanding" is kept for the left rail',
+    steps.includes("surface !== here && !behind(surface, here)") && !/cameBack|continueTo|continueButton|Continue with/.test(steps) &&
+      !/StillOpen|WayOnAbove|HideHandOffs|outstandingWords/.test(app + transcript) && !existsSync(join('src', 'components', 'StillOpen.tsx')) &&
+      !/\.wb-still-open/.test(css) &&
+      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && visit.includes('export function stillOpen('),
+    'the way forward has moved, or the band is back'
   );
   expect(
     'rules 64 and 65: "[Name] is joining…" after a hand-off; the chat beside a Tool tab keeps a reading width; no "Still needed" line of this site\'s above Calvin\'s calculator',

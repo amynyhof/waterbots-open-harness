@@ -20,7 +20,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -716,20 +716,21 @@ expect(
 );
 const bridgetSource = readFileSync('src/components/BridgetScreen.tsx', 'utf8');
 expect(
-  'her screen opens on Chat, and the map has its own tab, "Map", at full width; the strip and the side-by-side split are gone (31 Oct 2026)',
+  'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
   /chat: <ScreenChat host=\{BRIDGET\}/.test(bridgetSource) &&
     /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
-    /useState<ScreenTab>\('chat'\)/.test(bridgetSource) &&
+    /useState<ScreenTab>\('tool'\)/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
     !/wb-hello|wb-bridget-split/.test(readFileSync('src/styles/base.css', 'utf8')),
   'the map is not on its own tab, or the old layout is still on her screen'
 );
 expect(
-  'a new pin takes the visitor back to Chat, where her answer lands; an unpin does not',
-  /if \(pinnedId === null \|\| pinnedId === lastPinned\.current\) return;\s*lastPinned\.current = pinnedId;\s*setTab\('chat'\);/.test(bridgetSource) &&
-    /* From 29 Nov 2026 (rule 41) opening the Map tab also clears its dot. */
-    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{\(next\) => \{\s*setTab\(next\);/.test(bridgetSource),
-  'a pin does not bring the visitor back to Chat'
+  /* Until 2 Dec 2026 a new pin took the visitor back to Chat. Her chat is in the right rail beside the map now, so a pin leaves the
+     visitor on the map, and her answer about it lands in the rail. */
+  'a new pin leaves the visitor on the map, with her answer in the rail beside it; her screen holds no jump back to a Chat tab',
+  !/setTab\('chat'\)/.test(bridgetSource) && /void chatRef\.current\.askOpened\(\{ pinned: true \}\)/.test(bridgetSource) &&
+    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{setTab\}/.test(bridgetSource) && !/dots=/.test(bridgetSource),
+  'a pin moves the visitor off the map, or her screen still holds a Chat tab'
 );
 expect(
   'B2: the map zooms to the country by itself as soon as the place is known, and again when the Map tab first opens; once per place, through placeBox',
@@ -816,7 +817,8 @@ expect(
   'his line is not seeded before her hello, or it could be sent to her as her own turn'
 );
 const screenSource = readFileSync('src/screen/AgentScreen.tsx', 'utf8');
-const railSource = readFileSync('src/components/CrewRail.tsx', 'utf8');
+/* The left rail. The crew column that this was is gone (2 Dec 2026); the left rail holds neither Save nor next-step rows either. */
+const railSource = readFileSync('src/components/NavRail.tsx', 'utf8');
 const appSource = readFileSync('src/App.tsx', 'utf8');
 const chatComposerSource = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
 const screenFiles = ['Desk', 'PhoebeScreen', 'BridgetScreen', 'CalvinScreen', 'CommonsSeats'].map((f) =>
@@ -831,11 +833,12 @@ expect(
   'a desk can still draw the top chip'
 );
 expect(
-  'W27: the right panel is the crew, one plain status line each, with no next-step rows (14 Nov 2026)',
-  /* `counted` is the visit less what was worked out at a desk the map closed (J4, 23 Nov 2026). */
-  /* From family 4 (rule 26) the crew's props are shared by the right panel and the menu: `crewProps`. */
-  /crewStatus\(counted, sheet, carbon\)/.test(appSource) && /const crewProps = \{ active: surface, status: crew,/.test(appSource) && !/nextStepRows/.test(appSource),
-  'the right panel still draws next-step rows'
+  /* W27 (14 Nov 2026) made the right panel a quiet crew list with no next-step rows. The crew column went on 2 Dec 2026: the right
+     rail is the agent's chat (rules B1 and B2), one place for each desk's chat, and the way on is the hand-off button in it. */
+  'the right rail holds the agent\'s chat alone: one place for each desk, no crew column, no next-step rows (2 Dec 2026)',
+  /wb-rail-chat-place/.test(appSource) && /<RailChat\.Provider value=\{places\}>/.test(appSource) && !/CrewRail|crewProps|crewStatus\(counted/.test(appSource) && !/nextStepRows/.test(appSource) &&
+    !existsSync('src/components/CrewRail.tsx') && !existsSync('src/components/CrewRow.tsx'),
+  'the right rail still draws a crew list or next-step rows'
 );
 expect(
   'the chat box grows as the visitor types, to three lines, then scrolls — one component, every desk',

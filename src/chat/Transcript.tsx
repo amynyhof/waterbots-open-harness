@@ -37,7 +37,7 @@
 
 import { useContext, type CSSProperties } from 'react';
 import { Reached } from './reached';
-import { HideHandOffs, RowHandOffs, allInRow } from './deskHandOff';
+import { RowHandOffs, allInRow } from './deskHandOff';
 import AgentFace from '../components/AgentFace';
 import AnswerBody from './AnswerBody';
 import type { AgentHost, AgentTurn, Turn, TurnButton } from './evidence';
@@ -192,9 +192,7 @@ export function TurnButtons({ turn }: { turn: Pick<AgentTurn, 'buttons'> }) {
   const reached = useContext(Reached);
   /* Below 1280 pixels a hand-off the tab row shows is not shown again here (the coach, 29 Nov 2026; deskHandOff.ts). */
   const row = useContext(RowHandOffs);
-  /* On a desk the visitor came back to, the band above holds the one way on (rule 62, deskHandOff.ts). */
-  const hide = useContext(HideHandOffs);
-  const buttons = hide ? (turn.buttons ?? []).filter((button) => button.handoff === undefined) : turn.buttons ?? [];
+  const buttons = turn.buttons ?? [];
   if (!buttons.length) return null;
   return (
     <div className={allInRow(buttons, row) ? 'wb-turn-buttons wb-in-row' : 'wb-turn-buttons'} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -13,7 +13,7 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
@@ -64,7 +64,6 @@ export default function VioletScreen({
   waiting = false,
   wayOn = [],
   visible,
-  showChat = 0,
   onTold,
   onDone,
   onward,
@@ -90,8 +89,6 @@ export default function VioletScreen({
   wayOn?: TurnButton[];
   /** True while her desk is the step in view: she speaks first then, not on mount. */
   visible: boolean;
-  /** Bumped each time the visitor opens her from the crew, which opens her Chat tab first. */
-  showChat?: number;
   /** Writes what the visitor told her to the visit, and returns a message for each number refused. A kind of project their
       words no longer fit comes off the record. */
   onTold: (given: GivenFacts) => string[];
@@ -125,11 +122,7 @@ export default function VioletScreen({
   countsNow.current = counts;
   const shows = (): boolean => countsNow.current && seat.current.stop === null && seat.current.result.vwbM3PerYear !== null;
 
-  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
-     the person was on another tab, off when they open it. */
-  const [toolDot, setToolDot] = useState(false);
-  const tabNow = useRef<string>('chat');
-  const { chat, tab, setTab, composerId } = useCalculatorChat({
+  const { chat, composerId } = useCalculatorChat({
     host: VIOLET,
     name: 'Violet',
     desk: 'water',
@@ -157,8 +150,6 @@ export default function VioletScreen({
         if (Object.keys(population).length > 0) onTold({ population });
         await settled();
         const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
-        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
-        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
         return out;
       },
       asks: () => seat.current.asks,
@@ -167,7 +158,6 @@ export default function VioletScreen({
     visible: visible && closed === null,
     invite,
     waiting,
-    showChat,
     onward,
     onWellington,
     heAsks,
@@ -184,29 +174,19 @@ export default function VioletScreen({
     if (ended) onDone();
   }, [ended, onDone]);
 
-  tabNow.current = tab;
   return (
     <AgentScreen
       host={VIOLET}
-      active={tab}
-      onActiveChange={(next) => {
-        setTab(next);
-        if (next === 'tool') setToolDot(false);
-      }}
-      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
+        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
         chat: closed ? (
-          <>
-            <HandOff line="" wayOn={wayOn} framed />
-            {closed}
-          </>
+          <HandOff line="" wayOn={wayOn} framed />
         ) : (
           <ScreenChat host={VIOLET} chat={chat} composerId={composerId} waitingFor={waiting ? WELLINGTON : undefined} />
         ),
         tool: (
           <>
-            <HandOff line="" wayOn={wayOn} framed />
-            {closed}
+            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
             {/* A fact core needs to work out how the water is counted is blank, so there is no figure to show: the same line as
                 Calvin's, in core's words for the fact. */}
             {!closed && unsaid !== null && (

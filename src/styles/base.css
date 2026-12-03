@@ -464,35 +464,6 @@ body {
   border-top: 1px solid var(--line);
   transition: color var(--dur) var(--ease);
 }
-/* The record's heading is its toggle (21 Nov 2026): it starts collapsed, and
-   its count says how many rows hold a value. */
-.wb-record-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 0;
-  white-space: nowrap;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-/* Narrower than the eyebrow above it, so the count, the caret and the (i) fit the rail. */
-.wb-record-toggle::before {
-  width: 10px;
-}
-.wb-record-toggle:hover {
-  color: var(--ink);
-}
-.wb-record-count {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0;
-  padding: 0 5px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line);
-  color: var(--ink-2);
-}
 .wb-rail-link:hover {
   color: var(--tide-text);
   text-decoration: underline;
@@ -764,22 +735,6 @@ body {
     background var(--dur) var(--ease);
 }
 
-.wb-crew-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: var(--r-md);
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.wb-crew-row:hover {
-  background: color-mix(in oklab, var(--card) 60%, transparent);
-}
 
 /* The desk's project-context fields and a dispatch row's one action.
 
@@ -916,11 +871,6 @@ body {
 .wb-rail-pencil:hover,
 .wb-rail-pencil:focus-visible {
   color: var(--ink);
-}
-.wb-record-toggle {
-  min-width: 32px;
-  justify-content: center;
-  color: var(--ink-3);
 }
 
 /* The (i) beside the record's eyebrow. Its explainer is the title, on hover
@@ -1116,15 +1066,8 @@ body {
 .wb-tabs-next .wb-handoff {
   min-width: 0;
 }
-/* A desk that opens on its chat alone (Wellington's) has no tabs to set it apart from. */
-.wb-tabs-next-only .wb-tabs-next {
-  max-width: none;
-  padding-left: 0;
-  border-left: 0;
-}
 @media (min-width: 1280px) {
-  .wb-tabs-next,
-  .wb-tabs-next-only {
+  .wb-tabs-next {
     display: none;
   }
 }
@@ -2234,17 +2177,19 @@ button.wb-info {
   height: 100%;
   background: var(--ink-3);
 }
-/* Rule 42 (29 Nov 2026): the right rail holds the crew, or, while a desk's other tab is open, that desk's chat in the
-   crew's own width and frame (src/chat/railChat.ts). Tokens only. */
+/* THE RIGHT RAIL IS THE AGENT WHO IS HELPING (the shared console page of 2 Dec 2026, rules B1 and B2; src/chat/railChat.ts).
+   One place in it for each desk's chat, stacked, and the desk in view shows. It replaces rule 42 (29 Nov 2026), which drew the
+   chat here only while another tab was open, and the crew column. Tokens only. */
 .wb-right-rail {
   flex: none;
   display: flex;
   min-height: 0;
 }
-/* RULE 65 (the walks of 30 Nov 2026): on an agent's Tool tab the chat beside it keeps a comfortable reading width, and the
-   tool takes the rest. The crew's 372 pixels gave a chat line of about 40 characters; from 1280 pixels the chat takes
-   30% of the window, at least the crew's width and at most 480 pixels, about 55 to 60 characters a line. */
+/* RULE 65 (the walks of 30 Nov 2026): the chat beside the tool keeps a comfortable reading width, and the tool takes the
+   rest. From 1280 pixels the chat takes 30% of the window, at least 372 pixels and at most 480, about 55 to 60 characters
+   a line. */
 .wb-rail-chat {
+  position: relative;
   width: clamp(var(--chat-rail), 30vw, 480px);
   display: flex;
   flex-direction: column;
@@ -2252,18 +2197,109 @@ button.wb-info {
   border-left: 1px solid var(--line);
   background: var(--paper);
 }
-.wb-rail-chat:empty {
-  display: none;
+/* A hidden place keeps its chat mounted: the conversation, its scroll and its half-typed message stay. The one in view
+   inherits, so a page that is hidden hides it too. */
+.wb-rail-chat-place {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
 }
-/* The crew's own column sets its display inline, so stepping aside has to win over it. */
-.wb-right-rail:has(.wb-rail-chat:not(:empty)) > aside {
-  display: none !important;
+.wb-rail-chat-place.is-active {
+  visibility: inherit;
 }
 .wb-rail-chat-body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+/* The slide-over's own head: only where the rail is a slide-over (under 1280 pixels). */
+.wb-right-rail .wb-agent-rail-head {
+  display: none;
+}
+/* The left rail's one line that opens the project record in the centre (rule B5; NavRail.tsx). */
+.wb-rail-project {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0 4px 10px;
+}
+.wb-rail-record-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--tide-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.wb-rail-record-link.is-selected {
+  font-weight: 600;
+  text-decoration: none;
+}
+/* Export on the folded strip: the icon alone, as Register your interest is (NavRail.tsx). */
+.wb-rail-export-icon {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 36px;
+  min-height: 36px;
+  margin: 0 0 6px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.wb-rail-export-icon:hover {
+  color: var(--ink);
+}
+/* The agent's button in the slim bar under 1280 pixels, with its dot while the agent has said something not yet opened
+   (JourneyBar.tsx). The dot is the tab dot's own, in the agent's colour. */
+.wb-menu-bar-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: var(--wb-tap, 44px);
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wb-menu-bar-dot {
+  margin-left: 0;
+}
+@media (max-width: 1279px) {
+  /* The rail is the agent's slide-over: the one rail, moved, never a second. */
+  .wb-right-rail {
+    flex-direction: column;
+    background: var(--paper);
+  }
+  .wb-right-rail .wb-rail-chat {
+    flex: 1;
+    width: 100%;
+    border-left: 0;
+  }
+  .wb-right-rail .wb-agent-rail-head {
+    display: flex;
+    flex: none;
+  }
 }
 /* Rule 38: a fact an agent has just added or changed is marked for a moment, with the brand's quiet Tide wash. */
 .wb-record-row.is-fresh {
@@ -2282,40 +2318,6 @@ button.wb-info {
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--ink-3);
-}
-/* Rule 62 (1 Dec 2026): what is still open with an agent the visitor came back to, across the top of the desk, with the
-   way on beside it. The desk's own quiet frame: paper, a hairline under it. Tokens only. */
-.wb-still-open {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 18px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.wb-still-open-words {
-  min-width: 0;
-  flex: 1 1 260px;
-}
-.wb-still-open-head {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink);
-}
-.wb-still-open-list {
-  margin: 2px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.wb-still-open-next {
-  flex: none;
 }
 /* Rule 59: each pathway's name, then its count in full words under it. */
 .wb-rail-tally-name {
@@ -2636,13 +2638,6 @@ body.wb-report-tab .wb-screening-report {
   }
 }
 
-/* "About Wellington" beside his name on the desk, which opens on Chat alone
-   (21 Nov 2026): quiet, and the way to his Knowledge pack and Credentials. */
-.wb-about-link {
-  margin-left: 6px;
-  font-size: 12px;
-}
-
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
 
 /* Rule 27 (replaces rule 3): one short grey line under the typing box at every width (ScreenChat.tsx). */
@@ -2744,7 +2739,7 @@ body.wb-report-tab .wb-screening-report {
    the floor stops at their edge and their sizes are theirs. */
 .wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
   .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-rail-criterion, .wb-chip,
-  .wb-handoff, .wb-record-toggle, .wb-rail-name-label, .wb-menu-bar-name, .wb-drawer-close,
+  .wb-handoff, .wb-rail-name-label, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-rail-record-link, .wb-drawer-close,
   .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
 .wb-app .wb-journey span:not([aria-hidden]),
 .wb-site-menu :is(.wb-site-menu-link, .wb-site-menu-fold-word, .wb-site-menu-readout) {
@@ -2755,7 +2750,7 @@ body.wb-report-tab .wb-screening-report {
   font-size: 16px !important;
 }
 /* Rule 20: the two links at the foot of the left rail, and the site menu's fold button, are 44 pixels each way. */
-.wb-app :is(.wb-interest-cta, .wb-rail-link) {
+.wb-app :is(.wb-interest-cta, .wb-rail-link, .wb-rail-record-link, .wb-rail-export-icon) {
   min-height: var(--wb-tap, 44px);
 }
 .wb-site-menu-fold-button {
@@ -2799,16 +2794,9 @@ body.wb-report-tab .wb-screening-report {
   min-height: var(--wb-tap, 44px);
 }
 
-/* Rule 21 keeps the brand's letter spacing at the larger size, so a label that no longer fits its rail wraps onto a
-   second line rather than pushing past the rail's edge (rule 19). */
-.wb-app .wb-record-toggle {
-  white-space: normal;
-  flex-wrap: wrap;
-}
-
 /* RULE 26, ONE MENU UNDER 1280 PIXELS (the shared console page, the maintainer's word of 28 Nov 2026): one slim bar
-   above the chat and tool, with the menu button and the name of the place; the steps, the desk's tabs, the crew and the
-   rail inside one panel (App.tsx, JourneyBar.tsx). From 29 Nov 2026 (rule 29) the desk's tabs are not in the menu: they stay on
+   above the tool, with the menu button, the name of the place and the agent's button; the steps and the rail inside one panel,
+   the agent's chat inside its own (App.tsx, JourneyBar.tsx). From 29 Nov 2026 (rule 29) the desk's tabs are not in the menu: they stay on
    the page with the hand-off (AgentScreen.tsx). Tokens only. */
 .wb-menu-bar {
   display: flex;
@@ -2907,8 +2895,8 @@ body.wb-report-tab .wb-screening-report {
   border-color: var(--tide);
   font-weight: 600;
 }
-/* Inside the menu the crew and the rail sit at the menu's width, with no edge of their own. */
-.wb-console-menu :is(.wb-crew-embedded, .wb-rail-embedded) {
+/* Inside the menu the rail sits at the menu's width, with no edge of their own. */
+.wb-console-menu .wb-rail-embedded {
   min-height: 0;
 }
 

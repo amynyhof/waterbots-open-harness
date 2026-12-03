@@ -100,7 +100,7 @@ export const BRIDGET: AgentHost = {
   thinkingLine: 'Bridget is looking at the map…',
 };
 
-/** Her Tool tab's name on screen, and the word "Go to map" is built from. */
+/** Her Tool tab's name on screen. */
 const MAP_TAB = 'Map';
 
 export default function BridgetScreen({
@@ -115,7 +115,6 @@ export default function BridgetScreen({
   onward,
   onPlace,
   onHandedOn,
-  showChat = 0,
   onWellington,
   onMeet,
   onMapTab,
@@ -145,8 +144,6 @@ export default function BridgetScreen({
   onPlace?: (place: string) => void;
   /** Tells the shell her step is ended without a basin: the visitor would rather not give a place. */
   onHandedOn?: () => void;
-  /** Bumped each time the visitor opens her from the crew, which opens her Chat tab first (24 Nov 2026). */
-  showChat?: number;
   /** Brings Wellington into her chat with the next step, once her part is done. */
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
@@ -212,16 +209,15 @@ export default function BridgetScreen({
       text: answer.reply,
       evidence: [],
       abstained: answer.abstained,
-      /* Where she asks for the Map tab, "Go to map" is the answer, and the only chip; otherwise the chips that answer
-         what she just asked (24 Nov 2026). Nothing once she has handed back, because his buttons come next. */
+      /* The chips that answer what she just asked (24 Nov 2026). No "Go to map" chip: her map is in the centre beside her chat
+         (2 Dec 2026). Nothing once she has handed back, because his buttons come next. */
       ...(answer.handBack === 'wellington'
         ? {}
         : {
             buttons: withWayOn(
               chipsFor({
-                answers: answer.showMap ? [] : answer.answers,
+                answers: answer.answers,
                 send: (text) => void chatRef.current.sendText(text),
-                tab: answer.showMap ? { label: MAP_TAB, open: () => setTab('tool') } : null,
               }),
               pin ? onward?.() : undefined
             ),
@@ -252,14 +248,11 @@ export default function BridgetScreen({
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
 
-  /* The tab is held here, so a pin can bring the visitor back to Chat. */
-  const [tab, setTab] = useState<ScreenTab>('chat');
+  /* The tab is held here, so the shell knows whether the map is the one in view. Her map is the first tab (2 Dec 2026). */
+  const [tab, setTab] = useState<ScreenTab>('tool');
   useEffect(() => {
     onMapTab?.(tab === 'tool');
   }, [tab, onMapTab]);
-  useEffect(() => {
-    if (showChat > 0) setTab('chat');
-  }, [showChat]);
 
   /* THE MAP ZOOMS TO THE COUNTRY BY ITSELF — the ruling of 31 Oct 2026, made
      firmer on 14 Nov 2026 (B2), after a walk where the visitor was asked to
@@ -269,8 +262,6 @@ export default function BridgetScreen({
      reader who pans away and comes back is left where they were. No single
      country named, no move — the map's own view is the whole world. */
   const [focus, setFocus] = useState<{ box: Bbox; key: number } | null>(null);
-  /* THE MAP TAB'S DOT (rule 41), as Phoebe's Tool tab has: on when the map moved for the person, off when they open it. */
-  const [toolDot, setToolDot] = useState(false);
   const focusedPlace = useRef<string | null>(null);
   const shownPlace = useRef<string | null>(null);
   useEffect(() => {
@@ -278,23 +269,12 @@ export default function BridgetScreen({
     if (focusedPlace.current !== place) {
       focusedPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
-      /* Rule 41 (29 Nov 2026): the map moved to a new place while the person was elsewhere, so its tab has the dot. */
-      if (box && tab !== 'tool') setToolDot(true);
     }
     if (tab === 'tool' && shownPlace.current !== place) {
       shownPlace.current = place;
       if (box) setFocus((f) => ({ box, key: (f?.key ?? 0) + 1 }));
     }
   }, [tab, place]);
-
-  /* A new basin takes the visitor back to Chat, where her answer about it lands. */
-  const pinnedId = pin?.hybasId ?? null;
-  const lastPinned = useRef<number | null>(null);
-  useEffect(() => {
-    if (pinnedId === null || pinnedId === lastPinned.current) return;
-    lastPinned.current = pinnedId;
-    setTab('chat');
-  }, [pinnedId]);
 
   /* Each new basin is reported once, after anything in flight has landed. An
      unpin says nothing; pinning the same basin again is not a new one. */
@@ -311,11 +291,7 @@ export default function BridgetScreen({
       host={BRIDGET}
       toolLabel={MAP_TAB}
       active={tab}
-      onActiveChange={(next) => {
-        setTab(next);
-        if (next === 'tool') setToolDot(false);
-      }}
-      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
+      onActiveChange={setTab}
       tabs={{
         chat: <ScreenChat host={BRIDGET} chat={chat} composerId="wb-bridget-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
         tool: (

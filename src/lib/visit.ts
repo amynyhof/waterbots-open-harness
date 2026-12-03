@@ -973,7 +973,8 @@ export function crewStatus(
  *   own title for it. A path that does not fit the project, or reads unlikely, has nothing open.
  * - Bridget: the basin, until it is pinned.
  * - Calvin and Violet: their estimate, until a figure from the visitor's answers ends their part.
- * The shell shows these only for an agent the visitor has met and moved on from.
+ * They are the data for "N items outstanding" on an item of the left rail (the maintainer's answer of 2 Dec 2026, built with the
+ * rail in the next part of that pass). Until then nothing shows them: the band across the desk that did is gone.
  */
 export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]> {
   const c = visit.context;
@@ -1005,22 +1006,7 @@ export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]>
   };
 }
 
-/** A crew card's line for open items (rule 63): "1 item outstanding", "3 items outstanding". */
+/** The line for open items, for the left rail's item (rule 63): "1 item outstanding", "3 items outstanding". */
 export function outstandingWords(n: number): string {
   return `${n} ${n === 1 ? 'item' : 'items'} outstanding`;
-}
-
-/**
- * Which lines are news — anything but the agent's "ready" offer. The crew
- * shows a member's line only when it is news or that member's step is in
- * view, so the first screen is lighter (the maintainer's word, 21 Nov 2026).
- */
-export function crewNews(status: Record<Surface, string>): Record<Surface, boolean> {
-  return {
-    desk: status.desk !== READY.desk,
-    eligibility: status.eligibility !== READY.eligibility,
-    map: status.map !== READY.map,
-    quantification: status.quantification !== READY.quantification,
-    water: status.water !== READY.water,
-  };
 }

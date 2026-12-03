@@ -31,7 +31,7 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useRef, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
@@ -109,7 +109,6 @@ export default function CalvinScreen({
   waiting = false,
   wayOn = [],
   visible,
-  showChat = 0,
   onTold,
   onDone,
   onward,
@@ -134,8 +133,6 @@ export default function CalvinScreen({
   wayOn?: TurnButton[];
   /** True while Quantify, on his desk, is the step in view: he speaks first then, not on mount. */
   visible: boolean;
-  /** Bumped each time the visitor opens him from the crew, which opens his Chat tab first. */
-  showChat?: number;
   /** Writes what the visitor told him to the visit, and returns a message for each number refused. A kind of project their
       words no longer fit comes off the record. */
   onTold: (given: GivenFacts) => string[];
@@ -154,11 +151,7 @@ export default function CalvinScreen({
     const calc = seat.current;
     return countsNow.current && calc !== null && calc.result !== null && calc.missingFacts.length === 0 && !calc.fnrbRefusal && !calc.filedFnrbRefusal;
   };
-  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
-     the person was on another tab, off when they open it. */
-  const [toolDot, setToolDot] = useState(false);
-  const tabNow = useRef<string>('chat');
-  const { chat, tab, setTab, composerId } = useCalculatorChat({
+  const { chat, composerId } = useCalculatorChat({
     host: CALVIN,
     name: 'Calvin',
     desk: 'quantification',
@@ -197,8 +190,6 @@ export default function CalvinScreen({
         if (served !== undefined || householdSize !== undefined) onTold({ population: { ...(served !== undefined ? { served } : {}), ...(householdSize !== undefined ? { householdSize } : {}) } });
         await settled();
         const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
-        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
-        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
         return out;
       },
       asks: () => seat.current?.asks ?? [],
@@ -207,7 +198,6 @@ export default function CalvinScreen({
     visible: visible && closed === null,
     invite,
     waiting,
-    showChat,
     onward,
     onWellington,
     heAsks,
@@ -215,29 +205,19 @@ export default function CalvinScreen({
     onDone,
   });
 
-  tabNow.current = tab;
   return (
     <AgentScreen
       host={CALVIN}
-      active={tab}
-      onActiveChange={(next) => {
-        setTab(next);
-        if (next === 'tool') setToolDot(false);
-      }}
-      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
+        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
         chat: closed ? (
-          <>
-            <HandOff line="" wayOn={wayOn} framed />
-            {closed}
-          </>
+          <HandOff line="" wayOn={wayOn} framed />
         ) : (
           <ScreenChat host={CALVIN} chat={chat} composerId={composerId} waitingFor={waiting ? WELLINGTON : undefined} />
         ),
         tool: (
           <>
-            <HandOff line="" wayOn={wayOn} framed />
-            {closed}
+            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
                 visitor types here is their answer too, so a figure it gives ends his part. */}
             <div style={{ display: closed ? 'none' : 'contents' }} onInput={() => window.setTimeout(() => void settled().then(() => shows() && onDone()), 0)}>

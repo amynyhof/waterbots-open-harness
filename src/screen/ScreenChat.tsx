@@ -28,7 +28,8 @@ import AgentFace from '../components/AgentFace';
 import Transcript from '../chat/Transcript';
 import type { AgentHost } from '../chat/evidence';
 import type { Conversation } from '../chat/useConversation';
-import { ScreenMore } from './AgentScreen';
+import { AgentSpoke } from '../chat/railChat';
+import { CREW } from '../lib/crew';
 import { BETA_NOTE } from '@waterbots/core/consoleWords';
 import { WELLINGTON } from '../lib/wellington';
 
@@ -58,6 +59,13 @@ export default function ScreenChat({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
+  /* Under 1280 pixels the agent is a slide-over, and its button shows a dot while it has said something unopened (src/components/AgentRail.tsx). */
+  const heard = useContext(AgentSpoke);
+  const spoken = chat.turns.filter((turn) => turn.role === 'agent').length;
+  const surface = CREW.find((member) => member.name === host.name)?.surface;
+  useEffect(() => {
+    if (surface) heard(surface, spoken);
+  }, [heard, surface, spoken]);
   /* THE BOX GROWS AS THE VISITOR TYPES, up to three lines, then scrolls. It is
      measured, not guessed: one row's height is reset first so a shorter draft
      (or a sent one, which empties it) shrinks the box back. */
@@ -157,8 +165,6 @@ export default function ScreenChat({
  * Name uses the book's H3 token. Role as an eyebrow.
  */
 export function HostHeader({ host }: { host: AgentHost }) {
-  /* On a screen that opens on its chat alone, the way to its other tabs. */
-  const more = useContext(ScreenMore);
   return (
     <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18 }}>
       <span
@@ -190,11 +196,6 @@ export function HostHeader({ host }: { host: AgentHost }) {
           >
             {host.name}
           </h1>
-          {more && (
-            <button type="button" className="wb-row-action wb-about-link" onClick={more}>
-              About {host.name}
-            </button>
-          )}
         </div>
         <div
           className="t-mono"

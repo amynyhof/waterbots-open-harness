@@ -122,9 +122,16 @@ console.log('\n  The agents lead (21 Nov 2026)');
 const journey = readFileSync(join('src', 'components', 'JourneyBar.tsx'), 'utf8');
 const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
 expect(
-  'the steps on top are a progress line: only the slim bar\'s menu button clicks',
-  /* From family 4 (rule 26) one button: the slim bar's menu button under 1280 pixels. The steps themselves never click. */
-  (journey.match(/<button/g) ?? []).length === 1 && /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) && !/onNavigate/.test(journey) && /AFTER_SAVE_LABEL/.test(journey) && !/GATED_NOTE/.test(journey),
+  'the steps on top are a progress line: only the slim bar\'s two buttons click, the menu and the agent',
+  /* From family 4 (rule 26) the slim bar's menu button under 1280 pixels, and from 2 Dec 2026 the agent's button beside it (the
+     agent is a slide-over there). The steps themselves never click: they click from the next part of the pass (B6). */
+  (journey.match(/<button/g) ?? []).length === 2 &&
+    /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) &&
+    /className="wb-menu-bar-agent"\s+onClick=\{menu\.agent\.onOpen\}/.test(journey) &&
+    !/onNavigate/.test(journey) &&
+    /AFTER_SAVE_LABEL/.test(journey) &&
+    !/GATED_NOTE/.test(journey) &&
+    !/Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')),
   'the bar still clicks, or Plan, Monitor and Communicate are not one mark'
 );
 expect(
@@ -139,14 +146,14 @@ expect(
 );
 
 console.log('\n  The menu: Sign in and one button (21 Nov 2026)');
-const crewRail = readFileSync(join('src', 'components', 'CrewRail.tsx'), 'utf8');
+const leftRail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
 expect(
   'the menu has Sign in and one button: Sign up until something is on the record, then Save, and no other Save anywhere',
   /saving \? \(\s*<MenuSave save=\{save\} blue=\{buttonBlue\} \/>\s*\) : \(\s*<a[\s\S]*?MENU_SIGN_UP\.label/.test(menu) &&
     /save=\{onConsole \? saveDoor : undefined\}/.test(app) &&
     (door.match(/'Save and sign up'/g) ?? []).length === 1 &&
-    !/SaveDoor|Save and sign up/.test(crewRail),
-  'the menu has two buttons, or a Save is still in the right panel'
+    !/SaveDoor|Save and sign up/.test(leftRail),
+  'the menu has two buttons, or a Save is still in a rail'
 );
 expect(
   'the team box goes with Save, under the menu\'s top row',
@@ -155,7 +162,7 @@ expect(
 );
 expect(
   'on a phone, Save is the blue one only while no panel covers the menu',
-  /* From family 4 (rule 19) a panel can cover the menu under 1280 pixels too: the crew is a drawer there. */
+  /* From family 4 (rule 19) a panel can cover the menu under 1280 pixels too: the journey and the agent are slide-overs there. */
   /const saveInView = onConsole && somethingOnRecord\(visit\) && \(!narrow \|\| drawer === null\);/.test(app),
   'Save counts as in view under an open panel'
 );

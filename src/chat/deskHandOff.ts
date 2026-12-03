@@ -28,11 +28,3 @@ export const RowHandOffs = createContext<ReadonlySet<string>>(new Set());
 export function allInRow(buttons: readonly TurnButton[], row: ReadonlySet<string>): boolean {
   return buttons.length > 0 && buttons.every((button) => button.handoff !== undefined && row.has(button.label));
 }
-
-/**
- * THE WAY ON IS ABOVE THE DESK (rule 62, 1 Dec 2026): on a desk the visitor came back to, the band across its top holds
- * "Continue with [next agent]" (src/components/StillOpen.tsx). The shell names that desk; its screen then tells its chat
- * to leave out the hand-offs under an earlier turn, so the one way on is the band's and nothing older points elsewhere.
- */
-export const WayOnAbove = createContext<Surface | null>(null);
-export const HideHandOffs = createContext(false);

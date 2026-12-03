@@ -8,8 +8,8 @@
  * THE PRODUCTION SHAPE, FROM 2 Sep 2026 — maintainer's ruling C, item S11.
  * Under the top bar the centre carries a journey bar of six phases and a row
  * ~~of four tabs~~ — one row from 7 Sep 2026, item S15 — and the surfaces open beneath it. The left rail names the
- * visit's project; the right column is the host's dock, or the crew list when
- * the desk is open. The look is the saved production desk's, brought in by
+ * visit's project; the right column is the agent who is helping, with the chat in it (from 2 Dec 2026: the crew list that stood
+ * there is gone). The look is the saved production desk's, brought in by
  * the maintainer's hand; nothing else of it is — not its data, not its live
  * composer, not organizations, roles or saving.
  *
@@ -53,7 +53,9 @@
  * EVERY SURFACE IS AN AGENT SCREEN FROM 9 Sep 2026 (item S16, four slices).
  * The chat docks that stood in the right column are retired; each agent's
  * screen holds its own chat in the centre, its tool beside it as a tab, and
- * the right column is the crew with the save button on every step. The four
+ * the right column is the crew with the save button on every step. From 2 Dec 2026
+ * (the shared console page, rules B1 and B2) the chat is in the right column on every screen, the centre is the work, and the
+ * crew column is gone. The four
  * screens stay mounted, hidden when off-surface, for the reasons above — a
  * conversation, a drawn map and a chosen tab all survive a step away.
  *
@@ -74,18 +76,14 @@ import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
 import JourneyBar, { JourneySteps } from './components/JourneyBar';
 import Desk from './components/Desk';
-import CrewRail from './components/CrewRail';
 import ScreeningReport from './components/ScreeningReport';
 import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
 import { calvinProjectFrom, countryIsoFor } from './lib/calvinProject';
 import { carriedRecord } from './lib/phoebeClient';
-import { noFigureWords } from '@waterbots/core/agentMap';
-import { NO_CALCULATOR_YET, callOf, calledSurfaces, closedBy, counted as countedBy, mapForWellington, metFrom, nextStep, noCalculatorFor, projectRecord, siteMap, waterHasNoCalculator, type MapNote, type NextStep } from './lib/projectRecord';
+import { NO_CALCULATOR_YET, callOf, closedBy, counted as countedBy, mapForWellington, metFrom, nextStep, noCalculatorFor, projectRecord, siteMap, waterHasNoCalculator, type MapNote, type NextStep } from './lib/projectRecord';
 import { toldVisit, turnFacts } from './lib/told';
 import type { GivenFacts } from '@waterbots/core/record';
-import { cameBack, continueButton, continueTo, onward, type Ending } from './lib/steps';
-import StillOpen from './components/StillOpen';
-import { CREW } from './lib/crew';
+import { onward, type Ending } from './lib/steps';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
 import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
@@ -113,9 +111,10 @@ import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
 import { Reached } from './chat/reached';
-import { DeskHandOff, WayOnAbove } from './chat/deskHandOff';
-import { RailChat } from './chat/railChat';
-import { DEFAULT_SURFACE, type Surface } from './lib/surfaces';
+import { DeskHandOff } from './chat/deskHandOff';
+import { AgentSpoke, RailChat } from './chat/railChat';
+import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
+import { CREW } from './lib/crew';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
 import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, type Sheet, type Verdicts } from '@waterbots/phoebe';
@@ -124,8 +123,6 @@ import {
   EMPTY_VISIT,
   applyEligibilityProgress,
   applyWellingtonRoute,
-  crewStatus,
-  crewNews,
   handedOver,
   inviteFor,
   journeyProgress,
@@ -141,8 +138,6 @@ import {
   type MapPin,
   type Teller,
   railTally,
-  stillOpen,
-  outstandingWords,
   type Visit,
   type WaterEstimate,
 } from './lib/visit';
@@ -220,14 +215,13 @@ export default function App() {
   const onInterest = page === 'interest';
   const onSupporters = page === 'supporters';
 
-  /* ON A PHONE the left rail and the crew are panels that slide over the
-     page, one at a time, opened from the row under the journey bar — the
-     maintainer's word of 29 Oct 2026 (src/lib/phone.ts). A step change, a
-     page change or a wider window closes whichever is open. */
+  /* UNDER 1280 PIXELS the journey (the menu) and the agent are panels that slide over the page, one at a time, opened from
+     the slim bar — the maintainer's word of 29 Oct 2026 for the left rail, and of 2 Dec 2026 (O2) for the agent, with the
+     centre keeping the screen (src/lib/phone.ts). A step change, a page change or a wider window closes whichever is open. */
   const phone = usePhone();
-  /* Under 1280 pixels the crew is a drawer, opened from "Crew" (the shared console page, rule 19). True on a phone too. */
+  /* Under 1280 pixels the journey and the agent are slide-overs (the shared console page, rule 19, and O2 of 2 Dec 2026). True on a phone too. */
   const narrow = useNarrow();
-  const [drawer, setDrawer] = useState<'menu' | null>(null);
+  const [drawer, setDrawer] = useState<'menu' | 'agent' | null>(null);
   /* What the site said after an export that opened no print window (rule 13). */
   const [exportSaid, setExportSaid] = useState('');
   const exportReport = useCallback(() => {
@@ -525,16 +519,6 @@ export default function App() {
   /* What was worked out at a closed desk is not part of the screening: not on the crew's lines, the report or the save. */
   const counted = useMemo<Visit>(() => ((closed.violet || !counts.violet) && visit.water ? { ...visit, water: null } : visit), [visit, closed.violet, counts.violet]);
   const closedDesks = useMemo<Surface[]>(() => [...(closed.calvin ? (['quantification'] as const) : []), ...(closed.violet ? (['water'] as const) : [])], [closed]);
-  /* THE CREW SHOWS ONLY WHO THE MAP HAS CALLED — the maintainer's ruling of 24 Nov 2026 (calledSurfaces,
-     src/lib/projectRecord.ts). An agent appears when the map calls them, or when Wellington has handed the visitor to
-     them, and never disappears after that. */
-  const calledNow = useMemo(() => calledSurfaces(map), [map]);
-  const [calledBefore, setCalledBefore] = useState<ReadonlySet<Surface>>(() => new Set([DEFAULT_SURFACE]));
-  const crewShown = useMemo<ReadonlySet<Surface>>(() => new Set([...calledBefore, ...calledNow, ...reached]), [calledBefore, calledNow, reached]);
-  useEffect(() => {
-    if (crewShown.size !== calledBefore.size) setCalledBefore(crewShown);
-  }, [crewShown, calledBefore]);
-
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When an
      agent's step is done he joins the visitor in that agent's chat with the
      next step and its button. It is one ask on his own conversation, so his
@@ -581,35 +565,6 @@ export default function App() {
   }, [needsLine, hePends, surface, askHim]);
   const waitsForHim = (desk: Surface): boolean => handingTo === desk || (needsLine && surface === desk);
 
-  /* THE RIGHT PANEL IS A QUIET LIST — W27, 14 Nov 2026: the crew, each with
-     one plain line on where their part stands. Every handoff's button sits in
-     the chat (W26). */
-  /* FEWER LINES UNTIL THERE IS NEWS — the maintainer's word of 21 Nov 2026:
-     a member's line shows once it says what they found, or while their step
-     is in view; until then the card is the face, the name and the role. */
-  const crewAll = useMemo(() => crewStatus(counted, sheet, carbon), [counted, sheet, carbon]);
-  /* What is still open with each agent, in plain words (rules 62 and 63, src/lib/visit.ts). */
-  const open = useMemo(() => stillOpen(counted, sheet), [counted, sheet]);
-  const crew = useMemo(() => {
-    const news = crewNews(crewAll);
-    const shown: Partial<Record<Surface, string>> = {};
-    for (const key of Object.keys(crewAll) as Surface[]) if (news[key] || key === surface) shown[key] = crewAll[key];
-    /* A CREW CARD WITH OPEN ITEMS (rule 63, the walks of 30 Nov 2026): an agent the visitor has met and moved on from, who
-       still has something open, reads "1 item outstanding" (or "N items outstanding") in place of its usual line. The
-       card opens that agent's desk, where the same items are named in plain words (rule 62). */
-    for (const key of Object.keys(crewAll) as Surface[]) {
-      if (key !== surface && reached.has(key) && open[key].length > 0) shown[key] = outstandingWords(open[key].length);
-    }
-    /* A closed desk's card, where it had already shown, says so and never that it is ready (J4). A calculator with no
-       figure here says core's words for it, the same sentence as its desk (`noFigureWords`, core 0.5.0). */
-    for (const key of closedDesks) {
-      const calculator = key === 'water' ? 'violet' : key === 'quantification' ? 'calvin' : null;
-      const call = calculator ? callOf(map, calculator) : null;
-      const words = call && !call.called ? noFigureWords(call.because) : null;
-      shown[key] = words ?? 'Unlikely for this project';
-    }
-    return shown;
-  }, [crewAll, surface, closedDesks, map, reached, open]);
   /* Calvin's figure counts toward Quantify too (rule 40, 29 Nov 2026). */
   const progress = useMemo(() => journeyProgress(counted, sheet, carbon), [counted, sheet, carbon]);
 
@@ -685,21 +640,46 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsaved]);
 
-  /* The rail and the crew: beside the chat from 1280 pixels, inside the one menu below it (rule 26). */
-  /* The right rail's place for a desk's chat (rule 42). */
-  const [chatSlot, setChatSlot] = useState<HTMLDivElement | null>(null);
+  /* THE RIGHT RAIL IS THE AGENT WHO IS HELPING (the shared console page of 2 Dec 2026, rules B1 and B2): one place in it for
+     each desk's chat, drawn into by that desk's screen (src/chat/railChat.ts). The places are made once and kept, so every
+     conversation stays mounted. Under 1280 pixels the same rail is the agent's slide-over. */
+  const [places, setPlaces] = useState<Partial<Record<Surface, HTMLElement | null>>>({});
+  const placeRefs = useMemo(
+    () =>
+      Object.fromEntries(
+        SURFACES.map((desk) => [desk, (el: HTMLElement | null) => setPlaces((p) => (p[desk] === el ? p : { ...p, [desk]: el }))])
+      ) as Record<Surface, (el: HTMLElement | null) => void>,
+    []
+  );
+  /* THE DOT ON THE AGENT'S BUTTON (O2): how many turns each agent has spoken, and how many the person has had in view. */
+  const [spoke, setSpoke] = useState<Partial<Record<Surface, number>>>({});
+  const [seenSpoke, setSeenSpoke] = useState<Partial<Record<Surface, number>>>({});
+  const heard = useCallback((desk: Surface, turns: number) => setSpoke((p) => (p[desk] === turns ? p : { ...p, [desk]: turns })), []);
+  useEffect(() => {
+    if (drawer !== 'agent') return;
+    setSeenSpoke((p) => ((p[surface] ?? 0) === (spoke[surface] ?? 0) ? p : { ...p, [surface]: spoke[surface] ?? 0 }));
+  }, [drawer, surface, spoke]);
+  const agentUnread = (spoke[surface] ?? 0) > (seenSpoke[surface] ?? 0);
+
+  /* THE RECORD IS ASKED FOR FROM THE LEFT RAIL (rule B5): it opens in the centre, which is the desk's Project record tab. */
+  const [recordAsked, setRecordAsked] = useState(0);
+  const openRecord = useCallback(() => {
+    setRecordAsked((n) => n + 1);
+    setSurface('desk');
+    setDrawer(null);
+  }, [setSurface]);
+
   const phoebeStarted = reached.has('eligibility') || progress.eligibility;
   const railProps = {
     context: visit.context,
-    onTyped,
     report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
     /* From the moment Phoebe starts, every pathway she reads (rule 57, 1 Dec 2026). */
     tally: phoebeStarted ? railTally(visit, sheet) : [],
-    /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines, the pinned basin for Location, and whether Phoebe has started. */
+    /* Rules 38 to 40 (29 Nov 2026): the steps closed and their lines. */
     progress: railProgress(counted, sheet, carbon),
-    pin: visit.pin,
-    phoebeStarted,
     phoebeWorking: phoebeStarted && !phoebeDone(visit, sheet),
+    recordInView: surface === 'desk',
+    onOpenRecord: openRecord,
     onInterest: () => navigate(pathForInterest()),
   };
 
@@ -710,19 +690,8 @@ export default function App() {
   /* Read when an agent's answer lands, from what the shell holds then. */
   const wayOnNow = useRef<(here: Surface) => TurnButton[]>(() => []);
   wayOnNow.current = (here) => onward(nextNow.current(), endingRef.current, here);
-  /* A CREW CARD OPENS THAT AGENT'S CHAT FIRST — 24 Nov 2026, item 9; Calvin's and Violet's from 25 Nov. */
-  const [chatAsked, setChatAsked] = useState<Partial<Record<Surface, number>>>({});
-  const openFromCrew = useCallback(
-    (to: Surface) => {
-      setChatAsked((c) => ({ ...c, [to]: (c[to] ?? 0) + 1 }));
-      setSurface(to);
-    },
-    [setSurface]
-  );
-  const crewProps = { active: surface, status: crew, onNavigate: openFromCrew, shown: crewShown };
-  /* Rule 62 (1 Dec 2026): the visitor is back on a desk they had moved on from, and who "Continue with" goes to. */
-  const cameBackHere = onConsole && cameBack(surface, reached);
-  const continueOn = cameBackHere ? continueTo(surface, crewShown, reached, open) : null;
+  /* The agent in the rail now: the desk in view's. Its name heads the slide-over under 1280 pixels. */
+  const agentName = CREW.find((member) => member.surface === surface)?.name ?? '';
 
   const onDesk = surface === 'desk';
   const onMap = surface === 'map';
@@ -813,11 +782,10 @@ export default function App() {
           map. The rail collapses instead, and the map holds a zoom floor so it
           stays readable rather than shrinking to a postage stamp. */}
       <Reached.Provider value={reached}>
-      <WayOnAbove.Provider value={cameBackHere && continueOn ? surface : null}>
-      {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. */}
-      {/* Where the band above the desk holds "Continue with [next agent]" (rule 62), the tab row does not hold a second way on. */}
-      <DeskHandOff.Provider value={(here) => (cameBackHere && here === surface && continueOn ? [] : wayOn(here).filter((button) => button.handoff !== undefined))}>
-      <RailChat.Provider value={{ node: narrow ? null : chatSlot, surface }}>
+      {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. "Continue with [next agent]" is that hand-off button, in the chat (the maintainer, 2 Dec 2026); the band across the desk that named what was still open is gone. */}
+      <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
+      <RailChat.Provider value={places}>
+      <AgentSpoke.Provider value={heard}>
       <div
         className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
         style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
@@ -829,20 +797,11 @@ export default function App() {
           <JourneyBar
             active={surface}
             progress={progress}
-            menu={narrow ? { open: drawer === 'menu', onOpen: () => setDrawer('menu') } : undefined}
+            menu={narrow ? { open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } } : undefined}
           />
 
           <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
             <main style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-              {/* GOING BACK TO A MET AGENT (rule 62, 1 Dec 2026): what is still open with them, and "Continue with [next
-                  agent]", across the top of the desk. */}
-              {cameBackHere && (
-                <StillOpen
-                  agent={CREW.find((member) => member.surface === surface)?.name ?? ''}
-                  items={open[surface]}
-                  onward={continueOn ? continueButton(continueOn, () => setSurface(continueOn)) : undefined}
-                />
-              )}
               <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
               {/* THE DESK STAYS MOUNTED, hidden when off-surface, because it
                   holds Wellington's conversation. Unmounting threw the
@@ -860,7 +819,7 @@ export default function App() {
                 style={{ position: 'absolute', inset: 0, visibility: onDesk ? undefined : 'hidden' }}
                 aria-hidden={!onDesk}
               >
-                  <Desk chat={chat} showChat={chatAsked.desk} />
+                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} showRecord={recordAsked} />
               </div>
 
               {/* BRIDGET'S SCREEN, kept mounted, hidden when off-surface — see
@@ -883,7 +842,6 @@ export default function App() {
                   visible={onMap}
                   invite={visit.partnersInvite}
                   onward={() => wayOnNow.current('map')}
-                  showChat={chatAsked.map}
                   onPlace={(place) => setVisit((v) => ({ ...v, context: placedContext(v.context, place, (text) => countryIsoFor(text) !== null) }))}
                   onHandedOn={() => {
                     visitRef.current = { ...visitRef.current, partnersDone: true };
@@ -929,7 +887,6 @@ export default function App() {
                     visitRef.current = { ...visitRef.current, context: worked(visitRef.current.context) };
                     setVisit((v) => ({ ...v, context: worked(v.context) }));
                   }}
-                  showChat={chatAsked.eligibility}
                   waiting={waitsForHim('eligibility')}
                   onWellington={wellingtonComes}
                   heAsks={heAsks}
@@ -955,7 +912,6 @@ export default function App() {
                   wayOn={wayOn('quantification')}
                   waiting={waitsForHim('quantification')}
                   visible={onQuantification}
-                  showChat={chatAsked.quantification}
                   onTold={calvinTold}
                   onDone={calvinEnded}
                   onward={() => wayOnNow.current('quantification')}
@@ -981,7 +937,6 @@ export default function App() {
                   wayOn={wayOn('water')}
                   waiting={waitsForHim('water')}
                   visible={onWater}
-                  showChat={chatAsked.water}
                   onTold={violetTold}
                   onDone={violetEnded}
                   onward={() => wayOnNow.current('water')}
@@ -994,24 +949,38 @@ export default function App() {
               </div>
             </main>
 
-            {/* The right column is the crew on every step; Save is in the
-                site menu from 21 Nov 2026, so it is reachable from every step.
-                The host docks that stood here on the map and on quantification
-                are retired; each agent's screen holds its own chat in the centre. */}
-            {/* Rule 42 (29 Nov 2026): the place in the right rail where the desk in view draws its chat while one of its
-                other tabs is open; the crew steps aside while it does (base.css). */}
-            {!narrow && (
-              <div className="wb-right-rail">
-                <div ref={setChatSlot} className="wb-rail-chat" />
-                <CrewRail {...crewProps} />
+            {/* THE RIGHT RAIL IS THE AGENT WHO IS HELPING, on every step (rules B1 and B2): one continuous chat, in the place the
+                desk in view draws it into (src/chat/railChat.ts). Save is in the site menu from 21 Nov 2026, so it is reachable
+                from every step. Under 1280 pixels this same rail is the agent's slide-over, opened from the slim bar (base.css),
+                and it stays mounted so no conversation is lost. */}
+            <div
+              id="wb-agent-rail"
+              className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}
+              {...(narrow ? { role: 'dialog', 'aria-label': agentName, 'aria-hidden': drawer !== 'agent' } : {})}
+            >
+              <div className="wb-console-menu-head wb-agent-rail-head">
+                <span className="eyebrow">{agentName}</span>
+                <button type="button" className="wb-drawer-close" onClick={closeDrawer} aria-label="Close the chat">
+                  Close
+                </button>
               </div>
-            )}
+              <div className="wb-rail-chat">
+                {SURFACES.map((desk) => (
+                  <div
+                    key={desk}
+                    ref={placeRefs[desk]}
+                    className={desk === surface ? 'wb-rail-chat-place is-active' : 'wb-rail-chat-place'}
+                    aria-hidden={desk !== surface}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* ONE MENU UNDER 1280 PIXELS (the shared console page, rule 26): the crew, the steps and the rail, in one panel
-            that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs and its
-            hand-off stay on the page (rule 29, 29 Nov 2026). */}
+        {/* THE JOURNEY UNDER 1280 PIXELS (the shared console page, rule 26; the agent has its own slide-over, above): the steps and the
+            rail, in one panel that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs
+            and its hand-off stay on the page (rule 29, 29 Nov 2026). */}
         {narrow && (
           <div
             id="wb-console-menu"
@@ -1026,11 +995,8 @@ export default function App() {
                 Close
               </button>
             </div>
-            {/* THE MENU'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): the crew, the
-                steps, the scope sentence, then the rail from its top. This site has no project tabs. */}
-            <section className="wb-console-menu-part">
-              <CrewRail {...crewProps} embedded />
-            </section>
+            {/* THE MENU'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): the steps, the scope
+                sentence, then the rail from its top. The crew column is gone (2 Dec 2026). This site has no project tabs. */}
             <section className="wb-console-menu-part" aria-label="Steps">
               <div className="eyebrow">Steps</div>
               <JourneySteps active={surface} progress={progress} />
@@ -1043,9 +1009,9 @@ export default function App() {
         )}
         {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
       </div>
+      </AgentSpoke.Provider>
       </RailChat.Provider>
       </DeskHandOff.Provider>
-      </WayOnAbove.Provider>
       </Reached.Provider>
 
       {/* THE AGENT COMMONS (item S18, slices 2 and 3): the shelf, and a pack

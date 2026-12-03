@@ -213,25 +213,6 @@ export function waterHasNoCalculator(map: AgentMap): boolean {
 /** What the screen says then — the maintainer's own sentence, 25 Nov 2026, from core's one copy. */
 export const NO_CALCULATOR_YET = CORE_NO_CALCULATOR_YET;
 
-/**
- * WHO THE MAP HAS CALLED, for the crew column — the maintainer's ruling of 24 Nov 2026, the shared console behaviours,
- * line 1: the crew shows only the agents the agent map has called, and an agent it has not called yet is hidden.
- *
- * LATER AGENTS WAIT, from core 0.3.0 in the map itself: each is called only once the agent before has finished. Calvin and
- * Violet share Step 3, so neither waits for the other.
- *
- * The caller keeps who has been called: an agent that has shown never disappears (App.tsx).
- */
-export function calledSurfaces(map: AgentMap): Surface[] {
-  const out: Surface[] = ['desk'];
-  for (const surface of ['eligibility', 'map', 'quantification', 'water'] as const) {
-    const call = callOf(map, AGENT_AT[surface]);
-    /* Phoebe is not called any more once she has read every pathway: she was, and stays. */
-    if (call.called || call.because === 'every pathway has a reading') out.push(surface);
-  }
-  return out;
-}
-
 /** One step of this project's walk, as a desk's button names it: its number, how many the project has, and its name. */
 export interface StepWords {
   number: number;
