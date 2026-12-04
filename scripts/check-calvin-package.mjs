@@ -74,10 +74,10 @@ const FILES = {
     integrity: 'sha512-wXYaDPy1XVXUcx/61RGOPuQSyKRB6V70/EtCkMX5XVqcD2/QTg71p2a4oPNNJAYoWglOylsGDU6RFo2tSpElZg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.7.1.tgz',
-    version: '0.7.1',
-    sha256: '9105c809052638407165cb9e8de774a214e6650d036e24d7f91d4dca2ed98b56',
-    integrity: 'sha512-ZSr4xwjcKn4QV9bHQ8ueusyZ1wljQe6u3fKHv9aCqR13Y0nM6V3QYmMtS8jmtqZ+V0Ys+Bao4KBMUvE2nvmfnA==',
+    file: 'vendor/waterbots/waterbots-core-0.7.2.tgz',
+    version: '0.7.2',
+    sha256: 'b63942bab2d55f0eb033ca469ed7b2692d4d485c40079366e989c71d611878a6',
+    integrity: 'sha512-xhti0+uQThTnyCnRqwHQknz4I+3q7OdMdpLdLGZS/jeRz4bzW5QP89A0+q/xqzGd2iJka4pE4DG06u9gWAPpzQ==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.7.0.tgz',
@@ -653,12 +653,13 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     readFileSync(join('src', 'components', `${name}.tsx`), 'utf8')
   );
   const composerAt = screenChat.indexOf('<textarea');
-  const lineAt = screenChat.indexOf('{BETA_NOTE}');
+  const lineAt = screenChat.indexOf('<BetaNote />');
   expect(
-    'rule 27: one short grey line under the typing box, core\'s BETA_NOTE whole (0.6.3); nothing above it; no agent\'s own note by it; core\'s SCOPE_NOTE in the rail',
+    'rule 27, and the walk of 4 Dec 2026: one short grey line under the typing box, core\'s BetaNote (0.7.2), centred, and no line of this site\'s own; nothing above it; no agent\'s own note by it; core\'s SCOPE_NOTE in the rail',
     BETA_NOTE === 'WaterBots is in beta and can get things wrong.' && SCOPE_NOTE.startsWith('We are currently focused on ') &&
-      !/BETA_LINE|BETA_NOTE\.slice/.test(screenChat) && (screenChat.match(/\{BETA_NOTE\}/g) ?? []).length === 1 &&
-      composerAt > 0 && lineAt > composerAt && (screenChat.match(/className="wb-beta-note"/g) ?? []).length === 1 &&
+      !/BETA_LINE|BETA_NOTE/.test(screenChat.replace(/\/\*[\s\S]*?\*\//g, '')) && (screenChat.match(/<BetaNote \/>/g) ?? []).length === 1 &&
+      /import \{ BetaNote \} from '@waterbots\/core\/ConsoleFrame';/.test(screenChat) &&
+      composerAt > 0 && lineAt > composerAt && !/wb-beta-note/.test(screenChat + readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
       !/composerNote/.test(screenChat + evidence + hosts.join('')) &&
       rail.includes("import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';") && rail.includes('{SCOPE_NOTE}') &&
       !/SCOPE_SENTENCE|BETA_NOTE/.test(rail),
@@ -737,7 +738,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 4 and B3 to B5, new look: the rail reads Collapse, then core\'s rail (the back link, the name, "Project record", the journey), and in its foot Export, the three menu links, Register your interest, the scope sentence, then "Sign up to manage projects"; the record itself is never drawn in the rail',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
-      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', list: 'workspace', brings: BRINGS \}\}/.test(rail) &&
+      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS \}\}/.test(rail) &&
       /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && /foot=\{foot\}/.test(rail) &&
       !/PhaseBarAndRail|lines:|journey\.lines|Manage\b/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER|wb-rail-record-link/.test(rail) &&
@@ -798,7 +799,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   expect(
     'rules 33 to 36, new look: the bar is core\'s and spans the page; no beta sticker; the beta line centred; the box starts one line high; the host\'s own bubbles carry no name',
     menu.includes('<TopBar kind="free"') && /\.wb-top-bar \{[^}]*position: relative/.test(css) &&
-      !/wb-beta-tag/.test(rail + css) && /\.wb-beta-note \{[^}]*text-align: center;/.test(css) &&
+      !/wb-beta-tag/.test(rail + css) && /<BetaNote \/>/.test(chat) &&
       /rows=\{1\}/.test(chat) && !/rows=\{2\}/.test(chat) &&
       transcript.includes('{who.name !== host.name && <span>{`${who.name} · ${who.role}`}</span>}'),
     'one of rules 33 to 36 has gone'
@@ -1018,10 +1019,13 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(
-    'rule 10: no phase is current on the team lead\'s screen, so "YOU ARE HERE" does not show there; later phases keep "after sign-up"; Bridget\'s map has no item of this site\'s own',
-    /desk: null,/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) && /current: PHASE_OF_SURFACE\[surface\],/.test(app) &&
-      !/partners-map/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8') + app),
-    'a phase is made current for the team lead, or the map has an item of the site\'s own'
+    'core 0.7.2 and the walk of 4 Dec 2026: the team lead\'s screen sits in Eligibility, which starts open; every phase folds open on its own and the rail is told no list; onOpen takes the item to its screen; later phases keep "after sign-up"; Bridget\'s map has no item of this site\'s own, and the hand-off to her stays',
+    /desk: 'eligibility',/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) && /current: PHASE_OF_SURFACE\[surface\],/.test(app) &&
+      !/options\.list|RailList|list: '(workspace|library)'/.test(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')) &&
+      /onOpen=\{journey\.onOpen\}/.test(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8')) &&
+      !/partners-map/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8') + app) &&
+      /reaches: surface/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) && /Step 2: Partners\. Meet Bridget/.test(readFileSync(join('scripts', 'check-calvin-package.mjs'), 'utf8')),
+    'the team lead\'s screen is not in Eligibility, the rail is still told a list, or the map has an item of the site\'s own'
   );
   const rows = modules.shelf.length + modules.planned.length + modules.seeking.length;
   const headings = (shelf.match(/<span aria-hidden>(Agent|What it does|Method|Owner)<\/span>|<span aria-hidden>(Stage|Grade|Rating)<\/span>/g) ?? []).length;

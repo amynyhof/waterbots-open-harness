@@ -59,8 +59,8 @@ export interface ReportDoor {
 /** What the journey needs from the shell: core's inputs, and the clicks that come back (rules B3 to B5). */
 export interface JourneyInputs {
   record: ProjectRecord;
-  /** The current phase, or null where none is current (the team lead's screen). */
-  current: PhaseId | null;
+  /** The current phase: open, and it says "YOU ARE HERE". */
+  current: PhaseId;
   /** The item open in the centre: an item's id, the record's, or none (the map has no item). */
   openItem: string | undefined;
   /** The project's name, as the record holds it. */
@@ -201,7 +201,7 @@ export default function NavRail({
             record={journey.record}
             current={journey.current}
             openItem={journey.openItem}
-            options={{ door: 'free-site', list: 'workspace', brings: BRINGS }}
+            options={{ door: 'free-site', brings: BRINGS }}
             projectName={name}
             homeLabel={MAIN_SITE}
             onHome={journey.onHome}

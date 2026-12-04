@@ -10,6 +10,7 @@
 .wb-calvin .text-caption { font-size: 12px; line-height: 1.45; }
 .wb-calvin .eyebrow { font-family: var(--font-sans); font-size: var(--wb-label, 12px); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
 .wb-calvin .eyebrow.solo { display: block; }
+.wb-calvin [data-bar-right] button, .wb-calvin [data-bar-right] a { color: inherit; }
 .wb-calvin .eyebrow.tinted { color: var(--tide); }
 .wb-calvin .eyebrow.warn { color: var(--warn-text); }
 .wb-calvin .font-medium { font-weight: 500; }

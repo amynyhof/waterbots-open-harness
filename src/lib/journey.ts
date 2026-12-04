@@ -29,21 +29,19 @@ export const BRINGS = gatherBrings(
   { expect: ['phoebe', 'calvin', 'violet'] }
 );
 
-/** The id of each tool item, as the packages declare it: the screen it opens. The map and the team lead's screen have none. */
-const SURFACE_OF_ITEM: Readonly<Record<string, Surface>> = (() => {
-  const of: Record<string, Surface> = {};
-  const surfaces: Record<string, Surface> = { phoebe: 'eligibility', calvin: 'quantification', violet: 'water' };
-  for (const { agent, brings } of BRINGS) {
-    const surface = surfaces[agent];
-    if (surface === undefined) continue;
-    for (const thing of brings) if (thing.kind === 'tool') of[thing.id] = surface;
-  }
-  return of;
-})();
+/**
+ * The screen each thing a package brings opens: the screen of the agent that brought it. Since core 0.7.2 every phase lists tools and
+ * documents, so Calvin's carbon checklist and carbon report (documents, on a carbon project) are in the rail too; they open his screen,
+ * where the checklist and the checked report are drawn. The map and the team lead's screen have no item.
+ */
+const SCREEN_OF_AGENT: Readonly<Record<string, Surface>> = { phoebe: 'eligibility', calvin: 'quantification', violet: 'water' };
+const SURFACE_OF_ITEM: Readonly<Record<string, Surface>> = Object.fromEntries(
+  BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.map((thing) => [thing.id, SCREEN_OF_AGENT[agent]] as const)))
+);
 
 /** The item each screen has open: its tool's id. The team lead's and the map's screens have none. */
 export const ITEM_OF_SURFACE: Readonly<Partial<Record<Surface, string>>> = Object.fromEntries(
-  Object.entries(SURFACE_OF_ITEM).map(([item, surface]) => [surface, item])
+  BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.filter((thing) => thing.kind === 'tool').map((thing) => [SCREEN_OF_AGENT[agent], thing.id] as const)))
 );
 
 /** The screen an item opens, or null for an item this site has no screen for. */
@@ -52,11 +50,12 @@ export function surfaceOfItem(item: string): Surface | null {
 }
 
 /**
- * The phase each screen sits in, and null where no phase is current: the team lead's screen (rule 10: "YOU ARE HERE" shows only
- * where a phase is truly current). The map is Partners, and Violet's screen is the second of Quantify's, beside Calvin's.
+ * The phase each screen sits in. The team lead's screen is in Eligibility, where a screening starts (the maintainer's word of 4 Dec 2026:
+ * Eligibility starts open there, so a visitor sees the way in). The map is Partners, and Violet's screen is the second of Quantify's,
+ * beside Calvin's.
  */
-export const PHASE_OF_SURFACE: Readonly<Record<Surface, PhaseId | null>> = {
-  desk: null,
+export const PHASE_OF_SURFACE: Readonly<Record<Surface, PhaseId>> = {
+  desk: 'eligibility',
   eligibility: 'eligibility',
   map: 'partners',
   quantification: 'quantify',

@@ -7,8 +7,8 @@
  * the two buttons that open them: the menu button at the left, the place in view between, and the agent's button at the right,
  * with a dot while the agent has said something not yet opened. The centre keeps the screen.
  *
- * The place in view is the current phase when there is one (core's `phaseOf`), and otherwise the team lead's seat: his screen
- * has no phase that is truly current (rule 10), and no agent button either, because he is in the centre (rule 8).
+ * The place in view is the current phase (core's `phaseOf`; the team lead's screen is in Eligibility, where a screening starts). The
+ * team lead's screen has no agent button, because he is in the centre (rule 8).
  */
 
 import type { CSSProperties } from 'react';
@@ -27,7 +27,7 @@ export default function NarrowBar({
 }) {
   const who = CREW.find((member) => member.surface === inView);
   const here = PHASE_OF_SURFACE[inView];
-  const phase = here === null ? null : phaseOf(here);
+  const phase = phaseOf(here);
   /* The team lead is in the centre, so his screen has no right rail and no button for one. */
   const railed = inView !== 'desk';
   return (
@@ -45,7 +45,7 @@ export default function NarrowBar({
         </svg>
       </button>
       <span className="wb-menu-bar-name" aria-live="polite">
-        {phase ? `${phase.number} · ${phase.name}` : who?.role}
+        {phase.number} · {phase.name}
       </span>
       {who && railed && (
         <button

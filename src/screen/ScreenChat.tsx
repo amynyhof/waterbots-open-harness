@@ -30,13 +30,13 @@ import type { AgentHost } from '../chat/evidence';
 import type { Conversation } from '../chat/useConversation';
 import { AgentSpoke } from '../chat/railChat';
 import { CREW } from '../lib/crew';
-import { BETA_NOTE } from '@waterbots/core/consoleWords';
+import { BetaNote } from '@waterbots/core/ConsoleFrame';
 import { WELLINGTON } from '../lib/wellington';
 
 /**
  * ONE QUIET LINE BELOW THE TYPING BOX, AND NOTHING ELSE (the shared console page, rule 27, the maintainer's word of
- * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is core's BETA_NOTE,
- * whole (core 0.6.3): "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no agent's own
+ * 28 Nov 2026; it replaces rule 3 and rule 26's beta and send-box lines). At every width the line is core's `BetaNote`
+ * (core 0.7.2), centred: "WaterBots is in beta and can get things wrong." Nothing sits above the box, and no agent's own
  * note sits by it. What WaterBots covers today is core's SCOPE_NOTE, in the left rail, which is in the menu under 1280
  * pixels (NavRail.tsx).
  */
@@ -141,7 +141,6 @@ export default function ScreenChat({
               }}
               placeholder={host.composerPlaceholder}
               aria-label={`Message ${host.name}`}
-              aria-describedby={`${composerId}-beta`}
               style={{ flex: 1, minWidth: 0 }}
             />
             <button
@@ -153,10 +152,8 @@ export default function ScreenChat({
               {chat.pending ? 'Sending…' : 'Send'}
             </button>
           </div>
-          {/* Rule 27: the one short grey line under the typing box. */}
-          <p id={`${composerId}-beta`} className="wb-beta-note">
-            {BETA_NOTE}
-          </p>
+          {/* Rule 27, and the new look's walk of 4 Dec 2026: core's one line, centred under every typing box. */}
+          <BetaNote />
         </div>
       </div>
     </>

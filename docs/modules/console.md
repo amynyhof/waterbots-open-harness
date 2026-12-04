@@ -36,14 +36,17 @@ The paid site and this one are one journey.
   else is not drawn.
 - **The left rail** (core's `JourneyRail`) holds, from the top: "‹ Main site" and the PROJECT tag; the project's name, as
   plain text (it is typed in the record, never in the rail); "Project record", which opens the record in the centre; the
-  label "Activities, inputs and tools" and "Your journey, phase by phase"; then the six phases in small capitals. The
-  current phase is open and says "YOU ARE HERE"; the open item sits on a white pill with a blue dot. Plan, Monitor and
-  Communicate read "after sign-up" and hold nothing, so they are plain rows and stay closed. At the foot: Export (once
-  something is on the record), the three menu links, Register your interest, the scope sentence, and "Sign up to manage
-  projects".
-- **"YOU ARE HERE" shows only on a phase that is truly current** (rule 10). The team lead's screen has no current phase, so
-  it does not show there; the map's is Partners; each tool's is its own. A phase the visitor folds open does not look
-  the same.
+  label "Tools and documents" and "Your journey, phase by phase"; then the six phases in small capitals. Every
+  phase folds open on its own and lists its tools and documents (core 0.7.2); a phase the visitor opens stays open as they
+  work, and one with nothing real in it says "coming soon" when opened. The current phase starts open and says "YOU ARE
+  HERE"; the open item sits on a white pill with a blue dot. Plan, Monitor and Communicate read "after sign-up" and start
+  closed. An item opens the screen of the agent that brought it; Calvin's carbon checklist and report (documents, on a
+  carbon project) open his screen. At the foot: Export (once
+  something is on the record), the three menu links and Register your interest in two rows, the scope sentence, and "Sign
+  up to manage projects".
+- **"YOU ARE HERE" shows only on the current phase** (rule 10). The team lead's screen is in Eligibility, where a screening
+  starts, so Eligibility starts open there (the maintainer, 4 Dec 2026); the map's is Partners; each tool's is its own. A
+  phase the visitor folds open does not look the same.
 - **"‹ Main site" has no list of projects to go back to**, so it opens the front page in a new tab and the visit stays where
   it is.
 - **The map has no item in the rail.** Bridget's package declares nothing, so core's rail has none, and this site adds none. A
@@ -57,7 +60,7 @@ The paid site and this one are one journey.
   rail, with its foot) and the agent are each a slide-over, one at a time. The team lead's screen has no agent button.
 - Each move to a step is a history entry, so the browser's Back button goes back a step; a reload starts the visit over.
 - On a phone the top bar is the word mark, Sign in and the one button, and never wraps (it fits from 360px).
-- The site says it is early in one place: core's line under every typing box, "WaterBots is in beta and can get things
+- The site says it is early in one place: core's `BetaNote`, centred under every typing box, "WaterBots is in beta and can get things
   wrong." No agent or module wears a beta tag.
 
 ## The agent screen

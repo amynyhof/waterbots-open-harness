@@ -2233,16 +2233,6 @@ body.wb-report-tab .wb-screening-report {
 
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
 
-/* Rule 27 (replaces rule 3): one short grey line under the typing box at every width (ScreenChat.tsx). */
-.wb-beta-note {
-  margin: 6px 0 0;
-  /* Rule 34 (the walk of 29 Nov 2026): the only beta note, centered under the typing box. */
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
 /* Rule 4: "Keep chatting" wears a blue outline; every other chip stays as it is. */
 .wb-chip.wb-chip-keep {
   border-color: var(--tide);
@@ -2324,7 +2314,7 @@ body.wb-report-tab .wb-screening-report {
    the floor; an inline size beneath them gives way. Colour stays as it is. The (i) mark's glyph is an icon with its own label.
    From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
    the floor stops at their edge and their sizes are theirs. */
-.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-about, .wb-tabs-back, .wb-chip, .wb-handoff, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-drawer-close, .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *) {
+.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-rail-link, .wb-row-action, .wb-send-desk, .wb-rail-about, .wb-tabs-back, .wb-chip, .wb-handoff, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-drawer-close, .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *) {
   font-size: 14px !important;
 }
 .wb-app :is(.wb-bubble, .wb-bubble p, .wb-bubble li, .wb-answer-list, .t-body):not(:is(.wb-calvin, .wb-water) *),
@@ -2639,10 +2629,16 @@ body.wb-report-tab .wb-screening-report {
   flex-direction: column;
   margin: -8px -24px;
 }
+/* THE FOOT IS TWO ROWS, not four (the maintainer's walk of 4 Dec 2026: the rail scrolled at 900 pixels high): the three menu links and
+   Register your interest sit in two columns, each still 44 pixels tall. No link was dropped. */
 .wb-rail-links {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
   padding: 0 24px;
+}
+.wb-rail-links .wb-rail-menu-link {
+  line-height: 1.25;
 }
 .wb-rail-menu-link,
 .wb-rail-signup {
