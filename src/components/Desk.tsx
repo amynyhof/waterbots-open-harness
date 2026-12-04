@@ -15,12 +15,12 @@
  * src/screen/CredentialsTab.tsx, one for every agent. This file is the desk's
  * identity and wiring, and the one sentence that is only his.
  *
- * THE CENTRE IS THE WORK, AND HIS CHAT IS IN THE RIGHT RAIL (the shared console page of 2 Dec 2026, rules B1, B2 and B5,
- * and its open question O1). While he gathers the first facts, the centre shows the project record filling in
- * (src/components/ProjectRecord.tsx) as his tool, and he talks in the rail. His Knowledge pack and Credentials open from the
- * "About Wellington" link at the head of the rail and show in the centre, with a way back to the record (the maintainer, 3 Dec
- * 2026, the same for every agent). This replaces the ruling of 4 Sep 2026 that the centre is the conversation and nothing
- * else. The dispatch rows
+ * THE TEAM LEAD IS THE HERO IN THE CENTRE, AND THIS SCREEN HAS NO RIGHT RAIL (the new look of 3 Dec 2026, rule 8; the maintainer's
+ * answers of 3 Dec, 1 and 2). The centre is his chat. The project record (src/components/ProjectRecord.tsx) opens from "Project
+ * record" in the left rail and takes the centre while it is open, with a plain way back to him; the shell holds which of the two
+ * shows. His Knowledge pack and Credentials open from "About Wellington" at the head of his chat and show in the centre, with a
+ * way back. The right rail belongs to the specialist agents, beside their own tools (App.tsx). This free screening has no
+ * dispatch chips (answer 2): his answer chips and the one quiet line stay as they were. The dispatch rows
  * left for the crew column on 4 Sep 2026, which is gone too: the way on is his hand-off button in the chat.
  *
  * WELLINGTON IS LIVE HERE — a real agent on real machinery, on Phoebe's
@@ -42,7 +42,9 @@
  * a card. No mock data, ever.
  */
 
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { CenterFrame } from '@waterbots/core/ConsoleFrame';
+import { AgentAbout } from '../chat/railChat';
 import type { Conversation } from '../chat/useConversation';
 import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
@@ -56,6 +58,8 @@ export default function Desk({
   context,
   onTyped,
   pin,
+  view,
+  onView,
 }: {
   chat: Conversation;
   /** The visit's project record, which his tool shows filling in. */
@@ -64,16 +68,30 @@ export default function Desk({
   onTyped: (field: 'name' | 'place', value: string) => void;
   /** The basin pinned with Bridget, for the record's Location. */
   pin: MapPin | null;
+  /** What the centre shows: his chat, or the project record. Held by the shell, which opens the record from the left rail. */
+  view: 'chat' | 'tool';
+  onView: (view: 'chat' | 'tool') => void;
 }) {
+  const about = useContext(AgentAbout);
   return (
     <AgentScreen
       host={WELLINGTON}
+      hero
       toolLabel="Project record"
+      active={view}
+      onActiveChange={(tab) => onView(tab === 'tool' ? 'tool' : 'chat')}
       tabs={{
         /* The build note that stood here (item S11, 23 Sep 2026) is the one-line
            banner under the site menu from 16 Nov 2026, on every page (W28). His chat is drawn in the right rail. */
-        chat: <ScreenChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" />,
-        tool: <ProjectRecord context={context} onTyped={onTyped} pin={pin} />,
+        chat: <ScreenChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" onAbout={() => about.set('desk', true)} />,
+        /* The record, in core's centre frame: a title, one quiet line, and one white card. */
+        tool: (
+          <div className="wb-record-page">
+            <CenterFrame title="Project record" line="Wellington fills this in as you talk. A fact nobody has given yet says so." cardTitle="What the record holds so far">
+              <ProjectRecord context={context} onTyped={onTyped} pin={pin} />
+            </CenterFrame>
+          </div>
+        ),
         pack: (
           <QuietTab heading={`${WELLINGTON.name}'s Knowledge Pack`}>
             {WELLINGTON.name} carries no Knowledge Pack. He works from what the crew can do and

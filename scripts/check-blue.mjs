@@ -12,7 +12,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,7 +77,7 @@ expect('a Meet button to a reached step is quiet', meetShowing([meetPhoebe], new
 
 console.log('\n  Each button draws what the rule says');
 const app = readFileSync(join('src', 'App.tsx'), 'utf8');
-const menu = readFileSync(join('src', 'components', 'SiteMenu.tsx'), 'utf8');
+const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
 const door = readFileSync(join('src', 'components', 'SaveDoor.tsx'), 'utf8');
 const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
 expect('the shell asks the rule once', (app.match(/blueButton\(/g) ?? []).length === 1, 'blueButton is not called exactly once in App.tsx');
@@ -86,8 +86,9 @@ expect(
   /buttonBlue=\{blue === 'save' \|\| blue === 'signup'\}/.test(app),
   'App.tsx does not pass the rule to the menu'
 );
-expect('the menu draws Sign up quiet when told', /buttonBlue \? '' : ' is-quiet'/.test(menu) && /\.wb-site-menu-signup\.is-quiet \{[^}]*background: transparent/.test(css), 'no quiet Sign up');
-expect('the save door draws Save quiet when told, in Sign up\'s look', /wb-site-menu-signup wb-site-menu-save\$\{blue \? '' : ' is-quiet'\}/.test(door), 'no quiet Save');
+/* From 3 Dec 2026 the bar is core's TopBar, drawn by src/components/SiteBar.tsx; its right end is Sign in and the one button. */
+expect('the bar draws Sign up quiet when told', /buttonBlue \? '' : ' is-quiet'/.test(menu) && /\.wb-bar-end\[data-kind='free'\] \.wb-bar-signup\.is-quiet \{[^}]*background: transparent/.test(css) && /\.wb-bar-end\[data-kind='public'\] \.wb-bar-signup\.is-quiet \{[^}]*background: #fff/.test(css), 'no quiet Sign up');
+expect('the save door draws Save quiet when told, in Sign up\'s look', /wb-bar-signup wb-bar-save\$\{blue \? '' : ' is-quiet'\}/.test(door), 'no quiet Save');
 expect(
   "Phoebe's and Bridget's screens tell the shell when Meet is under their latest turn",
   ['PhoebeScreen', 'BridgetScreen'].every((f) => /onMeet\?\.\(meet\)/.test(readFileSync(join('src', 'components', `${f}.tsx`), 'utf8'))) &&
@@ -108,10 +109,10 @@ const walk = (dir) => {
   }
 };
 walk('src');
-const users = files.filter((f) => /btn-primary|wb-save-button|wb-site-menu-signup|wb-form-send|primary: true/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/')).sort();
+const users = files.filter((f) => /btn-primary|wb-save-button|wb-bar-signup|wb-form-send|primary: true/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/')).sort();
 /* From 29 Nov 2026 (rule 44) src/lib/steps.ts marks the end of a screening's "Save and sign up" primary: it is the latest turn's
    primary button, so meetShowing counts it and the site menu's own button is quiet. Still one blue. */
-const allowed = ['src/chat/Transcript.tsx', 'src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteMenu.tsx', 'src/lib/steps.ts', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
+const allowed = ['src/chat/Transcript.tsx', 'src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteBar.tsx', 'src/lib/steps.ts', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
 expect(
   'no other file draws a solid blue button',
   users.every((f) => allowed.includes(f)),
@@ -119,23 +120,21 @@ expect(
 );
 
 console.log('\n  The agents lead (21 Nov 2026)');
-const journey = readFileSync(join('src', 'components', 'JourneyBar.tsx'), 'utf8');
+const journey = readFileSync(join('src', 'components', 'NarrowBar.tsx'), 'utf8');
 const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
 expect(
-  'the phase bar is core\'s and picks a phase only; the slim bar\'s two buttons are the menu and the agent',
-  /* From core 0.7.0 (3 Dec 2026, B6) the bar is core's PhaseBar: it clicks, to pick which phase the left rail shows, and it never
-     changes the agent. This site's own bar drawing is gone. The slim bar under 1280 pixels (rule 26) keeps its menu button, and
-     from 2 Dec 2026 the agent's button beside it (the agent is a slide-over there). */
-  /import \{ PhaseBar \} from '@waterbots\/core\/PhaseBarAndRail'/.test(journey) &&
-    /<PhaseBar\s+record=\{phases\.record\}[\s\S]*?options=\{\{ door: 'free-site', lines: phases\.lines \}\}[\s\S]*?onPick=\{phases\.onPick\}/.test(journey) &&
+  'there is no journey bar across the top: core\'s phase bar is gone, and the slim bar\'s two buttons are the menu and the agent',
+  /* From core 0.7.1 (the new look, 3 Dec 2026, rule 2) the journey shows once, in the left rail, and core's PhaseBar is retired.
+     The slim bar under 1280 pixels keeps its menu button and the agent's button beside it (the agent is a slide-over there). */
+  !/PhaseBar/.test((journey + app).replace(/\/\*[\s\S]*?\*\//g, '')) &&
+    !existsSync(join('src', 'components', 'JourneyBar.tsx')) &&
     (journey.match(/<button/g) ?? []).length === 2 &&
     /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) &&
     /className="wb-menu-bar-agent"\s+onClick=\{menu\.agent\.onOpen\}/.test(journey) &&
     !/onNavigate/.test(journey) &&
-    !/AFTER_SAVE|GATED_NOTE|JOURNEY\b|Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')) &&
-    /onPick: \(phase: PhaseId\) => setPhaseClicked\(\{ phase, on: surface \}\)/.test(app) &&
-    !/onPick[^\n]*setSurface/.test(app),
-  'the bar is not core\'s, or a click on it changes the screen (and so the agent)'
+    /\{narrow && \(\s*<NarrowBar/.test(app) &&
+    !/AFTER_SAVE|GATED_NOTE|JOURNEY\b|Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')),
+  'a phase bar is still drawn, or the slim bar is not the slide-overs\' two buttons'
 );
 expect(
   'the transcript draws a reached Meet button quiet',
@@ -148,36 +147,37 @@ expect(
   'the step is not in the history'
 );
 
-console.log('\n  The menu: Sign in and one button (21 Nov 2026)');
+console.log('\n  The top bar: Sign in and one button (21 Nov 2026; core\'s bar from 3 Dec 2026)');
 const leftRail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
 expect(
-  'the menu has Sign in and one button: Sign up until something is on the record, then Save, and no other Save anywhere',
+  'the bar has Sign in and one button: Sign up until something is on the record, then Save, and no other Save anywhere',
   /saving \? \(\s*<MenuSave save=\{save\} blue=\{buttonBlue\} \/>\s*\) : \(\s*<a[\s\S]*?MENU_SIGN_UP\.label/.test(menu) &&
     /save=\{onConsole \? saveDoor : undefined\}/.test(app) &&
     (door.match(/'Save and sign up'/g) ?? []).length === 1 &&
     !/SaveDoor|Save and sign up/.test(leftRail),
-  'the menu has two buttons, or a Save is still in a rail'
+  'the bar has two buttons, or a Save is still in a rail'
 );
 expect(
-  'the team box goes with Save, under the menu\'s top row',
-  /\{saving && <MenuSaveUnder save=\{save\} \/>\}/.test(menu) && /save\.showPerson && <TeamBox/.test(door),
-  'the team box is not with Save'
+  'the team box goes with Save, in the small panel under the button, so the bar stays 66 pixels',
+  /\{saving && <MenuSaveUnder save=\{save\} \/>\}/.test(menu) && /save\.showPerson && <TeamBox/.test(door) && /\.wb-bar-under \{[^}]*position: absolute/.test(css),
+  'the team box is not with Save, or it grows the bar'
 );
 expect(
-  'on a phone, Save is the blue one only while no panel covers the menu',
-  /* From family 4 (rule 19) a panel can cover the menu under 1280 pixels too: the journey and the agent are slide-overs there. */
+  'on a phone, Save is the blue one only while no panel covers the bar',
+  /* From family 4 (rule 19) a panel can cover the bar under 1280 pixels too: the journey and the agent are slide-overs there. */
   /const saveInView = onConsole && somethingOnRecord\(visit\) && \(!narrow \|\| drawer === null\);/.test(app),
   'Save counts as in view under an open panel'
 );
 expect(
-  'during a screening the links fold into one menu button',
-  /folded=\{onConsole\}/.test(app) && /folded \? \(/.test(menu) && /className="wb-site-menu-fold-button"/.test(menu),
-  'the links still show as a row during a screening'
+  'the console\'s bar is the free screening\'s blue bar and every other page\'s is the white public bar, both core\'s',
+  /kind=\{onConsole \? 'free' : 'public'\}/.test(app) && /<TopBar kind="free"/.test(menu) && /<TopBar kind="public"/.test(menu) && /from '@waterbots\/core\/ConsoleFrame'/.test(menu) &&
+    !existsSync(join('src', 'components', 'SiteMenu.tsx')),
+  'a page has the old menu, or a bar that is not core\'s'
 );
 expect(
-  'the menu\'s top row never wraps on a phone: a grid, the right-hand group on one line',
-  /@media \(max-width: 900px\) \{\s*\.wb-site-menu-band \{\s*display: grid;/.test(css) && /\.wb-site-menu-end \{\s*order: 2;\s*grid-column: -2 \/ -1;\s*flex-wrap: nowrap;/.test(css),
-  'the top row can wrap'
+  'every address on the bar goes through core\'s safe-link check',
+  /safeHref\(href\) \?\? undefined/.test(readFileSync(join('src', 'lib', 'site.ts'), 'utf8')) && !/href=\{(?!linkTo)[A-Za-z_.]+\.href\}/.test(menu),
+  'an address reaches the bar without the check'
 );
 
 if (problems.length) {

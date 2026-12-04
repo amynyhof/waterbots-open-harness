@@ -7,67 +7,79 @@ they stand here.
 
 ## The one rule of the layout
 
-The shared console page of 2 Dec 2026 sets it, and this page follows it: **the left rail is the journey, the
-centre is the work, the right rail is the agent who is helping, and nothing appears in two places.** The
-paid site and this one are one journey.
+The shared console page of 2 Dec 2026 sets it, and the new look of 3 Dec 2026 dresses it (the rules are in the
+handoff folder's `NEW_LOOK_RULES.md`): **the left rail is the journey, the centre is the work, the right rail is the
+agent who is helping, and nothing appears in two places.** The journey shows once, in the left rail, and the project's
+name shows once, in the left rail: there is no phase bar and no project name in the top bar. The team lead is the
+exception to the right rail: where he is the agent, he is the hero in the centre and the screen has none (section 8).
+The paid site and this one are one journey.
 
-## Menu and navigation
+## The top bar, the rails and the way through
 
-- Every page carries the main site's menu, with the same words, order and look as the live
-  waterbots.ai menu. The links live once, in `src/lib/site.ts`. The wordmark goes to waterbots.ai.
-- The menu has Sign in and one button: "Sign up" until something is on the record, then "Save and sign
-  up", the one Save on the site. The box that sends the project to the team sits under it.
-- During a screening, Consulting, Open Source and Agent Commons fold into one small "Menu" button beside
-  the wordmark.
-- **The journey is the open core's** (core 0.7.0, 3 Dec 2026). This site draws no phase list, rail list or
-  bar of its own; it hands core the project record, the phase picked, the item open in the centre and one
-  state line per item, with `door: "free-site"`, and gets the clicks back (`src/components/NavRail.tsx`,
-  `src/components/JourneyBar.tsx`, `src/lib/journey.ts`).
-- **The phase bar** (core's `PhaseBar`) shows each phase's own state (nothing yet, in progress, items due)
-  and, apart from that, one mark for the phase being looked at. Eligibility, Partners and Quantify open this
-  site's tools; Plan, Monitor and Communicate read "after sign-up" and cannot be picked. **Clicking a phase
-  picks which phase the left rail shows, and nothing else: it never changes the agent.**
-- **The left rail** (core's `JourneyRail`) holds, from the top: "Home"; the project's name, as plain text
-  (it is typed in the record, never in the rail); "Project record", which opens the record in the centre;
-  then the phases up to the one picked, the picked one open with its items in two groups (formal outputs,
-  then activities, inputs and tools), each earlier phase above it greyed with its items still listed, each
-  item with its state. A group with nothing in it says "coming soon", core's word. Under the journey, at the
-  foot: Export, Register your interest, the scope sentence and the link to waterbots.ai.
-- **"Home" has no list of projects to go back to on this site**, so it opens the main site in a new tab and
-  the visit stays where it is.
-- **The picked phase is one variable** (`App.tsx`): it follows the item open in the centre, and stays where
-  the visitor clicked until the open item changes.
-- **A visitor moves by opening an item in the rail, or by an agent's hand-off button** ("Meet …"). An item
-  opens in the centre and brings its agent into the right rail.
-- **The left rail folds to its slim strip under 1440 pixels** (the maintainer's answer of 2 Dec 2026, from
-  the measure of the centre: about 520 pixels at 1280 with both rails open, against the 640 a tool needs).
-  It opens on tap. Export stays on the strip as an icon.
-- **Under 1280 pixels the centre keeps the screen.** One slim bar holds the menu button, the phase in view
-  and the agent's button, with a dot on it while the agent has said something the visitor has not opened.
-  The journey (the phase bar, the scope sentence and the rail) and the agent are each a slide-over, one at
-  a time.
-- Each move to a step is a history entry, so the browser's Back button goes back a step; a reload starts
-  the visit over.
-- On a phone the top row is the wordmark, the menu button, Sign in and the one button, and never wraps
-  (it fits from 360px).
-- The site says it is early in one place: a small "beta" beside waterbots.ai at the foot of the left
-  rail. No agent or module wears a beta tag.
+- **The top bar is core's** (`TopBar`, 66 pixels on every screen; `src/components/SiteBar.tsx`). During a screening it is
+  the bright blue bar: the word mark in white, the small label "FREE SCREENING", Sign in in white, and one white button
+  with blue words. On the Agent Commons and the pages under it (Register your interest, Supporters) it is the white public
+  bar: the word mark, Consulting, Open Source and Agent Commons (the open one in a white outlined pill), Sign in and a blue
+  button. The links live once, in `src/lib/site.ts`, and every address goes through core's safe-link check
+  (`linkTo`). The word mark goes to the main site.
+- **The one button is the Save door**: "Sign up" until something is on the record, then "Save and sign up", the one Save on
+  the site. What goes with the visitor (the box that sends the project to the team, and what went wrong if saving failed)
+  opens as a small panel under the button, so the bar stays 66 pixels.
+- **There is no "Menu" button.** During a screening Consulting, Open Source and Agent Commons sit at the foot of the left
+  rail, with Register your interest, the scope sentence and "Sign up to manage projects" (in the place where the paid site
+  has "Manage": a visitor who is not signed in has nothing to manage).
+- **The journey is the open core's** (core 0.7.1, 4 Dec 2026). This site draws no phase list, rail list or bar of its own.
+  It hands core the project record, the current phase, the item open in the centre and what the installed packages
+  bring (`gatherBrings`, called once in `src/lib/journey.ts`), with `door: "free-site"` and `list: "workspace"`, and
+  gets the clicks back (`src/components/NavRail.tsx`). **The rails fill from the packages** (rule 9): this site keeps no
+  list of documents, activities or tools. Today that is Phoebe's eligibility check and the two calculators; everything
+  else is not drawn.
+- **The left rail** (core's `JourneyRail`) holds, from the top: "‹ Main site" and the PROJECT tag; the project's name, as
+  plain text (it is typed in the record, never in the rail); "Project record", which opens the record in the centre; the
+  label "Activities, inputs and tools" and "Your journey, phase by phase"; then the six phases in small capitals. The
+  current phase is open and says "YOU ARE HERE"; the open item sits on a white pill with a blue dot. Plan, Monitor and
+  Communicate read "after sign-up" and hold nothing, so they are plain rows and stay closed. At the foot: Export (once
+  something is on the record), the three menu links, Register your interest, the scope sentence, and "Sign up to manage
+  projects".
+- **"YOU ARE HERE" shows only on a phase that is truly current** (rule 10). The team lead's screen has no current phase, so
+  it does not show there; the map's is Partners; each tool's is its own. A phase the visitor folds open does not look
+  the same.
+- **"‹ Main site" has no list of projects to go back to**, so it opens the front page in a new tab and the visit stays where
+  it is.
+- **The map has no item in the rail.** Bridget's package declares nothing, so core's rail has none, and this site adds none. A
+  visitor reaches her through an agent's hand-off button ("Meet Bridget").
+- **A visitor moves by opening an item in the rail, or by an agent's hand-off button** ("Meet …"). An item opens in the centre
+  and brings its agent into the right rail.
+- **The left rail folds to its slim strip under 1440 pixels** (the maintainer's answer of 2 Dec 2026, kept on 3 Dec, from the
+  measure of the centre). It opens on tap. Export stays on the strip as an icon.
+- **Under 1280 pixels the centre keeps the screen.** One slim row under the top bar holds the menu button, the place in view
+  and the agent's button, with a dot on it while the agent has said something the visitor has not opened. The journey (the
+  rail, with its foot) and the agent are each a slide-over, one at a time. The team lead's screen has no agent button.
+- Each move to a step is a history entry, so the browser's Back button goes back a step; a reload starts the visit over.
+- On a phone the top bar is the word mark, Sign in and the one button, and never wraps (it fits from 360px).
+- The site says it is early in one place: core's line under every typing box, "WaterBots is in beta and can get things
+  wrong." No agent or module wears a beta tag.
 
 ## The agent screen
 
-- **One agent screen serves two layouts, on purpose** (`src/screen/AgentScreen.tsx`). On the console the
-  shell gives it a place in the right rail: the chat is drawn there and the centre is the work alone, with
-  no Chat tab. In the Agent Commons, which has no rail, the screen keeps its Chat tab, with the tool,
-  Knowledge pack and Credentials beside it.
-- **The right rail is the agent who is helping** (B1): one continuous chat with the agent for whatever is
+- **One agent screen serves three layouts, on purpose** (`src/screen/AgentScreen.tsx`). On the console the shell gives a
+  specialist agent a place in the right rail: the chat is drawn there and the centre is the work alone, with no Chat tab.
+  The team lead is the hero (`hero`): his chat is in the centre, and his screen has no right rail. In the Agent Commons,
+  which has no rail, the screen keeps its Chat tab, with the tool, Knowledge pack and Credentials beside it.
+- **The team lead is the hero in the centre** (the new look, rule 8). The first screen is his chat. The project record opens
+  from "Project record" in the left rail and takes the centre while it is open, with a plain "‹ Back to Wellington". There
+  are no dispatch chips on this site: his answer chips and the one quiet line stay.
+- **The right rail belongs to the specialist agents, beside their own tools** (B1, rule 5): core's slim head (the agent's tile,
+  name, role and "About", under a 3-pixel line in the agent's colour), then one continuous chat with the agent for whatever is
   open in the centre. It holds no second list and no "next steps". A place for each desk's chat is kept, so
   every conversation, its scroll and its half-typed message survive moving between steps.
-- **The centre is the work** (B2): the project record for Wellington, the eligibility worksheet for Phoebe,
-  the map for Bridget, the calculator for Calvin and for Violet. No agent chat lives in the centre.
-- **"About [name]"** (3 Dec 2026): at the head of the right rail a small link, "About Wellington", "About
-  Phoebe" and so on, shows the agent's Knowledge pack and Credentials in the centre, with a way back to the
-  tool. They are not tabs beside the tool. A step change closes it. The team lead's centre is the project
-  record. The Agent Commons does not change.
+- **The centre is the work** (B2): the eligibility worksheet for Phoebe (in core's centre frame, with her count on its
+  card), the map for Bridget, the calculator for Calvin and for Violet. The team lead's centre is his chat, or the project
+  record when it is open.
+- **"About [name]"** (3 Dec 2026): "About" at the right of the right rail's head shows the agent's Knowledge pack and
+  Credentials in the centre, with a way back to the tool. They are not tabs beside the tool. The team lead has no
+  right rail, so "About Wellington" stands at the head of his chat. A step change closes it. The Agent Commons does not
+  change.
 - Where the chat is not live (Calvin's, Violet's and Bridget's seats in the Agent Commons), the screen opens on Tool or
   its Knowledge pack, and the Chat tab holds one plain line.
 - Memory is never a tab; it stays in the record, its source behind the (i).
@@ -90,11 +102,9 @@ paid site and this one are one journey.
   the next agent's colour, whether or not the visitor has been there. Beside it, a quiet "Keep chatting". There is
   always one to the next step; at the end, "Export screening report" and "Save and sign up" (item 10). Under 1280
   pixels the desk's hand-off sits at the end of a row under the slim bar, and not again in the chat.
-- **The rail's item carries one line from its agent**: Phoebe's "N of M criteria met" (her package's), Bridget's
-  basin once pinned, each calculator's first figure, and "N items outstanding" on an item whose desk the visitor
-  has reached (never on a desk the map closed, and not beside Phoebe's line, which already counts them). The
-  criteria by name stay in Phoebe's worksheet, in the centre. Wellington's open facts show on the record, as
-  "not given yet".
+- **The rail's items carry no line of this site's** (core 0.7.1): the count of criteria met sits on the eligibility check's own
+  card ("N of M criteria met", Phoebe's package's `recordEligibilityLine`), and the criteria by name stay in her worksheet.
+  Wellington's open facts show on the record, as "not given yet".
 - **Calvin's and Violet's chats** run on what their packages ship (25 Nov 2026): the instructions, the settings and
   the list of what to ask. This site writes none of its own but a short note after the block for the turn. Each answer
   fills the record and the calculator; a refused number's message shows under the reply. Thirty messages a day each, as
@@ -109,10 +119,10 @@ paid site and this one are one journey.
   Opening a calculator ends nothing.
 - **Home use is asked when the map asks** (25 Nov 2026), by Wellington, before he introduces the next agent. In another
   agent's chat, the visitor's next words are then his.
-- **One blue button at a time** (`src/lib/blue.ts`): Save, else the menu's Sign up. A form's Send on its own page. A
+- **One blue button at a time** (`src/lib/blue.ts`): Save, else the bar's Sign up. A form's Send on its own page. A
   hand-off is in its agent's colour, so it is no longer the blue one (24 Nov 2026).
-- Wellington's centre is the project record from the first screen, while he gathers the first facts; his chat is in the
-  right rail and he speaks first.
+- Wellington's centre is his chat from the first screen, and he speaks first; the project record is one click away in the
+  left rail.
 - No intro paragraph above the conversation; the map's line is one plain sentence.
 - Every chat box grows to three lines, then scrolls. One quiet line sits under the typing box.
 - One component draws every agent's Knowledge tab. An ungraded card set says "Draft"; the Evals section
@@ -120,9 +130,10 @@ paid site and this one are one journey.
 
 ## The project record
 
-- **The record is not a journey item** (B5). It is what the agents need to do any work. It is drawn in the centre
-  while the team lead gathers the first facts (`src/components/ProjectRecord.tsx`), and opens there from "Project
-  record" in the left rail. It is never shown as a summary in the rail and in full in the centre at the same time.
+- **The record is not a journey item** (B5). It is what the agents need to do any work. It opens in the centre from "Project
+  record" in the left rail, in the team lead's place and in core's centre frame, with "‹ Back to Wellington"
+  (`src/components/ProjectRecord.tsx`, `src/components/Desk.tsx`). It is never shown as a summary in the rail and in full in
+  the centre at the same time.
 - Every fact is listed, the ones not given yet reading "not given yet". Rows come from this visit and are never
   invented. Nothing is kept between visits.
 - The name is a box with a pencil, reading "Type a name" until it is given; a given name is text with a pencil. The
@@ -186,5 +197,23 @@ paid site and this one are one journey.
   is drawn. Neither Reef nor Orchid carries text. The Quantify seat is Calvin, not Vector; `--bot-vector` and `vector.svg` are kept.
 - An agent colour never reads as a project status. Purple belongs on small tags, never washed behind
   numbers.
-- Core's phase bar and rail carry their own sizes (44 pixels to tap, 14 pixels of text) and read their colours from
-  the site's tokens (`[data-phase-bar]` and `[data-journey-rail]` in `src/styles/base.css`).
+- **The new look** (3 Dec 2026): the top bar is 66 pixels; the left rail 316 pixels, very light (#FBFBFE), with a thin
+  line at its edge; the centre #F5F4FA with a 26-pixel title, one quiet line and one white card (14-pixel corners, a soft
+  shadow); the right rail 352 pixels, white. DM Sans for words, DM Mono for the small spaced labels (12 pixels, capitals);
+  blue #2B5BFF is the one accent. Core's pieces carry their own sizes (44 pixels to tap, 14 pixels of text) and read their
+  numbers and colours from `--wb-*` tokens, set once in `src/styles/base.css`.
+- **Agent colours come from the brand design system**, through core: the team lead Tide, the eligibility agent Anemone, the
+  partners agent Surf, the two calculators the colours core already holds. The agent's chat bubbles are in its soft tint; the
+  person's own are bright blue with white words.
+
+## The Agent Commons
+
+- **A short top** (rule 7): the label "OPEN LIBRARY", the title, the opening's first sentence, and one link, "How the
+  Commons works". "Build a module with us" stays at the right.
+- **One white card holds the table**: every live row (the content file's nine and an installed agent with no row of its
+  own) and every live column (agent, what it does with the installed version, method, stage with its six-step meter,
+  owner, grade, community rating, and the action), each row with the agent's colour on its left edge. Grades and
+  community ratings stay empty until real ones exist: "Not yet graded", five empty stars and "No ratings yet".
+- **The long text is its own page**, at `/commons/how-it-works` (`src/components/CommonsHow.tsx`): the opening in two
+  paragraphs, the four points on how it works, the grading note, and the line to the Supporters page. Nothing was
+  deleted. No module may take that slug.

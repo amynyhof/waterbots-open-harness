@@ -72,10 +72,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readCarriedFacts, readCarriedQuestion, withoutCarried } from './lib/carried';
 import { pageFromPath, pathForInterest, pathForPage, type Page } from './lib/pages';
-import { SITE_URL } from './lib/site';
+import { SITE_URL, linkTo } from './lib/site';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
-import JourneyBar, { PhaseBarHere } from './components/JourneyBar';
+import NarrowBar from './components/NarrowBar';
+import AgentFace from './components/AgentFace';
+import { AgentHead } from '@waterbots/core/ConsoleFrame';
+import type { AgentId } from '@waterbots/core/record';
 import Desk from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
 import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
@@ -87,7 +90,7 @@ import type { GivenFacts } from '@waterbots/core/record';
 import { onward, type Ending } from './lib/steps';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
-import { SCOPE_NOTE, leaveWarning } from '@waterbots/core/consoleWords';
+import { leaveWarning } from '@waterbots/core/consoleWords';
 import type { AgentTurn, TurnButton } from './chat/evidence';
 import Commons from './components/Commons';
 import InterestPage from './components/InterestPage';
@@ -107,7 +110,7 @@ import PhoebeScreen from './components/PhoebeScreen';
 import CalvinScreen from './components/CalvinScreen';
 import NotCalled, { NoCalculatorYet } from './components/NotCalled';
 import VioletScreen from './components/VioletScreen';
-import SiteMenu from './components/SiteMenu';
+import SiteBar from './components/SiteBar';
 import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
@@ -118,8 +121,8 @@ import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { CREW } from './lib/crew';
 import { useConversation } from './chat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
-import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLines, type Sheet, type Verdicts } from '@waterbots/phoebe';
-import type { PhaseId } from '@waterbots/core/journey';
+import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import { RECORD_ITEM } from '@waterbots/core/journey';
 import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
 import { phoebeDone } from './lib/visit';
 import {
@@ -128,7 +131,6 @@ import {
   applyWellingtonRoute,
   handedOver,
   inviteFor,
-  railLines,
   learnedContext,
   openedEligibility,
   pathStatus,
@@ -143,6 +145,12 @@ import {
   type WaterEstimate,
 } from './lib/visit';
 
+
+/** The desks that have a right rail: every specialist agent's. The team lead is the hero in the centre, with no right rail (rule 8). */
+const RAILED = SURFACES.filter((desk) => desk !== 'desk');
+
+/** The agent each desk's right rail draws, as core knows it (for its slim head and colour). The team lead has none. */
+const AGENT_OF_DESK: Record<(typeof RAILED)[number], AgentId> = { eligibility: 'phoebe', map: 'bridget', quantification: 'calvin', water: 'violet' };
 
 export default function App() {
   const [status, setStatus] = useState<MapStatus | null>(null);
@@ -645,8 +653,8 @@ export default function App() {
   const placeRefs = useMemo(
     () =>
       Object.fromEntries(
-        SURFACES.map((desk) => [desk, (el: HTMLElement | null) => setPlaces((p) => (p[desk] === el ? p : { ...p, [desk]: el }))])
-      ) as Record<Surface, (el: HTMLElement | null) => void>,
+        RAILED.map((desk) => [desk, (el: HTMLElement | null) => setPlaces((p) => (p[desk] === el ? p : { ...p, [desk]: el }))])
+      ) as Record<(typeof RAILED)[number], (el: HTMLElement | null) => void>,
     []
   );
   /* THE DOT ON THE AGENT'S BUTTON (O2): how many turns each agent has spoken, and how many the person has had in view. */
@@ -669,35 +677,28 @@ export default function App() {
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
   /* THE RECORD IS ASKED FOR FROM THE LEFT RAIL (rule B5): it opens in the centre, which is the team lead's screen, showing the record. */
+  const [heroView, setHeroView] = useState<'chat' | 'tool'>('chat');
   const openRecord = useCallback(() => {
     setAbout('desk', false);
+    setHeroView('tool');
     setSurface('desk');
     setDrawer(null);
   }, [setSurface, setAbout]);
 
-  /* THE JOURNEY IS CORE'S (core 0.7.0, the maintainer, 3 Dec 2026): the rail and the bar are drawn from the project record, the
-     phase picked and the item open in the centre, and give the clicks back. THE PICKED PHASE IS ONE VARIABLE (B6): it follows
-     the open item, and stays where the visitor clicked until the open item changes (a pick is kept with the screen it was made
-     on). The bar never changes the agent: only an item, opened in the rail, moves the centre and so the chat beside it. */
-  const openItem = ITEM_OF_SURFACE[surface];
-  const [phaseClicked, setPhaseClicked] = useState<{ phase: PhaseId; on: Surface } | null>(null);
-  const picked: PhaseId = phaseClicked !== null && phaseClicked.on === surface ? phaseClicked.phase : PHASE_OF_SURFACE[surface];
-  /* ONE STATE LINE PER ITEM, from its agent: Phoebe's "N of M criteria met", the basin, a first figure, and "N items outstanding"
-     on an item whose desk has been reached (rules 62 and 63). Wellington's open facts show on the record, in the centre. */
-  const lines = useMemo(
-    () => railLines(counted, sheet, carbon, reached, closedDesks, recordEligibilityLines(record)['eligibility-check']),
-    [counted, sheet, carbon, reached, closedDesks, record]
-  );
-  const phases = { record, picked, openItem, lines, onPick: (phase: PhaseId) => setPhaseClicked({ phase, on: surface }) };
+  /* THE JOURNEY IS CORE'S (core 0.7.1, the new look of 3 Dec 2026): the rail is drawn from the project record, the current phase, the
+     item open in the centre and what the installed packages bring (src/lib/journey.ts), and gives the clicks back. THE CURRENT PHASE
+     IS THE ONE THE OPEN SCREEN SITS IN, and none where none is truly current (rule 10): the team lead's screen. "YOU ARE HERE" shows
+     only on a current phase. The rail never changes the agent by itself: only an item opened in it moves the centre, and so the agent
+     beside it. There is no journey bar across the top (rule 2). */
+  const openItem = surface === 'desk' ? (heroView === 'tool' ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface];
   const journey = {
     record,
-    picked,
+    current: PHASE_OF_SURFACE[surface],
     openItem,
-    lines,
     name: visit.context.name,
-    /* This site has no list of projects to go back to: Home leaves for the main site, where a saved project lives, and in a new
-       tab, so the visit and its unsaved work stay where they are. */
-    onHome: () => void window.open(SITE_URL, '_blank', 'noopener,noreferrer'),
+    /* This site has no list of projects to go back to: "‹ Main site" opens the front page, in a new tab, so the visit and its unsaved
+       work stay where they are. */
+    onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
     onRecord: openRecord,
     onOpen: (item: string) => {
       const to = surfaceOfItem(item);
@@ -710,6 +711,7 @@ export default function App() {
     journey,
     report: { show: somethingOnRecord(visit), onExport: exportReport, said: exportSaid, onDismiss: () => setExportSaid('') },
     onInterest: () => navigate(pathForInterest()),
+    onPage: goTo,
   };
 
   endingRef.current = { open: setSurface, report: exportReport, save: () => void onSeal() };
@@ -720,7 +722,8 @@ export default function App() {
   const wayOnNow = useRef<(here: Surface) => TurnButton[]>(() => []);
   wayOnNow.current = (here) => onward(nextNow.current(), endingRef.current, here);
   /* The agent in the rail now: the desk in view's. Its name heads the slide-over under 1280 pixels. */
-  const agentName = CREW.find((member) => member.surface === surface)?.name ?? '';
+  const who = CREW.find((member) => member.surface === surface);
+  const agentName = who?.name ?? '';
 
   const onDesk = surface === 'desk';
   const onMap = surface === 'map';
@@ -768,37 +771,14 @@ export default function App() {
         color: 'var(--ink)',
       }}
     >
-      {/* THE MAIN SITE'S MENU, on both pages — maintainer's ruling, 28 Oct
-          2026; src/components/SiteMenu.tsx. Open Source and Agent Commons
-          move between this site's two pages in place. */}
-      <SiteMenu
+      {/* THE TOP BAR, on every page (the new look of 3 Dec 2026, rule 1): core's, 66 pixels tall. The bright blue bar of the free
+          screening on the console, the white public bar on the Agent Commons and the pages under it. src/components/SiteBar.tsx. */}
+      <SiteBar
+        kind={onConsole ? 'free' : 'public'}
         page={page}
         onPage={goTo}
         buttonBlue={blue === 'save' || blue === 'signup'}
         save={onConsole ? saveDoor : undefined}
-        folded={onConsole}
-        readout={
-          /* The layer readout describes the map, so it only shows on the map. */
-          onConsole && onMap && mapTabOpen && status && (
-            <span className="t-mono" style={{ fontSize: 11, color: 'var(--ink-3)' }}>
-              {status.stressError ? (
-                <span style={{ color: 'var(--state-warn-text)' }}>
-                  Water stress data unavailable — basins are shown unfilled
-                </span>
-              ) : status.detailError ? (
-                <span style={{ color: 'var(--state-warn-text)' }}>
-                  Detailed basins unavailable — showing the world view
-                </span>
-              ) : status.loadingDetail ? (
-                'Loading detailed basins…'
-              ) : (
-                /* One plain line — look pass, 8 Sep 2026. The level, the count and
-                   the zoom were the engineer's readout, not a visitor's. */
-                <>{visit.pin ? 'Click the pinned basin to unpin it, or another basin to pin that one.' : 'Click a basin to pin it.'}</>
-              )}
-            </span>
-          )
-        }
       />
 
       {/* THE TWO PAGES STACK, and the one you are not on is hidden, not
@@ -824,11 +804,30 @@ export default function App() {
         {!narrow && <NavRail {...railProps} />}
 
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <JourneyBar
-            active={surface}
-            phases={phases}
-            menu={narrow ? { open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } } : undefined}
-          />
+          {/* No journey bar across the top (rule 2). Under 1280 pixels a slim row holds the buttons for the two slide-overs. */}
+          {narrow && (
+            <NarrowBar
+              active={surface}
+              menu={{ open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } }}
+            />
+          )}
+          {/* THE MAP'S ONE LINE (the layer readout) stood in the old menu bar; the new bar has no room for it, so it stands here,
+              above the map, only while Bridget's map is in view. */}
+          {onMap && mapTabOpen && status && (
+            <p className="t-mono wb-map-readout" role="status">
+              {status.stressError ? (
+                <span style={{ color: 'var(--state-warn-text)' }}>Water stress data unavailable — basins are shown unfilled</span>
+              ) : status.detailError ? (
+                <span style={{ color: 'var(--state-warn-text)' }}>Detailed basins unavailable — showing the world view</span>
+              ) : status.loadingDetail ? (
+                'Loading detailed basins…'
+              ) : visit.pin ? (
+                'Click the pinned basin to unpin it, or another basin to pin that one.'
+              ) : (
+                'Click a basin to pin it.'
+              )}
+            </p>
+          )}
 
           <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
             <main style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -849,7 +848,7 @@ export default function App() {
                 style={{ position: 'absolute', inset: 0, visibility: onDesk ? undefined : 'hidden' }}
                 aria-hidden={!onDesk}
               >
-                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} />
+                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />
               </div>
 
               {/* BRIDGET'S SCREEN, kept mounted, hidden when off-surface — see
@@ -922,6 +921,7 @@ export default function App() {
                   heAsks={heAsks}
                   onReplyToHim={replyToHim}
                   onMeet={onPhoebeMeet}
+                  eligibilityLine={recordEligibilityLine(record)}
                 />
               </div>
 
@@ -979,36 +979,38 @@ export default function App() {
               </div>
             </main>
 
-            {/* THE RIGHT RAIL IS THE AGENT WHO IS HELPING, on every step (rules B1 and B2): one continuous chat, in the place the
-                desk in view draws it into (src/chat/railChat.ts). Save is in the site menu from 21 Nov 2026, so it is reachable
-                from every step. Under 1280 pixels this same rail is the agent's slide-over, opened from the slim bar (base.css),
-                and it stays mounted so no conversation is lost. */}
+            {/* THE RIGHT RAIL BELONGS TO THE SPECIALIST AGENTS, beside their own tools (the new look, rules 5 and 8): core's slim head
+                (the tile, the name, the role, "About" at the right, under a 3-pixel line in the agent's colour) over the agent's
+                one continuous chat, in the place the desk in view draws it into (src/chat/railChat.ts). The team lead is the hero in
+                the centre, so his screen has no right rail at all. Save is in the top bar, so it is reachable from every step. Under
+                1280 pixels this same rail is the agent's slide-over, opened from the slim bar (base.css), and it stays mounted so no
+                conversation is lost. */}
             <div
               id="wb-agent-rail"
-              className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}
+              className={`wb-right-rail wb-drawer wb-drawer-right${onDesk ? ' is-none' : ''}${drawer === 'agent' ? ' is-open' : ''}`}
               {...(narrow ? { role: 'dialog', 'aria-label': agentName, 'aria-hidden': drawer !== 'agent' } : {})}
             >
-              <div className="wb-agent-rail-head">
-                <span className="eyebrow">{agentName}</span>
-                {/* ABOUT [NAME] (3 Dec 2026): the agent's Knowledge pack and Credentials, shown in the centre. Both consoles do this the same way. */}
-                <button
-                  type="button"
-                  className="wb-rail-about"
-                  aria-pressed={aboutShown[surface] === true}
-                  onClick={() => {
+              {narrow && (
+                <div className="wb-agent-rail-top">
+                  <button type="button" className="wb-drawer-close wb-agent-rail-close" onClick={closeDrawer} aria-label="Close the chat">
+                    Close
+                  </button>
+                </div>
+              )}
+              {!onDesk && (
+                <AgentHead
+                  agent={AGENT_OF_DESK[surface as (typeof RAILED)[number]]}
+                  picture={who ? <AgentFace portrait={who.portrait} name={who.name} size={34} /> : undefined}
+                  /* ABOUT [NAME] (3 Dec 2026): the agent's Knowledge pack and Credentials, shown in the centre. */
+                  onAbout={() => {
                     setAbout(surface, aboutShown[surface] !== true);
                     /* Under 1280 pixels the rail is a slide-over: it closes, so the centre it just changed is in view. */
                     if (narrow) setDrawer(null);
                   }}
-                >
-                  About {agentName}
-                </button>
-                <button type="button" className="wb-drawer-close wb-agent-rail-close" onClick={closeDrawer} aria-label="Close the chat">
-                  Close
-                </button>
-              </div>
+                />
+              )}
               <div className="wb-rail-chat">
-                {SURFACES.map((desk) => (
+                {RAILED.map((desk) => (
                   <div
                     key={desk}
                     ref={placeRefs[desk]}
@@ -1038,13 +1040,8 @@ export default function App() {
                 Close
               </button>
             </div>
-            {/* THE MENU'S ORDER IS THE SHARED ONE (shared console rule 18, NAV_RAIL.md, 29 Nov 2026): the steps, the scope
-                sentence, then the rail from its top. The crew column is gone (2 Dec 2026). This site has no project tabs. */}
-            <section className="wb-console-menu-part" aria-label="Steps">
-              <div className="eyebrow">Steps</div>
-              <PhaseBarHere phases={phases} />
-            </section>
-            <p className="t-caption wb-rail-scope wb-console-menu-scope">{SCOPE_NOTE}</p>
+            {/* The journey, as core draws it, with the foot: the menu links, Register your interest, the scope sentence and the sign-up line.
+                There is no phase bar to show first (rule 2). */}
             <section className="wb-console-menu-part">
               <NavRail {...railProps} embedded />
             </section>

@@ -70,6 +70,7 @@ import {
   type Verdicts,
 } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
+import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import '../styles/phoebe.css';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
@@ -143,6 +144,7 @@ export default function PhoebeScreen({
   waiting = false,
   onWellington,
   onMeet,
+  eligibilityLine,
   onward,
   onHandedOn,
   onWorkedAgain,
@@ -175,6 +177,8 @@ export default function PhoebeScreen({
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Tells the shell whether "Meet <name>" is under her chat's latest turn (one blue button, 16 Nov 2026). */
   onMeet?: (showing: boolean) => void;
+  /** "N of M criteria met", from her package (`recordEligibilityLine`): it sits on the eligibility check's own card, not in the rail (rule 10). Null until she has a criterion to ask about. */
+  eligibilityLine: string | null;
   /** The buttons to what comes next, under her replies once her step is done (24 Nov 2026, src/lib/steps.ts). */
   onward?: () => TurnButton[];
   /** Tells the shell her step is ended: she handed the visitor on with a path done or closed (24 Nov 2026). */
@@ -322,7 +326,11 @@ export default function PhoebeScreen({
       tabs={{
         chat: <ScreenChat host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
         tool: (
-          <div className="wb-phoebe-tool">
+          <div className="wb-phoebe-tool wb-record-page">
+            {/* CORE'S CENTRE FRAME (the new look, rule 3): a title, one quiet line, and one white card. The worksheet draws no Save
+                or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. */}
+            <CenterFrame title="Eligibility" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="Eligibility check">
+            {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
             <EligibilityWorksheet
               sheet={sheet}
               gsClass={herClass({ context: record })}
@@ -331,6 +339,7 @@ export default function PhoebeScreen({
               portrait={phoebePortrait}
               resetsOnReload
             />
+            </CenterFrame>
           </div>
         ),
         pack: <KnowledgePackTab view={PHOEBE_PACK} />,

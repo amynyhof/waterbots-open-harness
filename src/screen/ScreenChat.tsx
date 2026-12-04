@@ -49,6 +49,7 @@ export default function ScreenChat({
   chat,
   composerId,
   waitingFor,
+  onAbout,
 }: {
   host: AgentHost;
   chat: Conversation;
@@ -56,6 +57,8 @@ export default function ScreenChat({
   composerId: string;
   /** Who is about to speak here first: Wellington, writing his hand-off line (24 Nov 2026). The box waits for him. */
   waitingFor?: AgentHost;
+  /** The team lead's chat is in the centre and his screen has no right rail, so "About [name]" stands at the head of his chat. */
+  onAbout?: () => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -92,7 +95,7 @@ export default function ScreenChat({
     <>
       <div ref={scroller} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '24px 16px' }}>
-          <HostHeader host={host} />
+          <HostHeader host={host} onAbout={onAbout} />
           <Transcript
             host={host}
             turns={chat.turns}
@@ -164,9 +167,9 @@ export default function ScreenChat({
  * The host's header — 48px framed tile, 35px face, 10px corner, still.
  * Name uses the book's H3 token. Role as an eyebrow.
  */
-export function HostHeader({ host }: { host: AgentHost }) {
+export function HostHeader({ host, onAbout }: { host: AgentHost; onAbout?: () => void }) {
   return (
-    <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18 }}>
+    <div className="wb-host-header" style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 18 }}>
       <span
         aria-hidden
         style={{
@@ -210,6 +213,11 @@ export function HostHeader({ host }: { host: AgentHost }) {
           {host.role}
         </div>
       </div>
+      {onAbout && (
+        <button type="button" className="wb-rail-about" onClick={onAbout} style={{ marginLeft: 'auto' }}>
+          About {host.name}
+        </button>
+      )}
     </div>
   );
 }

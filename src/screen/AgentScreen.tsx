@@ -1,13 +1,15 @@
 /**
  * The agent screen — built once, used everywhere. Item S16.
  *
- * TWO LAYOUTS ON PURPOSE, ONE SCREEN. Where the shell gives the screen a place in the right rail (this site's console:
+ * THREE LAYOUTS ON PURPOSE, ONE SCREEN. Where the shell gives the screen a place in the right rail (this site's console:
  * src/chat/railChat.ts), the agent's chat is drawn in that rail and the centre is the work alone: the tool, with no tab row and
  * no Chat tab (the shared console page of 2 Dec 2026, rules B1 and B2). The agent's Knowledge pack and Credentials are not tabs
  * beside the tool there (the maintainer, 3 Dec 2026): they open from the "About [name]" link at the head of the rail and show in
- * the centre, with a way back to the tool. Where there is no rail (the Agent Commons, which keeps its own screen and its Chat
- * tab by the maintainer's answer of 2 Dec 2026), the screen is as it was: the chat in the middle on a Chat tab, and the tool,
- * Knowledge pack and Credentials beside it. What differs arrives through the
+ * the centre, with a way back to the tool. THE TEAM LEAD IS THE HERO (`hero`, the new look of 3 Dec 2026, rule 8): his chat is in
+ * the centre and his screen has no right rail; the project record opens in the centre in its place, with a plain way back to
+ * him, and the shell holds which of the two shows (`active`). Where there is no rail (the Agent Commons, which keeps its own
+ * screen and its Chat tab by the maintainer's answer of 2 Dec 2026), the screen is as it was: the chat in the middle on a Chat
+ * tab, and the tool, Knowledge pack and Credentials beside it. What differs arrives through the
  * props and the one context; nothing in here knows which site is hosting it.
  *
  * ONE SCREEN PER AGENT: Tool, only when the agent has one (Phoebe's criteria, Bridget's map, Calvin's calculator,
@@ -67,6 +69,7 @@ export default function AgentScreen({
   active: heldActive,
   onActiveChange,
   dots,
+  hero = false,
 }: {
   host: AgentHost;
   tabs: ScreenTabs;
@@ -92,6 +95,11 @@ export default function AgentScreen({
    * with its chat in the rail beside the tool, has nothing to guide the visitor to and passes none.
    */
   dots?: Partial<Record<ScreenTab, boolean>>;
+  /**
+   * The team lead's screen on the console (rule 8): his chat is in the centre, not in a rail, and `active` (held by the shell)
+   * says whether the chat or the tool (the project record) shows. There is no tab row: a plain way back to him stands in it.
+   */
+  hero?: boolean;
 }) {
   const [ownActive, setOwnActive] = useState<ScreenTab>(opensOn);
   const slug = idSlug ?? host.name.toLowerCase();
@@ -105,20 +113,20 @@ export default function AgentScreen({
   /* THE RAIL LAYOUT: the shell gave a rail, and this agent's place in it. Its chat is drawn there, and there is no Chat tab. The
      centre shows the tool; "About [name]" in the rail's head shows the Knowledge pack and Credentials in its place. */
   const rail = useContext(RailChat);
-  const railed = rail !== null && surface !== undefined;
+  const railed = !hero && rail !== null && surface !== undefined;
   const place = railed ? rail[surface] ?? null : null;
   const about = useContext(AgentAbout);
-  const aboutShown = railed && about.shown[surface] === true;
+  const aboutShown = (railed || hero) && surface !== undefined && about.shown[surface] === true;
   const [aboutTab, setAboutTab] = useState<'pack' | 'credentials'>('pack');
   /* EVERY PANEL STAYS MOUNTED (below): the panels are all of them; the row holds only the tabs a person can click. */
   const order: ScreenTab[] = railed
     ? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']
     : tabs.tool !== undefined ? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials'];
-  const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;
-  const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;
+  const rowTabs: ScreenTab[] = railed || hero ? (aboutShown ? ['pack', 'credentials'] : []) : order;
+  const wanted = railed ? (aboutShown ? aboutTab : 'tool') : hero ? (aboutShown ? aboutTab : heldActive ?? 'chat') : heldActive ?? ownActive;
   const active = order.includes(wanted) ? wanted : order[0];
   const setActive = (tab: ScreenTab) => {
-    if (railed) {
+    if (railed || hero) {
       if (tab === 'pack' || tab === 'credentials') setAboutTab(tab);
       return;
     }
@@ -140,11 +148,18 @@ export default function AgentScreen({
     <div className="wb-screen" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {/* The row holds the tabs, and under 1280 pixels the hand-off (rules 28 and 29). On the console the tabs show only while
           About is open, with the way back to the tool in front of them; from 1280 a row with neither is not drawn (base.css). */}
-      <div className="wb-tabs" style={accent}>
+      <div className={hero && !aboutShown && active !== 'tool' ? 'wb-tabs is-bare' : 'wb-tabs'} style={accent}>
       <div className="wb-tabs-list">
-      {aboutShown && (
+      {aboutShown && surface !== undefined && (
         <button type="button" className="wb-tabs-back" onClick={() => about.set(surface, false)}>
-          <span aria-hidden>‹ </span>Back to {toolLabel ?? 'the tool'}
+          <span aria-hidden>‹ </span>Back to {hero ? (heldActive === 'tool' ? toolLabel ?? 'the tool' : host.name) : toolLabel ?? 'the tool'}
+        </button>
+      )}
+      {/* THE PLAIN WAY BACK TO THE TEAM LEAD (rule B5, the maintainer's answer of 3 Dec 2026): while the project record is open
+          in his place, one link takes the visitor back to him. */}
+      {hero && !aboutShown && active === 'tool' && (
+        <button type="button" className="wb-tabs-back" onClick={() => onActiveChange?.('chat')}>
+          <span aria-hidden>‹ </span>Back to {host.name}
         </button>
       )}
       <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs-tablist">

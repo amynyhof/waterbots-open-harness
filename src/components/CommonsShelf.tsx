@@ -36,9 +36,8 @@
  */
 
 import { COMMONS_WORDS } from '@waterbots/core/commons';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { SUPPORTERS_PATH, pathForInterest } from '../lib/pages';
-import { SUPPORTERS_LINK } from '../lib/supporters';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { COMMONS_HOW_PATH, pathForInterest } from '../lib/pages';
 import {
   INSTALLED_WITHOUT_ROW,
   PLANNED,
@@ -51,157 +50,56 @@ import {
   type PlannedModule,
   type ShelfCard,
 } from '../lib/commonsShelf';
-import { CONSULTING_URL, partnerMailto } from '../lib/site';
+import { CONSULTING_URL, linkTo, partnerMailto } from '../lib/site';
+import { OPENING_LINE } from './CommonsHow';
 import AgentFace from './AgentFace';
 import { CREW } from '../lib/crew';
-import WellingtonLeaning from './WellingtonLeaning';
-
-/**
- * How It Works — the maintainer's four points, her words exactly, 28 Oct 2026.
- * The first no longer gives every agent a calculation engine: her later word
- * the same day, that the page follows the opening, where an agent uses a
- * calculator or tool only where its task needs one.
- */
-const HOW_IT_WORKS: { lead: string; body: string }[] = [
-  {
-    lead: 'One module, everywhere:',
-    body:
-      'The same agent, knowledge pack, and any calculator or tool it uses are built to power both ' +
-      'Agent Commons and WaterBots, so results match wherever they’re used.',
-  },
-  {
-    lead: 'Open by default:',
-    body:
-      'Agent code is released under the Apache 2.0 license. Methodologies, documentation, and ' +
-      'guidance are shared under CC BY 4.0, making them freely available with attribution.',
-  },
-  {
-    lead: 'Built with experts and partners:',
-    body:
-      'We co-develop modules with utility leaders, researchers, consultants, funders, and ' +
-      'technical experts. Organizations can sponsor or steward individual modules, with full ' +
-      'credit and ownership clearly recognized in the Commons.',
-  },
-  {
-    lead: 'Transparent and verifiable:',
-    body:
-      'Every agent includes its underlying methodology, reference materials, assumptions, and ' +
-      'testing approach, so users can understand exactly how results are generated.',
-  },
-];
-
-const EYEBROW = {
-  fontSize: 10.5,
-  letterSpacing: '0.13em',
-  textTransform: 'uppercase',
-  color: 'var(--ink-3)',
-} as const;
 
 export default function CommonsShelf({
   onOpen,
   onInterest,
-  onSupporters,
+  onHow,
 }: {
   onOpen: (card: ShelfCard) => void;
   /** Opens the interest form with this module chosen (16 Nov 2026). */
   onInterest?: (card: ShelfCard) => void;
-  /** Opens the supporters page (16 Nov 2026, #176). */
-  onSupporters?: () => void;
+  /** Opens "How the Commons works" (/commons/how-it-works), where the long opening, the four points and the grading note moved. */
+  onHow: () => void;
 }) {
   return (
     /* The scrollbar's room is kept on both edges, so the centred page sits
-       exactly under the menu, which has no scrollbar beside it. */
+       exactly under the bar, which has no scrollbar beside it. */
     <div className="wb-shelf-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable both-edges' }}>
-      {/* Centred on the menu's own band — 1240px, 24px each side — so the page
-          lines up with the menu above it; the maintainer's word of 28 Oct 2026. */}
-      <div style={{ padding: '22px 24px 32px', maxWidth: 1240, margin: '0 auto', position: 'relative' }}>
-        {/* WELLINGTON, LEANING — the maintainer's word of 28 Oct 2026: in the
-            blank space right of the opening, soft and faded as in her concept
-            note, under the button and above the list. Hidden where the page is
-            too narrow to keep him clear of the words (base.css). */}
-        <WellingtonLeaning
-          className="wb-commons-wellington"
-          style={{ position: 'absolute', top: 108, right: 38, opacity: 0.13 }}
-        />
-        {/* THE HEADER: the title and opening on the left, the one button that
-            asks a partner in on the right; it drops below on a narrow screen. */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            columnGap: 32,
-            rowGap: 14,
-          }}
-        >
-          <div style={{ flex: '1 1 480px', maxWidth: 760 }}>
-            <h1 style={{ fontSize: 21, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
-              Agent Commons
+      <div className="wb-shelf-page">
+        {/* THE SHORT TOP (the new look, rule 7, 3 Dec 2026): the label "OPEN LIBRARY", the title, one line, and one link to the longer
+            explanation. The long text moved to its own page (src/components/CommonsHow.tsx); nothing was deleted. The button that
+            asks a partner in stays at the right. The one line is the opening's first sentence, in the live words. */}
+        <div className="wb-shelf-head">
+          <div style={{ flex: '1 1 480px', maxWidth: 820 }}>
+            <p className="wb-shelf-label">Open library</p>
+            <h1 className="wb-shelf-title">
+              <span>Agent</span> Commons
             </h1>
-            {/* The opening — her words exactly, from her second wording of 28 Oct 2026. */}
-            <p
-              className="t-body"
-              style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}
-            >
-              A free, open library of AI agents designed for water projects of every kind, from safe
-              drinking water and wastewater management to watershed protection and resilience
-              planning. Each agent is purpose-built for one task on the journey to impact funding,
-              from checking eligibility to estimating results. Agents work from a knowledge pack
-              curated by domain experts, so they can cite sources for every answer. Where a task needs
-              one, they also use a transparent calculator or tool.
-            </p>
-            <p
-              className="t-body"
-              style={{ margin: '10px 0 0', fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}
-            >
-              Explore the agents, review their methods, test their outputs, and see exactly where every
-              answer comes from. Community ratings coming soon.
-            </p>
-            {/* SUPPORTERS — one quiet line under the intro, approved 16 Nov 2026 on #176. */}
-            <p className="t-caption" style={{ margin: '8px 0 0', fontSize: 13 }}>
+            <p className="wb-shelf-line">
+              {OPENING_LINE}{' '}
               <a
-                className="wb-quiet-link"
-                href={SUPPORTERS_PATH}
+                className="wb-how-link"
+                href={linkTo(COMMONS_HOW_PATH)}
                 onClick={(e) => {
-                  if (!onSupporters || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
-                  onSupporters();
+                  onHow();
                 }}
               >
-                {SUPPORTERS_LINK}
+                How the Commons works <span aria-hidden>›</span>
               </a>
             </p>
           </div>
-          <a
-            className="btn wb-hit"
-            href={CONSULTING_URL}
-            style={{ display: 'inline-block', flex: 'none', textDecoration: 'none', marginTop: 2 }}
-          >
+          <a className="btn wb-hit wb-shelf-build" href={linkTo(CONSULTING_URL)}>
             Build a module with us
           </a>
         </div>
 
-        <h2 className="t-mono" style={{ ...EYEBROW, fontWeight: 400, margin: '22px 0 10px' }}>
-          How It Works
-        </h2>
-        <ul style={{ margin: 0, paddingLeft: 18, maxWidth: 760, display: 'grid', gap: 6 }}>
-          {HOW_IT_WORKS.map((point) => (
-            <li key={point.lead} style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-              <strong style={{ fontWeight: 600, color: 'var(--ink)' }}>{point.lead}</strong> {point.body}
-            </li>
-          ))}
-        </ul>
-        {/* The grading note — her words exactly, 28 Oct 2026. The count line
-            above it is gone, her word the same day. */}
-        <p
-          className="t-caption"
-          style={{ margin: '28px 0 14px', maxWidth: 760, fontSize: 12, lineHeight: 1.55 }}
-        >
-          Grades come from an independent exam. Each agent is tested outside this site against real,
-          completed projects, and scored on whether it gets the answers right. No agent has sat its
-          exam yet.
-        </p>
         {/* Below 1280px the header row is hidden, and its two (i)s with it, so
             they stand here instead. */}
         <div className="wb-module-tips-phone">
@@ -213,6 +111,8 @@ export default function CommonsShelf({
           </span>
         </div>
 
+        {/* ONE WHITE CARD HOLDS THE TABLE (rule 7): every live row and every live column, each row with the agent's colour on its left edge. */}
+        <div className="wb-shelf-card">
         <ModuleHead />
         <ul className="wb-module-list">
           {SHELF.map((card) => (
@@ -233,6 +133,7 @@ export default function CommonsShelf({
             <PlannedRow key={planned.key} planned={planned} seeking />
           ))}
         </ul>
+        </div>
       </div>
     </div>
   );
@@ -241,7 +142,7 @@ export default function CommonsShelf({
 function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () => void; onInterest?: () => void }) {
   const { holder } = card;
   return (
-    <li className="wb-module-row" aria-label={card.title}>
+    <li className="wb-module-row" aria-label={card.title} style={{ '--row-accent': `var(${holder.token})` } as CSSProperties}>
       {/* The holder, as the crew row draws them: a tinted square, the name in
           the accent where it may carry text, the role beneath. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -417,7 +318,7 @@ function InstalledRow({ installed }: { installed: InstalledModule }) {
   /* Every agent has its real portrait (the shared console page, rule 31): a crew member's face, in its tinted square. */
   const member = CREW.find((m) => m.name === installed.agent);
   return (
-    <li className="wb-module-row" aria-label={installed.packageName}>
+    <li className="wb-module-row" aria-label={installed.packageName} style={member ? ({ '--row-accent': `var(${member.token})` } as CSSProperties) : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         {member ? (
           <Portrait token={member.token}>

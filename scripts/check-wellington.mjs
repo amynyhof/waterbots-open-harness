@@ -846,12 +846,12 @@ expect(
   'the composer does not grow'
 );
 expect(
-  "S21, and Save from 21 Nov 2026: the report under the project in the left rail; one Save, the site menu's one button, with the team box under it",
+  "S21, and Save from 21 Nov 2026: the report in the left rail; one Save, the top bar's one button, with the team box in the panel under it",
   (() => {
     const left = readFileSync('src/components/NavRail.tsx', 'utf8');
     const door = readFileSync('src/components/SaveDoor.tsx', 'utf8');
     const chatBox = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
-    const menu = readFileSync('src/components/SiteMenu.tsx', 'utf8');
+    const menu = readFileSync('src/components/SiteBar.tsx', 'utf8');
     return (
       /\{EXPORT_BUTTON\}/.test(left) && !/wb-save-button|Save and sign up|Send my project to the WaterBots team/.test(left) &&
       !/SaveDoor|Save and sign up/.test(railSource) &&
@@ -865,7 +865,7 @@ expect(
     /onExport: exportReport/.test(appSource) && /printScreeningReport\(\)\.then\(\(outcome\) => setExportSaid\(saidFor\(outcome\)\)\)/.test(appSource) &&
     /return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(readFileSync('src/lib/exportReport.ts', 'utf8')) &&
     !/Next steps|TOOLS_LINE/.test(railSource),
-  "the report is not in the left rail, or Save is not the menu's one button, or the team box is not with it"
+  "the report is not in the left rail, or Save is not the bar's one button, or the team box is not with it"
 );
 // expect(
   // 'his prompt names the screening loop and forbids a fake live chat',
@@ -1284,7 +1284,7 @@ for (const relay of ['phoebe', 'wellington']) {
 
 console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
 {
-  const menu = readFileSync(join('src', 'components', 'SiteMenu.tsx'), 'utf8');
+  const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const desk = readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8');
   const leftRail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
   const chatHeader = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
@@ -1301,7 +1301,8 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
   expect(
     /* From 29 Nov 2026 (rule 34) the sticker beside waterbots.ai is gone too: the line under the typing box is the only beta note. */
     'no beta sticker: none beside waterbots.ai (rule 34, 29 Nov 2026), and none beside an agent or a module (21 Nov 2026)',
-    /\{open && <span>\{SITE_LABEL\}<\/span>\}/.test(leftRail) && !/wb-beta-tag|>beta</.test(leftRail) &&
+    /* The rail's own waterbots.ai link is gone with the new look (the word mark and "‹ Main site" do its job), so nothing beside it can carry a sticker. */
+    !/wb-beta-tag|>beta</.test(leftRail) &&
       !/host\.beta|className="tag">beta/.test(chatHeader) &&
       !/>\s*Beta\s*</.test(shelf),
     'a beta sticker is back beside waterbots.ai, an agent or a module'
@@ -1529,85 +1530,62 @@ console.log('\n  His calls to the model: at most two a message, never past the t
 }
 
 /* ---------------------------------------------------------------------------
-   The left rail's state lines (3 Dec 2026). Core 0.7.0 draws the rail (JourneyRail); this site hands it one line per item. Phoebe's
-   progress is that one line, her package's "N of M criteria met"; the criteria by name stay in her worksheet, in the centre.
-   It replaces the 1 Dec 2026 checks of the rail's criteria block, which is gone.
+   The new look (3 Dec 2026, core 0.7.1). The left rail fills from the packages through core's one gathering call; the count of criteria
+   met left the rail and sits on the eligibility check's own card (rule 10). It replaces the 3 Dec checks of the rail's state lines, which
+   core 0.7.1 took away: no line on an item, so no "N items outstanding" and no site-made line.
 --------------------------------------------------------------------------- */
 
-console.log('\n  The rail\'s state lines: Phoebe\'s one line, and "N items outstanding"\n');
+console.log('\n  The new look: the rail fills from the packages, and the count is on Phoebe\'s card\n');
 
 {
-  const { railLines, outstandingWords } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
   const her = await import('@waterbots/phoebe');
-  const packsOf = (sheet) =>
-    her.HER_PACKS.filter((pack) => her.section(pack) !== undefined).map((pack) => ({ pack, context: her.contextFor(sheet, pack, '') }));
-  const all = her.eligibilityProgress(her.EMPTY_SHEET, packsOf(her.EMPTY_SHEET));
-  const water = all.find((p) => p.pack === 'vwba-2.0');
-  const carbon = all.find((p) => p.pack === 'gs-paa-v2.0');
-  const rows = (pack, states) => states.map(([id, state]) => ({ pack, id, state, because: 'made up for the check', ...(state === 'fixable' ? { routes: [] } : {}) }));
-  const sheets = {
-    empty: her.EMPTY_SHEET,
-    'part-answered': her.applyUpdates(her.EMPTY_SHEET, {
-      rows: [
-        ...rows('vwba-2.0', [[water.criteria[0].id, 'met'], [water.criteria[1].id, 'unknown']]),
-        ...rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met'], [carbon.criteria[1].id, 'blocked'], [carbon.criteria[2].id, 'fixable']]),
-      ],
-    }),
-    'fully answered': her.applyUpdates(her.EMPTY_SHEET, {
-      rows: [
-        ...rows('vwba-2.0', water.criteria.map((c, i) => [c.id, i === 1 ? 'fixable' : 'met'])),
-        ...rows('gs-paa-v2.0', carbon.criteria.map((c, i) => [c.id, i === 2 ? 'blocked' : 'met'])),
-      ],
-    }),
-  };
-  const everything = new Set(['desk', 'eligibility', 'map', 'quantification', 'water']);
-  const metOf = (sheet) => her.eligibilityProgress(sheet, packsOf(sheet)).reduce((n, p) => n + p.met, 0);
-  for (const [label, sheet] of Object.entries(sheets)) {
-    const hers = her.eligibilityLine(her.eligibilityProgress(sheet, packsOf(sheet)));
-    const lines = railLines(EMPTY_VISIT, sheet, null, everything, [], hers);
-    expect(
-      `Phoebe's item on the ${label} sheet has her package's one line, "N of M criteria met", and no second count beside it`,
-      typeof hers === 'string' && /^\d+ of \d+ criteria met$/.test(hers) && lines['eligibility-check'] === hers,
-      JSON.stringify({ hers, line: lines['eligibility-check'] })
-    );
-  }
+  const { newProjectRecord } = await import('@waterbots/core/record');
+  const { gatherBrings, loadedFor } = await import('@waterbots/core/journey');
+  const { CALVIN_BRINGS } = await import('@waterbots/calvin');
+  const { VIOLET_BRINGS } = await import('@waterbots/violet');
+  const gathered = gatherBrings({ phoebe: her.PHOEBE_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS }, { expect: ['phoebe', 'calvin', 'violet'] });
+  const blank = newProjectRecord();
+  const line = her.recordEligibilityLine(blank);
   expect(
-    'her line follows her verdicts: more met on the part-answered sheet than on the empty one, and every one met only when answered so',
-    metOf(sheets.empty) === 0 && metOf(sheets['part-answered']) === 2 && metOf(sheets['fully answered']) > metOf(sheets['part-answered']),
-    JSON.stringify([metOf(sheets.empty), metOf(sheets['part-answered']), metOf(sheets['fully answered'])])
+    'her package gives her card one line, "N of M criteria met", or none until she has a criterion to ask about',
+    line === null || /^\d+ of \d+ criteria met$/.test(line),
+    JSON.stringify(line)
+  );
+  const here = loadedFor(blank, gathered, { door: 'free-site' });
+  expect(
+    'on a new project core loads Phoebe, and her eligibility check is in the Workspace; nothing is listed that no package declared',
+    here.agents.some((a) => a.agent === 'phoebe') &&
+      here.workspace.some((item) => item.id === 'eligibility-check' && item.agent === 'phoebe') &&
+      here.workspace.every((item) => gathered.some((a) => a.brings.some((thing) => thing.id === item.id))),
+    JSON.stringify(here.workspace.map((item) => item.id))
   );
   expect(
-    'where she gives no line, her item says what is outstanding instead (rules 62 and 63)',
-    /^\d+ items? outstanding$/.test(railLines(EMPTY_VISIT, sheets.empty, null, everything, [], undefined)['eligibility-check'] ?? ''),
-    JSON.stringify(railLines(EMPTY_VISIT, sheets.empty, null, everything, [], undefined))
-  );
-  expect(
-    '"N items outstanding" reads "1 item outstanding" and "3 items outstanding"',
-    outstandingWords(1) === '1 item outstanding' && outstandingWords(3) === '3 items outstanding',
-    `${outstandingWords(1)} / ${outstandingWords(3)}`
-  );
-  const reachedMap = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'map']), [], undefined);
-  expect(
-    'an item whose desk has been reached shows what is outstanding on it; one not reached shows nothing beyond its state',
-    reachedMap['partners-map'] === '1 item outstanding' && reachedMap['carbon-calculator'] === undefined && reachedMap['water-benefits-calculator'] === undefined,
-    JSON.stringify(reachedMap)
-  );
-  const reachedCalc = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'quantification']), [], undefined);
-  const closedCalc = railLines(EMPTY_VISIT, sheets.empty, null, new Set(['desk', 'quantification']), ['quantification'], undefined);
-  expect(
-    'a desk the agent map closed has no outstanding line: nothing is asked of the visitor there',
-    reachedCalc['carbon-calculator'] === '1 item outstanding' && closedCalc['carbon-calculator'] === undefined,
-    JSON.stringify({ reachedCalc, closedCalc })
+    'a hand-made list of items is refused: core takes only what gatherBrings returned',
+    (() => {
+      try {
+        loadedFor(blank, [{ agent: 'phoebe', brings: [] }], { door: 'free-site' });
+        return false;
+      } catch (error) {
+        return error?.name === 'BringsError';
+      }
+    })(),
+    'core took a hand-made list'
   );
   const railText = readFileSync('src/components/NavRail.tsx', 'utf8');
   const appText = readFileSync('src/App.tsx', 'utf8');
+  const journeyText = readFileSync('src/lib/journey.ts', 'utf8');
   expect(
-    "the left rail draws no criteria and no progress of its own: core's rail, Phoebe's one line passed in, her criteria by name in her worksheet",
-    /<JourneyRail\b/.test(railText) && /door: 'free-site'/.test(railText) &&
-      !/wb-rail-criteri|wb-rail-tally|role="progressbar"|PROGRESS_WORDS|railTally|railProgress/.test(railText + appText) &&
-      /recordEligibilityLines\(record\)\['eligibility-check'\]/.test(appText) &&
+    "the left rail draws no criteria and no progress of its own, and keeps no list: core's rail, filled from the packages; Phoebe's one line is on her card",
+    /<JourneyRail\b/.test(railText) && /door: 'free-site'/.test(railText) && /brings: BRINGS/.test(railText) &&
+      !/wb-rail-criteri|wb-rail-tally|role="progressbar"|PROGRESS_WORDS|railTally|railProgress|lines:/.test(railText + appText) &&
+      /eligibilityLine=\{recordEligibilityLine\(record\)\}/.test(appText) &&
       /EligibilityWorksheet/.test(readFileSync('src/components/PhoebeScreen.tsx', 'utf8')),
-    'the rail draws something of its own, or her line is not passed to it'
+    'the rail draws something of its own, or her line is not on her card'
+  );
+  expect(
+    "Bridget's map has no item of its own: her package declares nothing, and this site adds none",
+    !/partners-map/.test(journeyText + railText + appText) && !gathered.some((a) => a.agent === 'bridget' || a.agent === 'wellington'),
+    'an item for the map was made by this site'
   );
 }
 

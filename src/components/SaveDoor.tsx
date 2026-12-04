@@ -1,5 +1,5 @@
 /**
- * THE SAVE DOOR — the maintainer's word of 21 Nov 2026. The site menu has
+ * THE SAVE DOOR — the maintainer's word of 21 Nov 2026. The top bar has
  * Sign in and ONE button beside it, on a laptop and on a phone. It says
  * "Sign up" until something is on the record; then it becomes "Save and sign
  * up", which saves the visit and takes the visitor to waterbots.ai to sign up.
@@ -40,7 +40,7 @@ export function MenuSave({ save, blue }: { save: SaveDoor; blue: boolean }) {
   return (
     <button
       type="button"
-      className={`wb-site-menu-link wb-site-menu-signup wb-site-menu-save${blue ? '' : ' is-quiet'}`}
+      className={`wb-bar-signup wb-bar-save${blue ? '' : ' is-quiet'}`}
       onClick={save.onSeal}
       disabled={busy}
       aria-busy={sealing.kind === 'sealing' || undefined}
@@ -57,7 +57,7 @@ export function MenuSaveUnder({ save }: { save: SaveDoor }) {
   const failed = save.sealing.kind === 'failed';
   if (!failed && !save.showPerson) return null;
   return (
-    <div className="wb-site-menu-under">
+    <div className="wb-bar-under">
       {save.showPerson && <TeamBox save={save} />}
       {save.sealing.kind === 'failed' && (
         <p role="alert" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--state-pending)' }}>

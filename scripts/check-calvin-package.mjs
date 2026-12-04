@@ -58,32 +58,32 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.12.0';
-const VIOLET_RELEASE = 'violet-v0.12.3';
+const RELEASE = 'calvin-v0.13.0';
+const VIOLET_RELEASE = 'violet-v0.13.0';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.12.0.tgz',
-    version: '0.12.0',
-    sha256: '4c08e5a05f992dbeb07df3c54fc2b392b770e7c062957bda158acff6c02d9fb2',
-    integrity: 'sha512-CQDBqsjwM6VLvoYmJicrYNku1WaQ1k53s6rAVwh0wT1lteBL8JsNCyO5ZH/M2vAKP0EzXQyeIS0o+4Oy6Ak85g==',
+    file: 'vendor/waterbots/waterbots-calvin-0.13.0.tgz',
+    version: '0.13.0',
+    sha256: '29c63bd34d0e6665dc64fcbc2d66b2677ead1e21cd8174be6bdaf9a9506ab25f',
+    integrity: 'sha512-z7E1aEBHLr4Py/VMrMRTRzJnUGbiXaW4kfyXaxP92BrsGakP7wduWUsU7A643vIJJkVo1lfVtmrxW1en9RUhlQ==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.12.3.tgz',
-    version: '0.12.3',
-    sha256: '28c5974cd363696173de165f13d47d0e0abff8c62359ea79d71d05c5897402d3',
-    integrity: 'sha512-wudM/F3uzYF6gQak5ZB0Q1Qfa1yKfn4SW16HLYKEB5sN+m24evhNZgfZiLDmeMe4s9klJTPh/OuwsGwYNhUWrA==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.0.tgz',
+    version: '0.13.0',
+    sha256: '1db14af8c71b2548cd02bcd232d1fac62031bf90c18ffb9c4e9b5145984c928e',
+    integrity: 'sha512-wXYaDPy1XVXUcx/61RGOPuQSyKRB6V70/EtCkMX5XVqcD2/QTg71p2a4oPNNJAYoWglOylsGDU6RFo2tSpElZg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.7.0.tgz',
-    version: '0.7.0',
-    sha256: 'baacc9f5c53f49da7b2bbe14806f4a0b126dbc3310b59f570e0c09e067d1f606',
-    integrity: 'sha512-PkbmOeJnHtJVOYlCllWPbN4M8gxzkyW6tCdbg/bMlXMWcUuAc03n7CZKXZf+OnIV6xVE0+jd+0i762JYjbPMPg==',
+    file: 'vendor/waterbots/waterbots-core-0.7.1.tgz',
+    version: '0.7.1',
+    sha256: '9105c809052638407165cb9e8de774a214e6650d036e24d7f91d4dca2ed98b56',
+    integrity: 'sha512-ZSr4xwjcKn4QV9bHQ8ueusyZ1wljQe6u3fKHv9aCqR13Y0nM6V3QYmMtS8jmtqZ+V0Ys+Bao4KBMUvE2nvmfnA==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.6.0.tgz',
-    version: '0.6.0',
-    sha256: 'ae74d35c8044502c2d31d051854421c3814d00a26d9847558c08be9269599a8e',
-    integrity: 'sha512-wNDghjRXV+iduarvDPdnHEVWf+u2wLP0GMdN+h9F/Uj4U8NzGxtCyZwQDI9wjxvdMaX52iYIEXyGnD+6XMTVaQ==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.7.0.tgz',
+    version: '0.7.0',
+    sha256: 'aae6d532c1be63d9d9965aa73a8ee661d67ba2a6c20b7abc2d6234ab327c6acf',
+    integrity: 'sha512-M/nk113QRTSklHy61oDUkFvO7k+svvMHLZWiWUJxqQqwTVbwOK2wdOelnVTJu+qwvbWDI1j05P0Y+PFn2w8i+w==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.3.2.tgz',
@@ -595,13 +595,21 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const journey = readFileSync(join('src', 'lib', 'journey.ts'), 'utf8');
   const shelf = readFileSync(join('src', 'lib', 'commonsShelf.ts'), 'utf8');
   const modules = JSON.parse(readFileSync(join('src', 'content', 'commons-modules.json'), 'utf8'));
-  /* From core 0.7.0 (3 Dec 2026) the journey is core's, which reads the live list itself (toolFor); this site keeps no list. */
-  const { toolFor, openPhases } = await import('@waterbots/core/journey');
+  /* From core 0.7.1 (the new look, 3 Dec 2026, rule 9) the journey is core's and the rails fill from the packages: each package
+     declares what it brings, and `gatherBrings` is the one call that gathers them; this site keeps no list. */
+  const { openPhases, gatherBrings, loadedFor } = await import('@waterbots/core/journey');
+  const { PHOEBE_BRINGS } = await import('@waterbots/phoebe');
+  const { CALVIN_BRINGS } = await import('@waterbots/calvin');
+  const { VIOLET_BRINGS } = await import('@waterbots/violet');
+  const gathered = gatherBrings({ phoebe: PHOEBE_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS }, { expect: ['phoebe', 'calvin', 'violet'] });
+  const toolIds = (agent) => gathered.find((a) => a.agent === agent)?.brings.filter((b) => b.kind === 'tool').map((b) => b.id) ?? [];
   expect(
-    'live: Phoebe and Bridget are live on both sites in core\'s list, and the journey reads it through core, with no switch of this site\'s own',
+    'live: Phoebe and Bridget are live on both sites in core\'s list, and the journey reads what the packages bring through core, with no switch of this site\'s own',
     isLive('phoebe', 'free-site') && isLive('phoebe', 'paid-site') && isLive('bridget', 'free-site') && isLive('bridget', 'paid-site') &&
       liveAgents('free-site').length === 5 &&
-      ['phoebe', 'bridget', 'calvin', 'violet'].every((agent) => toolFor(agent, 'free-site') !== null) &&
+      toolIds('phoebe').join() === 'eligibility-check' && toolIds('calvin').join() === 'carbon-calculator' && toolIds('violet').join() === 'water-benefits-calculator' &&
+      /gatherBrings\(/.test(journey) && /expect: \['phoebe', 'calvin', 'violet'\]/.test(journey) &&
+      typeof loadedFor === 'function' &&
       JSON.stringify(openPhases('free-site')) === JSON.stringify(['eligibility', 'partners', 'quantify']) &&
       /from '@waterbots\/core\/journey'/.test(journey) && !/isLive|liveHere|OPENS\b/.test(journey) &&
       /opens: OPENS_HERE\.has\(installed \?\? ''\),/.test(shelf) &&
@@ -720,32 +728,32 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
   const app = readFileSync(join('src', 'App.tsx'), 'utf8');
   const at = (text, what) => text.indexOf(what);
-  /* From 29 Nov 2026 (rule 37) the project and its record are one place under one "Project" heading: the name, then the facts. */
-  /* From 30 Nov 2026 (rule 37) "Project" is the one word over the card, and the name is the card's heading. */
-  /* From 2 Dec 2026 (rules B3 and B5) the record is in the centre; the rail keeps the name as text and one line that opens the record. */
-  /* From 3 Dec 2026 (core 0.7.0, rules B3 to B5) the rail's top is core's JourneyRail: Home, the name, "Project record" and the journey. */
-  const order = ['Collapse</span>', '<JourneyRail', '{EXPORT_BUTTON}', "{open && 'Register your interest'}", '{SITE_LABEL}'].map((w) => at(rail, w));
+  /* From 3 Dec 2026 (core 0.7.1, the new look, rules 2, 4, 9 and 10) the rail's top is core's JourneyRail: "‹ Main site" and the PROJECT tag, the
+     name, "Project record" and the journey; it fills from the packages, and the foot is the site's: Export, the three menu links,
+     Register your interest, the scope sentence and "Sign up to manage projects" in the place of "Manage". */
+  const order = ['{EXPORT_BUTTON}', 'MENU_LINKS.map', '>\n            Register your interest', '{SCOPE_NOTE}', '>\n        Sign up to manage projects', 'Collapse</span>', '<JourneyRail'].map((w) => at(rail, w));
   const { JOURNEY_WORDS } = await import('@waterbots/core/consoleWords');
   expect(
-    'rules 18, B3 to B5: the rail reads Collapse, then core\'s rail (Home, the name, "Project record", the journey), Export, Register your interest, then waterbots.ai; the record itself is never drawn in the rail',
+    'rules 4 and B3 to B5, new look: the rail reads Collapse, then core\'s rail (the back link, the name, "Project record", the journey), and in its foot Export, the three menu links, Register your interest, the scope sentence, then "Sign up to manage projects"; the record itself is never drawn in the rail',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
-      /import \{ JourneyRail \} from '@waterbots\/core\/PhaseBarAndRail';/.test(rail) && /options=\{\{ door: 'free-site', lines: journey\.lines \}\}/.test(rail) &&
+      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', list: 'workspace', brings: BRINGS \}\}/.test(rail) &&
+      /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && /foot=\{foot\}/.test(rail) &&
+      !/PhaseBarAndRail|lines:|journey\.lines|Manage\b/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER|wb-rail-record-link/.test(rail) &&
-      /* Home has no list of projects to go back to on this site: it opens the main site in a new tab, so the visit stays where it is. */
-      app.includes("onHome: () => void window.open(SITE_URL, '_blank', 'noopener,noreferrer'),") &&
+      /* The main site is where "‹ Main site" goes: this site has no list of projects to go back to, so it opens the front page in a new tab. */
+      app.includes("onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),") &&
       app.includes('onRecord: openRecord,') &&
-      rail.includes('{open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}'),
+      /\{MENU_LINKS\.map\(\(link\) => \(\s*<a key=\{link\.label\} className="wb-rail-menu-link" href=\{linkTo\(link\.href\)\}/.test(rail),
     `places at ${order.join(', ')}`
   );
   const menu = app.slice(at(app, 'id="wb-console-menu"'));
-  const parts = ['<PhaseBarHere phases={phases} />', '{SCOPE_NOTE}', '<NavRail {...railProps} embedded />'].map((w) => at(menu, w));
   expect(
-    'rule 18: below 1280 the menu holds the steps, the scope sentence, then the rail; the crew is gone, and the agent has its own slide-over (O2)',
-    parts.every((n, i) => n > 0 && (i === 0 || n > parts[i - 1])) && !/CrewRail/.test(app) &&
-      app.includes("className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}") &&
+    'rule 18, new look: below 1280 the menu holds the rail from its top, with its foot, and no bar of steps; the crew is gone, and the agent has its own slide-over (O2)',
+    menu.includes('<NavRail {...railProps} embedded />') && !/PhaseBar/.test(menu) && !/CrewRail/.test(app) &&
+      app.includes("className={`wb-right-rail wb-drawer wb-drawer-right${onDesk ? ' is-none' : ''}${drawer === 'agent' ? ' is-open' : ''}`}") &&
       app.includes("agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread }"),
-    `parts at ${parts.join(', ')}`
+    'the menu holds a bar of steps, the crew, or the agent has lost its slide-over'
   );
   const seats = readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8');
   const { FACT_LABEL, knownKindFacts, factsWithKind } = await import('@waterbots/core/projectKinds');
@@ -775,7 +783,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
 /* The maintainer's walk of 29 Nov 2026 (the shared console page, rules 33 to 49): this site's parts. */
 {
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
-  const menu = readFileSync(join('src', 'components', 'SiteMenu.tsx'), 'utf8');
+  const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const chat = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
   const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
@@ -788,9 +796,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
   const screens = ['CalvinScreen', 'VioletScreen', 'BridgetScreen', 'PhoebeScreen'].map((n) => readFileSync(join('src', 'components', `${n}.tsx`), 'utf8'));
   expect(
-    'rules 33 to 36: the bar spans the console; no beta sticker; the beta line centred; the box starts one line high; the host\'s own bubbles carry no name',
-    menu.includes('className={folded ? "chrome wb-site-menu is-console" : "chrome wb-site-menu"}') &&
-      /\.wb-site-menu\.is-console \.wb-site-menu-band \{\s*max-width: none;/.test(css) &&
+    'rules 33 to 36, new look: the bar is core\'s and spans the page; no beta sticker; the beta line centred; the box starts one line high; the host\'s own bubbles carry no name',
+    menu.includes('<TopBar kind="free"') && /\.wb-top-bar \{[^}]*position: relative/.test(css) &&
       !/wb-beta-tag/.test(rail + css) && /\.wb-beta-note \{[^}]*text-align: center;/.test(css) &&
       /rows=\{1\}/.test(chat) && !/rows=\{2\}/.test(chat) &&
       transcript.includes('{who.name !== host.name && <span>{`${who.name} · ${who.role}`}</span>}'),
@@ -799,7 +806,10 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   expect(
     'rules 37 to 39, and B5: the record is the centre while Wellington gathers, with "Type a name"; a new line marked; the shared titles, "Planning", and the pinned basin in Location',
     projectRecord.includes("const NAME_PLACEHOLDER = 'Type a name';") && projectRecord.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") &&
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('tool: <ProjectRecord context={context} onTyped={onTyped} pin={pin} />') &&
+      /* From 3 Dec 2026 (rule 8) the record opens in the team lead's place, in core's centre frame, with a way back to him. */
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} onTyped={onTyped} pin={pin} />') &&
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<CenterFrame title="Project record"') &&
+      readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8').includes('Back to {host.name}') &&
       /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */
       titles.includes("import { RECORD_TITLES, REPORT_STAGE_WORDS } from '@waterbots/core/report';") &&
       titles.includes('return REPORT_STAGE_WORDS[id as ProjectStage]') && !/'Planning'|'Description'|'People served'/.test(titles) &&
@@ -807,24 +817,27 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the record or its titles have moved, or the site types its own'
   );
   expect(
-    'rule 40, and 3 Dec 2026: Bridget\'s basin and each calculator\'s first figure are the state line on their item of core\'s rail; the site keeps no progress bar of its own',
-    /* From core 0.7.0 each phase's state on the bar and each item's state in the rail are core's, read from the project record; what
-       the site adds is one line per item (railLines), which core draws under the item's state. */
-    !/role="progressbar"/.test(rail) && !/export function railProgress\(|export function journeyProgress\(|export function railTally\(/.test(visit) &&
-      visit.includes('export function railLines(') && visit.includes("'carbon-calculator': join(carbon ?") &&
-      visit.includes("'water-benefits-calculator': join(m3 !== null && m3 !== undefined ?") &&
-      visit.includes("'partners-map': join(visit.pin ? crewStatus(visit, sheet, carbon).map : null, outstanding('map')),"),
-    'the rail\'s lines are not built from each step'
+    'rule 40, and the new look (rule 9): the rail fills from the packages through core\'s one gathering call; the site keeps no progress bar, no state line and no list of its own',
+    /* From core 0.7.1 (3 Dec 2026) the rail's items are what each package declares (Phoebe's eligibility check, Calvin's and Violet's calculators);
+       core has no per-item line any more, so the site's own railLines, stillOpen and outstandingWords are gone. */
+    !/role="progressbar"/.test(rail) && !/export function railProgress\(|export function journeyProgress\(|export function railTally\(|export function railLines\(|export function stillOpen\(|export function outstandingWords\(/.test(visit) &&
+      readFileSync(join('src', 'lib', 'journey.ts'), 'utf8').includes("{ expect: ['phoebe', 'calvin', 'violet'] }") &&
+      /import \{ CALVIN_BRINGS \} from '@waterbots\/calvin';/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) &&
+      /import \{ PHOEBE_BRINGS \} from '@waterbots\/phoebe';/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) &&
+      /import \{ VIOLET_BRINGS \} from '@waterbots\/violet';/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) &&
+      !/TOOL_NAMES|toolFor|PHASE_LISTS/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')),
+    'the rail is not filled from the packages, or a list of the site\'s own is back'
   );
   expect(
     /* Rules 41 and 42 (29 Nov 2026) put a dot on the Tool tab and drew the chat in the rail only on a desk's other tabs. Rules B1 and B2
        (2 Dec 2026) replace them: the chat is in the right rail on every desk, so there is no Chat tab and nothing for a dot to guide to. */
-    'rules B1, B2 and 44: every desk\'s chat is in the right rail, with no Chat tab and no tab dot on the console; the Agent Commons keeps its own Chat tab; "Save and sign up" is the end\'s one blue button',
+    'rules B1, B2, 44 and 8: every specialist desk\'s chat is in the right rail, with no Chat tab and no tab dot on the console; the team lead is the hero in the centre; the Agent Commons keeps its own Chat tab; "Save and sign up" is the end\'s one blue button',
     screens.every((s) => !/dots=|toolDot|showChat/.test(s)) &&
-      screen.includes('const railed = rail !== null && surface !== undefined;') &&
+      /* From 3 Dec 2026 (the new look, rule 8) the team lead is the exception: his chat is in the centre (`hero`) and his screen has no right rail. */
+      screen.includes('const railed = !hero && rail !== null && surface !== undefined;') &&
       screen.includes("? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']") &&
       screen.includes("? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials']") &&
-      screen.includes('createPortal(') && screen.includes('TWO LAYOUTS ON PURPOSE, ONE SCREEN') &&
+      screen.includes('createPortal(') && screen.includes('THREE LAYOUTS ON PURPOSE, ONE SCREEN') &&
       /\.wb-rail-chat-place\.is-active \{\s*visibility: inherit;/.test(css) && !/\.wb-right-rail:has\(/.test(css) &&
       steps.includes("{ label: 'Save and sign up', go: ending.save, primary: true },"),
     'a desk\'s chat is not in the right rail, a Chat tab or a dot is back on the console, or the end has no one blue button'
@@ -834,19 +847,25 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     /* The maintainer's decision of 3 Dec 2026: an agent's Knowledge pack and Credentials are no longer tabs beside its tool. They open from a
        small "About [name]" link at the head of the right rail and show in the centre, with a way back. Both consoles do it the same way. The
        team lead's centre is the project record. The Agent Commons is unchanged: no rail, no link, its tabs. */
-    'About [name]: the Knowledge pack and Credentials open from a link at the head of the right rail and show in the centre, with a way back to the tool; not tabs beside it; the Agent Commons keeps its tabs',
-    screen.includes("const aboutShown = railed && about.shown[surface] === true;") &&
-      screen.includes("const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;") &&
-      screen.includes("const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;") &&
-      screen.includes("Back to {toolLabel ?? 'the tool'}") &&
+    /* From 3 Dec 2026 (the new look, rule 5) the link is core's: the right rail's slim head, AgentHead, with "About" at its right. The team lead has
+       no right rail (rule 8), so "About Wellington" stands at the head of his chat in the centre. */
+    'About [name]: the Knowledge pack and Credentials open from "About" in the head of the right rail (the team lead\'s, at the head of his chat) and show in the centre, with a way back; not tabs beside it; the Agent Commons keeps its tabs',
+    screen.includes("const aboutShown = (railed || hero) && surface !== undefined && about.shown[surface] === true;") &&
+      screen.includes("const rowTabs: ScreenTab[] = railed || hero ? (aboutShown ? ['pack', 'credentials'] : []) : order;") &&
+      screen.includes("const wanted = railed ? (aboutShown ? aboutTab : 'tool') : hero ? (aboutShown ? aboutTab : heldActive ?? 'chat') : heldActive ?? ownActive;") &&
+      screen.includes("Back to {hero ? (heldActive === 'tool' ? toolLabel ?? 'the tool' : host.name) : toolLabel ?? 'the tool'}") &&
       /export const AgentAbout = createContext<AboutState>/.test(readFileSync(join('src', 'chat', 'railChat.ts'), 'utf8')) &&
-      aboutApp.includes('<AgentAbout.Provider value={about}>') && aboutApp.includes('className="wb-rail-about"') && aboutApp.includes('About {agentName}') &&
+      aboutApp.includes('<AgentAbout.Provider value={about}>') && /import \{ AgentHead \} from '@waterbots\/core\/ConsoleFrame';/.test(aboutApp) && /<AgentHead\s+agent=\{AGENT_OF_DESK\[/.test(aboutApp) &&
+      /onAbout=\{\(\) => about\.set\('desk', true\)\}/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8')) &&
+      !/wb-agent-rail-head/.test(aboutApp) &&
       /useEffect\(\(\) => \{\s*setAboutShown\(\{\}\);\s*\}, \[surface\]\);/.test(aboutApp) &&
       aboutApp.includes('if (narrow) setDrawer(null);') &&
       /\.wb-rail-about \{/.test(css) && /\.wb-tabs-back \{/.test(css) &&
       !/AgentAbout/.test(readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8')) &&
       readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('toolLabel="Project record"') &&
-      !/showRecord|active=\{tab\}|onActiveChange/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8') + readFileSync(join('src', 'components', 'BridgetScreen.tsx'), 'utf8')),
+      /* The team lead's screen holds which of his two views shows in the shell (App.tsx); Bridget's holds no tab at all. */
+      !/showRecord|active=\{tab\}/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8') + readFileSync(join('src', 'components', 'BridgetScreen.tsx'), 'utf8')) &&
+      !/onActiveChange/.test(readFileSync(join('src', 'components', 'BridgetScreen.tsx'), 'utf8')),
     'About [name] has moved, a pack or credentials tab sits beside a console tool again, or the Commons lost its tabs'
   );
   expect(
@@ -925,12 +944,12 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
   expect(
     /* From phoebe 0.5.0 (1 Dec 2026) the heading, each path's line and each criterion by name with its mark are her package's. */
-    'rules 54, 57 and 59, and 3 Dec 2026 (phoebe 0.6.0): the rail holds Phoebe\'s one line, "N of M criteria met"; each criterion by name, met, open or not met, stays in her worksheet in the centre',
-    /* The rail's criteria block, its "Eligibility progress" heading and its tally are gone (phoebe 0.6.0 removed `EligibilityProgress` and
-       `PROGRESS_WORDS.heading`); core's rail draws her one line under her item, which the site passes from her package. */
-    !/PROGRESS_WORDS|wb-rail-criterion|railTally|tallyWords|looked at/.test(rail + visit + app) &&
-      app.includes("recordEligibilityLines(record)['eligibility-check']") &&
-      visit.includes("'eligibility-check': join(eligibilityLine ?? outstanding('eligibility')),") &&
+    'rules 54, 57 and 59, and the new look (rule 10, phoebe 0.7.0): "N of M criteria met" sits on the eligibility check\'s own card, not in the rail; each criterion by name, met, open or not met, stays in her worksheet',
+    /* The rail's criteria block, its heading and its tally are gone (phoebe 0.6.0), and from phoebe 0.7.0 the count left the rail: her
+       package's recordEligibilityLine is the one line for her card. */
+    !/PROGRESS_WORDS|wb-rail-criterion|railTally|tallyWords|looked at|recordEligibilityLines/.test(rail + visit + app) &&
+      app.includes('eligibilityLine={recordEligibilityLine(record)}') &&
+      /\{eligibilityLine && <p className="wb-card-count">\{eligibilityLine\}<\/p>\}/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
       /EligibilityWorksheet/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')),
     'the eligibility progress has moved'
   );
@@ -944,19 +963,19 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
   expect(
     /* Rule 62's band across the desk ("Still open with [agent]" and "Continue with [next agent]") and rule 63's crew card went on 2 Dec 2026:
-       "Continue with" is the hand-off button in the chat, and "N items outstanding" is the state line on the left rail's item (3 Dec 2026, railLines). */
-    'rules 60 and 61, and 2 and 3 Dec 2026: no hand-off points back; the band across the desk and the crew card are gone; "N items outstanding" is a line on the rail\'s item',
+       "Continue with" is the hand-off button in the chat. "N items outstanding" was a line on the rail's item from 3 Dec 2026 until core 0.7.1 took
+       the line away with the new look (rule 10). */
+    'rules 60 and 61, and 2 and 3 Dec 2026: no hand-off points back; the band across the desk, the crew card and the lines on the rail\'s items are gone',
     steps.includes("surface !== here && !behind(surface, here)") && !/cameBack|continueTo|continueButton|Continue with/.test(steps) &&
-      !/StillOpen|WayOnAbove|HideHandOffs|outstandingWords/.test(app + transcript) && !existsSync(join('src', 'components', 'StillOpen.tsx')) &&
-      !/\.wb-still-open/.test(css) &&
-      visit.includes("`${n} ${n === 1 ? 'item' : 'items'} outstanding`") && visit.includes('export function stillOpen(') &&
-      visit.includes('const n = open[desk].length;') && visit.includes('if (!reached.has(desk) || closed.includes(desk)) return null;'),
+      !/StillOpen|WayOnAbove|HideHandOffs|outstandingWords|railLines/.test(app + transcript + visit) && !existsSync(join('src', 'components', 'StillOpen.tsx')) &&
+      !/\.wb-still-open/.test(css) && !/items? outstanding/.test(visit + rail + app),
     'the way forward has moved, or the band is back'
   );
   expect(
     'rules 64 and 65: "[Name] is joining…" after a hand-off; the chat beside a Tool tab keeps a reading width; no "Still needed" line of this site\'s above Calvin\'s calculator',
     transcript.includes('`${host.name} is joining…`') && chat.includes('joining={host.name !== WELLINGTON.name') &&
-      css.includes('width: clamp(var(--chat-rail), 30vw, 480px);') && !/RecordFacts/.test(calvin),
+      /* From 3 Dec 2026 (rule 3) the right rail is 352 pixels, and the chat fills it. */
+      /\.wb-right-rail \{[^}]*width: var\(--wb-right-rail\)/.test(css) && /\.wb-right-rail \.wb-rail-chat \{[^}]*width: 100%/.test(css) && !/RecordFacts/.test(calvin),
     'the joining line, the chat\'s width or Calvin\'s header has moved'
   );
   /* The maintainer's ruling of 1 Dec 2026: Violet's Tool tab sends the visitor to her own chat for a missing fact. */
@@ -977,6 +996,51 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       readFileSync(join('api', '_calvinTurn.ts'), 'utf8').includes('guardCalvinReply(reply, { state: calc, messages, facts, ...(key ? { asked: key } : {}) })') &&
       readFileSync(join('api', '_calvinTurn.ts'), 'utf8').includes('check: (reply, messages) => guard(reply, messages, asked)'),
     'his stylesheet or his asked has moved'
+  );
+}
+
+/* The new look, round of 4 Dec 2026 (the new look's rules 1 to 10; the maintainer's answers of 3 Dec): this site's parts. */
+{
+  const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
+  const desk = strip(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8'));
+  const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
+  const how = readFileSync(join('src', 'components', 'CommonsHow.tsx'), 'utf8');
+  const commons = readFileSync(join('src', 'components', 'Commons.tsx'), 'utf8');
+  const pages = readFileSync(join('src', 'lib', 'pages.ts'), 'utf8');
+  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
+  const modules = JSON.parse(readFileSync(join('src', 'content', 'commons-modules.json'), 'utf8'));
+  expect(
+    'rule 8: the team lead is the hero in the centre and his screen has no right rail; the record opens from the rail in his place, with a plain way back; the specialist agents sit in the right rail with core\'s slim head',
+    /<Desk [^>]*view=\{heroView\} onView=\{setHeroView\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
+      /\$\{onDesk \? ' is-none' : ''\}/.test(app) && /\{!onDesk && \(\s*<AgentHead/.test(app) && /hero\s*\n?\s*toolLabel="Project record"/.test(desk) &&
+      /setHeroView\('tool'\);/.test(app) && /\.wb-right-rail\.is-none \{\s*display: none;/.test(css),
+    'the team lead is in a rail, or the record does not open in his place'
+  );
+  expect(
+    'rule 10: no phase is current on the team lead\'s screen, so "YOU ARE HERE" does not show there; later phases keep "after sign-up"; Bridget\'s map has no item of this site\'s own',
+    /desk: null,/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8')) && /current: PHASE_OF_SURFACE\[surface\],/.test(app) &&
+      !/partners-map/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8') + app),
+    'a phase is made current for the team lead, or the map has an item of the site\'s own'
+  );
+  const rows = modules.shelf.length + modules.planned.length + modules.seeking.length;
+  const headings = (shelf.match(/<span aria-hidden>(Agent|What it does|Method|Owner)<\/span>|<span aria-hidden>(Stage|Grade|Rating)<\/span>/g) ?? []).length;
+  expect(
+    'Agent Commons, rule 7: the short top, one white card holding every live row (the content file\'s nine and the installed agent with no row) and every live column, each row with the agent\'s colour on its left edge',
+    rows === 9 && /<p className="wb-shelf-label">Open library<\/p>/.test(shelf) && /className="wb-shelf-card"/.test(shelf) && headings === 7 &&
+      /\{SHELF\.map\(/.test(shelf) && /\{PLANNED\.map\(/.test(shelf) && /\{INSTALLED_WITHOUT_ROW\.map\(/.test(shelf) && /\{SEEKING\.map\(/.test(shelf) &&
+      (shelf.match(/<Cell label=/g) ?? []).length >= 15 && shelf.includes('version={card.version}') && /function StageBar\(/.test(shelf) &&
+      /InfoTip label="The six stages"/.test(shelf) && /InfoTip label="Grades and ratings"/.test(shelf) && /<Rating \/>/.test(shelf) && /COMMONS_WORDS\.notGraded/.test(shelf) &&
+      /\.wb-module-row \{\s*border-left: 4px solid var\(--row-accent/.test(css),
+    `rows ${rows}, headings ${headings}`
+  );
+  expect(
+    'Agent Commons: the long text is on its own page at /commons/how-it-works, behind "How the Commons works", with nothing deleted; no module may take that slug',
+    pages.includes("export const COMMONS_HOW_PATH = '/commons/how-it-works';") && /if \(isCommonsHow\(pathname\)\) return null;/.test(pages) &&
+      /How the Commons works <span aria-hidden>›<\/span>/.test(shelf) && /<CommonsHow onBack=\{back\}/.test(commons) &&
+      ['One module, everywhere:', 'Open by default:', 'Built with experts and partners:', 'Transparent and verifiable:', 'Grades come from an independent exam.', 'Each agent is purpose-built for one task', 'Explore the agents, review their methods', 'SUPPORTERS_LINK', 'WellingtonLeaning'].every((w) => how.includes(w)) &&
+      !modules.shelf.concat(modules.planned, modules.seeking).some((row) => row.key === 'how-it-works' || row.slug === 'how-it-works'),
+    'a piece of the long text was lost, or the page has no address'
   );
 }
 

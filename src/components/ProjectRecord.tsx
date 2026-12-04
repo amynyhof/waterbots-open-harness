@@ -4,7 +4,9 @@
  * MOVED OUT OF THE LEFT RAIL, 2 Dec 2026 (the shared console page, rules B3 and B5, and its open question O1): the record
  * is what the agents need to do any work, not a step of the journey, so the rail no longer draws it. While the team lead
  * gathers the first facts it is what the centre shows, and the person watches it fill beside his chat in the right rail.
- * The rail keeps one line that opens it again (src/components/NavRail.tsx).
+ * The rail keeps one line that opens it again (src/components/NavRail.tsx). FROM 3 DEC 2026 (the new look, rule 8) the team lead is the
+ * hero in the centre and the record opens in his place from "Project record" in the rail, with a plain way back to him
+ * (src/components/Desk.tsx); it is drawn in core's centre frame.
  *
  * Its rows, titles, "not given yet" lines and the brief highlight are the rail's, carried over as they were:
  *
@@ -26,7 +28,6 @@ import { useEffect, useRef, useState } from 'react';
 import { typeWords as projectType } from '@waterbots/core/projectWords';
 import { WATER_SUPPLY_TYPES, servedWords, type MapPin, type Provenance, type VisitContext } from '../lib/visit';
 import { RECORD_TITLES, locationWords, stageHint, stageWords } from '../lib/recordTitles';
-import { SCREEN_COLUMN } from '../screen/ScreenChat';
 
 /** The name box's light hint while it is empty (rule 37, 29 Nov 2026). */
 const NAME_PLACEHOLDER = 'Type a name';
@@ -92,16 +93,8 @@ export default function ProjectRecord({
   const named = context.name.trim() !== '';
 
   return (
-    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '22px var(--gutter) 24px' }}>
-        <div
-          style={{
-            background: 'var(--card)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--r-md)',
-            padding: '12px 14px 11px',
-          }}
-        >
+    <div className="wb-record">
+        <div className="wb-record-name">
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             <span aria-hidden style={{ width: 7, height: 7, borderRadius: 'var(--r-pill)', background: 'var(--ink-4)', flex: 'none' }} />
             {/* THE PROJECT NAME IS EASY TO FIX (the shared console page of 26 Nov 2026, rule 10): always a box, whoever
@@ -143,7 +136,6 @@ export default function ProjectRecord({
             <RecordRow key={row.label} {...row} fresh={fresh.has(row.label)} last={i === rows.length - 1} />
           ))}
         </div>
-      </div>
     </div>
   );
 }
@@ -180,14 +172,14 @@ function RecordRow({
 }) {
   return (
     <div className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'} style={{ padding: '8px 4px', borderBottom: last ? 0 : '1px solid var(--line)' }}>
-      <div className="t-mono" style={{ fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-4)' }}>
+      <div className="t-mono wb-record-label">
         {label}
       </div>
       <div
         title={value ? hint : undefined}
         className={value ? undefined : 'wb-record-empty'}
         style={{
-          fontSize: 12.5,
+          fontSize: 15,
           lineHeight: 1.45,
           marginTop: 3,
           color: value ? 'var(--ink)' : 'var(--ink-3)',
@@ -197,7 +189,7 @@ function RecordRow({
         {value || NOT_GIVEN}
       </div>
       {PROVENANCE_LABEL[provenance] !== '' && (
-        <div className="t-caption" style={{ fontSize: 9.5, marginTop: 2, color: 'var(--ink-4)' }}>
+        <div className="t-caption" style={{ fontSize: 12, marginTop: 2, color: 'var(--ink-3)' }}>
           {PROVENANCE_LABEL[provenance]}
         </div>
       )}

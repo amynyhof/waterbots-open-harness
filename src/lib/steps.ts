@@ -31,8 +31,9 @@ const STEPS = openPhases('free-site').map(phaseOf);
 
 /** The step a desk belongs to: its number, how many there are, and its name. Wellington's desk is no step of its own. */
 export function stepOf(surface: Surface): StepWords | null {
-  if (surface === 'desk') return null;
-  const at = STEPS.findIndex((phase) => phase.id === PHASE_OF_SURFACE[surface]);
+  const here = PHASE_OF_SURFACE[surface];
+  if (here === null) return null;
+  const at = STEPS.findIndex((phase) => phase.id === here);
   return at < 0 ? null : { number: at + 1, of: STEPS.length, label: STEPS[at].name };
 }
 

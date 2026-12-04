@@ -1,48 +1,50 @@
 /**
  * The left rail — the visit's journey, drawn by the open core.
  *
- * THE JOURNEY IS CORE'S (core 0.7.0, `JourneyRail`, the maintainer, 3 Dec 2026): above the project's name "Home", under it
- * "Project record" (core's word, which opens the record in the centre), then the phases up to the one picked on the bar, each
- * with its items and their states. This site passes it the project record, the picked phase, the open item and one state line
- * per item, with `door: "free-site"`, and gets the clicks back. It draws no list of its own and no progress of its own.
+ * THE JOURNEY IS CORE'S (core 0.7.1, `JourneyRail`, the new look of 3 Dec 2026, rules 2, 4, 9 and 10). Its head says "‹ Main site"
+ * and the PROJECT tag, then the project's name, then "Project record" (core's word, which opens the record in the centre). Under it,
+ * a small label, "Your journey, phase by phase", and the six phases in small capitals. The current phase is open and says "YOU ARE
+ * HERE"; where no phase is current (the team lead's screen) none does. The open item sits on a white pill. The three later phases
+ * read "after sign-up" and hold nothing here, so they are plain rows and stay closed.
  *
- * What stays here is what is not the journey: the Export button, the Register your interest link, the scope sentence and the
- * link to the main site. The project record is drawn once, in the centre (src/components/ProjectRecord.tsx), never here too
- * (B5). Nothing in the rail appears in two places.
+ * THE RAIL FILLS FROM THE PACKAGES (rule 9, src/lib/journey.ts): this site passes core what the installed agents bring
+ * (`gatherBrings`), `door: "free-site"` and `list: "workspace"`, and draws only what comes back. It keeps no list of its own and
+ * puts no state line on an item: the count of criteria met sits on the eligibility check's own card (rule 10).
  *
- * Chrome recedes, content rises (BRAND.md §2.3): the rail sits ON the frame, flush and square, never as a card.
+ * What goes in core's foot, which stays at the bottom, is what is not the journey: the Export button, the three menu links
+ * (Consulting, Open Source, Agent Commons), Register your interest, the scope sentence, and "Sign up to manage projects" in the
+ * place where the paid site says "Manage". The project record is drawn once, in the centre (B5), never here too.
  *
- * UNDER 1440 PIXELS IT FOLDS TO ITS SLIM STRIP (the maintainer's answer of 2 Dec 2026, from the measure of the centre at
- * 1280 pixels, in the pull request), so the centre keeps room beside the chat; it opens on tap. UNDER 1280 IT IS A PANEL
- * THAT SLIDES OVER THE PAGE from the left — the maintainer's word of 29 Oct 2026 — at full width inside, closed from its
- * own top button or a tap beside it.
+ * UNDER 1440 PIXELS IT FOLDS TO ITS SLIM STRIP (the maintainer's answer of 2 Dec 2026, kept on 3 Dec), so the centre keeps room;
+ * it opens on tap. UNDER 1280 IT IS A PANEL THAT SLIDES OVER THE PAGE from the left, at full width inside.
  */
 
-import { useEffect, useState } from 'react';
-import { JourneyRail } from '@waterbots/core/PhaseBarAndRail';
+import { useEffect, useState, type MouseEvent } from 'react';
+import { JourneyRail } from '@waterbots/core/JourneyRail';
 import type { PhaseId } from '@waterbots/core/journey';
 import type { ProjectRecord } from '@waterbots/core/record';
-import { SITE_LABEL, SITE_URL } from '../lib/site';
-import { pathForInterest } from '../lib/pages';
+import { MENU_LINKS, MENU_SIGN_UP, SITE_URL, linkTo, type MenuLink } from '../lib/site';
+import { pathForInterest, type Page } from '../lib/pages';
+import { BRINGS } from '../lib/journey';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
 import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';
 
 const COLLAPSED = 52;
 
-/** Narrowed below this after landing, the rail collapses. The reader can still expand it. */
 /* Under 1440 pixels the rail folds to its slim strip, and opens on tap (the maintainer, 2 Dec 2026: the centre was about
-   520 pixels at 1280 with both rails open, under the 640 that a tool and its tabs need). Under 1280 it is the menu's panel. */
+   520 pixels at 1280 with both rails open). Under 1280 it is the menu's panel. */
 const AUTO_COLLAPSE_BELOW = 1440;
 
-/** The collapsed rail's title when the visit has not named its project. Not a value. */
+/** The rail's title when the visit has not named its project. Not a value. */
 const UNNAMED = 'Unnamed project';
 
+/** The back link's words on the free screening (new look, rule 10 and the maintainer's answer of 3 Dec): it opens the front page. */
+const MAIN_SITE = 'Main site';
+
 /**
- * THE REPORT, under the project — the maintainer's word of 14 Nov 2026 (S21).
- * "Export screening report" shows once something is on the record. The save
- * door that sat in this rail moved to the site menu on 21 Nov 2026
- * (src/components/SiteMenu.tsx).
+ * THE REPORT, under the journey — the maintainer's word of 14 Nov 2026 (S21).
+ * "Export screening report" shows once something is on the record.
  */
 export interface ReportDoor {
   /** Something is on the record, so there is a project to report. */
@@ -54,18 +56,16 @@ export interface ReportDoor {
   onDismiss?: () => void;
 }
 
-/** What the journey needs from the shell: core's inputs, and the clicks that come back (rules B3 to B6). */
+/** What the journey needs from the shell: core's inputs, and the clicks that come back (rules B3 to B5). */
 export interface JourneyInputs {
   record: ProjectRecord;
-  /** The phase the bar has picked. */
-  picked: PhaseId;
-  /** The item open in the centre: an item's id, or the record's. */
-  openItem: string;
-  /** One state line per item, by id (src/lib/visit.ts, railLines). */
-  lines: Readonly<Record<string, string>>;
+  /** The current phase, or null where none is current (the team lead's screen). */
+  current: PhaseId | null;
+  /** The item open in the centre: an item's id, the record's, or none (the map has no item). */
+  openItem: string | undefined;
   /** The project's name, as the record holds it. */
   name: string;
-  /** "Home": this site has no list of projects, so it leaves for the main site, in a new tab (B4). */
+  /** "‹ Main site": this site has no list of projects, so it opens the front page, in a new tab so the visit stays (B4). */
   onHome: () => void;
   /** "Project record": opens the record in the centre (B5). */
   onRecord: () => void;
@@ -77,17 +77,19 @@ export default function NavRail({
   journey,
   report,
   onInterest,
+  onPage,
   embedded = false,
 }: {
   journey: JourneyInputs;
   report: ReportDoor;
   /** Opens the Register your interest form (16 Nov 2026). */
   onInterest?: () => void;
+  /** Moves to one of this site's own pages without losing the visit (the Agent Commons, Open Source). */
+  onPage: (page: Page) => void;
   /** Under 1280 pixels the rail is drawn inside the one menu: open, full width, no toggle. */
   embedded?: boolean;
 }) {
-  /* OPEN ON LANDING from 1440 pixels, folded under it, and a later resize follows the viewport until the reader chooses
-     (the maintainer's walk of 13 Nov 2026, and rule 19 of the shared console page; 1440 from 2 Dec 2026). */
+  /* OPEN ON LANDING from 1440 pixels, folded under it, and a later resize follows the viewport until the reader chooses. */
   const [railOpen, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= AUTO_COLLAPSE_BELOW);
   /* A phone's panel always shows the whole rail; shut, it is off the screen. */
   const open = embedded ? true : railOpen;
@@ -116,21 +118,65 @@ export default function NavRail({
     }
   };
 
+  /* A link to one of this site's own two pages opens in place, so a visit is not lost; a modified click keeps the browser's own. */
+  const goTo = (link: MenuLink) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!link.page || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onPage(link.page);
+  };
+
+  /* THE FOOT (core's slot, at the bottom): what is not the journey. */
+  const foot = (
+    <div className="wb-rail-foot">
+      {report.show && (
+        <div className="wb-rail-export">
+          <button type="button" className="wb-report-button" onClick={exportNow}>
+            {EXPORT_BUTTON}
+          </button>
+          <p className="wb-report-how">{exportHow}</p>
+          {report.said && (
+            <p className="wb-report-said" role="status">
+              {report.said}{' '}
+              <button type="button" className="wb-link-button" onClick={report.onDismiss}>
+                Close
+              </button>
+            </p>
+          )}
+        </div>
+      )}
+      <nav className="wb-rail-links" aria-label="WaterBots">
+        {MENU_LINKS.map((link) => (
+          <a key={link.label} className="wb-rail-menu-link" href={linkTo(link.href)} onClick={goTo(link)}>
+            {link.label}
+          </a>
+        ))}
+        {onInterest && (
+          <a
+            className="wb-rail-menu-link"
+            href={linkTo(pathForInterest())}
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              onInterest();
+            }}
+          >
+            Register your interest
+          </a>
+        )}
+      </nav>
+      {/* THE SCOPE SENTENCE (rule 27, 28 Nov 2026): what WaterBots covers today, core's SCOPE_NOTE. */}
+      <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>
+      {/* In the place of "Manage" (the maintainer, 3 Dec 2026): a person who is not signed in has nothing to manage. */}
+      <a className="wb-rail-signup" href={linkTo(MENU_SIGN_UP.href)}>
+        Sign up to manage projects
+      </a>
+    </div>
+  );
+
   return (
-    <nav
-      className={embedded ? 'wb-rail-embedded' : 'chrome'}
-      aria-label="This visit"
-      style={{
-        /* As wide as the chat's rail (the shared console page of 26 Nov 2026, rule 2); inside the menu, the menu's width. */
-        width: embedded ? 'auto' : open ? 'var(--chat-rail)' : COLLAPSED,
-        flex: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        borderRight: embedded ? 0 : '1px solid var(--line)',
-        borderBottom: 0,
-        transition: `width var(--dur) var(--ease)`,
-        overflow: embedded ? 'visible' : 'hidden',
-      }}
+    <div
+      className={embedded ? 'wb-rail-embedded' : 'wb-left-rail'}
+      style={{ width: embedded ? 'auto' : open ? 'var(--wb-left-rail, 316px)' : COLLAPSED }}
     >
       {embedded ? null : (
         <button
@@ -149,111 +195,35 @@ export default function NavRail({
       )}
 
       {open ? (
-        <div className="wb-journey-rail" style={{ padding: '14px 12px 0', overflowY: 'auto', overflowX: 'hidden', minHeight: 0 }}>
-          {/* CORE'S RAIL (B3, B4, B5): Home, the project's name, "Project record", then the journey up to the picked phase,
-              each item with its state and the one line its agent adds. The name is typed in the record, never here. */}
+        <div className="wb-journey-rail">
+          {/* CORE'S RAIL (rules 2, 4, 9, 10): the head, "Project record", then the six phases with what the packages bring. */}
           <JourneyRail
             record={journey.record}
-            picked={journey.picked}
+            current={journey.current}
             openItem={journey.openItem}
-            options={{ door: 'free-site', lines: journey.lines }}
+            options={{ door: 'free-site', list: 'workspace', brings: BRINGS }}
             projectName={name}
+            homeLabel={MAIN_SITE}
             onHome={journey.onHome}
             onRecord={journey.onRecord}
             onOpen={journey.onOpen}
+            foot={foot}
           />
         </div>
       ) : (
-        <div
-          title={name}
-          aria-label={name}
-          style={{ display: 'grid', placeItems: 'center', padding: '16px 0' }}
-        >
-          <span
-            aria-hidden
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: 'var(--r-pill)',
-              background: 'var(--ink-4)',
-            }}
-          />
-        </div>
-      )}
-
-      <div style={{ flex: 1 }} />
-
-      {/* S21, THE EXPORT AT THE RAIL'S FOOT (the maintainer's walk of 30 Nov 2026): "Export report (PDF)" and its note sit
-          at the bottom of the rail, just above Register your interest, so they stay in one place while the journey above
-          fills and scrolls. Quiet: blue is for the one main next step. Folded, the strip keeps the button as an icon. */}
-      {open && report.show && (
-        <div className="wb-rail-export">
-          <button type="button" className="wb-report-button" onClick={exportNow}>
-            {EXPORT_BUTTON}
-          </button>
-          <p className="wb-report-how">{exportHow}</p>
-          {report.said && (
-            <p className="wb-report-said" role="status">
-              {report.said}{' '}
-              <button type="button" className="wb-link-button" onClick={report.onDismiss}>
-                Close
-              </button>
-            </p>
+        <div className="wb-rail-strip">
+          <span aria-hidden className="wb-rail-strip-dot" title={name} />
+          {report.show && (
+            <button type="button" className="wb-rail-export-icon" onClick={exportNow} title={EXPORT_BUTTON} aria-label={EXPORT_BUTTON}>
+              <ExportIcon />
+            </button>
           )}
+          <a className="wb-rail-link" href={linkTo(SITE_URL)} target="_blank" rel="noopener noreferrer" title="Main site">
+            <ExternalIcon />
+          </a>
         </div>
       )}
-      {!open && report.show && (
-        <button type="button" className="wb-rail-export-icon" onClick={exportNow} title={EXPORT_BUTTON} aria-label={EXPORT_BUTTON}>
-          <ExportIcon />
-        </button>
-      )}
-
-      {/* REGISTER YOUR INTEREST — pinned to the foot of the rail, just above
-          waterbots.ai and below everything else, the maintainer's word of
-          16 Nov 2026 on #175. It stands out a little as BRAND.md §7's tinted
-          panel in Tide (a light fill, a keyline, Tide text, a small icon) and
-          is never a solid blue fill, so one blue button holds
-          (src/lib/blue.ts). The journey above scrolls; this stays put. With the
-          rail collapsed it is the icon alone, as waterbots.ai is. */}
-      {onInterest && (
-        <a
-          className={open ? 'wb-interest-cta' : 'wb-interest-cta is-collapsed'}
-          href={pathForInterest()}
-          title={open ? undefined : 'Register your interest'}
-          aria-label={open ? undefined : 'Register your interest'}
-          onClick={(e) => {
-            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            onInterest();
-          }}
-        >
-          <InterestIcon />
-          {open && 'Register your interest'}
-        </a>
-      )}
-
-      {/* THE SCOPE SENTENCE, out of the typing box (the shared console page, rule 27, 28 Nov 2026): what WaterBots covers
-          today, core's SCOPE_NOTE (0.6.3), at the rail's foot from 1280 pixels. Under 1280 the menu shows it after the
-          steps, as NAV_RAIL.md orders it (App.tsx), so the rail drawn in the menu leaves it out. The box keeps one quiet
-          line (ScreenChat.tsx). */}
-      {open && !embedded && <p className="t-caption wb-rail-scope">{SCOPE_NOTE}</p>}
-
-      {/* The production site this console is linked from, and where saving
-          happens. The reverse link is the marketing site's to make. BETA
-          beside it, from 21 Nov 2026 — the maintainer's word: the one place
-          the site says it is early, in place of the line under the menu. */}
-      <a
-        className="wb-rail-link"
-        href={SITE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={open ? undefined : SITE_LABEL}
-        style={{ justifyContent: open ? 'flex-start' : 'center' }}
-      >
-        <ExternalIcon />
-        {open && <span>{SITE_LABEL}</span>}
-      </a>
-    </nav>
+    </div>
   );
 }
 
@@ -263,16 +233,6 @@ function ExportIcon() {
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden style={{ flex: 'none' }}>
       <path d="M4.5 2.5h5l3 3v8h-8v-11Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
       <path d="M9.5 2.5v3h3M8.5 12V8m0 0L7 9.5M8.5 8 10 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** A small envelope, in the link's own colour. */
-export function InterestIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden style={{ flex: 'none' }}>
-      <rect x="2" y="3.5" width="12" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="m2.5 4.5 5.5 4 5.5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -305,13 +265,7 @@ function Chevron({ open }: { open: boolean }) {
         flex: 'none',
       }}
     >
-      <path
-        d="M10 3.5 5.5 8l4.5 4.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -12,7 +12,7 @@ The two sign-up pages' own rulings. The whole site's are in [RULINGS.md](../../R
 
 ## Supporters
 
-- At `/supporters`, reached from one quiet line on the Commons and on the form, never the menu.
+- At `/supporters`, reached from one quiet line on the Commons' "How the Commons works" page and on the form, never the menu.
 - The four agents are the board's first entries, each with the crew's icon, a "WaterBots agent" tag and
   one line in its own voice (`src/lib/supporters.ts`). The reclining Wellington sits beside the heading.
 - The form: name, email, a role (required, one of Project developer, Consultant, Funder, Auditor,

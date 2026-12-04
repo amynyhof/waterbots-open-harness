@@ -25,7 +25,6 @@
  */
 
 import { factsWithKind, type GivenKindFacts } from '@waterbots/core/projectKinds';
-import { RECORD_TITLES } from '@waterbots/core/report';
 import type { ProjectStage as ProjectStageId, ProjectTypeId } from '@waterbots/core/record';
 import {
   HER_PACKS,
@@ -557,11 +556,6 @@ export interface DeskRow {
 
 const group = (n: number) => n.toLocaleString('en-GB');
 
-/** Each funding path by its name, keyed by her section: her package's `pathwayName` (phoebe 0.5.0, rule 53), never this site's. */
-const PLAIN_PATH: Record<string, string> = Object.fromEntries(
-  HER_PACKS.flatMap((pack) => (section(pack) ? [[section(pack)!.sectionId, pathwayName(pack)]] : []))
-);
-
 /** What each read means, in a visitor's words, for the right panel (14 Nov 2026). */
 const PLAIN_READ: Record<string, string> = {
   'likely-eligible': 'look likely so far',
@@ -580,51 +574,6 @@ const PLAIN_READ: Record<string, string> = {
  * because a row that named a number while the benefit was incomplete would be
  * claiming more than the worksheet does. The save row is always last.
  */
-/**
- * A figure as the screening report prints it: up to one decimal, in the report's own number style.
- */
-const figureWords = (n: number) => n.toLocaleString('en-GB', { maximumFractionDigits: 1 });
-
-/**
- * ONE STATE LINE FOR AN ITEM OF THE LEFT RAIL, by the item's id (core's `RailOptions.lines`, core 0.7.0; the maintainer, 2 and
- * 3 Dec 2026). The rail's item already says its state in words; this is the line an agent adds under it, from the visit alone:
- * - Phoebe's item: her package's one line, "N of M criteria met" (`recordEligibilityLines`, passed in). It already counts the
- *   criteria still open, so "items outstanding" is not said again beside it; it stands in only where she has no line to give.
- * - Bridget's item: the basin, in her crew line's words, once it is pinned.
- * - Calvin's and Violet's items: the first figure as soon as it is worked out, in the report's words and units.
- * - Any item whose desk the visitor has reached: "N items outstanding" (rules 62 and 63), from `stillOpen`, and never for a desk
- *   the agent map closed. An item not reached yet says nothing beyond its state: nothing is outstanding on work not begun.
- * Wellington's open facts have no item of their own (the project record is not a journey item, rule B5), so they show on the
- * record itself, in the centre, as "not given yet".
- */
-export function railLines(
-  visit: Visit,
-  sheet: Sheet,
-  carbon: CarbonFigure | null,
-  reached: ReadonlySet<Surface>,
-  closed: readonly Surface[],
-  eligibilityLine: string | undefined
-): Record<string, string> {
-  const open = stillOpen(visit, sheet);
-  const outstanding = (desk: Surface): string | null => {
-    if (!reached.has(desk) || closed.includes(desk)) return null;
-    const n = open[desk].length;
-    return n > 0 ? outstandingWords(n) : null;
-  };
-  const join = (...parts: (string | null | undefined)[]): string | null => {
-    const said = parts.filter((p): p is string => p !== null && p !== undefined && p !== '');
-    return said.length > 0 ? said.join(' · ') : null;
-  };
-  const m3 = visit.water?.result.vwbM3PerYear;
-  const lines: Record<string, string | null> = {
-    'eligibility-check': join(eligibilityLine ?? outstanding('eligibility')),
-    'partners-map': join(visit.pin ? crewStatus(visit, sheet, carbon).map : null, outstanding('map')),
-    'carbon-calculator': join(carbon ? `${PLAIN_PATH.carbon}: ${figureWords(carbon.er)} tCO₂e a year` : null, outstanding('quantification')),
-    'water-benefits-calculator': join(m3 !== null && m3 !== undefined ? `${PLAIN_PATH.water}: ${figureWords(m3)} m³ a year` : null, outstanding('water')),
-  };
-  return Object.fromEntries(Object.entries(lines).filter((entry): entry is [string, string] => entry[1] !== null));
-}
-
 export function deskRows(visit: Visit, sheet: Sheet): DeskRow[] {
   const rows: DeskRow[] = [];
 
@@ -935,48 +884,4 @@ export function crewStatus(
   return { desk: wellington, eligibility: phoebe, map: bridget, quantification: calvin, water: violet };
 }
 
-/**
- * WHAT IS STILL OPEN WITH EACH AGENT, in plain words (rules 62 and 63, the walks of 30 Nov 2026), worked out from the
- * visit and the worksheet alone, never from anyone's prose:
- * - Wellington: each fact of the record he asks for that is not given yet, by the record's own title.
- * - Phoebe: each criterion she has still to ask about, or could not settle, on a path still in play, by her package's
- *   own title for it. A path that does not fit the project, or reads unlikely, has nothing open.
- * - Bridget: the basin, until it is pinned.
- * - Calvin and Violet: their estimate, until a figure from the visitor's answers ends their part.
- * They are the data for "N items outstanding" on an item of the left rail (the maintainer's answer of 2 Dec 2026), drawn from
- * 3 Dec 2026 by `railLines` above.
- */
-export function stillOpen(visit: Visit, sheet: Sheet): Record<Surface, string[]> {
-  const c = visit.context;
-  const facts: [string, boolean][] = [
-    [RECORD_TITLES.does, c.does !== ''],
-    [RECORD_TITLES.type, c.type !== ''],
-    [RECORD_TITLES.stage, c.stage !== ''],
-    ...(WATER_SUPPLY_TYPES.includes(c.type) ? [[RECORD_TITLES.served, c.served !== null] as [string, boolean]] : []),
-    [RECORD_TITLES.location, c.place.trim() !== '' || visit.pin !== null],
-  ];
-  const criteria: string[] = [];
-  for (const pack of HER_PACKS) {
-    const part = section(pack);
-    if (!part) continue;
-    const context = contextFor(sheet, pack, herClass(visit));
-    if (pathwayState(sheet, pack, context) === 'does-not-apply' || readiness(sheet, pack, context) === 'likely-not') continue;
-    const name = pathwayName(pack);
-    for (const row of verdictRows(pack, context)) {
-      const state = stateOf(sheet, pack, row.id).state;
-      if (state === 'unchecked' || state === 'unknown') criteria.push(`${name}: ${row.title}`);
-    }
-  }
-  return {
-    desk: facts.filter(([, given]) => !given).map(([title]) => `${title}: not given yet`),
-    eligibility: criteria,
-    map: visit.pin ? [] : ['The basin is not pinned on the map yet'],
-    quantification: visit.calvinDone ? [] : ['The carbon estimate is not finished yet'],
-    water: visit.violetDone ? [] : ['The water estimate is not finished yet'],
-  };
-}
 
-/** The line for open items, for the left rail's item (rule 63): "1 item outstanding", "3 items outstanding". */
-export function outstandingWords(n: number): string {
-  return `${n} ${n === 1 ? 'item' : 'items'} outstanding`;
-}

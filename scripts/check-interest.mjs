@@ -184,24 +184,22 @@ console.log('\n  The ways in, and the counting');
 const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
 const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
 {
-  /* Her word of 16 Nov 2026 on #175: at the foot of the rail, below the record;
-     a tinted, outlined box with a small icon, never a solid blue fill. */
+  /* Her word of 16 Nov 2026 on #175: at the foot of the rail. */
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
-  const rule = (css.match(/\.wb-interest-cta \{([^}]*)\}/) ?? [])[1] ?? '';
+  /* The new look (3 Dec 2026): the foot of the left rail is core's foot slot, and the link is one of the plain links in it, after the three
+     menu links and above the scope sentence and "Sign up to manage projects". A plain link, never a solid blue fill. */
+  const at = (what) => rail.indexOf(what);
+  const link = at('>\n            Register your interest');
   expect(
-    'the left rail has the link pinned at its foot, below the record and just above waterbots.ai',
-    /Register your interest/.test(rail) && /wb-interest-cta/.test(rail) &&
-      rail.indexOf("'wb-interest-cta'") > rail.indexOf('<div style={{ flex: 1 }} />') &&
-      rail.indexOf("'wb-interest-cta'") < rail.indexOf('href={SITE_URL}') &&
-      rail.indexOf('<div style={{ flex: 1 }} />') > rail.indexOf('label="Where it is"'),
-    'the link is missing, or not between the spacer and waterbots.ai'
+    'the left rail has the link in its foot, among the menu links, above the scope sentence and "Sign up to manage projects"',
+    link > 0 && /foot=\{foot\}/.test(rail) && link > at('MENU_LINKS.map') && link < at('{SCOPE_NOTE}') && at('{SCOPE_NOTE}') < at('>\n        Sign up to manage projects'),
+    'the link is missing, or not in the foot between the menu links and the scope sentence'
   );
+  const plain = (css.match(/\.wb-rail-menu-link \{([^}]*)\}/) ?? [])[1] ?? '';
   expect(
-    'it stands out as a tinted, outlined box, never a solid blue fill',
-    /border: 1px solid color-mix\(in oklab, var\(--tide-ui\) 25%, transparent\)/.test(rule) &&
-      /background: color-mix\(in oklab, var\(--tide-ui\) 5%, transparent\)/.test(rule) &&
-      !/background: var\(--tide-ui\)/.test(rule) && /<InterestIcon \/>/.test(rail),
-    rule.replace(/\s+/g, ' ')
+    'it is a plain link like the menu links beside it, never a solid blue fill',
+    /wb-rail-menu-link/.test(rail) && plain !== '' && !/background/.test(plain) && !/btn-primary|wb-site-menu-signup|wb-bar-signup/.test(rail),
+    plain.replace(/\s+/g, ' ')
   );
 }
 expect('a Commons "Coming soon" row opens the form with its module', /Coming soon ·/.test(shelf) && /pathForInterest\(card\.slug\)/.test(shelf), 'no link on the Commons');
