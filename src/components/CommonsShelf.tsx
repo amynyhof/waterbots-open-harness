@@ -10,15 +10,15 @@
  * it does; its method; its stage, one of six, as a name and a bar; its
  * owner; its grade; its community rating; and the row's action. The rows come from src/lib/commonsShelf.ts,
  * which reads the content file src/content/commons-modules.json and the registries (S26); nothing here names a
- * pack. An agent's row also shows its installed package's version, and an installed agent with no row gets a
- * plain one of its own, after the planned module (S32). ONE LIST, the
+ * pack. An agent's row also shows its installed package's version, and an installed agent with no row gets one of its
+ * own, after the planned module (S32). Every row is drawn by one component (Row), so the same parts stand in the same places. ONE LIST, the
  * maintainer's word of 28 Oct 2026: the built modules, then the planned one,
  * then the modules seeking partners, after them, in the same list.
  *
  * THE ACTION. Open hands the entry up to the Commons page, which opens the
- * holder's screen alone (slice 3); only a module marked `opens` has it (each
- * agent's, from 26 Nov 2026, S33), and the others say "Coming soon", not clickable. A planned module says "Not
- * open yet". A module seeking partners has "Work with us", and its stage's
+ * holder's screen alone (slice 3); only a module marked `opens` has it (core's live list says which). An installed agent that works
+ * on the console and not here says "Open in the console" and opens it (the close walk, 5 Dec 2026). A module that is not built says
+ * "Not built". A module seeking partners also has "Work with us", and its stage's
  * name does the same: both open an email to the team, its subject
  * "Partnering on: <module name>".
  *
@@ -37,7 +37,7 @@
 
 import { COMMONS_WORDS } from '@waterbots/core/commons';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { COMMONS_HOW_PATH, pathForInterest } from '../lib/pages';
+import { COMMONS_HOW_PATH, pathForPage } from '../lib/pages';
 import {
   INSTALLED_WITHOUT_ROW,
   PLANNED,
@@ -53,16 +53,16 @@ import {
 import { CONSULTING_URL, linkTo, partnerMailto } from '../lib/site';
 import { OPENING_LINE } from './CommonsHow';
 import AgentFace from './AgentFace';
-import { CREW } from '../lib/crew';
+import { CREW, type CrewMember } from '../lib/crew';
 
 export default function CommonsShelf({
   onOpen,
-  onInterest,
+  onConsole,
   onHow,
 }: {
   onOpen: (card: ShelfCard) => void;
-  /** Opens the interest form with this module chosen (16 Nov 2026). */
-  onInterest?: (card: ShelfCard) => void;
+  /** Opens the console, where an agent that does not open in the Commons works. */
+  onConsole: () => void;
   /** Opens "How the Commons works" (/commons/how-it-works), where the long opening, the four points and the grading note moved. */
   onHow: () => void;
 }) {
@@ -114,22 +114,13 @@ export default function CommonsShelf({
         {/* ONE WHITE CARD HOLDS THE TABLE (rule 7): every live row and every live column, each row with the agent's colour on its left edge. */}
         <div className="wb-shelf-card">
         <ul className="wb-module-list">
-          {SHELF.map((card) => (
-            <ModuleRow
-              key={card.key}
-              card={card}
-              onOpen={() => onOpen(card)}
-              onInterest={onInterest ? () => onInterest(card) : undefined}
-            />
-          ))}
-          {PLANNED.map((planned) => (
-            <PlannedRow key={planned.key} planned={planned} />
-          ))}
-          {INSTALLED_WITHOUT_ROW.map((installed) => (
-            <InstalledRow key={installed.key} installed={installed} />
-          ))}
-          {SEEKING.map((planned) => (
-            <PlannedRow key={planned.key} planned={planned} seeking />
+          {[
+            ...SHELF.map((card) => moduleRow(card, () => onOpen(card), onConsole)),
+            ...PLANNED.map((planned) => unbuiltRow(planned, false)),
+            ...INSTALLED_WITHOUT_ROW.map((installed) => installedRow(installed, onConsole)),
+            ...SEEKING.map((planned) => unbuiltRow(planned, true)),
+          ].map((row) => (
+            <Row key={row.key} row={row} />
           ))}
         </ul>
         </div>
@@ -138,76 +129,159 @@ export default function CommonsShelf({
   );
 }
 
-function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () => void; onInterest?: () => void }) {
-  const { holder } = card;
+/* ONE ROW, ONE SHAPE (the close walk, 5 Dec 2026). Every row in the list puts the same parts in the same places: the agent's picture,
+   name and role; the title and its line; the method; the stage; the owner; the grade; the rating; and the action. A module with no
+   agent still has a name place and a role place, and a fact that is not known is a dash in its place, never a missing cell. */
+interface RowView {
+  key: string;
+  label: string;
+  /** The agent's identity token; none where there is no agent. */
+  token?: string;
+  portrait: ReactNode;
+  name: string;
+  nameColour: string;
+  role: string;
+  title: string;
+  line: string;
+  version?: string;
+  method: ReactNode;
+  stage: ReactNode;
+  owner: ReactNode;
+  grade: ReactNode;
+  action: ReactNode;
+}
+
+const NONE = <span style={{ color: 'var(--ink-3)' }}>—</span>;
+
+function Row({ row }: { row: RowView }) {
   return (
-    <li className="wb-module-row" aria-label={card.title} style={{ '--row-accent': `var(${holder.token})` } as CSSProperties}>
-      {/* The holder, as the crew row draws them: a tinted square, the name in
-          the accent where it may carry text, the role beneath. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-        <Portrait token={holder.token}>
-          <AgentFace portrait={holder.portrait} name={holder.name} size={24} />
-        </Portrait>
+    <li className="wb-module-row" aria-label={row.label} style={row.token ? ({ '--row-accent': `var(${row.token})` } as CSSProperties) : undefined}>
+      {/* The agent, as the crew row draws them: a tinted square, the name in the accent where it may carry text, the role beneath. */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
+        <Portrait token={row.token}>{row.portrait}</Portrait>
         <span style={{ minWidth: 0 }}>
-          <span
-            style={{
-              display: 'block',
-              fontSize: 14,
-              fontWeight: 600,
-              lineHeight: 1.2,
-              color: holder.nameInAccent ? `var(${holder.textToken ?? holder.token})` : 'var(--ink)',
-            }}
-          >
-            {holder.name}
-          </span>
-          <Role>{holder.role}</Role>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.2, color: row.nameColour }}>{row.name}</span>
+          <Role>{row.role}</Role>
         </span>
       </div>
 
-      <Module title={card.title} line={card.line} version={card.version} />
+      <Module title={row.title} line={row.line} version={row.version} />
 
       <div className="wb-module-facts">
-      <Cell label="Method">
-        <Method text={card.tag} href={card.tagHref} />
-      </Cell>
-      <Cell label="Stage">
-        <Stage stage={card.stage} />
-      </Cell>
-      <Cell label="Owner">{card.owner}</Cell>
-      <Cell label="Grade">{COMMONS_WORDS.notGraded}</Cell>
-      <Cell label="Community rating">
-        <Rating />
-      </Cell>
+        <Cell label="Method">{row.method}</Cell>
+        <Cell label="Stage">{row.stage}</Cell>
+        <Cell label="Owner">{row.owner}</Cell>
+        <Cell label="Grade">{row.grade}</Cell>
+        <Cell label="Community rating">
+          <Rating />
+        </Cell>
       </div>
-      <div>
-        {card.opens ? (
-          <button type="button" className="wb-row-action wb-hit" onClick={onOpen}>
-            Open
-          </button>
-        ) : onInterest ? (
-          /* REGISTER YOUR INTEREST — the maintainer's plan of 14 Nov 2026,
-             approved 16 Nov 2026: a "Coming soon" row opens the form with this
-             module already chosen. Still quiet: it is not the next step. */
-          <span style={{ display: 'block', fontSize: 12, lineHeight: 1.45, color: 'var(--ink-3)' }}>
-            <span style={{ whiteSpace: 'nowrap' }}>Coming soon ·</span>{' '}
-            <a
-              className="wb-quiet-link"
-              href={pathForInterest(card.slug)}
-              onClick={(e) => {
-                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                onInterest();
-              }}
-            >
-              Register your interest
-            </a>
-          </span>
-        ) : (
-          <Quiet>Coming soon</Quiet>
-        )}
-      </div>
+      <div>{row.action}</div>
     </li>
   );
+}
+
+/* WHAT IS REALLY INSTALLED AND WORKING, from core's reader and the package's own version (the close walk, 5 Dec 2026). An agent
+   that opens in the Commons says "Open". An agent that is installed and works on the console says so and opens there. Nothing here
+   is a typed status: the words follow what core reports, so they cannot go stale. */
+function installedAction(opens: boolean, onOpen: () => void, onConsole: () => void): ReactNode {
+  return opens ? (
+    <button type="button" className="wb-row-action wb-hit" onClick={onOpen}>
+      Open
+    </button>
+  ) : (
+    <a
+      className="wb-row-action wb-hit"
+      href={linkTo(pathForPage('console'))}
+      style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
+      onClick={(e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onConsole();
+      }}
+    >
+      Open in the console
+    </a>
+  );
+}
+
+function crewRow(holder: CrewMember) {
+  return {
+    token: holder.token,
+    portrait: <AgentFace portrait={holder.portrait} name={holder.name} size={24} />,
+    name: holder.name,
+    nameColour: holder.nameInAccent ? `var(${holder.textToken ?? holder.token})` : 'var(--ink)',
+    role: holder.role,
+  };
+}
+
+function moduleRow(card: ShelfCard, onOpen: () => void, onConsole: () => void): RowView {
+  return {
+    key: card.key,
+    label: card.title,
+    ...crewRow(card.holder),
+    title: card.title,
+    line: card.line,
+    version: card.version,
+    method: <Method text={card.tag} href={card.tagHref} />,
+    stage: <Stage stage={card.stage} />,
+    owner: card.owner,
+    grade: COMMONS_WORDS.notGraded,
+    action: installedAction(card.opens, onOpen, onConsole),
+  };
+}
+
+/* AN INSTALLED AGENT WITH NO ROW (S32): its name and role from the crew list, its job in core's words, its package's version, a dash
+   for what is not known of it (method, stage, owner), and the way to where it works. */
+function installedRow(installed: InstalledModule, onConsole: () => void): RowView {
+  const member = CREW.find((m) => m.name === installed.agent);
+  return {
+    key: installed.key,
+    label: installed.packageName,
+    ...(member
+      ? crewRow(member)
+      : { portrait: null, name: installed.agent, nameColour: 'var(--ink)', role: installed.role }),
+    title: installed.title,
+    line: installed.line,
+    version: installed.version,
+    method: NONE,
+    stage: NONE,
+    owner: NONE,
+    grade: COMMONS_WORDS.notGraded,
+    action: installedAction(false, () => undefined, onConsole),
+  };
+}
+
+/* A MODULE THAT IS NOT BUILT says so, in its role place and its action place, and has no owner: it names no partner. A named agent
+   shows its name with an empty square, as no portrait exists for it; with none, the row says so. A module seeking partners also
+   links its stage and its action to the team's inbox. */
+function unbuiltRow(planned: PlannedModule, seeking: boolean): RowView {
+  const mail = partnerMailto(planned.title);
+  return {
+    key: planned.key,
+    label: planned.title,
+    portrait: null,
+    name: planned.agent ?? 'No agent yet',
+    nameColour: planned.agent ? 'var(--ink)' : 'var(--ink-3)',
+    role: 'Not built',
+    title: planned.title,
+    line: planned.line,
+    method: planned.method,
+    stage: <Stage stage={planned.stage} href={seeking ? mail : undefined} hrefLabel={`${planned.stage}: email us about partnering on ${planned.title}`} />,
+    owner: NONE,
+    /* A module not built has nothing to grade: a dash, her word of 28 Oct 2026. */
+    grade: NONE,
+    action: seeking ? (
+      <span style={{ display: 'grid', gap: 4, justifyItems: 'start' }}>
+        <Quiet>Not built</Quiet>
+        <a className="wb-row-action wb-hit" href={mail} style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          Work with us
+        </a>
+      </span>
+    ) : (
+      <Quiet>Not built</Quiet>
+    ),
+  };
 }
 
 /** Beside the Grade and Rating headings — her words exactly, 28 Oct 2026. */
@@ -229,94 +303,6 @@ const STAGE_LEGEND = (
     ))}
   </ol>
 );
-
-/* A module with nothing to open: a named agent shows its name with an empty
-   square, as no portrait exists for it; with none, the row says so. A module
-   seeking partners links its status chip and its action to the team's inbox. */
-function PlannedRow({ planned, seeking = false }: { planned: PlannedModule; seeking?: boolean }) {
-  const mail = partnerMailto(planned.title);
-  return (
-    <li className="wb-module-row" aria-label={planned.title}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-        <Portrait />
-        {planned.agent ? (
-          <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.2, color: 'var(--ink)' }}>
-            {planned.agent}
-          </span>
-        ) : (
-          <span style={{ fontSize: 13, color: 'var(--ink-3)' }}>No agent yet</span>
-        )}
-      </div>
-
-      <Module title={planned.title} line={planned.line} />
-
-      <div className="wb-module-facts">
-      <Cell label="Method">{planned.method}</Cell>
-      <Cell label="Stage">
-        <Stage
-          stage={planned.stage}
-          href={seeking ? mail : undefined}
-          hrefLabel={`${planned.stage}: email us about partnering on ${planned.title}`}
-        />
-      </Cell>
-      <Cell label="Owner">{planned.owner}</Cell>
-      <Cell label="Grade">
-        {/* A module seeking partners has nothing to grade yet: a dash, her word of 28 Oct 2026. */}
-        {seeking ? <span style={{ color: 'var(--ink-3)' }}>—</span> : COMMONS_WORDS.notGraded}
-      </Cell>
-      <Cell label="Community rating">
-        <Rating />
-      </Cell>
-      </div>
-      <div>
-        {seeking ? (
-          <a className="wb-row-action wb-hit" href={mail} style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            Work with us
-          </a>
-        ) : (
-          <Quiet>Not open yet</Quiet>
-        )}
-      </div>
-    </li>
-  );
-}
-
-/* AN INSTALLED AGENT WITH NO ROW (S32): its name from the crew list, its package's name and version, and nothing that
-   is not known of it — a dash for method, stage and owner, the grade not yet graded, and no way to open it. */
-function InstalledRow({ installed }: { installed: InstalledModule }) {
-  const none = <span style={{ color: 'var(--ink-3)' }}>—</span>;
-  /* Every agent has its real portrait (the shared console page, rule 31): a crew member's face, in its tinted square. */
-  const member = CREW.find((m) => m.name === installed.agent);
-  return (
-    <li className="wb-module-row" aria-label={installed.packageName} style={member ? ({ '--row-accent': `var(${member.token})` } as CSSProperties) : undefined}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-        {member ? (
-          <Portrait token={member.token}>
-            <AgentFace portrait={member.portrait} name={member.name} size={24} />
-          </Portrait>
-        ) : (
-          <Portrait />
-        )}
-        <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.2, color: 'var(--ink)' }}>{installed.agent}</span>
-      </div>
-
-      <Module title={installed.packageName} line={`Version ${installed.version}`} />
-
-      <div className="wb-module-facts">
-      <Cell label="Method">{none}</Cell>
-      <Cell label="Stage">{none}</Cell>
-      <Cell label="Owner">{none}</Cell>
-      <Cell label="Grade">{COMMONS_WORDS.notGraded}</Cell>
-      <Cell label="Community rating">
-        <Rating />
-      </Cell>
-      </div>
-      <div>
-        <Quiet>Coming soon</Quiet>
-      </div>
-    </li>
-  );
-}
 
 /** A tinted square in the agent's accent; an empty, quiet one where there is no agent. */
 export function Portrait({ token, children }: { token?: string; children?: ReactNode }) {

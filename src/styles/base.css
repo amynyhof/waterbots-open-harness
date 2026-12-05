@@ -2296,3 +2296,25 @@ body.wb-report-tab .wb-screening-report {
   text-decoration: none;
   display: inline-block;
 }
+
+/* ONE TYPE SIZE FOR EVERY MESSAGE (the close walk, 5 Dec 2026). Core sets a chat message at 16 pixels, but an agent's paragraph carries its
+   own inline 14, which beats that rule, so the person's own messages read larger than the agents'. This puts the agents' paragraphs at
+   the size core gave every message. Core's own piece (the inline size) is to go when core's next release lands; then this goes. */
+.wb-hero-chat .wb-turn-host .wb-bubble p.t-body {
+  font-size: 16px !important;
+}
+
+/* THE FIVE FACTS LINE UP DOWN THE LIST (the close walk, 5 Dec 2026): method, stage, owner, grade and community rating each have their own
+   column, with the label above the value, so a row's facts never wrap to a place the next row's do not. Phone and narrow widths keep
+   the wrapped line until the mobile sprint. */
+@media (min-width: 600px) {
+  .wb-module-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  .wb-module-facts .wb-module-label {
+    display: block;
+    margin: 0 0 4px;
+  }
+}

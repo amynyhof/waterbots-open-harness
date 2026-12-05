@@ -20,8 +20,10 @@ The Commons' own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md)
   the line to the Supporters page, moved off the top of the list and not deleted. No module may take that slug.
 - **The Agent Commons is v1** (the maintainer, 26 Nov 2026). It lists the agents that are really installed,
   from each package's own card, through core's Commons reader. Phoebe, Calvin and Violet open there.
-  Wellington and Bridget are installed but kept to the two sites, so they are listed and do not open.
-  A module not built yet says "Coming soon" or seeks partners by email.
+  Wellington and Bridget are installed and live on the console, not in the Commons: their rows say so and open the
+  console. Every row puts the same parts in the same places. An agent's status is read from what is installed and from
+  core's live list, never typed. A module not built says "Not built", has no owner and names no partner; one seeking
+  partners also has "Work with us", an email to the team (the close walk, 5 Dec 2026).
 - An open module lives at `/commons/<slug>`, shareable, with "About this module" beside it.
 - A module's status is one of six stages, from seeking partners to graduated, drawn as bars with an (i).
 - On the Commons, Phoebe's Tool tab reads "Eligibility quiz".

@@ -202,7 +202,7 @@ const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8'
     plain.replace(/\s+/g, ' ')
   );
 }
-expect('a Commons "Coming soon" row opens the form with its module', /Coming soon ·/.test(shelf) && /pathForInterest\(card\.slug\)/.test(shelf), 'no link on the Commons');
+expect('no Commons row says "Coming soon" of an agent that is installed (the close walk, 5 Dec 2026): a module not built says "Not built"', !/Coming soon/.test(shelf) && /Not built/.test(shelf), 'a row still says Coming soon, or none says Not built');
 expect('/interest is served by the page', /"source": "\/interest"/.test(readFileSync('vercel.json', 'utf8')), 'no rewrite for /interest');
 const counter = readFileSync(join('scripts', 'count-interest.mjs'), 'utf8');
 const printed = [...counter.matchAll(/console\.(log|error)\(([^;]*)\);/g)].map((m) => m[2]).join('\n');

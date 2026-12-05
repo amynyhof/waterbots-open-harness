@@ -123,6 +123,20 @@ export default function AgentScreen({
     setOwnActive(tab);
     onActiveChange?.(tab);
   };
+  /* THE NEXT STEP LIVES IN THE CHAT, AND THE CHAT SHOWS IT (the close walk, 5 Dec 2026). When this agent's part ends, the chip to the
+     next agent appears at the foot of its panel with no new turn, and core's chat scrolls only when a turn changes. So the panel is
+     scrolled to its foot when the hand-off appears; the person who finished her check sees the chip without hunting for it. */
+  useEffect(() => {
+    if (!place || rowLabels === '') return;
+    const timer = window.setTimeout(() => {
+      for (const element of place.querySelectorAll<HTMLElement>('*')) {
+        if (element.scrollHeight > element.clientHeight && /auto|scroll/.test(getComputedStyle(element).overflowY)) {
+          element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+        }
+      }
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [place, rowLabels]);
   /* Rule 42: the agent is told which tab is open on each turn (src/chat/openTab.ts). */
   useEffect(() => {
     noteOpenTab(host.name, active);

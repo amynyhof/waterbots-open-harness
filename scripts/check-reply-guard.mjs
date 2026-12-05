@@ -324,6 +324,50 @@ expect(
   'the reader picked up a quoted key'
 );
 
+/* ---------------------------------------------------------------------------
+   No markup in a reply (5 Dec 2026). The paid lobby once printed the end of its reply markup and its chip list as plain
+   text. Here the chips are their own field, so the one way left is markup written inside the reply string.
+--------------------------------------------------------------------------- */
+
+const { withoutMarkup, answerWithoutMarkup } = await import(pathToFileURL(join(out, '_replyMarkup.js')).href);
+
+console.log('\n  No markup in a reply (5 Dec 2026)');
+expect(
+  'a closing tag and a chip list after the last sentence are cut off, and the sentence stays',
+  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>') ===
+    'Your well is a new source. Who will use the water?',
+  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>')
+);
+expect(
+  'a field name written as text ends the reply there',
+  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]') === 'What does it do?',
+  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]')
+);
+expect(
+  'plain words, less-than signs before numbers and quoted words are left alone',
+  ['Is it under 5 km? Use x < 3 or a > b.', 'She said "reply" is not a word here.', 'It costs 2 < 3 dollars.'].every((said) => withoutMarkup(said) === said),
+  'a plain reply was cut'
+);
+expect(
+  'a reply that is only markup is left empty, so the relay refuses it honestly',
+  withoutMarkup('<reply></reply>') === '',
+  JSON.stringify(withoutMarkup('<reply></reply>'))
+);
+expect(
+  'only the reply is cut; the chips and the rest of the answer pass through as they came',
+  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] })) === JSON.stringify({ reply: 'Hello there.', answers: ['A'] }) &&
+    answerWithoutMarkup(null) === null &&
+    answerWithoutMarkup('text') === 'text',
+  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] }))
+);
+for (const relay of ['phoebe.ts', 'wellington.ts', 'bridget.ts', '_calculatorChat.ts']) {
+  expect(
+    `${relay} cuts markup out of the parsed answer before it reads it`,
+    /answerWithoutMarkup\(JSON\.parse\(text\)\)/.test(readFileSync(join('api', relay), 'utf8')),
+    `api/${relay} does not call answerWithoutMarkup(JSON.parse(text))`
+  );
+}
+
 rmSync(out, { recursive: true, force: true });
 
 if (problems.length) {

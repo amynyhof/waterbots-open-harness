@@ -1414,6 +1414,16 @@ console.log('\n  His calls to the model: at most two a message, never past the t
   );
 }
 
+/* S39 (close walk, 5 Dec 2026): Bridget's relay and the calculators' relay know a stuck call by the library's own class, as his does. */
+for (const relay of ['bridget.ts', '_calculatorChat.ts']) {
+  expect(
+    `${relay} says a stuck call took too long, knowing it by the library's class and never its name`,
+    /error instanceof Anthropic.APIConnectionTimeoutError/.test(readFileSync(join('api', relay), 'utf8')) &&
+      !/pick(error, 'name') === 'APIConnectionTimeoutError'/.test(readFileSync(join('api', relay), 'utf8')),
+    `api/${relay} still reads the error's name`
+  );
+}
+
 /* ---------------------------------------------------------------------------
    The new look (3 Dec 2026, core 0.7.1). The left rail fills from the packages through core's one gathering call; the count of criteria
    met left the rail and sits on the eligibility check's own card (rule 10). It replaces the 3 Dec checks of the rail's state lines, which

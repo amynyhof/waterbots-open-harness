@@ -1,6 +1,6 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S43 · SP10 · V2-3. Every pull request that files an item
+**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S45 · SP10 · V2-3. Every pull request that files an item
 moves it (the maintainer, 2 Dec 2026).
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
@@ -290,7 +290,7 @@ replies ran four or five. Done is a measured pass on the length rule, counts and
 check that reads sentence counts off a walk. On her word.
 **Family 4 check (29 Nov 2026): not done.** After v1.
 
-**S11 · The free desk — two typeable controls owed.** After v1 · WALKTHROUGH. "What it does" and the
+**S11 · The free desk — two typeable controls owed.** After v1 · WALKTHROUGH. **Held in #217 (5 Dec 2026), not built:** the project type is a list of 21 types and a pick changes the kind and so the seal; how it is worded and what it does to her ruling is the maintainer's to say. "What it does" and the
 project type are heard in chat only; a visitor who never chats cannot fill them. Everything else is built.
 **Family 4 check (29 Nov 2026): not done.** After v1.
 
@@ -360,7 +360,7 @@ Calvin and Violet are done (#212; the maintainer, 2 Dec 2026). Still open: Phoeb
 **S38 · The Tool tab tidy: full-body Wellington art.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37).
 The rest of the item was built in #212. Left: full-body Wellington art, which comes from the brand book, by the maintainer's hand.
 
-**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** After v1 (the maintainer, 2 Dec 2026) · BONES. Waiting. Found in
+**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** **Done on 5 Dec 2026 (#217, round 9): both relays now know the error by the library's own class, as Wellington's does.** Found in
 family 4 (#212). `api/bridget.ts` and `api/_calculatorChat.ts` know a timeout by its name, which the AI library never gives (it calls
 its timeout error plain "Error"). So a stuck call there says the agent could not answer, not that it took too long. Wellington's was
 fixed in #212 by knowing the error by the library's own class, the way Phoebe's already was.
@@ -371,6 +371,19 @@ links that leave the site would be new design. The maintainer's to say.
 
 **S41 · Phoebe does not speak first in the Agent Commons.** After v1 · PARK. Found in family 4 (#212). On the console she opens with
 her own greeting; on the Commons she waits, because speaking first would spend a model call on every visit. The maintainer's to say.
+
+**S43 · Waiting on Phoebe's package: three things on the eligibility check.** v1 · WALKTHROUGH. Found in the close walk of 5 Dec 2026 (#217). The
+worksheet's own props cannot turn these off, and this site does not build its own (CLAUDE.md, if core lacks a piece). Session C.
+- The box "This pathway reads likely — next stop: Partners" sits at the top of the check. The next step lives in the chat, so the box goes.
+  This site no longer passes the "Open the map" button (done in #217); the box and its words stay until the package lets a site leave it out.
+- The strip "Phoebe is checking your project against these criteria." never changes. When she is done it should say she is done, or be gone.
+- The count "N of M criteria met" changes its total as the project's facts arrive (12, 11, 10): the package counts only the rows that apply to
+  this project (`verdictRows` for the facts so far). The total should hold from start to finish, and only "met" should move.
+
+**S44 · Waiting on core: the report's closing lines can stand alone on a last page.** v1 · WALKTHROUGH. Found printing every export in #217
+(5 Dec 2026). The screening report with a carbon figure prints on six pages and its last page holds only "Nothing from this visit is kept on this
+site" and the questions line; with no calculator it prints on two, the second nearly empty. No page is blank, clipped or shifted. Core's report
+frame (`report.css`) is where a page break keeps the closing lines with the section above. Session C.
 
 **S42 · Waiting on core: two looks family 4 found.** After v1 · WALKTHROUGH. Not this repository's to build (Session C).
 - Core's "The report is open in its own tab" line shows in its warning colour, although the tab did open.

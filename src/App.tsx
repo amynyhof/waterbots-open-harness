@@ -165,7 +165,6 @@ export default function App() {
     surfaceRef.current = next;
     setSurfaceOnly(next);
   }, []);
-  const openMap = useCallback(() => setSurface('map'), [setSurface]);
 
   /* THE STEPS THIS VISIT HAS REACHED, by any way — a crew card, a Meet
      button, Back. A Meet button to a reached step is drawn quiet (21 Nov 2026). */
@@ -851,7 +850,6 @@ export default function App() {
                         onVerdicts={onVerdicts}
                         record={visit.context}
                         sheet={sheet}
-                        onOpenMap={openMap}
                         onNavigate={setSurface}
                         visible={onConsole && onEligibility}
                         eligibilityDone={phoebeDone(visit, sheet)}

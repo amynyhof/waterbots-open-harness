@@ -138,7 +138,6 @@ export default function PhoebeScreen({
   onVerdicts,
   record,
   sheet,
-  onOpenMap,
   visible,
   eligibilityDone,
   invite = '',
@@ -157,7 +156,6 @@ export default function PhoebeScreen({
   record: VisitContext;
   /** The worksheet as the shell holds it, per pack and per row. */
   sheet: Sheet;
-  onOpenMap: () => void;
   onNavigate: (surface: Surface) => void;
   /** True while Eligibility is the visible step — first-open runs then, not on mount. */
   visible: boolean;
@@ -337,7 +335,6 @@ export default function PhoebeScreen({
               sheet={sheet}
               gsClass={herClass({ context: record })}
               herPacks={HER_PACKS}
-              onOpenMap={onOpenMap}
               portrait={phoebePortrait}
               resetsOnReload
             />

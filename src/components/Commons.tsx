@@ -38,7 +38,7 @@
 
 import { useEffect, useState } from 'react';
 import { SHELF, type ShelfCard } from '../lib/commonsShelf';
-import { COMMONS_HOW_PATH, COMMONS_LABEL, COMMONS_PATH, SUPPORTERS_PATH, isCommonsHow, moduleFromPath, pageFromPath, pathForModule, pathForInterest } from '../lib/pages';
+import { COMMONS_HOW_PATH, COMMONS_LABEL, COMMONS_PATH, SUPPORTERS_PATH, isCommonsHow, moduleFromPath, pageFromPath, pathForModule, pathForPage } from '../lib/pages';
 import { BridgetCommonsSeat, CalvinCommonsSeat, PhoebeCommonsSeat, VioletCommonsSeat } from './CommonsSeats';
 import { partnerMailto } from '../lib/site';
 import CommonsShelf, { Method, Rating, Stage } from './CommonsShelf';
@@ -143,7 +143,7 @@ export default function Commons({
           )}
           <CommonsShelf
             onOpen={openCard}
-            onInterest={(card) => navigate(pathForInterest(card.slug))}
+            onConsole={() => navigate(pathForPage('console'))}
             onHow={() => navigate(COMMONS_HOW_PATH)}
           />
         </Pane>

@@ -1031,8 +1031,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   expect(
     'Agent Commons, rule 7: the short top, one white card holding every live row (the content file\'s nine and the installed agent with no row) and every live column, each row with the agent\'s colour on its left edge',
     rows === 9 && /<p className="wb-shelf-label">Open library<\/p>/.test(shelf) && /className="wb-shelf-card"/.test(shelf) &&
-      /\{SHELF\.map\(/.test(shelf) && /\{PLANNED\.map\(/.test(shelf) && /\{INSTALLED_WITHOUT_ROW\.map\(/.test(shelf) && /\{SEEKING\.map\(/.test(shelf) &&
-      (shelf.match(/<Cell label=/g) ?? []).length >= 15 && shelf.includes('version={card.version}') && /function StageBar\(/.test(shelf) &&
+      /\.\.\.SHELF\.map\(/.test(shelf) && /\.\.\.PLANNED\.map\(/.test(shelf) && /\.\.\.INSTALLED_WITHOUT_ROW\.map\(/.test(shelf) && /\.\.\.SEEKING\.map\(/.test(shelf) &&
+      (shelf.match(/<Cell label=/g) ?? []).length >= 5 && shelf.includes('version: card.version') && /function StageBar\(/.test(shelf) &&
       /InfoTip label="The six stages"/.test(shelf) && /InfoTip label="Grades and ratings"/.test(shelf) && /<Rating \/>/.test(shelf) && /COMMONS_WORDS\.notGraded/.test(shelf) &&
       /\.wb-module-row \{\s*border-left: 4px solid var\(--row-accent/.test(css),
     `rows ${rows}`
