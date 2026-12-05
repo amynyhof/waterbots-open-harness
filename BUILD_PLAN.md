@@ -1,6 +1,6 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E2 · J10 · K19 · O20 · P3 · S43 · SP10 · V2-3. Every pull request that files an item
+**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S45 · SP10 · V2-3. Every pull request that files an item
 moves it (the maintainer, 2 Dec 2026).
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
@@ -132,6 +132,8 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 - **J7.** The maintainer signs off the first volumetric water benefit activity type (safe drinking water supply). No building.
 - **J8.** Reword the 30 lines the seed checks catch on the paid site, before the next agent moves into the core.
 - **J9.** Close the gaps against the agent rules: agents never talk about their own limits (rule 6); a build rule for a needed fact left blank (rule 11); no repeat introductions (rule 17); the link to the WaterBots team and the consulting page (rule 13; the address waits on the maintainer).
+- **J10.** Check first when this family reopens. After v1; filed, not built (the maintainer, 4 Dec 2026): **the eligibility agent's saved ruling is the one source for pathways and method.** Audit every reader on this site (the record, the agent map's use, the rail, the calculators, the report, the save). The plan for that sprint is in the maintainer's Project: `claude/AGENT_ORCHESTRATION_BEST_PRACTICE_4-Dec-2026.md` and `claude/SPRINT_PLAN_after-console_4-Dec-2026.md`.
+- **J11.** One name for the partners agent. After v1; filed, not picked (the maintainer's build paste for core 0.7.3). The roster and core's crew list name her seat "Bridget & Ally", and core's `agentLook` and its top-bar pieces would show that. This site's own words say "Bridget": the agent's panel header (its host name), the hand-off button ("Meet Bridget"), the Agent Commons row, "About Bridget" and the map's chat. Core's agent panel shows the host's name, which here is "Bridget". Which name every site and every agent uses is the maintainer's call.
 
 **Where this repository stands on them.** J4's design is approved as Session C designed it (22 Nov 2026), with the maintainer's lobby chat on the paid site, not a door and not this repository's. **Built in the first pull request:** J9's rules 6, 11 and 17 (A31); rule 13's link waits on the address. **J1 in its own pull request, 22 Nov 2026:** calvin-violet-v0.5.1 installed (Calvin 0.5.1, Violet 0.5.1, core 0.1.2), no sum changed; every agent here reads rules 1 to 21 from core. **The second pull request, 23 Nov 2026:** core 0.2.0, Calvin 0.6.0 and Violet 0.6.0 installed, no sum changed; each agent told its place (J2, A27); Violet her own crew member (J5, A23); the shared record and the fact check where a count is entered (J3); the agent map, with the site's own rules it replaces switched off (J4, A29, A30); the agents' notes in the export. **Her walk of 24 Nov 2026**, the five shared console behaviours, in the same pull request: an answer in the same turn, the crew, the chips, "Go to map", and the same hand-off for every agent. For Session C: core's map calls Bridget and Violet from the type alone, before Phoebe has read a path, so this site waits for her (`calledSurfaces`). **Her walk of 24 Nov, items 6 to 8 and 10, and Bridget's first question:** built in the same pull request. **25 Nov 2026, in the same pull request:** core 0.3.0, Calvin 0.7.0 and Violet 0.7.0 installed, no sum changed; Calvin's and Violet's chats (item 9) on what the packages ship; Step 3 done by a figure from the visitor's answers; home use asked when the map asks; the site's own guard, its map workarounds and its label look-up removed; the status sheet's new part. Four guards on both chats, in code: the visitor's own numbers and kind of project, and the message for a number out of range. Each chat still wants its first measured run with the real model. **26 Nov 2026, the third pull request, on her word ("The carry is named"):** core 0.4.0, Calvin 0.8.0, Violet 0.8.0 and the first releases of Phoebe, Wellington and Bridget installed in one step, one copy of core, no sum changed; all five agents come from their packages, and this site's own copies of their instructions, answer shapes and checks are gone (J5). A new project starts from core's new record: the source, the treatment and whether the water is safe are plain facts, and nobody is asked for a kind or a class. The save sends its new shape (`handoff/2`); the paid site's receiver takes both shapes. Bridget's map and its data stay here until the rights check. **The same day, core's fix release, in the same pull request:** core 0.5.0, Calvin 0.9.0, Violet 0.9.0, and Phoebe, Wellington and Bridget 0.2.0, no sum changed. An agent fills a fact only when the visitor gave it; each agent is told this door's facts; neither calculator screen points to a Project Record page; a fact that changes takes Phoebe's readings and the old line for what the project does off, and her next turn works them out again. Merged 26 Nov 2026 (#202). **Still open here:** this site's side of J6 (now in family 10). D3 (J5) finished on 26 Nov 2026 and is in the build log. J7 is the maintainer's; J8 is Session A's.
 
@@ -288,7 +290,7 @@ replies ran four or five. Done is a measured pass on the length rule, counts and
 check that reads sentence counts off a walk. On her word.
 **Family 4 check (29 Nov 2026): not done.** After v1.
 
-**S11 · The free desk — two typeable controls owed.** After v1 · WALKTHROUGH. "What it does" and the
+**S11 · The free desk — two typeable controls owed.** After v1 · WALKTHROUGH. **Held in #217 (5 Dec 2026), not built:** the project type is a list of 21 types and a pick changes the kind and so the seal; how it is worded and what it does to her ruling is the maintainer's to say. "What it does" and the
 project type are heard in chat only; a visitor who never chats cannot fill them. Everything else is built.
 **Family 4 check (29 Nov 2026): not done.** After v1.
 
@@ -358,7 +360,7 @@ Calvin and Violet are done (#212; the maintainer, 2 Dec 2026). Still open: Phoeb
 **S38 · The Tool tab tidy: full-body Wellington art.** v1 (coach, for the maintainer, 26 Nov) · WALKTHROUGH. From the coach's list of 26 Nov 2026 (its item 37).
 The rest of the item was built in #212. Left: full-body Wellington art, which comes from the brand book, by the maintainer's hand.
 
-**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** After v1 (the maintainer, 2 Dec 2026) · BONES. Waiting. Found in
+**S39 · Bridget's chat and the calculators' chat show the wrong message for a stuck call.** **Done on 5 Dec 2026 (#217, round 9): both relays now know the error by the library's own class, as Wellington's does.** Found in
 family 4 (#212). `api/bridget.ts` and `api/_calculatorChat.ts` know a timeout by its name, which the AI library never gives (it calls
 its timeout error plain "Error"). So a stuck call there says the agent could not answer, not that it took too long. Wellington's was
 fixed in #212 by knowing the error by the library's own class, the way Phoebe's already was.
@@ -369,6 +371,19 @@ links that leave the site would be new design. The maintainer's to say.
 
 **S41 · Phoebe does not speak first in the Agent Commons.** After v1 · PARK. Found in family 4 (#212). On the console she opens with
 her own greeting; on the Commons she waits, because speaking first would spend a model call on every visit. The maintainer's to say.
+
+**S43 · Waiting on Phoebe's package: three things on the eligibility check.** v1 · WALKTHROUGH. Found in the close walk of 5 Dec 2026 (#217). The
+worksheet's own props cannot turn these off, and this site does not build its own (CLAUDE.md, if core lacks a piece). Session C.
+- The box "This pathway reads likely — next stop: Partners" sits at the top of the check. The next step lives in the chat, so the box goes.
+  This site no longer passes the "Open the map" button (done in #217); the box and its words stay until the package lets a site leave it out.
+- The strip "Phoebe is checking your project against these criteria." never changes. When she is done it should say she is done, or be gone.
+- The count "N of M criteria met" changes its total as the project's facts arrive (12, 11, 10): the package counts only the rows that apply to
+  this project (`verdictRows` for the facts so far). The total should hold from start to finish, and only "met" should move.
+
+**S44 · Waiting on core: the report's closing lines can stand alone on a last page.** v1 · WALKTHROUGH. Found printing every export in #217
+(5 Dec 2026). The screening report with a carbon figure prints on six pages and its last page holds only "Nothing from this visit is kept on this
+site" and the questions line; with no calculator it prints on two, the second nearly empty. No page is blank, clipped or shifted. Core's report
+frame (`report.css`) is where a page break keeps the closing lines with the section above. Session C.
 
 **S42 · Waiting on core: two looks family 4 found.** After v1 · WALKTHROUGH. Not this repository's to build (Session C).
 - Core's "The report is open in its own tab" line shows in its warning colour, although the tab did open.
@@ -489,13 +504,13 @@ waits for the engineer. The list from #194, line numbers as merged in #194 (comm
 3. `src/lib/methodPacks.ts`, lines 1–298: the shape of this site's own calculators, kept only because `gsSdws.ts` is written in
    it. The water listing and the calculator list (lines 300–362) are used and stay.
 4. `src/lib/methodPacks.ts`, lines 364–381: `PackComparison`, `PACK_COMPARISONS` (an empty list), `cubicMetres`.
-5. `src/lib/visit.ts`, lines 612–660: `sendsSomewhere`, `rowTaken`, `nextStepRows`, `inviteSurface`, the old right-rail rows;
-   only a check reads them.
-6. `src/lib/visit.ts`, lines 438–545 (`deskRows`): the Phoebe, Bridget and Wellington rows; only Calvin's are drawn, in the
-   screening report.
+5. **Done on 5 Dec 2026 (the desktop console sprint's close, round 8).** `src/lib/visit.ts`: `sendsSomewhere`, `rowTaken`, `nextStepRows`,
+   `inviteSurface`, the old right-rail rows, and with them `currentInvite`, `pathwayAllowsQuantify`, `crewStatus` and the row types; the nine
+   checks that read them are gone from `check-wellington`.
+6. **Done on 5 Dec 2026 (round 8).** `src/lib/visit.ts` `deskRows`: the Phoebe, Bridget, Wellington and Violet rows.
 7. `src/lib/worksheetState.ts`, lines 108–109 (`PATHWAY_LABEL`, `READ_LABEL`) and 186–196 (`anyRowIn`).
 8. `src/lib/phoebeCards.ts`, lines 617–621: `CARDS_APPROVED_ON`.
-9. `src/lib/surfaces.ts`, lines 23–24: `ConsoleSurface`, a second name for the same type.
+9. **Done on 5 Dec 2026 (round 8).** `src/lib/surfaces.ts`: `ConsoleSurface`, a second name for the same type.
 10. `scripts/measure-levels.mjs` (126 lines) and `scripts/measure-join.mjs` (163 lines): one-off measurements from August 2026.
 11. **The checks switched off on 22 Nov 2026** (her ruling, family 1's first pull request): each matched exact sentences in an
     agent's instructions. Each is commented out where it stood, under one note at the top of its file, so it no longer runs. Line
@@ -582,5 +597,22 @@ E1, the save's new shape, merged on 26 Nov 2026 (#202) and is in the build log.
 family 1's v1 scope, ruled by the maintainer on 22 Nov 2026. Its words there: "Saving a screening into the paid site: the count of
 people served crosses over correctly, and the paid record never shows "people" as a unit nobody chose." A shared job: the paid site's
 part is its receiver and the carry-over test (paid #323), and the paid site goes first when the save changes.
+
+**E2 · The original screening is sealed where it is made.** For the engineer. Filed on 5 Dec 2026, not built. Its words (the maintainer, 5 Dec
+2026): "The original screening is sealed where it is made, with a time stamp, so it cannot be edited on its way between the sites. The receiving
+site refuses one whose seal does not hold. The sealed original is kept as it arrived; any later version on the paid site is worked out again by
+the same agents from the new information." It is the same item as F10.2 in the open core's plan. Today the screening's ticket is stored on this
+site for an hour and the paid site claims it once, server to server, behind a shared key (item S7); her saved ruling crosses in it as saved
+(core 0.7.4, `screeningTicket`), and nothing seals it.
+The engineer's names, each explained once:
+- **Immutable record:** a record that is never changed after it is written; a change is a new record.
+- **Append-only versioning:** later versions are added beside the first and never replace it, so the first stays as it arrived.
+- **Digital signature, or message authentication code (the seal):** a short code worked out from the screening and a secret key; change one letter of the screening and the code no longer fits.
+- **Tamper-evident:** a change cannot be hidden, because the seal stops fitting.
+- **Trusted time stamp:** a time written where the screening is made, by a clock the receiver can trust, and covered by the seal.
+- **Provenance, or audit trail:** the record of where a thing came from and what happened to it on the way.
+
+Two limits: the seal does not prove the facts are true, only that nobody changed them on the way; and the secret key lives in the server's
+private settings and never in this public repository.
 
 S21 (the screening report) stays in Console and surfaces.

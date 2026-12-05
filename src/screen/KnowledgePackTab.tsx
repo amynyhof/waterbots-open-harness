@@ -40,9 +40,8 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import CiteLine from '../chat/CiteLine';
+import CiteLine from '@waterbots/core/heroChat/CiteLine';
 import type { Citation } from '../lib/citation';
-import { SCREEN_COLUMN } from './ScreenChat';
 
 export interface PackLayer {
   heading: string;
@@ -127,7 +126,7 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '22px var(--gutter) 24px' }}>
+      <div style={{ padding: '22px 0 24px' }}>
         <h2 style={{ fontSize: 20, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
           {view.heading}
         </h2>

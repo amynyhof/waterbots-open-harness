@@ -8,9 +8,9 @@
  */
 
 import { useContext } from 'react';
-import Transcript, { TurnButtons } from '../chat/Transcript';
-import { RowHandOffs, allInRow } from '../chat/deskHandOff';
-import type { TurnButton } from '../chat/evidence';
+import Transcript, { TurnButtons } from '@waterbots/core/heroChat/Transcript';
+import { RowHandOffs, allInRow } from '@waterbots/core/heroChat/deskHandOff';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
 import { WELLINGTON } from '../lib/wellington';
 
 export default function HandOff({

@@ -3,7 +3,7 @@
  *
  * Step 1 is Eligibility, with Phoebe. Step 2 is Partners, with Bridget. Step 3 is Quantify, with the calculator agent or
  * agents the map calls. What comes next, and each step's number and name, come from the agent map (`nextStep`,
- * src/lib/projectRecord.ts; core's STEPS from 0.3.0); the journey's own words (src/lib/journey.ts) are the same three.
+ * src/lib/projectRecord.ts; core's STEPS from 0.3.0); the journey's own words are core's (src/lib/journey.ts joins them to this site's screens).
  * Nothing here types a step's name a second time.
  *
  * EVERY HAND-OFF BUTTON HAS ONE FORMAT: it names the step, and it wears the next agent's colour. It looks the same
@@ -19,19 +19,22 @@
 
 import { EXPORT_WORDS, handoffLabel, type ConsoleStep } from '@waterbots/core/consoleWords';
 import { FREE_SITE_DOOR } from '../../api/_door';
-import type { TurnButton } from '../chat/evidence';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
 import { CREW } from './crew';
-import { JOURNEY, phaseSurface } from './journey';
+import { openPhases, phaseOf } from '@waterbots/core/journey';
+import { PHASE_OF_SURFACE } from './journey';
 import type { NextStep, StepWords } from './projectRecord';
 import type { Surface } from './surfaces';
 
-/** The steps this site has, in the journey's order and words: where a desk is opened and the map has not named its step. */
-const STEPS = JOURNEY.filter((phase) => phase.surface !== null);
+/** The steps this site has, in core's order and words (the phases the free site opens): where a desk is opened and the map has not named its step. */
+const STEPS = openPhases('free-site').map(phaseOf);
 
-/** The step a desk belongs to: its number, how many there are, and its name. */
+/** The step a desk belongs to: its number, how many there are, and its name. Wellington's desk is no step of its own. */
 export function stepOf(surface: Surface): StepWords | null {
-  const at = STEPS.findIndex((phase) => phase.surface === phaseSurface(surface));
-  return at < 0 ? null : { number: at + 1, of: STEPS.length, label: STEPS[at].label };
+  const here = PHASE_OF_SURFACE[surface];
+  if (here === null) return null;
+  const at = STEPS.findIndex((phase) => phase.id === here);
+  return at < 0 ? null : { number: at + 1, of: STEPS.length, label: STEPS[at].name };
 }
 
 /** The hand-off to one desk, or undefined for Wellington's own. The step is this project's, as the map numbers it. */
@@ -79,38 +82,9 @@ export function onward(next: NextStep, ending: Ending, here?: Surface): TurnButt
   return end;
 }
 
-/** The desks in the journey's order: Wellington's, then Phoebe's, Bridget's, Calvin's and Violet's. */
-const ORDER: readonly Surface[] = ['desk', 'eligibility', 'map', 'quantification', 'water'];
-const place = (surface: Surface) => ORDER.indexOf(surface);
-
 /** A desk on an earlier step than the one in view. Calvin and Violet share Step 3, so neither is behind the other. */
 function behind(surface: Surface, here?: Surface): boolean {
   if (here === undefined) return false;
   const number = (s: Surface) => (s === 'desk' ? 0 : stepOf(s)?.number ?? 0);
   return number(surface) < number(here);
-}
-
-/**
- * GOING BACK TO A MET AGENT (rule 62, the walks of 30 Nov 2026): the visitor is on a desk they had moved on from, because
- * a desk further along the journey has been opened.
- */
-export function cameBack(here: Surface, reached: ReadonlySet<Surface>): boolean {
-  return [...reached].some((surface) => place(surface) > place(here));
-}
-
-/**
- * Who "Continue with [next agent]" goes to from a desk the visitor came back to (rule 62): the first agent further along
- * whose part is still open, else the furthest agent the visitor has met. Only agents the map has called, or that the
- * visitor has met, are counted.
- */
-export function continueTo(here: Surface, called: ReadonlySet<Surface>, reached: ReadonlySet<Surface>, open: Record<Surface, readonly string[]>): Surface | null {
-  const ahead = ORDER.filter((surface) => place(surface) > place(here) && (called.has(surface) || reached.has(surface)));
-  return ahead.find((surface) => open[surface].length > 0) ?? [...ahead].reverse().find((surface) => reached.has(surface)) ?? null;
-}
-
-/** "Continue with Calvin", in the next agent's colour, as every hand-off is (rule 62). */
-export function continueButton(surface: Surface, go: () => void): TurnButton | undefined {
-  const agent = CREW.find((member) => member.surface === surface);
-  if (!agent) return undefined;
-  return { label: `Continue with ${agent.name}`, handoff: { token: agent.token, portrait: agent.portrait, name: agent.name }, reaches: surface, go };
 }

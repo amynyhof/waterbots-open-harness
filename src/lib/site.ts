@@ -5,6 +5,8 @@
  * be reproduced verbatim. These are ours to word.
  */
 
+import { safeHref } from '@waterbots/core/links';
+
 /**
  * The roadmap statement, worded to match the README so the two cannot drift.
  *
@@ -89,3 +91,12 @@ export const HANDOFF_LANDING = 'https://www.waterbots.ai/welcome';
 /** The site menu's Sign up: the same welcome page, with no project to carry. */
 export const MENU_SIGN_UP: MenuLink = { label: 'Sign up', href: HANDOFF_LANDING };
 
+
+/**
+ * THE SAFE-LINK CHECK for every address this site puts on a page (the new look, 3 Dec 2026): core's `safeHref` lets through a
+ * relative address, `https:`, `http:` and `#`, and nothing else. An address it refuses gives undefined, so no link is drawn.
+ * The mail link to the team is the one other kind this site draws, and it is built here (`partnerMailto`), never from a visitor's text.
+ */
+export function linkTo(href: string): string | undefined {
+  return safeHref(href) ?? undefined;
+}

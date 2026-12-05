@@ -23,7 +23,7 @@
  */
 
 import { agentMap, stepOf, type AgentCall, type AgentMap, type Step } from '@waterbots/core/agentMap';
-import { NO_CALCULATOR_YET as CORE_NO_CALCULATOR_YET, type Answer, type KindFact } from '@waterbots/core/projectKinds';
+import { NO_CALCULATOR_YET as CORE_NO_CALCULATOR_YET, type KindFact } from '@waterbots/core/projectKinds';
 import {
   addGivenFacts,
   AGENTS,
@@ -37,7 +37,7 @@ import {
   type ProjectRecord,
 } from '@waterbots/core/record';
 import type { StandardId } from '@waterbots/core/standards';
-import { PATHWAY_NAME as PHOEBE_PATHWAY_NAME, READ_HERE as HER_READS, addPhoebeResults, packFor as herPackFor, pathwayForPack as herPathwayForPack, type Sheet } from '@waterbots/phoebe';
+import { PATHWAY_NAME as PHOEBE_PATHWAY_NAME, READ_HERE as HER_READS, addPhoebeResults, type Sheet } from '@waterbots/phoebe';
 import { addVioletFacts, addVioletResults, violetGivenFacts } from '@waterbots/violet';
 import type { D3Input, D3Result } from '@waterbots/violet/engine';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
@@ -49,20 +49,9 @@ import type { CarbonFigure, KindFacts, Visit } from './visit';
 /** The pathways this site reads: one for each pack Phoebe works (her package's list). */
 export const READ_HERE: readonly StandardId[] = HER_READS;
 
-/** The pathway one of Phoebe's packs is. */
-export const pathwayForPack = herPathwayForPack;
-
-/** The pack behind a pathway, or undefined when this site reads none for it. */
-export const packFor = herPackFor;
-
 /* --------------------------------------------------------------------------
    What each calculator does with the project: core's answer, from the facts.
    -------------------------------------------------------------------------- */
-
-/** What Calvin or Violet does with the project as it stands: core's one table, read from the facts alone. */
-export function answerFor(record: Pick<ProjectRecord, 'facts'>, agent: 'calvin' | 'violet'): Answer {
-  return agent === 'calvin' ? carbonAnswer(record.facts) : waterAnswer(record.facts);
-}
 
 /**
  * True when the calculator counts the project as it stands, so a figure may show. For Calvin, under any version in use: a
@@ -213,25 +202,6 @@ export function waterHasNoCalculator(map: AgentMap): boolean {
 /** What the screen says then — the maintainer's own sentence, 25 Nov 2026, from core's one copy. */
 export const NO_CALCULATOR_YET = CORE_NO_CALCULATOR_YET;
 
-/**
- * WHO THE MAP HAS CALLED, for the crew column — the maintainer's ruling of 24 Nov 2026, the shared console behaviours,
- * line 1: the crew shows only the agents the agent map has called, and an agent it has not called yet is hidden.
- *
- * LATER AGENTS WAIT, from core 0.3.0 in the map itself: each is called only once the agent before has finished. Calvin and
- * Violet share Step 3, so neither waits for the other.
- *
- * The caller keeps who has been called: an agent that has shown never disappears (App.tsx).
- */
-export function calledSurfaces(map: AgentMap): Surface[] {
-  const out: Surface[] = ['desk'];
-  for (const surface of ['eligibility', 'map', 'quantification', 'water'] as const) {
-    const call = callOf(map, AGENT_AT[surface]);
-    /* Phoebe is not called any more once she has read every pathway: she was, and stays. */
-    if (call.called || call.because === 'every pathway has a reading') out.push(surface);
-  }
-  return out;
-}
-
 /** One step of this project's walk, as a desk's button names it: its number, how many the project has, and its name. */
 export interface StepWords {
   number: number;
@@ -284,11 +254,6 @@ function stepsOf(map: AgentMap, surfaces: readonly Surface[]): Partial<Record<Su
     if (step) out[surface] = step;
   }
   return out;
-}
-
-/** The steps that are done, by the journey's own keys. */
-export function stepsDone(record: ProjectRecord, map: AgentMap): ('eligibility' | 'partners' | 'quantify')[] {
-  return mapForWellington(record, map).done;
 }
 
 /** Each pathway's name, as the screens say it: Phoebe's package's (`PATHWAY_NAME`, phoebe 0.5.0). */

@@ -46,6 +46,18 @@ export const SUPPORTERS_PATH = '/supporters';
 /** The Commons' address, without a host. */
 export const COMMONS_PATH = '/commons';
 
+/**
+ * "HOW THE COMMONS WORKS" at "/commons/how-it-works" (the maintainer, 3 Dec 2026): the long explanation that stood above the list,
+ * on its own page beside it. It is a Commons address that is not a module's, so no module may take the slug.
+ */
+export const COMMONS_HOW_PATH = '/commons/how-it-works';
+
+/** Whether a path is the "How the Commons works" page. A trailing slash is tolerated. */
+export function isCommonsHow(address: string): boolean {
+  const pathname = address.split('?')[0];
+  return pathname === COMMONS_HOW_PATH || pathname === `${COMMONS_HOW_PATH}/`;
+}
+
 /** The Commons' name, as the site menu and the Commons' way back say it. */
 export const COMMONS_LABEL = 'Agent Commons';
 
@@ -68,6 +80,7 @@ export function pathForInterest(module?: string): string {
 
 /** The module a Commons path names, or null on the list. One segment only. */
 export function moduleFromPath(pathname: string): string | null {
+  if (isCommonsHow(pathname)) return null;
   const match = /^\/commons\/([a-z0-9-]+)\/?$/.exec(pathname);
   return match ? match[1] : null;
 }

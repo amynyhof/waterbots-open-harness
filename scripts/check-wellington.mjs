@@ -20,7 +20,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -348,12 +348,11 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
        the verb follows this site's door facts (agent rule 17); from core 0.6.3 there is no "of 3" (rule 30). */
     /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\)/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) &&
       /handoffButton\(surface/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) && /buttonsAfter\(answer\.route/.test(wellingtonLib) &&
-      /\.wb-handoff \{[^}]*border: 1px solid var\(--handoff\);/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8')) &&
-      /* Family 4, rule 4: the same quiet chip, and "Keep chatting" with a blue outline. */
-      /blue \? 'btn btn-primary' : button\.label === KEEP_CHATTING \? 'wb-chip wb-chip-keep' : 'wb-chip'/.test(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8')) &&
-      /\.wb-chip\.wb-chip-keep \{[^}]*border-color: var\(--tide\);/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /\.wb-chip \{[^}]*background: transparent;/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')),
+      /* The hand-off button's look, the quiet chip and "Keep chatting" with a blue outline are core's one chat's now (core 0.7.3, heroChat);
+         this site draws none of them. */
+      !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
+      /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')) &&
+      /wb-chip wb-chip-keep/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')),
     'the two buttons are not built from the route field'
   );
 }
@@ -510,14 +509,8 @@ const {
   applyWellingtonRoute,
   applyEligibilityProgress,
   openedEligibility,
-  currentInvite,
-  nextStepRows,
-  rowTaken,
-  pathwayAllowsQuantify,
   pinnedVisit: pinVisit,
-  deskRows,
   eligibilityDone,
-  inviteSurface,
 } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
 
 const typed = typedContext(EMPTY_CONTEXT, 'name', 'Walk Borehole');
@@ -545,7 +538,7 @@ expect('"none of these" is a type the visit keeps', learnedContext(EMPTY_CONTEXT
 expect('the empty context has no kind field — retired 24 Sep 2026', !('kind' in EMPTY_CONTEXT) && !('kind' in EMPTY_CONTEXT.provenance), 'kind survived');
 expect('the empty context has no standard-of-interest field', !('standard' in EMPTY_CONTEXT), 'the chips concept survived');
 
-console.log('\n  The screening loop — invite first, place does not skip\n');
+console.log('\n  The screening loop — place does not skip\n');
 /* The worksheet the shell holds, per pack and per row from 25 Sep 2026. An
    empty one here, and a walked one below, so these tests say what they used to
    say about the loop without knowing anything about Phoebe's rows. */
@@ -554,35 +547,15 @@ expect('a new visit starts at learn', EMPTY_VISIT.stage === 'learn' && EMPTY_VIS
 const placed = { ...EMPTY_VISIT, context: learnedContext(EMPTY_CONTEXT, { place: 'Turkana, Kenya', does: 'wells' }) };
 expect(
   'a filled place does not move the stage to Partners',
-  placed.stage === 'learn' && currentInvite(placed) === null,
+  placed.stage === 'learn',
   JSON.stringify(placed.stage)
-);
-const derivedWhileLearning = deskRows(placed, NO_SHEET);
-expect(
-  'deskRows would still make a map row from place, which is why Next Steps must not use them raw',
-  derivedWhileLearning.some((r) => r.from === 'bridget'),
-  JSON.stringify(derivedWhileLearning)
-);
-expect(
-  'nextStepRows hides the map row during learn, so place cannot force Map first',
-  nextStepRows(placed, NO_SHEET).every((r) => r.from !== 'bridget') && nextStepRows(placed, NO_SHEET).length === 0,
-  JSON.stringify(nextStepRows(placed, NO_SHEET))
 );
 const invited = applyWellingtonRoute(placed, 'eligibility', 'Phoebe can take this on the Eligibility step.');
 expect(
-  'his Eligibility route starts that stage and stores the real invite',
+  'his Eligibility route starts that stage and keeps what he said',
   invited.stage === 'eligibility' &&
-    invited.eligibilityInvite === 'Phoebe can take this on the Eligibility step.' &&
-    currentInvite(invited)?.action.surface === 'eligibility' &&
-    currentInvite(invited)?.primary === true &&
-    nextStepRows(invited, NO_SHEET)[0]?.key === 'invite-eligibility' &&
-    nextStepRows(invited, NO_SHEET).every((r) => r.from !== 'bridget'),
-  JSON.stringify(nextStepRows(invited, NO_SHEET))
-);
-expect(
-  'the Eligibility invite names the Eligibility step, so the shell can clear the row once the visitor is on it',
-  inviteSurface(invited) === 'eligibility' && inviteSurface(EMPTY_VISIT) === null,
-  'the invite does not name its step'
+    invited.eligibilityInvite === 'Phoebe can take this on the Eligibility step.',
+  JSON.stringify(invited)
 );
 expect('a map route during Eligibility does not skip to Partners', applyWellingtonRoute(invited, 'map', 'Open the map.').stage === 'eligibility', 'the map route skipped Eligibility');
 const opened = openedEligibility(EMPTY_VISIT);
@@ -608,88 +581,27 @@ const handed = applyEligibilityProgress(invited, doneSheet);
 expect(
   'finishing Eligibility hands back to Wellington, not to the map yet',
   handed.stage === 'partners' &&
-    handed.invitedPartners === false &&
-    currentInvite(handed)?.action.surface === 'desk' &&
-    nextStepRows(handed, doneSheet)[0]?.key === 'invite-desk',
-  JSON.stringify(currentInvite(handed))
+    handed.invitedPartners === false,
+  JSON.stringify(handed.stage)
 );
 const mapped = applyWellingtonRoute(handed, 'map', 'Pin the basin on the Partners step.');
 expect(
-  'after he invites Partners, Next Steps names the map and Bridget, whose chat is live there (31 Oct 2026)',
-  mapped.invitedPartners === true &&
-    currentInvite(mapped)?.action.surface === 'map' &&
-    /Bridget/.test(currentInvite(mapped).sentence) &&
-    !/not answering/.test(currentInvite(mapped).sentence),
-  JSON.stringify(currentInvite(mapped))
-);
-/* ROWS CLEAR WHEN TAKEN — 30 Sep 2026. A pin takes the map row; what lands next is
-   his invite to Quantify, and only where a pathway read allows it. */
-const pinnedVisit = {
-  ...mapped,
-  pin: { hybasId: 1, pfafId: 1, level: 6, stressLabel: 'High', subAreaKm2: 100 },
-};
-const pinnedRows = nextStepRows(pinnedVisit, NO_SHEET).filter((row) => !rowTaken(row, 'desk', pinnedVisit));
-expect(
-  'once a basin is pinned, the invite to the map clears, his invite to Quantify lands first, and the basin\'s water-stress reading stays as a record',
-  pinnedRows.length > 0 &&
-    pinnedRows[0].key === 'invite-quantify' &&
-    !pinnedRows.some((row) => row.key === 'invite-partners') &&
-    pinnedRows.some((row) => row.key === 'bridget'),
-  JSON.stringify(pinnedRows.map((row) => row.key))
-);
-expect(
-  'when no pathway read allows Quantify, the pin clears the map row and nothing replaces it',
-  currentInvite(pinnedVisit, false) === null && currentInvite(pinnedVisit, true)?.key === 'invite-quantify',
-  'the rail still invites past a pathway that cannot be screened'
-);
-expect(
-  'before a pin the map row stays until the visitor is on the map, on any step',
-  rowTaken(currentInvite(mapped), 'desk', mapped) === false &&
-    rowTaken(currentInvite(mapped), 'map', mapped) === true &&
-    rowTaken(currentInvite(invited), 'eligibility', invited) === true &&
-    rowTaken(currentInvite(invited), 'desk', invited) === false,
-  'a row clears before it is taken, or stays after'
-);
-expect(
-  'only a row that sends the visitor somewhere clears: the pinned basin\'s reading, Phoebe\'s readings and Calvin\'s figures are record facts and stay (ruled 30 Sep 2026)',
-  (() => {
-    const bridget = nextStepRows(pinnedVisit, NO_SHEET).find((row) => row.key === 'bridget');
-    return (
-      bridget !== undefined &&
-      rowTaken(bridget, 'map', pinnedVisit) === false &&
-      rowTaken(bridget, 'desk', pinnedVisit) === false &&
-      rowTaken({ key: 'phoebe-water', from: 'phoebe', sentence: 'x', action: { kind: 'surface', label: 'x', surface: 'eligibility' } }, 'eligibility', pinnedVisit) === false &&
-      rowTaken({ key: 'calvin-x', from: 'calvin', sentence: 'x', action: { kind: 'surface', label: 'x', surface: 'quantification' } }, 'quantification', pinnedVisit) === false
-    );
-  })(),
-  'a record row clears when taken'
-);
-/* BRIDGET'S HELLO — A22, 30 Oct 2026. Her ask for the pin is the stage
-   invite's at Partners, never a second row; a pin there finishes Partners. */
-expect(
-  'at Partners the map is asked for once: the invite asks, and her own ask for the pin waits until Quantify',
-  (() => {
-    const keys = nextStepRows(mapped, NO_SHEET).map((row) => row.key);
-    const before = nextStepRows(handed, NO_SHEET).map((row) => row.key);
-    const later = nextStepRows({ ...mapped, stage: 'quantify' }, NO_SHEET).map((row) => row.key);
-    return keys.includes('invite-partners') && !keys.includes('bridget') && !before.includes('bridget') && later.includes('bridget');
-  })(),
-  JSON.stringify(nextStepRows(mapped, NO_SHEET).map((row) => row.key))
+  'after he invites Partners, the visit says so',
+  mapped.invitedPartners === true,
+  JSON.stringify(mapped.invitedPartners)
 );
 const pinHere = { hybasId: 2, pfafId: 2, level: 6, stressLabel: 'Low (<10%)', subAreaKm2: 50 };
 const pinnedOn = pinVisit(mapped, pinHere, true);
 expect(
   'a pin at Partners, where a pathway read allows it, moves the visit to Quantify, so he never sends them back to the map',
-  pinnedOn.stage === 'quantify' && pinnedOn.invitedQuantify === true && pinnedOn.pin === pinHere &&
-    nextStepRows(pinnedOn, NO_SHEET)[0]?.key === 'invite-quantify' &&
-    nextStepRows(pinnedOn, NO_SHEET).some((row) => row.key === 'bridget' && /Low/.test(row.sentence)),
-  JSON.stringify({ stage: pinnedOn.stage, rows: nextStepRows(pinnedOn, NO_SHEET).map((row) => row.key) })
+  pinnedOn.stage === 'quantify' && pinnedOn.invitedQuantify === true && pinnedOn.pin === pinHere,
+  JSON.stringify({ stage: pinnedOn.stage })
 );
 expect(
   'where no pathway read allows Quantify the pin is kept and the stage stays, so nothing is invited past it',
   (() => {
     const held = pinVisit(mapped, pinHere, false);
-    return held.stage === 'partners' && held.pin === pinHere && currentInvite(held, false) === null;
+    return held.stage === 'partners' && held.pin === pinHere;
   })(),
   'the pin skipped past a pathway that cannot be screened'
 );
@@ -701,13 +613,6 @@ expect(
     /HYBAS 2/.test(pinVisit({ ...EMPTY_VISIT, stage: 'partners' }, pinHere, true).context.place),
   'a pin moved a stage it should not'
 );
-/* RETIRED 23 Nov 2026 (J4): the agent map took the place of the site's own pathway rule. Switched off, not deleted.
-expect(
-  'the shell writes a pin through pinnedVisit, with the pathway rule, and his greeting back also runs at Quantify',
-  /pinnedVisit\(v, pin, pathwayAllowsQuantify\(v, sheetRef\.current\)\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
-    /visit\.stage !== 'partners' && visit\.stage !== 'quantify'/.test(readFileSync('src/App.tsx', 'utf8')),
-  'the shell does not use the pin rule'
-); */
 expect(
   'the shell writes a pin through pinnedVisit, with who the agent map calls, and his greeting back also runs at Quantify',
   /pinnedVisit\(v, pin, callOf\(now, 'calvin'\)\.called \|\| callOf\(now, 'violet'\)\.called\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
@@ -716,25 +621,26 @@ expect(
 );
 const bridgetSource = readFileSync('src/components/BridgetScreen.tsx', 'utf8');
 expect(
-  'her screen opens on Chat, and the map has its own tab, "Map", at full width; the strip and the side-by-side split are gone (31 Oct 2026)',
-  /chat: <ScreenChat host=\{BRIDGET\}/.test(bridgetSource) &&
+  'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
+  /chat: \(onAbout\) => <AgentPanel host=\{BRIDGET\}/.test(bridgetSource) &&
     /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
-    /useState<ScreenTab>\('chat'\)/.test(bridgetSource) &&
+    /const mapShown = !aboutShown;/.test(bridgetSource) && !/useState<ScreenTab>/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
     !/wb-hello|wb-bridget-split/.test(readFileSync('src/styles/base.css', 'utf8')),
   'the map is not on its own tab, or the old layout is still on her screen'
 );
 expect(
-  'a new pin takes the visitor back to Chat, where her answer lands; an unpin does not',
-  /if \(pinnedId === null \|\| pinnedId === lastPinned\.current\) return;\s*lastPinned\.current = pinnedId;\s*setTab\('chat'\);/.test(bridgetSource) &&
-    /* From 29 Nov 2026 (rule 41) opening the Map tab also clears its dot. */
-    /active=\{tab\}/.test(bridgetSource) && /onActiveChange=\{\(next\) => \{\s*setTab\(next\);/.test(bridgetSource),
-  'a pin does not bring the visitor back to Chat'
+  /* Until 2 Dec 2026 a new pin took the visitor back to Chat. Her chat is in the right rail beside the map now, so a pin leaves the
+     visitor on the map, and her answer about it lands in the rail. */
+  'a new pin leaves the visitor on the map, with her answer in the rail beside it; her screen holds no jump back to a Chat tab',
+  !/setTab\('chat'\)/.test(bridgetSource) && /void chatRef\.current\.askOpened\(\{ pinned: true \}\)/.test(bridgetSource) &&
+    !/active=\{tab\}|onActiveChange|setTab\(/.test(bridgetSource) && !/dots=/.test(bridgetSource),
+  'a pin moves the visitor off the map, or her screen still holds a Chat tab'
 );
 expect(
-  'B2: the map zooms to the country by itself as soon as the place is known, and again when the Map tab first opens; once per place, through placeBox',
+  'B2: the map zooms to the country by itself as soon as the place is known, and again when the map is first in view; once per place, through placeBox',
   /if \(focusedPlace\.current !== place\) \{\s*focusedPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
-    /if \(tab === 'tool' && shownPlace\.current !== place\) \{\s*shownPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
+    /if \(mapShown && shownPlace\.current !== place\) \{\s*shownPlace\.current = place;\s*if \(box\) setFocus/.test(bridgetSource) &&
     /map\.invalidateSize\(\{ animate: false \}\);\s*map\.fitBounds\(/.test(readFileSync('src/components/BasinMap.tsx', 'utf8')) &&
     /focus=\{focus\}/.test(bridgetSource) &&
     /<FocusView focus=\{focus\} \/>/.test(readFileSync('src/components/BasinMap.tsx', 'utf8')),
@@ -772,34 +678,14 @@ expect(
     /reported\.current === pin\.hybasId/.test(bridgetSource) &&
     !/BRIDGET_GREETING|GREETING_TURN/.test(bridgetSource) &&
     /speaker: WELLINGTON \}\]\);\s*\}\s*void chatRef\.current\.askOpened\(\{ opened: true, introduced: invite\.trim\(\) !== '' \}\)/.test(bridgetSource) &&
-    /visible=\{onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
+    /visible=\{onConsole && onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
   'the opening or the pin report is not wired, or a fixed greeting is still shown'
-);
-/* SWITCHED OFF, 26 Nov 2026: Bridget is her package's (@waterbots/bridget 0.1.0), and after a pin Wellington joins with the
-   next step, which the agent map gives (`settleBridgetAnswer`). She is no longer told whether Calvin is next, so the site no
-   longer sends it. Commented out where it stood; not deleted. */
-// expect(
-//   'she is told Calvin is next exactly when the rail offers Quantify (31 Oct 2026)',
-//   /quantifyNext=\{visit\.stage === 'quantify'\}/.test(readFileSync('src/App.tsx', 'utf8')) &&
-//     /* The pin may be the one her GPS numbers just found (24 Nov 2026). */
-//     /\{ place, phone, pin: found\?\.kind === 'found' \? found\.pin : pin, quantifyNext, record \}/.test(bridgetSource) &&
-//     currentInvite({ ...mapped, stage: 'quantify' })?.key === 'invite-quantify' &&
-//     currentInvite({ ...mapped, pin: { hybasId: 1 } }, false) === null,
-//   'what she is told and what the rail shows can disagree'
-// );
-expect(
-  'the pathway rule is the one his route keeps: likely eligible or not enough known allows Quantify',
-  pathwayAllowsQuantify(mapped, NO_SHEET) === true,
-  'an unchecked pathway should read not enough known'
 );
 const quantified = applyWellingtonRoute(mapped, 'quantification', 'Open Quantify.');
 expect(
-  'Quantify invite names the calculator and does not say Calvin is not live',
-  quantified.stage === 'quantify' &&
-    currentInvite(quantified)?.action.surface === 'quantification' &&
-    /* His chat is live from 25 Nov 2026, so the line no longer says it is not. */
-    !/not answering/.test(currentInvite(quantified).sentence),
-  JSON.stringify(currentInvite(quantified))
+  'his Quantify route starts that stage',
+  quantified.stage === 'quantify',
+  JSON.stringify(quantified.stage)
 );
 const navSource = readFileSync('src/components/NavRail.tsx', 'utf8');
 expect('empty record fields do not say Wellington asks this', !/Wellington asks this/.test(navSource), 'the caption is still there');
@@ -812,13 +698,14 @@ expect(
   "W22: Phoebe's first open shows his handoff line first, display only, then asks without a visitor bubble",
   /askOpened/.test(phoebeSource) && /speaker: WELLINGTON/.test(phoebeSource) && /\.seed\(\[/.test(phoebeSource) &&
     /invite=\{visit\.eligibilityInvite\}/.test(appSourceForInvite) &&
-    /turn\.role === 'agent' && !turn\.speaker/.test(readFileSync('src/chat/useConversation.ts', 'utf8')),
+    /turn\.role === ["']agent["'] && !turn\.speaker/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'useConversation.js'), 'utf8')),
   'his line is not seeded before her hello, or it could be sent to her as her own turn'
 );
 const screenSource = readFileSync('src/screen/AgentScreen.tsx', 'utf8');
-const railSource = readFileSync('src/components/CrewRail.tsx', 'utf8');
+/* The left rail. The crew column that this was is gone (2 Dec 2026); the left rail holds neither Save nor next-step rows either. */
+const railSource = readFileSync('src/components/NavRail.tsx', 'utf8');
 const appSource = readFileSync('src/App.tsx', 'utf8');
-const chatComposerSource = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
+const chatComposerSource = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
 const screenFiles = ['Desk', 'PhoebeScreen', 'BridgetScreen', 'CalvinScreen', 'CommonsSeats'].map((f) =>
   readFileSync(`src/components/${f}.tsx`, 'utf8')
 );
@@ -831,11 +718,12 @@ expect(
   'a desk can still draw the top chip'
 );
 expect(
-  'W27: the right panel is the crew, one plain status line each, with no next-step rows (14 Nov 2026)',
-  /* `counted` is the visit less what was worked out at a desk the map closed (J4, 23 Nov 2026). */
-  /* From family 4 (rule 26) the crew's props are shared by the right panel and the menu: `crewProps`. */
-  /crewStatus\(counted, sheet, carbon\)/.test(appSource) && /const crewProps = \{ active: surface, status: crew,/.test(appSource) && !/nextStepRows/.test(appSource),
-  'the right panel still draws next-step rows'
+  /* W27 (14 Nov 2026) made the right panel a quiet crew list with no next-step rows. The crew column went on 2 Dec 2026: the right
+     rail is the agent's chat (rules B1 and B2), one place for each desk's chat, and the way on is the hand-off button in it. */
+  'the right rail holds the agent\'s chat alone: one place for each desk, no crew column, no next-step rows (2 Dec 2026)',
+  /wb-rail-chat-place/.test(appSource) && /<RailChat\.Provider value=\{places\}>/.test(appSource) && !/CrewRail|crewProps|crewStatus\(counted/.test(appSource) && !/nextStepRows/.test(appSource) &&
+    !existsSync('src/components/CrewRail.tsx') && !existsSync('src/components/CrewRow.tsx'),
+  'the right rail still draws a crew list or next-step rows'
 );
 expect(
   'the chat box grows as the visitor types, to three lines, then scrolls — one component, every desk',
@@ -843,12 +731,12 @@ expect(
   'the composer does not grow'
 );
 expect(
-  "S21, and Save from 21 Nov 2026: the report under the project in the left rail; one Save, the site menu's one button, with the team box under it",
+  "S21, and Save from 21 Nov 2026: the report in the left rail; one Save, the top bar's one button, with the team box in the panel under it",
   (() => {
     const left = readFileSync('src/components/NavRail.tsx', 'utf8');
     const door = readFileSync('src/components/SaveDoor.tsx', 'utf8');
-    const chatBox = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
-    const menu = readFileSync('src/components/SiteMenu.tsx', 'utf8');
+    const chatBox = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
+    const menu = readFileSync('src/components/SiteBar.tsx', 'utf8');
     return (
       /\{EXPORT_BUTTON\}/.test(left) && !/wb-save-button|Save and sign up|Send my project to the WaterBots team/.test(left) &&
       !/SaveDoor|Save and sign up/.test(railSource) &&
@@ -862,7 +750,7 @@ expect(
     /onExport: exportReport/.test(appSource) && /printScreeningReport\(\)\.then\(\(outcome\) => setExportSaid\(saidFor\(outcome\)\)\)/.test(appSource) &&
     /return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(readFileSync('src/lib/exportReport.ts', 'utf8')) &&
     !/Next steps|TOOLS_LINE/.test(railSource),
-  "the report is not in the left rail, or Save is not the menu's one button, or the team box is not with it"
+  "the report is not in the left rail, or Save is not the bar's one button, or the team box is not with it"
 );
 // expect(
   // 'his prompt names the screening loop and forbids a fake live chat',
@@ -1281,10 +1169,10 @@ for (const relay of ['phoebe', 'wellington']) {
 
 console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
 {
-  const menu = readFileSync(join('src', 'components', 'SiteMenu.tsx'), 'utf8');
+  const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const desk = readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8');
   const leftRail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
-  const chatHeader = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
+  const chatHeader = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
   const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
   const { existsSync } = await import('node:fs');
   expect(
@@ -1298,7 +1186,8 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
   expect(
     /* From 29 Nov 2026 (rule 34) the sticker beside waterbots.ai is gone too: the line under the typing box is the only beta note. */
     'no beta sticker: none beside waterbots.ai (rule 34, 29 Nov 2026), and none beside an agent or a module (21 Nov 2026)',
-    /\{open && <span>\{SITE_LABEL\}<\/span>\}/.test(leftRail) && !/wb-beta-tag|>beta</.test(leftRail) &&
+    /* The rail's own waterbots.ai link is gone with the new look (the word mark and "‹ Main site" do its job), so nothing beside it can carry a sticker. */
+    !/wb-beta-tag|>beta</.test(leftRail) &&
       !/host\.beta|className="tag">beta/.test(chatHeader) &&
       !/>\s*Beta\s*</.test(shelf),
     'a beta sticker is back beside waterbots.ai, an agent or a module'
@@ -1525,60 +1414,75 @@ console.log('\n  His calls to the model: at most two a message, never past the t
   );
 }
 
+/* S39 (close walk, 5 Dec 2026): Bridget's relay and the calculators' relay know a stuck call by the library's own class, as his does. */
+for (const relay of ['bridget.ts', '_calculatorChat.ts']) {
+  expect(
+    `${relay} says a stuck call took too long, knowing it by the library's class and never its name`,
+    /error instanceof Anthropic.APIConnectionTimeoutError/.test(readFileSync(join('api', relay), 'utf8')) &&
+      !/pick(error, 'name') === 'APIConnectionTimeoutError'/.test(readFileSync(join('api', relay), 'utf8')),
+    `api/${relay} still reads the error's name`
+  );
+}
+
 /* ---------------------------------------------------------------------------
-   The rail is Phoebe's own progress (1 Dec 2026, the second flag from the outside review of #212).
+   The new look (3 Dec 2026, core 0.7.1). The left rail fills from the packages through core's one gathering call; the count of criteria
+   met left the rail and sits on the eligibility check's own card (rule 10). It replaces the 3 Dec checks of the rail's state lines, which
+   core 0.7.1 took away: no line on an item, so no "N items outstanding" and no site-made line.
 --------------------------------------------------------------------------- */
 
-console.log('\n  The rail is Phoebe\'s own progress, criterion by criterion\n');
+console.log('\n  The new look: the rail fills from the packages, and the count is on Phoebe\'s card\n');
 
 {
-  const { railTally } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
   const her = await import('@waterbots/phoebe');
-  const packsOf = (sheet) =>
-    her.HER_PACKS.filter((pack) => her.section(pack) !== undefined).map((pack) => ({ pack, context: her.contextFor(sheet, pack, '') }));
-  const all = her.eligibilityProgress(her.EMPTY_SHEET, packsOf(her.EMPTY_SHEET));
-  const water = all.find((p) => p.pack === 'vwba-2.0');
-  const carbon = all.find((p) => p.pack === 'gs-paa-v2.0');
-  const rows = (pack, states) => states.map(([id, state]) => ({ pack, id, state, because: 'made up for the check', ...(state === 'fixable' ? { routes: [] } : {}) }));
-  const sheets = {
-    empty: her.EMPTY_SHEET,
-    'part-answered': her.applyUpdates(her.EMPTY_SHEET, {
-      rows: [
-        ...rows('vwba-2.0', [[water.criteria[0].id, 'met'], [water.criteria[1].id, 'unknown']]),
-        ...rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met'], [carbon.criteria[1].id, 'blocked'], [carbon.criteria[2].id, 'fixable']]),
-      ],
-    }),
-    'fully answered': her.applyUpdates(her.EMPTY_SHEET, {
-      rows: [
-        ...rows('vwba-2.0', water.criteria.map((c, i) => [c.id, i === 1 ? 'fixable' : 'met'])),
-        ...rows('gs-paa-v2.0', carbon.criteria.map((c, i) => [c.id, i === 2 ? 'blocked' : 'met'])),
-      ],
-    }),
-    'one path does not apply': her.applyUpdates(her.EMPTY_SHEET, {
-      pathways: [{ pack: 'vwba-2.0', id: her.pathwayRows('vwba-2.0')[0].id, state: 'does-not-apply', because: 'made up for the check' }],
-      rows: rows('gs-paa-v2.0', [[carbon.criteria[0].id, 'met']]),
-    }),
-  };
-  const shape = (paths) =>
-    paths.map((p) => ({ pack: p.pack, name: p.name, met: p.met, of: p.of, line: p.line, criteria: p.criteria.map((c) => [c.id, c.name, c.mark, c.markWords]) }));
-  for (const [label, sheet] of Object.entries(sheets)) {
-    const rail = railTally(EMPTY_VISIT, sheet);
-    const hers = her.eligibilityProgress(sheet, packsOf(sheet));
-    const closed = rail.filter((p) => p.closed).map((p) => [p.pack, p.closed]);
-    const expectClosed = label === 'one path does not apply' ? [['vwba-2.0', her.PATHWAY_LABEL['does-not-apply']]] : [];
-    expect(
-      `the rail on the ${label} sheet: her criteria in her order, her marks, her "N of M"${label === 'one path does not apply' ? ', and that path shown as closed' : ''}`,
-      JSON.stringify(shape(rail)) === JSON.stringify(shape(hers)) && JSON.stringify(closed) === JSON.stringify(expectClosed),
-      JSON.stringify({ rail: shape(rail), hers: shape(hers), closed })
-    );
-  }
-  /* The sheets above are not empty of meaning: the part-answered one has met, open and not met marks, and the full one none open. */
-  const marks = (sheet) => railTally(EMPTY_VISIT, sheet).flatMap((p) => p.criteria.map((c) => c.mark));
+  const { newProjectRecord } = await import('@waterbots/core/record');
+  const { gatherBrings, loadedFor } = await import('@waterbots/core/journey');
+  const { CALVIN_BRINGS } = await import('@waterbots/calvin');
+  const { VIOLET_BRINGS } = await import('@waterbots/violet');
+  const { BRIDGET_BRINGS } = await import('@waterbots/bridget');
+  const gathered = gatherBrings({ phoebe: her.PHOEBE_BRINGS, bridget: BRIDGET_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS }, { expect: ['phoebe', 'bridget', 'calvin', 'violet'] });
+  const blank = newProjectRecord();
+  const line = her.recordEligibilityLine(blank);
   expect(
-    'the made-up sheets reach every mark: met, open and not met part-way; nothing open when fully answered',
-    ['met', 'open', 'not-met'].every((m) => marks(sheets['part-answered']).includes(m)) &&
-      !marks(sheets['fully answered']).includes('open') && marks(sheets.empty).every((m) => m === 'open'),
-    JSON.stringify({ part: marks(sheets['part-answered']), full: marks(sheets['fully answered']) })
+    'her package gives her card one line, "N of M criteria met", or none until she has a criterion to ask about',
+    line === null || /^\d+ of \d+ criteria met$/.test(line),
+    JSON.stringify(line)
+  );
+  const here = loadedFor(blank, gathered, { door: 'free-site' });
+  expect(
+    'on a new project core loads Phoebe, and her eligibility check is in the Workspace; nothing is listed that no package declared',
+    here.agents.some((a) => a.agent === 'phoebe') &&
+      here.workspace.some((item) => item.id === 'eligibility-check' && item.agent === 'phoebe') &&
+      here.workspace.every((item) => gathered.some((a) => a.brings.some((thing) => thing.id === item.id))),
+    JSON.stringify(here.workspace.map((item) => item.id))
+  );
+  expect(
+    'a hand-made list of items is refused: core takes only what gatherBrings returned',
+    (() => {
+      try {
+        loadedFor(blank, [{ agent: 'phoebe', brings: [] }], { door: 'free-site' });
+        return false;
+      } catch (error) {
+        return error?.name === 'BringsError';
+      }
+    })(),
+    'core took a hand-made list'
+  );
+  const railText = readFileSync('src/components/NavRail.tsx', 'utf8');
+  const appText = readFileSync('src/App.tsx', 'utf8');
+  const journeyText = readFileSync('src/lib/journey.ts', 'utf8');
+  expect(
+    "the left rail draws no criteria and no progress of its own, and keeps no list: core's rail, filled from the packages; Phoebe's one line is on her card",
+    /<JourneyRail\b/.test(railText) && /door: 'free-site'/.test(railText) && /brings: BRINGS/.test(railText) &&
+      !/wb-rail-criteri|wb-rail-tally|role="progressbar"|PROGRESS_WORDS|railTally|railProgress|lines:/.test(railText + appText) &&
+      /eligibilityLine=\{recordEligibilityLine\(record\)\}/.test(appText) &&
+      /EligibilityWorksheet/.test(readFileSync('src/components/PhoebeScreen.tsx', 'utf8')),
+    'the rail draws something of its own, or her line is not on her card'
+  );
+  expect(
+    "Bridget's map is her package's item under Partners (`basin-map`, 'Map and basin'), and this site opens its own map screen for it and makes no item of its own",
+    here.workspace.some((item) => item.id === 'basin-map' && item.agent === 'bridget' && item.phase === 'partners') &&
+      /bridget: BRIDGET_BRINGS/.test(journeyText) && !/partners-map/.test(journeyText + railText + appText) && !gathered.some((a) => a.agent === 'wellington'),
+    "the map is not her package's item, or this site made an item of its own"
   );
 }
 

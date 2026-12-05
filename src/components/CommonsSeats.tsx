@@ -55,8 +55,8 @@ import {
 } from '@waterbots/core/projectKinds';
 import { COUNTRIES } from '@waterbots/calvin/engine';
 import { calvinProjectFromRecord } from '@waterbots/calvin/agent';
-import type { AgentTurn, AskMeta } from '../chat/evidence';
-import { useConversation } from '../chat/useConversation';
+import type { AgentTurn, AskMeta } from '@waterbots/core/heroChat/evidence';
+import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { EMPTY_SHEET, HER_PACKS, applyUpdates, type Sheet } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
@@ -66,7 +66,7 @@ import AgentScreen, { type ScreenTab } from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab from '../screen/KnowledgePackTab';
 import NotLiveChat from '../screen/NotLiveChat';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
 import { BRIDGET, BRIDGET_PACK } from './BridgetScreen';
 import { VIOLET, VIOLET_NOT_LIVE_LINE, VIOLET_PACK } from './VioletScreen';
 import VioletWater from './VioletWater';
@@ -151,7 +151,7 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
       }}
       dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
-        chat: <ScreenChat host={PHOEBE} chat={chat} composerId="wb-commons-phoebe-composer" />,
+        chat: () => <div className="wb-commons-chat"><AgentPanel host={PHOEBE} chat={chat} composerId="wb-commons-phoebe-composer" /></div>,
         /* Her package's Tool tab, the same worksheet as before (@waterbots/phoebe 0.1.0), in this site's tokens. */
         tool: (
           <div className="wb-phoebe-tool">
@@ -419,7 +419,7 @@ export function CalvinCommonsSeat() {
       idSlug="commons-calvin"
       opensOn="tool"
       tabs={{
-        chat: <NotLiveChat host={CALVIN} line={CALVIN_NOT_LIVE_LINE} />,
+        chat: () => <NotLiveChat host={CALVIN} line={CALVIN_NOT_LIVE_LINE} />,
         tool: (
           <CalvinTool
             project={project}
@@ -451,7 +451,7 @@ export function VioletCommonsSeat() {
       idSlug="commons-violet"
       opensOn="tool"
       tabs={{
-        chat: <NotLiveChat host={VIOLET} line={VIOLET_NOT_LIVE_LINE} />,
+        chat: () => <NotLiveChat host={VIOLET} line={VIOLET_NOT_LIVE_LINE} />,
         tool: (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 'none', background: 'var(--card)', borderBottom: '1px solid var(--line)', padding: '12px 18px 2px' }}>
@@ -478,7 +478,7 @@ export function BridgetCommonsSeat() {
       idSlug="commons-bridget"
       opensOn="pack"
       tabs={{
-        chat: <NotLiveChat host={BRIDGET} line={BRIDGET_COMMONS_LINE} />,
+        chat: () => <NotLiveChat host={BRIDGET} line={BRIDGET_COMMONS_LINE} />,
         pack: <KnowledgePackTab view={BRIDGET_PACK} />,
         credentials: <CredentialsTab host={BRIDGET} />,
       }}

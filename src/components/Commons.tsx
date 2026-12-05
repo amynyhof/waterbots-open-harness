@@ -38,10 +38,11 @@
 
 import { useEffect, useState } from 'react';
 import { SHELF, type ShelfCard } from '../lib/commonsShelf';
-import { COMMONS_LABEL, COMMONS_PATH, SUPPORTERS_PATH, moduleFromPath, pageFromPath, pathForModule, pathForInterest } from '../lib/pages';
+import { COMMONS_HOW_PATH, COMMONS_LABEL, COMMONS_PATH, SUPPORTERS_PATH, isCommonsHow, moduleFromPath, pageFromPath, pathForModule, pathForPage } from '../lib/pages';
 import { BridgetCommonsSeat, CalvinCommonsSeat, PhoebeCommonsSeat, VioletCommonsSeat } from './CommonsSeats';
 import { partnerMailto } from '../lib/site';
 import CommonsShelf, { Method, Rating, Stage } from './CommonsShelf';
+import CommonsHow from './CommonsHow';
 
 /** The holders with a seat here. Wellington has no pack and no card. */
 type Holder = 'Phoebe' | 'Calvin' | 'Violet' | 'Bridget';
@@ -59,6 +60,8 @@ export default function Commons({
      menu's "Agent Commons" write /commons; the back button and a shared link
      are read the same way. Only a module that opens answers to its slug. */
   const slug = moduleFromPath(path);
+  /* "How the Commons works" is a page beside the list, at its own address (the maintainer, 3 Dec 2026). */
+  const how = isCommonsHow(path);
   const open = slug === null ? null : (SHELF.find((c) => c.opens && c.slug === slug) ?? null);
   /* An address no open module answers to opens the list, and the address
      says so: /commons/anything, /commons/anything/else, /commons/ all become
@@ -68,11 +71,11 @@ export default function Commons({
      why the address asked for did not open. */
   const [asked, setAsked] = useState('');
   useEffect(() => {
-    if (pageFromPath(path) === 'commons' && open === null && path !== COMMONS_PATH) {
+    if (pageFromPath(path) === 'commons' && open === null && !how && path !== COMMONS_PATH) {
       setAsked(notOpenWords(slug));
       navigate(COMMONS_PATH, { replace: true });
     }
-  }, [path, slug, open, navigate]);
+  }, [path, slug, open, how, navigate]);
 
   /* Which seats have ever been opened this visit, so they stay mounted, and
      the last card each was opened on, so Calvin's calculator stays on the
@@ -85,11 +88,11 @@ export default function Commons({
   const openCard = (card: ShelfCard) => navigate(pathForModule(card.slug));
   const back = () => navigate(COMMONS_PATH);
 
-  const onShelf = open === null;
+  const onShelf = open === null && !how;
   const openHolder = open?.holder.name as Holder | undefined;
 
   return (
-    <div className="wb-commons" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div className="wb-commons">
       {/* THE ONE ROW, on an open pack only: the way back and the pack's name.
           Production's measure, as the journey bar's: 8px of vertical padding
           on the frame with a hairline beneath. */}
@@ -125,7 +128,10 @@ export default function Commons({
 
       {/* THE PANES STACK; the one not in view inherits nothing and sets
           hidden, as everywhere in this shell. */}
-      <div className="wb-commons-panes" style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+      <div className="wb-commons-panes">
+        <Pane shown={how}>
+          <CommonsHow onBack={back} onSupporters={() => navigate(SUPPORTERS_PATH)} />
+        </Pane>
         <Pane shown={onShelf}>
           {asked && (
             <p className="wb-commons-asked" role="status">
@@ -137,8 +143,8 @@ export default function Commons({
           )}
           <CommonsShelf
             onOpen={openCard}
-            onInterest={(card) => navigate(pathForInterest(card.slug))}
-            onSupporters={() => navigate(SUPPORTERS_PATH)}
+            onConsole={() => navigate(pathForPage('console'))}
+            onHow={() => navigate(COMMONS_HOW_PATH)}
           />
         </Pane>
 
@@ -146,9 +152,9 @@ export default function Commons({
             and chat in the menu's centred column, and "About this module"
             beside them; on a phone the panel moves below the chat. */}
         <div
-          className={onShelf ? 'wb-module-page is-off' : 'wb-module-page'}
-          style={{ visibility: onShelf ? 'hidden' : undefined }}
-          aria-hidden={onShelf}
+          className={open === null ? 'wb-module-page is-off' : 'wb-module-page'}
+          style={{ visibility: open === null ? 'hidden' : undefined }}
+          aria-hidden={open === null}
         >
           <div className="wb-module-page-main">
             {seats.Phoebe && (
@@ -229,19 +235,7 @@ function AboutModule({ card }: { card: ShelfCard }) {
 
 function Pane({ shown, children }: { shown: boolean; children: React.ReactNode }) {
   return (
-    <div
-      className={shown ? 'wb-pane is-shown' : 'wb-pane'}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        /* The shown pane INHERITS visibility; an explicit "visible" would
-           override the shell's "hidden" on the Commons page itself. */
-        visibility: shown ? undefined : 'hidden',
-      }}
-      aria-hidden={!shown}
-    >
+    <div className={shown ? 'wb-pane is-shown' : 'wb-pane'} style={shown ? undefined : { display: 'none' }} aria-hidden={!shown}>
       {children}
     </div>
   );

@@ -5,7 +5,7 @@
     "Three lists, drawn in this order: 'shelf' (modules with an agent of the crew), 'planned' and 'seeking'.",
     "A value written as { \"read\": \"<name>\" } is read from a registry that already holds it, so it is never typed twice; the names are listed in commonsShelf.ts (READS).",
     "'holder' is a crew member's name (src/lib/crew.ts); 'package' is the installed agent the row belongs to, whose version the row shows. Whether a row opens is not said here: core's live list says it (isLive, core 0.6.2, 28 Nov 2026).",
-    "'stage' is one of the six stages; 'owner' is one of the four owners in commonsShelf.ts. An owner is never a partner's name, until a partner owns a module and the maintainer says so.",
+    "'stage' is one of the six stages; 'owner' (shelf rows only, which are built) is one of the owners in commonsShelf.ts. A module that is not built (planned, seeking) has no owner and says 'Not built'; it names no partner.",
     "There is no grade here. Every grade reads 'not yet graded' until a real card from the one outside grading rig exists (ONE GRADER, REAL ONLY)."
   ],
   "shelf": [
@@ -69,8 +69,7 @@
       "title": "Health impact guide",
       "line": "Estimates the health benefits of water and sanitation projects.",
       "method": "Evidence review (in development)",
-      "stage": "Proposed",
-      "owner": "Partner pending"
+      "stage": "Proposed"
     }
   ],
   "seeking": [
@@ -81,8 +80,7 @@
       "title": "Water quality benefits",
       "line": "Measures how much a project improves water quality (sediment, nutrients, bacteria, temperature and metals) and how that benefit can be credibly claimed.",
       "method": "Water Quality Benefit Accounting guidebook (WRI, LimnoTech, TNC, 2025)",
-      "stage": "Seeking partners",
-      "owner": "Open to partners"
+      "stage": "Seeking partners"
     },
     {
       "key": "wash-multiple-benefits",
@@ -90,8 +88,7 @@
       "title": "WASH multiple benefits",
       "line": "Estimates and values the benefits of water, sanitation and hygiene access, like better health, time saved and income.",
       "method": "WASH Benefits Accounting Framework (WASH4Work, LimnoTech, CEO Water Mandate, 2024)",
-      "stage": "Seeking partners",
-      "owner": "Open to partners"
+      "stage": "Seeking partners"
     },
     {
       "key": "sanitation-impact",
@@ -99,8 +96,7 @@
       "title": "Sanitation impact",
       "line": "Counts the greenhouse gas a safe sanitation service avoids, mostly methane from untreated waste.",
       "method": "Gold Standard Safe Sanitation Services (SASS), draft",
-      "stage": "Seeking partners",
-      "owner": "Open to partners"
+      "stage": "Seeking partners"
     },
     {
       "key": "solar-energy-credits",
@@ -108,8 +104,7 @@
       "title": "Solar energy credits",
       "line": "Counts the clean electricity a renewable system (often solar) makes, so it can earn renewable energy credits.",
       "method": "Peace Renewable Energy Credits (P-RECs), issued under the I-REC standard",
-      "stage": "Seeking partners",
-      "owner": "Open to partners"
+      "stage": "Seeking partners"
     }
   ]
 }

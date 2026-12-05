@@ -14,8 +14,8 @@
  */
 
 import type { ReactNode } from 'react';
-import type { AgentHost } from '../chat/evidence';
-import { HostHeader, SCREEN_COLUMN } from './ScreenChat';
+import type { AgentHost } from '@waterbots/core/heroChat/evidence';
+import { HostHeader } from '@waterbots/core/heroChat/ScreenChat';
 
 export default function NotLiveChat({
   host,
@@ -32,7 +32,7 @@ export default function NotLiveChat({
 }) {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '24px 16px' }}>
+      <div style={{ padding: '24px 0' }}>
         <HostHeader host={host} />
         {lead}
         <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>

@@ -23,7 +23,7 @@
 import { readKindFacts } from '@waterbots/core/projectKinds';
 import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS } from '@waterbots/core/record';
 import { readServed } from '@waterbots/wellington';
-import type { AskMeta } from '../chat/evidence';
+import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';
@@ -84,7 +84,7 @@ let lastAsking: string | undefined;
 /**
  * THE CONSOLE NEVER WAITS FOREVER (the maintainer's walk of 30 Nov 2026). His relay gives a turn 100 seconds
  * (api/wellington.ts); past 130 the console stops waiting on its own, whatever happened on the way, and says so in plain
- * words. The chat then offers "Try again" (src/chat/useConversation.ts).
+ * words. The chat then offers "Try again" (core's chat, @waterbots/core/heroChat/useConversation).
  */
 const ANSWER_DEADLINE_MS = 130_000;
 const TOO_LONG = 'Wellington took too long to answer, so the console stopped waiting. This is a fault on our side, not something you did. Try again.';

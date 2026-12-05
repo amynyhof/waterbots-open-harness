@@ -170,20 +170,6 @@ body {
   border: 1px solid color-mix(in oklab, var(--host-accent, var(--ink-3)) 25%, transparent);
 }
 
-/* A dock is a panel that fills the full height of the shell, so it carries the
-   accent on its inner edge only. Flush and square; it takes no radius, and the
-   rule it replaces was a plain --line hairline.
-
-   A DOCK IS PART OF THE FRAME, so its ground is --frame rather than --card.
-   Maintainer's ruling, 29 Aug 2026: the frame is the top bar, the rail and both
-   docks' ground. The legend keeps --card, because it sits on the map and the
-   map is content. */
-.wb-dock {
-  --panel-ground: var(--frame);
-  border: 0;
-  border-left: 1px solid color-mix(in oklab, var(--host-accent, var(--ink-3)) 25%, transparent);
-}
-
 /* Inside a panel, nothing paints a second fill. §2.3: a card cannot contain a
    card, and one level of containment per region. Dividers and spacing do the
    work instead — which is why .wb-cite-line goes flat below. */
@@ -193,20 +179,6 @@ body {
    Only the Live dot pulses. Nothing else on any surface pulses.
 --------------------------------------------------------------------------- */
 
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background: var(--dot);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--dot) 22%, transparent);
-  flex: none;
-}
-
-.status-dot.is-live {
-  animation: wb-pulse 2.4s var(--ease) infinite;
-}
-
 @keyframes wb-pulse {
   0%,
   100% {
@@ -214,12 +186,6 @@ body {
   }
   50% {
     transform: scale(1.35);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-dot.is-live {
-    animation: none;
   }
 }
 
@@ -289,78 +255,6 @@ body {
    text carries the meaning on its own.
 --------------------------------------------------------------------------- */
 
-/* The inline marker — Level 2's trigger.
-
-   A .tag by the test from CITATIONS.md (retired in #192): "ref1" is a value, it changes when the
-   record changes, and it carries no state. It is a <button> rather than a link
-   because it discloses something already on the page; the link out to the
-   publisher lives inside the line it opens.
-
-   Sized down from a standing tag so it sits inside a sentence without pushing
-   the line height around, and given baseline alignment for the same reason. */
-
-.wb-cite-marker {
-  font-size: 10px;
-  padding: 1px 5px;
-  margin: 0 2px;
-  vertical-align: baseline;
-  cursor: pointer;
-  color: var(--tide-text);
-  border-color: color-mix(in oklab, var(--tide-ui) 40%, var(--line));
-  background: transparent;
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.wb-cite-marker:hover {
-  background: color-mix(in oklab, var(--tide-ui) 10%, transparent);
-}
-.wb-cite-marker[aria-expanded='true'] {
-  background: color-mix(in oklab, var(--tide-ui) 14%, transparent);
-  border-color: var(--tide-ui);
-}
-
-.wb-cite-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--r-xs);
-  /* FLAT SINCE 29 Aug 2026. It painted var(--card) with a hairline, which was
-     right while the dock was chrome. Now the dock is a panel, and a card inside
-     a card breaks §2.3, so the fill goes and a top divider carries the
-     separation. Nothing about the citation's content, order or link changes —
-     CITATIONS.md (retired in #192) is untouched. */
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.wb-cite-link {
-  color: var(--tide-text);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-  margin-left: auto;
-  transition: color var(--dur) var(--ease);
-}
-.wb-cite-link:hover {
-  color: var(--tide-hover);
-  text-decoration-thickness: 2px;
-}
-.wb-cite-ext {
-  font-size: 9px;
-  margin-left: 3px;
-  text-decoration: none;
-  display: inline-block;
-}
-
 /* ---------------------------------------------------------------------------
    Buttons — --r-sm, never a pill.
 --------------------------------------------------------------------------- */
@@ -424,92 +318,6 @@ body {
 
 /* Page transitions are fades, never slides. No overshoot, no spring. */
 
-/* ---------------------------------------------------------------------------
-   Console shell — rail and chat dock
-
-   The rail sits on --frame, flush and square, and is never a card. The dock
-   is a host panel and rises like content — §2.3 names chrome as navigation,
-   rails and top bars, and a chat panel is none of those. Corrected
-   29 Aug 2026; both used to sit on the retired --chrome.
---------------------------------------------------------------------------- */
-
-.wb-rail-toggle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 12px 16px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-3);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  text-align: left;
-  transition: color var(--dur) var(--ease);
-}
-.wb-rail-toggle:hover {
-  color: var(--ink-2);
-}
-
-.wb-rail-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 16px;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink-3);
-  text-decoration: none;
-  border-top: 1px solid var(--line);
-  transition: color var(--dur) var(--ease);
-}
-/* The record's heading is its toggle (21 Nov 2026): it starts collapsed, and
-   its count says how many rows hold a value. */
-.wb-record-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 0;
-  white-space: nowrap;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-/* Narrower than the eyebrow above it, so the count, the caret and the (i) fit the rail. */
-.wb-record-toggle::before {
-  width: 10px;
-}
-.wb-record-toggle:hover {
-  color: var(--ink);
-}
-.wb-record-count {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0;
-  padding: 0 5px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line);
-  color: var(--ink-2);
-}
-.wb-rail-link:hover {
-  color: var(--tide-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.wb-rail-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px;
-  font-family: var(--font-sans);
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-
 /* The legend's collapse control. Full-width so the whole strip is the target
    when collapsed. */
 .wb-legend-toggle {
@@ -527,115 +335,6 @@ body {
 }
 .wb-legend-toggle[aria-expanded='false'] {
   gap: 10px;
-}
-
-/* The composer is disabled, and looks it. A control that appears usable but
-   does nothing is a false success state. */
-.wb-composer {
-  width: 100%;
-  resize: none;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--ink-2);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 9px 11px;
-}
-.wb-composer:disabled {
-  color: var(--ink-4);
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
-  cursor: not-allowed;
-}
-.wb-composer::placeholder {
-  color: var(--ink-4);
-}
-
-/* THE DESK'S COMPOSER — shared chat language, carried 13 Sep 2026:
-   outlined field + Send, 10px corner (chat inner radius). One line, 13px
-   on 1.5, 8px by 12px inside, the card plane, the hairline, Tide ring on
-   focus. Send: 13px medium on Tide, faded to 45% while it cannot send. */
-.wb-composer-desk {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--card);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-.wb-composer-desk:focus-visible {
-  outline: 2px solid var(--tide-ui);
-  outline-offset: 0;
-}
-.wb-send-desk {
-  flex: none;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--tide-ui);
-  color: #ffffff;
-  cursor: pointer;
-  transition: opacity var(--dur) var(--ease);
-}
-.wb-send-desk:hover:not(:disabled) {
-  background: var(--tide-hover);
-}
-.wb-send-desk:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* ---------------------------------------------------------------------------
-   The calculator's controls.
-
-   Small, dense and mono, so the free calculator and the paid one read as
-   cousins. Taken from the reference the maintainer brought in by hand on
-   1 Sep 2026 — the LOOK only: an 11px right-aligned mono field on the card
-   plane, a hairline border, and Tide on focus.
-
-   Right-aligned because these are quantities. A column of numbers that agree
-   at their last digit can be compared down the page; one ragged on the right
-   cannot, which is why every value on this surface ends at the same edge.
---------------------------------------------------------------------------- */
-
-.wb-calc-input {
-  width: 108px;
-  flex: none;
-  font-size: 11px;
-  text-align: right;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 3px 7px;
-  outline: none;
-}
-.wb-calc-input::placeholder {
-  color: var(--ink-4);
-}
-.wb-calc-input:focus {
-  border-color: var(--tide);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--tide) 30%, transparent);
-}
-
-/* A segmented answer — Yes/No, Full/Limited. The pressed one carries the
-   host's accent as a wash and a border, never as a filled block: an accent
-   is an identity here, and a solid fill would read as a status. */
-.wb-calc-seg {
-  font-size: 11px;
-  line-height: 1.2;
-  padding: 4px 13px;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.wb-calc-seg:focus-visible {
-  outline: 2px solid var(--tide);
-  outline-offset: 1px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -708,11 +407,6 @@ body {
 .wb-basin-tooltip::before {
   display: none; /* no callout arrow */
 }
-.wb-basin-tooltip .wb-tt-id {
-  display: block;
-  color: var(--ink);
-  font-weight: 500;
-}
 
 /* The stress reading leads the tooltip — it is the value being looked up.
    Sentence case, WRI's exact label, in sans rather than mono: it is a
@@ -730,81 +424,11 @@ body {
   color: var(--ink-3);
 }
 
-/* ---------------------------------------------------------------------------
-   The console's journey bar and crew rail — 2 Sep 2026, item S11; the tab row left on 7 Sep, item S15.
-
-   The look is the production console's, from the saved desk the maintainer
-   brought in by hand. A phase marker is a hollow status dot; a tab is quiet
-   text that takes Tide when current; a crew row rises one plane when current.
-   Nothing here paints an accent fill behind a name — §2.6, the form factor
-   carries the meaning.
---------------------------------------------------------------------------- */
-
-/* A progress line from 21 Nov 2026, not a menu: nothing on it clicks. */
-.wb-phase {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 4px;
-  background: transparent;
-  border: 0;
-  font-family: var(--font-sans);
-  cursor: default;
-}
-
-.wb-phase-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--ink-4);
-  flex: none;
-  transition:
-    border-color var(--dur) var(--ease),
-    background var(--dur) var(--ease);
-}
-
-.wb-crew-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: var(--r-md);
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.wb-crew-row:hover {
-  background: color-mix(in oklab, var(--card) 60%, transparent);
-}
-
 /* The desk's project-context fields and a dispatch row's one action.
 
    The field is the calculator's input made sans and left-aligned — these are
    words, not quantities. The action is a quiet text link in Tide, one per
    row, exactly as the reference carries it. */
-.wb-context-input {
-  width: 260px;
-  max-width: 44vw;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 5px 9px;
-  transition: border-color var(--dur) var(--ease);
-}
-.wb-context-input:focus {
-  border-color: var(--tide-ui);
-  outline: none;
-}
-.wb-context-input::placeholder {
-  color: var(--ink-4);
-}
 
 .wb-row-action {
   display: inline-block;
@@ -823,31 +447,6 @@ body {
   text-underline-offset: 2px;
 }
 
-/* The stage invite — the one filled-blue primary for the recommended next
-   action. Derived rows stay quiet text links. Save at the foot is a different
-   action (leave this site). Ruled 16 Sep 2026. */
-.wb-invite-action {
-  display: inline-block;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--tide-ui);
-  color: #ffffff;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-.wb-invite-action:hover {
-  background: var(--tide-hover);
-  text-decoration: none;
-}
-.wb-invite-action:active {
-  transform: scale(0.98);
-}
-
 /* The project's name, typed in the card itself — look pass, 8 Sep 2026. The
    rail input's quiet look at the card's title size. */
 .wb-rail-name {
@@ -860,12 +459,6 @@ body {
 .wb-rail-name::placeholder {
   color: var(--ink-3);
   font-weight: 600;
-}
-/* THE NAME BOX — the maintainer's word of 21 Nov 2026: a clear place to type
-   the project's name, a label over a box, as the site's other inputs are. */
-.wb-rail-name-label {
-  font-size: 11.5px;
-  color: var(--ink-2);
 }
 .wb-rail-name-box {
   display: block;
@@ -917,11 +510,6 @@ body {
 .wb-rail-pencil:focus-visible {
   color: var(--ink);
 }
-.wb-record-toggle {
-  min-width: 32px;
-  justify-content: center;
-  color: var(--ink-3);
-}
 
 /* The (i) beside the record's eyebrow. Its explainer is the title, on hover
    and on focus, and the accessible label carries the same words. */
@@ -948,11 +536,6 @@ body {
   outline: none;
 }
 
-/* A live pack tab is a button; an unselected one lifts a little on hover. */
-.wb-pack-tab:hover span:nth-child(2) {
-  color: var(--ink);
-}
-
 /* The rail's record inputs — quiet, on the frame, a hairline only beneath.
    A visitor who never chats can still say the name and the place here. */
 .wb-rail-input {
@@ -974,24 +557,6 @@ body {
 }
 .wb-rail-input::placeholder {
   color: var(--ink-4);
-}
-
-/* The journey bar collapsed: each phase is its number in a 18px ring. The
-   ring takes the dot's colours — Tide when current or filled, quiet
-   otherwise — and the label moves to the title. Ruling 2b, 5 Sep 2026. */
-.wb-phase-number {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--ink-4);
-  font-size: 9.5px;
-  line-height: 1;
-  flex: none;
-  transition:
-    border-color var(--dur) var(--ease),
-    background var(--dur) var(--ease);
 }
 
 /* ---------------------------------------------------------------------------
@@ -1019,6 +584,32 @@ body {
   align-items: center;
   flex: 1 1 auto;
   min-width: 0;
+}
+.wb-tabs-tablist {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+/* THE WAY BACK FROM "ABOUT [NAME]" to the tool (3 Dec 2026), in front of the Knowledge pack and Credentials tabs. */
+.wb-tabs-back {
+  flex: none;
+  min-height: 44px;
+  margin-right: 14px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--tide-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* From 1280 pixels a row with no tab and no way back holds nothing (the console's tool has no tabs), so it is not drawn. */
+@media (min-width: 1280px) {
+  .wb-tabs:not(:has(.wb-tab, .wb-tabs-back)) {
+    display: none;
+  }
 }
 .wb-tab {
   font-family: var(--font-sans);
@@ -1065,39 +656,6 @@ body {
   color: var(--ink-2);
   cursor: pointer;
 }
-/* A hand-off to the next step, in the next agent's colour — the maintainer's ruling
-   of 24 Nov 2026 (src/lib/steps.ts). The colour is a keyline and an edge, as the book
-   allows an identity (§2.6), never text and never behind a number; the label is ink. */
-.wb-handoff {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px 7px 10px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: left;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--handoff);
-  border-left-width: 4px;
-  border-radius: var(--r-md);
-  cursor: pointer;
-}
-.wb-handoff:hover {
-  background: var(--paper);
-}
-/* Rule 28: it never reads as a title. An arrow after the words says it goes on; it is quiet ink, like the label. */
-.wb-handoff-arrow {
-  flex: none;
-  margin-left: 2px;
-  font-weight: 400;
-  color: var(--ink-2);
-}
-.wb-handoff:hover .wb-handoff-arrow {
-  color: var(--ink);
-}
 
 /* RULES 28 AND 29, THE DESK IS NEVER BARE (the shared console page, 28 Nov 2026): under 1280 pixels the desk's tabs and
    its hand-off stay on the page in one row under the slim bar (AgentScreen.tsx). The hand-off sits at the row's end,
@@ -1113,18 +671,9 @@ body {
   padding: 4px 0 4px 12px;
   border-left: 1px solid color-mix(in oklab, var(--screen-accent) 25%, transparent);
 }
-.wb-tabs-next .wb-handoff {
-  min-width: 0;
-}
-/* A desk that opens on its chat alone (Wellington's) has no tabs to set it apart from. */
-.wb-tabs-next-only .wb-tabs-next {
-  max-width: none;
-  padding-left: 0;
-  border-left: 0;
-}
+
 @media (min-width: 1280px) {
-  .wb-tabs-next,
-  .wb-tabs-next-only {
+  .wb-tabs-next {
     display: none;
   }
 }
@@ -1166,94 +715,11 @@ body {
 /* "Next phase" at the right end of the row — §7's secondary button: a
    Tide-tinted border with Tide text. Navigation, so Tide, not the agent. */
 
-/* Bubbles — shared chat language (src/chat/Transcript.tsx), carried 13 Sep 2026
-   from paid docs/chat/SHARED_CHAT.md. Visitor right, hairline; host left, tint,
-   35px face with no box, Name · Role above. Chat radii 10 / 14. --turn-accent
-   is set per turn from the host's token. */
-.wb-turn {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin: 0 0 14px;
-}
-.wb-turn-me {
-  justify-content: flex-end;
-}
-.wb-turn-me > .wb-turn-body {
-  max-width: 78%;
-}
-.wb-turn-host > .wb-turn-body {
-  flex: 1;
-  min-width: 0;
-}
-.wb-bubble {
-  padding: 10px 14px;
-  border-radius: 14px;
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink);
-}
-.wb-turn-me .wb-bubble {
-  background: var(--card);
-  border: 1px solid var(--line);
-  white-space: pre-wrap;
-}
-.wb-turn-host .wb-bubble {
-  max-width: 84%;
-  background: color-mix(in oklab, var(--turn-accent) 5%, var(--card));
-  border: 1px solid color-mix(in oklab, var(--turn-accent) 25%, transparent);
-}
-.wb-bubble p {
-  margin: 0 0 8px;
-}
-.wb-bubble p:last-child {
-  margin-bottom: 0;
-}
-.wb-bubble > *:first-child {
-  margin-top: 0;
-}
-.wb-turn-face {
-  width: 35px;
-  height: 35px;
-  flex: none;
-  display: block;
-  overflow: hidden;
-}
-.wb-turn-face img {
-  display: block;
-  width: 35px;
-  height: 35px;
-}
-.wb-turn-who {
-  display: flex;
-  gap: 7px;
-  align-items: baseline;
-  margin: 0 0 5px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--turn-name, var(--turn-accent));
-}
-/* Rule 36: the host's own bubble has no name line, so its empty row takes no room. */
-.wb-turn-who:empty {
-  display: none;
-}
-
 /* Thinking — face + three opacity-pulse dots + the host's line. Never flush-left
    text. Only the thinking face floats, gently (4px, 2.4s, the live-dot duration
    so a duration is not invented). Dots fade in turn by opacity; nothing bounces.
    Item S14, landed on live chats by the shared-chat contract of 13 Sep 2026. */
-.wb-thinking {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-}
-.wb-turn-face-thinking {
-  animation: wb-face-float 2.4s ease-in-out infinite;
-}
+
 @keyframes wb-face-float {
   0%,
   100% {
@@ -1263,26 +729,7 @@ body {
     transform: translateY(-4px);
   }
 }
-.wb-thinking-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-.wb-thinking-dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-pill);
-  background: var(--ink-3);
-  opacity: 0.28;
-  animation: wb-dot-pulse 1.2s ease-in-out infinite;
-}
-.wb-thinking-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.wb-thinking-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
+
 @keyframes wb-dot-pulse {
   0%,
   80%,
@@ -1291,21 +738,6 @@ body {
   }
   40% {
     opacity: 1;
-  }
-}
-.wb-thinking-line {
-  font-family: var(--font-sans);
-  font-size: var(--fs-caption);
-  color: var(--ink-3);
-  line-height: 1.4;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wb-turn-face-thinking,
-  .wb-thinking-dots span {
-    animation: none;
-  }
-  .wb-thinking-dots span {
-    opacity: 0.45;
   }
 }
 
@@ -1381,168 +813,14 @@ body {
   padding-left: 18px;
   list-style: disc;
 }
-.wb-pack-open .wb-cite-line {
-  padding-left: 0;
-}
 
-/* ---------------------------------------------------------------------------
-   The site menu — the main site's, on every page. Maintainer's ruling,
-   28 Oct 2026; src/components/SiteMenu.tsx says why.
-
-   Measured from the live waterbots.ai menu on 28 Oct 2026: a centred band
-   1240px wide, 12px by 24px of padding; the wordmark as type at 18px, weight
-   700, tracked -0.04em; links at 13px, weight 500, 20px apart and 24px after
-   the wordmark, in ink; Sign in at the right in the second ink. The current
-   page is marked for a screen reader only, as the live menu draws none.
---------------------------------------------------------------------------- */
-.wb-site-menu {
-  flex: none;
-}
-.wb-site-menu-band {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 8px;
-}
-/* Rule 33 (the walk of 29 Nov 2026): over the console, whose page runs edge to edge, the bar spans the page too, its
-   ends in line with the rails' edges, never a narrow box in the middle. The other pages keep their centred box, so the
-   bar still lines up with the page below. */
-.wb-site-menu.is-console .wb-site-menu-band {
-  max-width: none;
-  padding-left: 16px;
-  padding-right: 16px;
-}
-.wb-site-menu-wordmark {
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  display: inline-flex;
-  align-items: baseline;
-}
-.wb-site-menu-links,
-.wb-site-menu-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 20px;
-  row-gap: 8px;
-}
-.wb-site-menu-links {
-  margin-left: 24px;
-}
-.wb-site-menu-end {
-  margin-left: auto;
-  justify-content: flex-end;
-}
-.wb-site-menu-link {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.wb-site-menu-quiet {
-  color: var(--ink-2);
-}
-/* THE PAGE YOU ARE ON — the maintainer’s word of 28 Oct 2026: its menu item
-   is clearly marked. The book’s one lift for the frame (§2.2): the active
-   navigation item rises to --card, with a hairline, and takes Tide text. The
-   padding is paid back in margin, so the links keep their places. */
-.wb-site-menu-links .wb-site-menu-link {
-  padding: 3px 10px;
-  margin: -3px -10px;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-}
-.wb-site-menu-links .wb-site-menu-link[aria-current="page"] {
-  background: var(--card);
-  border-color: var(--line);
-  color: var(--tide-text);
-  box-shadow: var(--shadow-sm);
-}
-.wb-site-menu-quiet:hover {
-  color: var(--ink);
-}
-/* DURING A SCREENING THE LINKS ARE ONE SMALL MENU BUTTON beside the wordmark
-   (21 Nov 2026), quiet, outlined; its list opens under it on a card. The
-   panels on a phone sit above it. */
-.wb-site-menu-fold {
-  position: relative;
-  margin-left: 20px;
-}
-.wb-site-menu-fold-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.5;
-  padding: 4px 10px;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1px var(--line);
-  cursor: pointer;
-}
-.wb-site-menu-fold-button:hover,
-.wb-site-menu-fold-button[aria-expanded="true"] {
-  box-shadow: inset 0 0 0 1px var(--ink-4);
-}
-.wb-site-menu-list {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 1000;
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-  padding: 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-md);
-}
-.wb-site-menu-list .wb-site-menu-link {
-  display: block;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-}
-.wb-site-menu-list .wb-site-menu-link:hover {
-  background: var(--frame);
-}
-.wb-site-menu-list .wb-site-menu-link[aria-current="page"] {
-  color: var(--tide-text);
-}
 /* Under the top row: the box that sends the project to the team, which goes
    with Save, and what went wrong if saving failed. At the right, under the
    button. */
-.wb-site-menu-under {
-  flex-basis: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
+
 .wb-team-box {
   width: 100%;
   max-width: 340px;
-}
-
-/* The map's one line in the menu: at the left of Sign in on a laptop. */
-.wb-site-menu-readout {
-  display: inline-flex;
-  margin-left: auto;
-  margin-right: 20px;
-}
-.wb-site-menu-readout + .wb-site-menu-end {
-  margin-left: 0;
 }
 
 /* THE PHONE PASS, 21 Nov 2026. On a phone the map's credits wrap to two lines,
@@ -1558,41 +836,6 @@ body {
   }
 }
 
-/* Sign up — the main site's button beside Sign in, the maintainer's walk of
-   13 Nov 2026. The save button's own look (§7's primary), at menu size. */
-.wb-site-menu-signup {
-  padding: 5px 14px;
-  border-radius: var(--r-md);
-  background: var(--tide-ui);
-  color: #ffffff;
-  transition: background var(--dur) var(--ease);
-}
-.wb-site-menu-signup:hover {
-  background: var(--tide-hover);
-}
-/* THE MENU'S ONE BUTTON — the maintainer's word of 21 Nov 2026: "Sign up"
-   until something is on the record, then "Save and sign up", in the same look.
-   As Save it is a button, not a link. */
-.wb-site-menu-save {
-  font-family: var(--font-sans);
-  border: 0;
-  cursor: pointer;
-}
-.wb-site-menu-save:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-/* Quiet when another button is the one next step (src/lib/blue.ts). */
-.wb-site-menu-signup.is-quiet {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.wb-site-menu-signup.is-quiet:hover {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--ink-4);
-}
-
 /* ---------------------------------------------------------------------------
    The Agent Commons' module list — maintainer's ruling, 28 Oct 2026. A
    vertical list, one row per module: the agent, what the module does, its
@@ -1601,81 +844,68 @@ body {
    to about 1250 the seven fixed columns left the module's own column no room, so the agent's role ("ELIGIBILITY")
    ran into the next column. 1280 is the console's own break (rule 19).
 --------------------------------------------------------------------------- */
-.wb-module-head,
+/* THE LIST'S ROWS (the new look, rule 7, with core's one measure, 4 Dec 2026): the centre is one measure wide on every screen, so a row
+   is two lines, not eight columns: the agent, what the module does and the action on the first, and the five facts that follow
+   (method, stage, owner, grade, community rating), each with its own label, on the second. Every column the page had is here. */
 .wb-module-row {
   display: grid;
-  /* The first column holds the portrait and the longest one-word role ("ELIGIBILITY", "VOLUMETRIC") at the rule-21 size:
-     it was 140px until 29 Nov 2026, and "ELIGIBILITY" ran into the module's column at every width. */
-  grid-template-columns: 172px minmax(0, 1fr) 146px 142px 112px 96px 104px 90px;
-  column-gap: 14px;
-  align-items: center;
-}
-.wb-module-head {
-  padding: 0 0 8px;
+  grid-template-columns: 172px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 10px;
+  align-items: start;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
+}
+.wb-module-row > :last-child {
+  grid-row: 1;
+  grid-column: 3;
+}
+.wb-module-facts {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+/* The two (i)s of the old header row, above the list. */
+.wb-module-tips-phone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
-/* A heading with its (i) beside it. */
-.wb-module-head-tip {
+.wb-module-tips-phone > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-/* The (i)s for a phone, where the header row is hidden. */
-.wb-module-tips-phone {
-  display: none;
 }
 .wb-module-list {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.wb-module-row {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .wb-module-label {
-  display: none;
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-right: 8px;
 }
-@media (max-width: 1279px) {
-  .wb-module-head {
-    display: none;
-  }
-  .wb-module-tips-phone {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin: 0 0 12px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  .wb-module-tips-phone > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .wb-module-list {
-    border-top: 1px solid var(--line);
-  }
+@media (max-width: 599px) {
   .wb-module-row {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
   }
-  .wb-module-label {
-    display: inline;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    margin-right: 8px;
+  .wb-module-row > :last-child,
+  .wb-module-facts {
+    grid-row: auto;
+    grid-column: auto;
   }
 }
 
@@ -1737,18 +967,15 @@ button.wb-info {
 --------------------------------------------------------------------------- */
 .wb-module-page {
   --gutter: 0px;
-  position: absolute;
-  inset: 0;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 24px;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   column-gap: 24px;
 }
 .wb-module-page-main {
   position: relative;
   min-height: 0;
+  height: clamp(520px, 74vh, 860px);
 }
 .wb-module-about {
   align-self: start;
@@ -1805,8 +1032,8 @@ button.wb-info {
 }
 
 /* FAMILY 4, RULE 19 (the shared console page, from the walk of 27 Nov 2026): three layouts. Under 600 pixels, the phone
-   layout below. From 600 to 1279, the chat keeps the middle, the left rail folds to its slim strip, and the crew is a
-   drawer (the drawer rules, next). From 1280, three columns. The Commons' and the content's own narrow rules stay at 900. */
+   layout below. From 600 to 1279, the centre keeps the screen, and the journey and the agent are each a
+   slide-over (the drawer rules, next). From 1280, three columns. The Commons' and the content's own narrow rules stay at 900. */
 @media (max-width: 599px) {
   /* THE PAGE SCROLLS, and the menu goes with it. A screen that holds a chat
      fills exactly what is left below the menu, so its box is in view. */
@@ -1815,39 +1042,13 @@ button.wb-info {
   #root {
     height: auto;
   }
-  .wb-app {
-    height: auto !important;
-    min-height: var(--app-h, 100dvh);
-  }
-  .wb-pages {
-    flex: none !important;
-  }
-  .wb-page-console {
-    position: relative !important;
-    height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px));
-  }
-  .wb-page-commons {
-    position: relative !important;
-    inset: auto !important;
-    overflow: visible !important;
-    min-height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px));
-  }
-  .wb-page.is-off {
-    position: absolute !important;
-    inset: 0 0 auto 0 !important;
-    height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px)) !important;
-    min-height: 0;
-    overflow: hidden !important;
-  }
+
+
 
   /* WHILE A BOX IS TYPED IN, the menu and the Commons' way back step aside,
      and the chat takes the whole screen above the keyboard. */
-  html.wb-typing .wb-site-menu:not(:focus-within),
   html.wb-typing .wb-crumb {
     display: none;
-  }
-  html.wb-typing .wb-page-console {
-    height: var(--app-h, 100dvh);
   }
 
   /* TEXT IN EVERY BOX IS 16px, so a phone does not zoom the page in when one
@@ -1860,7 +1061,7 @@ button.wb-info {
 }
 
 @media (max-width: 1279px) {
-  /* THE LEFT RAIL AND THE CREW SLIDE OVER THE PAGE, one at a time, above the
+  /* THE JOURNEY AND THE AGENT SLIDE OVER THE PAGE, one at a time, above the
      map's own layers; the shade behind closes them. */
   .wb-drawer {
     position: fixed !important;
@@ -1931,42 +1132,16 @@ button.wb-info {
     margin-right: 0;
   }
 
-  /* Phoebe's criteria: the state goes under the criterion. */
-  .wb-sheet-row {
-    display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 12px !important;
-    row-gap: 6px;
-    align-items: start !important;
-  }
-  .wb-sheet-row > :nth-child(1) {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    padding-top: 3px;
-  }
-  .wb-sheet-row > :nth-child(2) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .wb-sheet-row > :nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-  }
-  .wb-sheet-row > :nth-child(4) {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
 
-  /* Calvin's calculator: the result drops under the pack's name. */
-  .wb-calc-head {
-    flex-wrap: wrap !important;
-  }
-  .wb-calc-head > :last-child {
-    flex: 1 1 100% !important;
-    min-width: 0 !important;
-  }
+
+
+
+
+
+
+
+
+
 
   /* Credentials: room on the right, clear of the edge. */
   .wb-credentials {
@@ -2092,93 +1267,6 @@ button.wb-info {
   }
 }
 
-/* THE MENU ON A PHONE, TWO ROWS — the maintainer's word of 21 Nov 2026. The
-   top row is the wordmark, the menu button during a screening, Sign in and the
-   one button (src/components/SiteMenu.tsx). It is a grid, so the top row never
-   wraps, and the type and the gaps narrow with the screen so all four fit from
-   340px. The links, off a screening, take the row under it. At the site's phone
-   width, 900px. */
-@media (max-width: 900px) {
-  .wb-site-menu-band {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    column-gap: 8px;
-    padding: 10px 16px;
-  }
-  .wb-site-menu-under,
-  .wb-site-menu-links,
-  .wb-site-menu-readout {
-    grid-column: 1 / -1;
-  }
-  .wb-site-menu-wordmark {
-    order: 0;
-    font-size: clamp(15px, 4.2vw, 18px);
-  }
-  .wb-site-menu-fold {
-    order: 1;
-    margin-left: 0;
-  }
-  .wb-site-menu-fold-button {
-    font-size: clamp(12px, 3.4vw, 13px);
-    padding: 4px clamp(7px, 2.2vw, 10px);
-  }
-  .wb-site-menu-end {
-    order: 2;
-    grid-column: -2 / -1;
-    flex-wrap: nowrap;
-    justify-self: end;
-    column-gap: clamp(6px, 2.2vw, 16px);
-    padding-left: 6px;
-  }
-  .wb-site-menu-end .wb-site-menu-link {
-    font-size: clamp(12px, 3.4vw, 13px);
-  }
-  .wb-site-menu-signup {
-    padding: 5px clamp(8px, 2.4vw, 14px);
-  }
-  .wb-site-menu-under {
-    order: 3;
-  }
-  .wb-site-menu-links {
-    order: 4;
-    margin-top: 2px;
-  }
-  /* The map's line takes its own row under the links (21 Nov 2026), so the top
-     row keeps its place and the line is not squeezed beside it. */
-  .wb-site-menu-readout {
-    order: 5;
-    justify-content: flex-end;
-    margin: 0;
-  }
-  .wb-site-menu-readout + .wb-site-menu-end {
-    margin-left: auto;
-  }
-}
-
-/* The menu's links are 44px places to tap on the smallest phones; the look is
-   the live page's (29 Oct 2026). */
-@media (max-width: 430px) {
-  /* The menu button is its icon alone here, so the top row fits from 340px. */
-  .wb-site-menu-fold-word {
-    display: none;
-  }
-  .wb-site-menu-fold-button {
-    padding: 6px 8px;
-  }
-  .wb-site-menu-link {
-    position: relative;
-  }
-  .wb-site-menu-link::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, 44px);
-    height: 44px;
-    transform: translate(-50%, -50%);
-  }
-}
-
 /* THE REPORT BUTTON in the left rail, under the project (S21): quiet, because
    blue is for the one main next step. */
 /* Family 4 (the shared console page of 26 Nov 2026): the Export button's words
@@ -2209,61 +1297,87 @@ button.wb-info {
   text-decoration: underline;
   cursor: pointer;
 }
-.wb-rail-tally {
-  margin-top: 16px;
-  padding-left: 4px;
-}
-/* Rule 40 (29 Nov 2026): a small bar beside the word "Progress" for the steps closed so far. Quiet ink on the hairline,
-   never a blue: blue is for the one main next step. Tokens only. */
-.wb-rail-progress-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.wb-rail-progress-bar {
-  flex: 1;
-  max-width: 120px;
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--line);
-  overflow: hidden;
-}
-.wb-rail-progress-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--ink-3);
-}
-/* Rule 42 (29 Nov 2026): the right rail holds the crew, or, while a desk's other tab is open, that desk's chat in the
-   crew's own width and frame (src/chat/railChat.ts). Tokens only. */
+/* THE RIGHT RAIL IS THE AGENT WHO IS HELPING (the shared console page of 2 Dec 2026, rules B1 and B2; src/chat/railChat.ts).
+   One place in it for each desk's chat, stacked, and the desk in view shows. It replaces rule 42 (29 Nov 2026), which drew the
+   chat here only while another tab was open, and the crew column (gone). Tokens only. */
 .wb-right-rail {
   flex: none;
   display: flex;
   min-height: 0;
 }
-/* RULE 65 (the walks of 30 Nov 2026): on an agent's Tool tab the chat beside it keeps a comfortable reading width, and the
-   tool takes the rest. The crew's 372 pixels gave a chat line of about 40 characters; from 1280 pixels the chat takes
-   30% of the window, at least the crew's width and at most 480 pixels, about 55 to 60 characters a line. */
+/* RULE 65 (the walks of 30 Nov 2026): the chat beside the tool keeps a comfortable reading width, and the tool takes the
+   rest. From 1280 pixels the chat takes 30% of the window, at least 372 pixels and at most 480, about 55 to 60 characters
+   a line. */
 .wb-rail-chat {
-  width: clamp(var(--chat-rail), 30vw, 480px);
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1px solid var(--line);
-  background: var(--paper);
+  background: #fff;
 }
-.wb-rail-chat:empty {
+/* A hidden place keeps its chat mounted: the conversation, its scroll and its half-typed message stay. The one in view
+   inherits, so a page that is hidden hides it too. */
+.wb-rail-chat-place {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+}
+.wb-rail-chat-place.is-active {
+  visibility: inherit;
+}
+
+/* THE RAIL'S HEAD (App.tsx): the agent's name, and "About [name]" (the maintainer, 3 Dec 2026), which shows the agent's Knowledge
+   pack and Credentials in the centre. Under 1280 pixels the rail is the slide-over, and its head also holds Close. */
+.wb-right-rail {
+  flex-direction: column;
+}
+.wb-right-rail .wb-rail-chat {
+  flex: 1;
+}
+
+.wb-agent-rail-close {
   display: none;
 }
-/* The crew's own column sets its display inline, so stepping aside has to win over it. */
-.wb-right-rail:has(.wb-rail-chat:not(:empty)) > aside {
-  display: none !important;
+
+/* The agent's button in the slim bar under 1280 pixels, with its dot while the agent has said something not yet opened
+   (JourneyBar.tsx). The dot is the tab dot's own, in the agent's colour. */
+.wb-menu-bar-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: var(--wb-tap, 44px);
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
 }
-.wb-rail-chat-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+.wb-menu-bar-dot {
+  margin-left: 0;
+}
+@media (max-width: 1279px) {
+  /* The rail is the agent's slide-over: the one rail, moved, never a second. */
+  .wb-right-rail {
+    flex-direction: column;
+    background: var(--paper);
+  }
+  .wb-right-rail .wb-rail-chat {
+    flex: 1;
+    width: 100%;
+    border-left: 0;
+  }
+  .wb-right-rail .wb-agent-rail-close {
+    display: inline-flex;
+  }
+
 }
 /* Rule 38: a fact an agent has just added or changed is marked for a moment, with the brand's quiet Tide wash. */
 .wb-record-row.is-fresh {
@@ -2274,84 +1388,6 @@ button.wb-info {
   .wb-record-row {
     transition: background-color var(--dur) var(--ease);
   }
-}
-.wb-rail-tally-path + .wb-rail-tally-path {
-  margin-top: 6px;
-}
-.wb-rail-tally-states {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-/* Rule 62 (1 Dec 2026): what is still open with an agent the visitor came back to, across the top of the desk, with the
-   way on beside it. The desk's own quiet frame: paper, a hairline under it. Tokens only. */
-.wb-still-open {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 18px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.wb-still-open-words {
-  min-width: 0;
-  flex: 1 1 260px;
-}
-.wb-still-open-head {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink);
-}
-.wb-still-open-list {
-  margin: 2px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.wb-still-open-next {
-  flex: none;
-}
-/* Rule 59: each pathway's name, then its count in full words under it. */
-.wb-rail-tally-name {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-/* Rule 59, from Phoebe 0.5.0 (1 Dec 2026): under each path, every criterion she will ask about, by name, with its mark in
-   her words: met, open or not met. The words carry the mark, never a colour of this site's; open ones stay in the
-   quieter ink. Tokens only. */
-.wb-rail-criteria {
-  list-style: none;
-  margin: 2px 0 0;
-  padding: 0;
-}
-.wb-rail-criterion {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-.wb-rail-criterion + .wb-rail-criterion {
-  margin-top: 2px;
-}
-.wb-rail-criterion.is-open {
-  color: var(--ink-3);
-}
-.wb-rail-criterion-mark {
-  font-weight: 600;
-}
-.wb-rail-tally-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--ink-2);
 }
 .wb-report-button {
   display: block;
@@ -2443,40 +1479,6 @@ body.wb-report-tab .wb-screening-report {
 .wb-form-check input {
   accent-color: var(--tide-ui);
   flex: none;
-}
-
-/* Register your interest at the foot of the left rail — her word of 16 Nov
-   2026 on #175: stands out a little, never a solid blue fill. BRAND.md §7's
-   accent-tinted panel in Tide: about 5% fill, about 25% keyline, Tide text. */
-.wb-interest-cta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  margin: 10px 12px;
-  padding: 9px 12px;
-  border: 1px solid color-mix(in oklab, var(--tide-ui) 25%, transparent);
-  border-radius: var(--r-md);
-  background: color-mix(in oklab, var(--tide-ui) 5%, transparent);
-  color: var(--tide-text);
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.3;
-  text-decoration: none;
-  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-.wb-interest-cta:hover {
-  background: color-mix(in oklab, var(--tide-ui) 9%, transparent);
-  border-color: color-mix(in oklab, var(--tide-ui) 40%, transparent);
-}
-.wb-interest-cta.is-collapsed {
-  justify-content: center;
-  margin: 10px 8px;
-  padding: 8px 0;
-}
-.wb-interest-cta:focus-visible {
-  outline: 2px solid var(--tide-ui);
-  outline-offset: 2px;
 }
 
 /* SUPPORTERS — approved 16 Nov 2026 on #176. The page's cards are two across
@@ -2626,39 +1628,7 @@ body.wb-report-tab .wb-screening-report {
   color: var(--ink);
 }
 
-/* THE CREW COLUMN NARROWS BETWEEN PHONE AND WIDE LAPTOP — the maintainer's
-   tablet walk of #174, 16 Nov 2026: at 1024px the calculator had 428px beside
-   the open left rail and a 372px crew column. The crew is a quiet list now
-   (W27), so 248px holds a face, a name and one status line. */
-@media (min-width: 901px) and (max-width: 1279px) {
-  :root {
-    --chat-rail: 248px;
-  }
-}
-
-/* "About Wellington" beside his name on the desk, which opens on Chat alone
-   (21 Nov 2026): quiet, and the way to his Knowledge pack and Credentials. */
-.wb-about-link {
-  margin-left: 6px;
-  font-size: 12px;
-}
-
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
-
-/* Rule 27 (replaces rule 3): one short grey line under the typing box at every width (ScreenChat.tsx). */
-.wb-beta-note {
-  margin: 6px 0 0;
-  /* Rule 34 (the walk of 29 Nov 2026): the only beta note, centered under the typing box. */
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
-/* Rule 4: "Keep chatting" wears a blue outline; every other chip stays as it is. */
-.wb-chip.wb-chip-keep {
-  border-color: var(--tide);
-}
 
 /* Rules 8 and 20: everything a visitor taps is at least 44 pixels (core's --wb-tap), at every width, not only on a
    phone (the walk of 27 Nov 2026), the map's + and − included. From core 0.6.1 (28 Nov 2026) Calvin's and Violet's
@@ -2673,8 +1643,7 @@ body.wb-report-tab .wb-screening-report {
   .wb-drawer a {
     min-height: var(--wb-tap, 44px);
   }
-  .wb-chip,
-  .wb-handoff {
+  .wb-chip {
     display: inline-flex;
     align-items: center;
     min-height: var(--wb-tap, 44px);
@@ -2682,13 +1651,8 @@ body.wb-report-tab .wb-screening-report {
   .wb-app textarea:not(:is(.wb-calvin, .wb-water) *) {
     min-height: var(--wb-tap, 44px);
   }
-  /* The menu's wordmark and links: the same look, a 44-pixel place to tap. */
-  .wb-site-menu a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--wb-tap, 44px);
-    min-width: var(--wb-tap, 44px);
-  }
+
+
   /* Small marks inside a line keep their size; an unseen layer around each takes the tap. */
   .wb-info,
   .wb-link-button {
@@ -2712,17 +1676,6 @@ body.wb-report-tab .wb-screening-report {
     font-size: 20px !important;
   }
 
-/* Rule 6: every chat shows lists. The same size and ink as a reply's prose. */
-.wb-answer-list {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.wb-answer-list li + li {
-  margin-top: 3px;
-}
-
 /* Rule 24: the Commons says why an address did not open (src/components/Commons.tsx). Tokens only. */
 .wb-commons-asked {
   max-width: 760px;
@@ -2736,31 +1689,11 @@ body.wb-report-tab .wb-screening-report {
   background: var(--card);
 }
 
-/* RULE 21, TEXT IS READABLE (the shared console page, from the walk of 27 Nov 2026): body text at least 16 pixels; rail
-   and label text at least 14 pixels. These classes and the step bar's words carry the site's small text, so they take
-   the floor; an inline size beneath them gives way. Colour stays as it is; the one label that failed the contrast test
-   ("After you save", --ink-4) takes --ink-3 in JourneyBar.tsx. The (i) mark's glyph is an icon with its own label.
-   From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
-   the floor stops at their edge and their sizes are theirs. */
-.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-interest-cta,
-  .wb-rail-link, .wb-row-action, .wb-beta-note, .wb-send-desk, .wb-rail-tally-row, .wb-rail-tally-states, .wb-rail-tally-name, .wb-rail-criterion, .wb-chip,
-  .wb-handoff, .wb-record-toggle, .wb-rail-name-label, .wb-menu-bar-name, .wb-drawer-close,
-  .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *),
-.wb-app .wb-journey span:not([aria-hidden]),
-.wb-site-menu :is(.wb-site-menu-link, .wb-site-menu-fold-word, .wb-site-menu-readout) {
-  font-size: 14px !important;
-}
-.wb-app :is(.wb-bubble, .wb-bubble p, .wb-bubble li, .wb-answer-list, .t-body):not(:is(.wb-calvin, .wb-water) *),
-.wb-app .wb-composer {
-  font-size: 16px !important;
-}
-/* Rule 20: the two links at the foot of the left rail, and the site menu's fold button, are 44 pixels each way. */
-.wb-app :is(.wb-interest-cta, .wb-rail-link) {
-  min-height: var(--wb-tap, 44px);
-}
-.wb-site-menu-fold-button {
-  min-width: var(--wb-tap, 44px);
-  min-height: var(--wb-tap, 44px);
+/* THE LEFT RAIL IS CORE'S (core 0.7.1, the maintainer, 3 Dec 2026). It carries its own sizes (44 pixels to tap, 14 pixels of
+   text) and reads its colours from core's token names, which here are this site's own tokens (BRAND.md governs). */
+[data-journey-rail] {
+  --fg-3: var(--ink-3);
+  --fg-4: var(--ink-3);
 }
 
 /* Rules 20 and 21 on this site's own Commons and interest pages (the walk of 27 Nov 2026). Calvin's and Violet's own
@@ -2799,16 +1732,9 @@ body.wb-report-tab .wb-screening-report {
   min-height: var(--wb-tap, 44px);
 }
 
-/* Rule 21 keeps the brand's letter spacing at the larger size, so a label that no longer fits its rail wraps onto a
-   second line rather than pushing past the rail's edge (rule 19). */
-.wb-app .wb-record-toggle {
-  white-space: normal;
-  flex-wrap: wrap;
-}
-
 /* RULE 26, ONE MENU UNDER 1280 PIXELS (the shared console page, the maintainer's word of 28 Nov 2026): one slim bar
-   above the chat and tool, with the menu button and the name of the place; the steps, the desk's tabs, the crew and the
-   rail inside one panel (App.tsx, JourneyBar.tsx). From 29 Nov 2026 (rule 29) the desk's tabs are not in the menu: they stay on
+   above the tool, with the menu button, the name of the place and the agent's button; the steps and the rail inside one panel,
+   the agent's chat inside its own (App.tsx, JourneyBar.tsx). From 29 Nov 2026 (rule 29) the desk's tabs are not in the menu: they stay on
    the page with the hand-off (AgentScreen.tsx). Tokens only. */
 .wb-menu-bar {
   display: flex;
@@ -2863,52 +1789,9 @@ body.wb-report-tab .wb-screening-report {
 .wb-console-menu-part > .eyebrow {
   margin-bottom: 10px;
 }
-.wb-menu-steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wb-menu-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.wb-menu-steps li[aria-current='step'] {
-  font-weight: 600;
-  color: var(--ink);
-}
-.wb-menu-step-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid;
-  border-radius: var(--r-pill);
-}
-.wb-menu-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.wb-menu-tab {
-  min-height: var(--wb-tap, 44px);
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--card);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: var(--ink);
-  cursor: pointer;
-}
-.wb-menu-tab.is-selected {
-  border-color: var(--tide);
-  font-weight: 600;
-}
-/* Inside the menu the crew and the rail sit at the menu's width, with no edge of their own. */
-.wb-console-menu :is(.wb-crew-embedded, .wb-rail-embedded) {
+
+/* Inside the menu the rail sits at the menu's width, with no edge of their own. */
+.wb-console-menu .wb-rail-embedded {
   min-height: 0;
 }
 
@@ -2918,9 +1801,520 @@ body.wb-report-tab .wb-screening-report {
   line-height: 1.45;
   color: var(--ink-3);
 }
-/* Under 1280 the menu shows it after the steps (rule 18, NAV_RAIL.md), spaced as one of the menu's parts. */
-.wb-console-menu-scope {
+
+/* ---------------------------------------------------------------------------
+   THE NEW LOOK (the maintainer, 3 Dec 2026; the rules are in the handoff folder's NEW_LOOK_RULES.md). The shared pieces (the top
+   bar, the left rail, the agent's head, the centre's frame) are core's and carry their own inline styles from these tokens; what
+   is here is the site's own: the bar's right end, the rail's foot, the centre's page, the right rail, and the Agent Commons.
+   Core's own base.css is loaded first (src/main.tsx) and sets the --wb-* tokens, the two rails' widths and the one measure; this site sets
+   no width of its own for the centre or the rails (core 0.7.3, the maintainer, 4 Dec).
+--------------------------------------------------------------------------- */
+
+/* THE BAR'S RIGHT END: Sign in, and the one button (the save door). On the free screening's blue bar the button is white with blue
+   words; on the white public bar it is blue with white words. "Quiet" is the same button when another is the next step (blue.ts). */
+.wb-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.wb-bar-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.wb-bar-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wb-tap, 44px);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wb-bar-end[data-kind='free'] .wb-bar-signin {
+  color: #fff;
+}
+.wb-bar-end[data-kind='public'] .wb-bar-signin {
+  color: var(--wb-ink);
+}
+.wb-bar-signup {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wb-tap, 44px);
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-bar-end[data-kind='free'] .wb-bar-signup {
+  background: #fff;
+  color: var(--wb-blue);
+}
+.wb-bar-end[data-kind='public'] .wb-bar-signup {
+  background: var(--wb-blue);
+  color: #fff;
+}
+.wb-bar-end[data-kind='free'] .wb-bar-signup.is-quiet {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+.wb-bar-end[data-kind='public'] .wb-bar-signup.is-quiet {
+  background: #fff;
+  color: var(--wb-blue);
+  border-color: var(--wb-blue);
+}
+.wb-bar-signup:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.wb-bar-signup:focus-visible,
+.wb-bar-signin:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* What goes with the visitor (the box that sends the project to the team, what went wrong if saving failed): a small panel
+   under the button, so the bar stays 66 pixels (the maintainer, 3 Dec 2026). */
+.wb-bar-under {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 50;
+  width: min(360px, 90vw);
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #fff;
+  color: var(--wb-ink);
+  border: 1px solid var(--wb-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 27, 61, 0.05), 0 8px 24px rgba(15, 27, 61, 0.1);
+}
+@media (max-width: 599px) {
+  .wb-top-bar [data-top-bar] {
+    padding: 0 14px !important;
+    gap: 10px !important;
+  }
+  .wb-top-bar [data-free-label] {
+    display: none;
+  }
+  .wb-bar-end {
+    gap: 6px;
+  }
+  .wb-bar-signup {
+    padding: 0 12px;
+  }
+  html.wb-typing .wb-top-bar:not(:focus-within) {
+    display: none;
+  }
+}
+
+/* THE LEFT RAIL: core's rail and, at the bottom, its foot. Under 1280 it is the menu's panel, at the panel's width. */
+/* The rail fits the column the shell gives it, with no sideways scroll. */
+[data-shell-left] {
+  overflow-x: hidden;
+}
+[data-shell-left] [data-journey-rail] {
+  width: auto !important;
+  border-right: 0 !important;
+}
+.wb-rail-embedded [data-journey-rail] {
+  width: auto !important;
+  min-height: 0 !important;
+  border-right: 0 !important;
+}
+
+.wb-rail-foot {
+  display: flex;
+  flex-direction: column;
+  margin: -8px -24px;
+}
+/* THE FOOT IS TWO ROWS, not four (the maintainer's walk of 4 Dec 2026: the rail scrolled at 900 pixels high): the three menu links and
+   Register your interest sit in two columns, each still 44 pixels tall. No link was dropped. */
+.wb-rail-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  padding: 0 24px;
+}
+.wb-rail-links .wb-rail-menu-link {
+  line-height: 1.25;
+}
+.wb-rail-menu-link,
+.wb-rail-signup {
+  display: flex;
+  align-items: center;
+  min-height: var(--wb-tap, 44px);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-decoration: none;
+}
+.wb-rail-menu-link {
+  color: var(--wb-quiet);
+}
+.wb-rail-menu-link:hover {
+  color: var(--wb-ink);
+}
+.wb-rail-signup {
+  padding: 0 24px;
+  margin-top: 2px;
+  border-top: 1px solid var(--wb-line);
+  color: var(--wb-blue);
+  font-weight: 500;
+}
+.wb-rail-foot .wb-rail-export {
+  padding: 12px 24px 4px;
+}
+.wb-rail-foot .wb-rail-scope {
+  margin: 4px 24px 8px;
+}
+.wb-rail-foot .wb-report-button {
+  width: auto;
+  border-color: var(--wb-blue);
+  color: var(--wb-blue);
+  background: #fff;
+  font-size: 14px;
+  border-radius: 8px;
+  min-height: var(--wb-tap, 44px);
+}
+
+/* THE CENTRE is the shell's: its ground, its one measure and its padding are core's. What is here is only what a page puts inside it. */
+.wb-centre-stack {
+  position: relative;
+}
+/* Core sizes the centre to one screen while the team lead's hero is in it, and passes that height down to the hero. This box sits
+   between the two, so it passes the height on. */
+[data-shell-center]:has([data-hero]) .wb-centre-stack {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wb-back-to-him {
+  margin-bottom: 8px;
+}
+.wb-record-name {
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--wb-line);
+}
+.wb-record-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.wb-card-count {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wb-quiet);
+}
+.wb-map-readout {
   margin: 0;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 24px;
+  flex: none;
+  background: var(--wb-white);
+  border-bottom: 1px solid var(--wb-line);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* THE RIGHT RAIL: core's shell draws the column and sizes it (352 pixels at 1280, growing to 450 at 2560); core's agent panel fills it. Each
+   specialist agent's panel is drawn into its own place here, all kept mounted, and the one in view shows. */
+.wb-right-rail .wb-rail-chat {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+[data-shell-right] .wb-rail-chat {
+  height: 100%;
+}
+.wb-agent-rail-top {
+  display: flex;
+  flex: none;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--wb-line);
+}
+@media (min-width: 1280px) {
+  .wb-agent-rail-top {
+    display: none;
+  }
+}
+
+/* THE AGENT COMMONS (the new look, rule 7): a short top, one white card for the table, and the long text on its own page. */
+.wb-page-commons {
+  background: var(--wb-page);
+}
+.wb-shelf-page {
+  position: relative;
+  padding: 8px 0 40px;
+}
+.wb-shelf-label {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wb-blue);
+}
+.wb-shelf-title {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--wb-ink);
+}
+.wb-shelf-title span {
+  color: var(--wb-blue);
+}
+.wb-shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: 32px;
+  row-gap: 14px;
+  margin-bottom: 18px;
+}
+.wb-shelf-line {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--wb-quiet);
+}
+.wb-how-link {
+  color: var(--wb-blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wb-how-link:hover {
+  text-decoration: underline;
+}
+.wb-shelf-build {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: var(--wb-tap, 44px);
+  margin-top: 4px;
+  background: #fff;
+  color: var(--wb-blue);
+  border: 1px solid var(--wb-blue);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.wb-shelf-card {
+  background: var(--wb-white);
+  border: 1px solid var(--wb-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 27, 61, 0.05), 0 4px 16px rgba(15, 27, 61, 0.04);
+  padding: 8px 12px 12px;
+  overflow: hidden;
+}
+.wb-module-row {
+  border-left: 4px solid var(--row-accent, var(--ink-4));
+}
+.wb-how-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wb-tap, 44px);
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--wb-blue);
+  text-decoration: none;
+}
+.wb-how-text {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.wb-how-quiet {
+  font-size: 14px;
+  color: var(--wb-quiet);
+}
+.wb-how-heading {
+  margin: 28px 0 10px;
+  color: var(--ink-3);
+}
+.wb-how-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.wb-how-list strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.wb-how-grading {
+  margin-top: 26px;
+}
+/* THE PROJECT RECORD (section 12 of the new look's rules, 4 Dec 2026): one line for each fact, in two columns on a wide screen. */
+.wb-record-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 32px;
+  margin-top: 6px;
+}
+@media (min-width: 1280px) {
+  .wb-record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.wb-record-row {
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--wb-line);
+}
+.wb-record-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--wb-tap, 44px);
+}
+.wb-record-line .wb-record-label {
+  flex: none;
+  width: 8.5em;
+  align-self: center;
+}
+.wb-record-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.wb-record-value.wb-record-empty {
+  color: var(--ink-3);
+}
+.wb-record-help {
+  flex: none;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--wb-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--wb-quiet);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wb-record-hint {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.wb-record-mark {
+  margin: 0 0 6px;
+  color: var(--ink-3);
+}
+
+/* THE CITATION MARKER AND ITS LINE, in the Knowledge pack tab (src/screen/KnowledgePackTab.tsx), which draws core's `CiteLine` in the centre.
+   Core's own sheet styles the same classes only inside its chat, so these stay: the pack tab is not in the chat. */
+/* The inline marker — Level 2's trigger.
+
+   A .tag by the test from CITATIONS.md (retired in #192): "ref1" is a value, it changes when the
+   record changes, and it carries no state. It is a <button> rather than a link
+   because it discloses something already on the page; the link out to the
+   publisher lives inside the line it opens.
+
+   Sized down from a standing tag so it sits inside a sentence without pushing
+   the line height around, and given baseline alignment for the same reason. */
+
+.wb-cite-marker {
+  font-size: 10px;
+  padding: 1px 5px;
+  margin: 0 2px;
+  vertical-align: baseline;
+  cursor: pointer;
+  color: var(--tide-text);
+  border-color: color-mix(in oklab, var(--tide-ui) 40%, var(--line));
+  background: transparent;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.wb-cite-marker:hover {
+  background: color-mix(in oklab, var(--tide-ui) 10%, transparent);
+}
+.wb-cite-marker[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--tide-ui) 14%, transparent);
+  border-color: var(--tide-ui);
+}
+
+.wb-cite-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  /* FLAT SINCE 29 Aug 2026. It painted var(--card) with a hairline, which was
+     right while the dock was chrome. Now the dock is a panel, and a card inside
+     a card breaks §2.3, so the fill goes and a top divider carries the
+     separation. Nothing about the citation's content, order or link changes —
+     CITATIONS.md (retired in #192) is untouched. */
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.wb-cite-link {
+  color: var(--tide-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  margin-left: auto;
+  transition: color var(--dur) var(--ease);
+}
+.wb-cite-link:hover {
+  color: var(--tide-hover);
+  text-decoration-thickness: 2px;
+}
+.wb-cite-ext {
+  font-size: 9px;
+  margin-left: 3px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* ONE TYPE SIZE FOR EVERY MESSAGE (the close walk, 5 Dec 2026). Core sets a chat message at 16 pixels, but an agent's paragraph carries its
+   own inline 14, which beats that rule, so the person's own messages read larger than the agents'. This puts the agents' paragraphs at
+   the size core gave every message. Core's own piece (the inline size) is to go when core's next release lands; then this goes. */
+.wb-hero-chat .wb-turn-host .wb-bubble p.t-body {
+  font-size: 16px !important;
+}
+
+/* THE FIVE FACTS LINE UP DOWN THE LIST (the close walk, 5 Dec 2026): method, stage, owner, grade and community rating each have their own
+   column, with the label above the value, so a row's facts never wrap to a place the next row's do not. Phone and narrow widths keep
+   the wrapped line until the mobile sprint. */
+@media (min-width: 600px) {
+  .wb-module-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  .wb-module-facts .wb-module-label {
+    display: block;
+    margin: 0 0 4px;
+  }
 }

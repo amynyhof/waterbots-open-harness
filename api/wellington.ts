@@ -57,6 +57,7 @@ import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { freeSiteDoor } from './_door.js';
 import { foundPathways, readCarried, readSheet } from './_record.js';
+import { answerWithoutMarkup } from './_replyMarkup.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 import { MAX_MODEL_CALLS, OutOfTurn, TURN_BUDGET_MS, turnCalls, wellingtonClient } from './_turnCalls.js';
 
@@ -402,7 +403,7 @@ export async function POST(req: Request): Promise<Response> {
     .join('');
 
   try {
-    parsed = JSON.parse(text);
+    parsed = answerWithoutMarkup(JSON.parse(text));
   } catch {
     console.error(`wellington: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(

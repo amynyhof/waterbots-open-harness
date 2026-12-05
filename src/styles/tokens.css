@@ -86,10 +86,7 @@
   --pad-console: 16px; /* console modules — denser, deliberately */
 
   /* --- Layout ------------------------------------------------------------ */
-  --page-max: 1240px;
   --gutter: clamp(20px, 4vw, 56px);
-  --measure: 816px; /* the centred console column */
-  --chat-rail: 372px; /* agent host seat, 360–380 band */
 
   /* --- Shadows — for things that genuinely float ------------------------
      CORRECTED 30 Aug 2026, under the visible-corrections rule. This block read:
