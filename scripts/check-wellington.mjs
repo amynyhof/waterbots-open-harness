@@ -509,14 +509,8 @@ const {
   applyWellingtonRoute,
   applyEligibilityProgress,
   openedEligibility,
-  currentInvite,
-  nextStepRows,
-  rowTaken,
-  pathwayAllowsQuantify,
   pinnedVisit: pinVisit,
-  deskRows,
   eligibilityDone,
-  inviteSurface,
 } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
 
 const typed = typedContext(EMPTY_CONTEXT, 'name', 'Walk Borehole');
@@ -544,7 +538,7 @@ expect('"none of these" is a type the visit keeps', learnedContext(EMPTY_CONTEXT
 expect('the empty context has no kind field — retired 24 Sep 2026', !('kind' in EMPTY_CONTEXT) && !('kind' in EMPTY_CONTEXT.provenance), 'kind survived');
 expect('the empty context has no standard-of-interest field', !('standard' in EMPTY_CONTEXT), 'the chips concept survived');
 
-console.log('\n  The screening loop — invite first, place does not skip\n');
+console.log('\n  The screening loop — place does not skip\n');
 /* The worksheet the shell holds, per pack and per row from 25 Sep 2026. An
    empty one here, and a walked one below, so these tests say what they used to
    say about the loop without knowing anything about Phoebe's rows. */
@@ -553,35 +547,15 @@ expect('a new visit starts at learn', EMPTY_VISIT.stage === 'learn' && EMPTY_VIS
 const placed = { ...EMPTY_VISIT, context: learnedContext(EMPTY_CONTEXT, { place: 'Turkana, Kenya', does: 'wells' }) };
 expect(
   'a filled place does not move the stage to Partners',
-  placed.stage === 'learn' && currentInvite(placed) === null,
+  placed.stage === 'learn',
   JSON.stringify(placed.stage)
-);
-const derivedWhileLearning = deskRows(placed, NO_SHEET);
-expect(
-  'deskRows would still make a map row from place, which is why Next Steps must not use them raw',
-  derivedWhileLearning.some((r) => r.from === 'bridget'),
-  JSON.stringify(derivedWhileLearning)
-);
-expect(
-  'nextStepRows hides the map row during learn, so place cannot force Map first',
-  nextStepRows(placed, NO_SHEET).every((r) => r.from !== 'bridget') && nextStepRows(placed, NO_SHEET).length === 0,
-  JSON.stringify(nextStepRows(placed, NO_SHEET))
 );
 const invited = applyWellingtonRoute(placed, 'eligibility', 'Phoebe can take this on the Eligibility step.');
 expect(
-  'his Eligibility route starts that stage and stores the real invite',
+  'his Eligibility route starts that stage and keeps what he said',
   invited.stage === 'eligibility' &&
-    invited.eligibilityInvite === 'Phoebe can take this on the Eligibility step.' &&
-    currentInvite(invited)?.action.surface === 'eligibility' &&
-    currentInvite(invited)?.primary === true &&
-    nextStepRows(invited, NO_SHEET)[0]?.key === 'invite-eligibility' &&
-    nextStepRows(invited, NO_SHEET).every((r) => r.from !== 'bridget'),
-  JSON.stringify(nextStepRows(invited, NO_SHEET))
-);
-expect(
-  'the Eligibility invite names the Eligibility step, so the shell can clear the row once the visitor is on it',
-  inviteSurface(invited) === 'eligibility' && inviteSurface(EMPTY_VISIT) === null,
-  'the invite does not name its step'
+    invited.eligibilityInvite === 'Phoebe can take this on the Eligibility step.',
+  JSON.stringify(invited)
 );
 expect('a map route during Eligibility does not skip to Partners', applyWellingtonRoute(invited, 'map', 'Open the map.').stage === 'eligibility', 'the map route skipped Eligibility');
 const opened = openedEligibility(EMPTY_VISIT);
@@ -607,88 +581,27 @@ const handed = applyEligibilityProgress(invited, doneSheet);
 expect(
   'finishing Eligibility hands back to Wellington, not to the map yet',
   handed.stage === 'partners' &&
-    handed.invitedPartners === false &&
-    currentInvite(handed)?.action.surface === 'desk' &&
-    nextStepRows(handed, doneSheet)[0]?.key === 'invite-desk',
-  JSON.stringify(currentInvite(handed))
+    handed.invitedPartners === false,
+  JSON.stringify(handed.stage)
 );
 const mapped = applyWellingtonRoute(handed, 'map', 'Pin the basin on the Partners step.');
 expect(
-  'after he invites Partners, Next Steps names the map and Bridget, whose chat is live there (31 Oct 2026)',
-  mapped.invitedPartners === true &&
-    currentInvite(mapped)?.action.surface === 'map' &&
-    /Bridget/.test(currentInvite(mapped).sentence) &&
-    !/not answering/.test(currentInvite(mapped).sentence),
-  JSON.stringify(currentInvite(mapped))
-);
-/* ROWS CLEAR WHEN TAKEN — 30 Sep 2026. A pin takes the map row; what lands next is
-   his invite to Quantify, and only where a pathway read allows it. */
-const pinnedVisit = {
-  ...mapped,
-  pin: { hybasId: 1, pfafId: 1, level: 6, stressLabel: 'High', subAreaKm2: 100 },
-};
-const pinnedRows = nextStepRows(pinnedVisit, NO_SHEET).filter((row) => !rowTaken(row, 'desk', pinnedVisit));
-expect(
-  'once a basin is pinned, the invite to the map clears, his invite to Quantify lands first, and the basin\'s water-stress reading stays as a record',
-  pinnedRows.length > 0 &&
-    pinnedRows[0].key === 'invite-quantify' &&
-    !pinnedRows.some((row) => row.key === 'invite-partners') &&
-    pinnedRows.some((row) => row.key === 'bridget'),
-  JSON.stringify(pinnedRows.map((row) => row.key))
-);
-expect(
-  'when no pathway read allows Quantify, the pin clears the map row and nothing replaces it',
-  currentInvite(pinnedVisit, false) === null && currentInvite(pinnedVisit, true)?.key === 'invite-quantify',
-  'the rail still invites past a pathway that cannot be screened'
-);
-expect(
-  'before a pin the map row stays until the visitor is on the map, on any step',
-  rowTaken(currentInvite(mapped), 'desk', mapped) === false &&
-    rowTaken(currentInvite(mapped), 'map', mapped) === true &&
-    rowTaken(currentInvite(invited), 'eligibility', invited) === true &&
-    rowTaken(currentInvite(invited), 'desk', invited) === false,
-  'a row clears before it is taken, or stays after'
-);
-expect(
-  'only a row that sends the visitor somewhere clears: the pinned basin\'s reading, Phoebe\'s readings and Calvin\'s figures are record facts and stay (ruled 30 Sep 2026)',
-  (() => {
-    const bridget = nextStepRows(pinnedVisit, NO_SHEET).find((row) => row.key === 'bridget');
-    return (
-      bridget !== undefined &&
-      rowTaken(bridget, 'map', pinnedVisit) === false &&
-      rowTaken(bridget, 'desk', pinnedVisit) === false &&
-      rowTaken({ key: 'phoebe-water', from: 'phoebe', sentence: 'x', action: { kind: 'surface', label: 'x', surface: 'eligibility' } }, 'eligibility', pinnedVisit) === false &&
-      rowTaken({ key: 'calvin-x', from: 'calvin', sentence: 'x', action: { kind: 'surface', label: 'x', surface: 'quantification' } }, 'quantification', pinnedVisit) === false
-    );
-  })(),
-  'a record row clears when taken'
-);
-/* BRIDGET'S HELLO — A22, 30 Oct 2026. Her ask for the pin is the stage
-   invite's at Partners, never a second row; a pin there finishes Partners. */
-expect(
-  'at Partners the map is asked for once: the invite asks, and her own ask for the pin waits until Quantify',
-  (() => {
-    const keys = nextStepRows(mapped, NO_SHEET).map((row) => row.key);
-    const before = nextStepRows(handed, NO_SHEET).map((row) => row.key);
-    const later = nextStepRows({ ...mapped, stage: 'quantify' }, NO_SHEET).map((row) => row.key);
-    return keys.includes('invite-partners') && !keys.includes('bridget') && !before.includes('bridget') && later.includes('bridget');
-  })(),
-  JSON.stringify(nextStepRows(mapped, NO_SHEET).map((row) => row.key))
+  'after he invites Partners, the visit says so',
+  mapped.invitedPartners === true,
+  JSON.stringify(mapped.invitedPartners)
 );
 const pinHere = { hybasId: 2, pfafId: 2, level: 6, stressLabel: 'Low (<10%)', subAreaKm2: 50 };
 const pinnedOn = pinVisit(mapped, pinHere, true);
 expect(
   'a pin at Partners, where a pathway read allows it, moves the visit to Quantify, so he never sends them back to the map',
-  pinnedOn.stage === 'quantify' && pinnedOn.invitedQuantify === true && pinnedOn.pin === pinHere &&
-    nextStepRows(pinnedOn, NO_SHEET)[0]?.key === 'invite-quantify' &&
-    nextStepRows(pinnedOn, NO_SHEET).some((row) => row.key === 'bridget' && /Low/.test(row.sentence)),
-  JSON.stringify({ stage: pinnedOn.stage, rows: nextStepRows(pinnedOn, NO_SHEET).map((row) => row.key) })
+  pinnedOn.stage === 'quantify' && pinnedOn.invitedQuantify === true && pinnedOn.pin === pinHere,
+  JSON.stringify({ stage: pinnedOn.stage })
 );
 expect(
   'where no pathway read allows Quantify the pin is kept and the stage stays, so nothing is invited past it',
   (() => {
     const held = pinVisit(mapped, pinHere, false);
-    return held.stage === 'partners' && held.pin === pinHere && currentInvite(held, false) === null;
+    return held.stage === 'partners' && held.pin === pinHere;
   })(),
   'the pin skipped past a pathway that cannot be screened'
 );
@@ -700,13 +613,6 @@ expect(
     /HYBAS 2/.test(pinVisit({ ...EMPTY_VISIT, stage: 'partners' }, pinHere, true).context.place),
   'a pin moved a stage it should not'
 );
-/* RETIRED 23 Nov 2026 (J4): the agent map took the place of the site's own pathway rule. Switched off, not deleted.
-expect(
-  'the shell writes a pin through pinnedVisit, with the pathway rule, and his greeting back also runs at Quantify',
-  /pinnedVisit\(v, pin, pathwayAllowsQuantify\(v, sheetRef\.current\)\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
-    /visit\.stage !== 'partners' && visit\.stage !== 'quantify'/.test(readFileSync('src/App.tsx', 'utf8')),
-  'the shell does not use the pin rule'
-); */
 expect(
   'the shell writes a pin through pinnedVisit, with who the agent map calls, and his greeting back also runs at Quantify',
   /pinnedVisit\(v, pin, callOf\(now, 'calvin'\)\.called \|\| callOf\(now, 'violet'\)\.called\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
@@ -775,31 +681,11 @@ expect(
     /visible=\{onConsole && onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
   'the opening or the pin report is not wired, or a fixed greeting is still shown'
 );
-/* SWITCHED OFF, 26 Nov 2026: Bridget is her package's (@waterbots/bridget 0.1.0), and after a pin Wellington joins with the
-   next step, which the agent map gives (`settleBridgetAnswer`). She is no longer told whether Calvin is next, so the site no
-   longer sends it. Commented out where it stood; not deleted. */
-// expect(
-//   'she is told Calvin is next exactly when the rail offers Quantify (31 Oct 2026)',
-//   /quantifyNext=\{visit\.stage === 'quantify'\}/.test(readFileSync('src/App.tsx', 'utf8')) &&
-//     /* The pin may be the one her GPS numbers just found (24 Nov 2026). */
-//     /\{ place, phone, pin: found\?\.kind === 'found' \? found\.pin : pin, quantifyNext, record \}/.test(bridgetSource) &&
-//     currentInvite({ ...mapped, stage: 'quantify' })?.key === 'invite-quantify' &&
-//     currentInvite({ ...mapped, pin: { hybasId: 1 } }, false) === null,
-//   'what she is told and what the rail shows can disagree'
-// );
-expect(
-  'the pathway rule is the one his route keeps: likely eligible or not enough known allows Quantify',
-  pathwayAllowsQuantify(mapped, NO_SHEET) === true,
-  'an unchecked pathway should read not enough known'
-);
 const quantified = applyWellingtonRoute(mapped, 'quantification', 'Open Quantify.');
 expect(
-  'Quantify invite names the calculator and does not say Calvin is not live',
-  quantified.stage === 'quantify' &&
-    currentInvite(quantified)?.action.surface === 'quantification' &&
-    /* His chat is live from 25 Nov 2026, so the line no longer says it is not. */
-    !/not answering/.test(currentInvite(quantified).sentence),
-  JSON.stringify(currentInvite(quantified))
+  'his Quantify route starts that stage',
+  quantified.stage === 'quantify',
+  JSON.stringify(quantified.stage)
 );
 const navSource = readFileSync('src/components/NavRail.tsx', 'utf8');
 expect('empty record fields do not say Wellington asks this', !/Wellington asks this/.test(navSource), 'the caption is still there');

@@ -20,9 +20,6 @@
    phase holds two desks, Calvin's and hers. */
 export type Surface = 'desk' | 'eligibility' | 'map' | 'quantification' | 'water';
 
-/** The console's surfaces — the same five; the alias names what a route may open. */
-export type ConsoleSurface = Surface;
-
 /**
  * The surface the console opens on.
  *

@@ -303,11 +303,8 @@ export default function App() {
 
   /* A pin fills the place if the visitor left it blank — ruling A, 2 Sep
      2026 — and never overwrites a place they typed or told Wellington.
-     Unpinning clears only a place the pin wrote. From 30 Oct 2026 (A22) a pin
-     at Partners also finishes that step, where a pathway read allows Quantify
-     (pinnedVisit, in src/lib/visit.ts). */
-  /* WHO THE MAP CALLS decides it from 23 Nov 2026 (J4): Quantify is next where Calvin or Violet is called. The
-     site's own rule, pathwayAllowsQuantify, is switched off (src/lib/visit.ts). */
+     Unpinning clears only a place the pin wrote. WHO THE MAP CALLS decides what a pin finishes, from 23 Nov 2026 (J4):
+     Quantify is next where Calvin or Violet is called (pinnedVisit, in src/lib/visit.ts). */
   const setPin = useCallback((pin: MapPin | null) => {
     setVisit((v) => {
       /* Asked with the pin in place: a calculator is called once Bridget has finished (core 0.3.0). */

@@ -932,14 +932,14 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
   const calvin = strip(readFileSync(join('src', 'components', 'CalvinScreen.tsx'), 'utf8'));
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
-  const named = ['src/lib/visit.ts', 'src/lib/projectRecord.ts', 'src/lib/interest.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
+  const named = ['src/lib/projectRecord.ts', 'src/lib/interest.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
   expect(
     /* From phoebe 0.5.0 (1 Dec 2026) the rail, the record and Wellington's block take her package's pathwayName; the interest
        form's own label keeps the words. */
     'rule 53: the pathway is "Volumetric water benefits" in this site\'s words, never "Water benefits" alone',
     named.every((text) => !/'Water benefits'/.test(text)) &&
-      named.slice(2, 4).every((text) => text.includes("'Volumetric water benefits'")) &&
-      named[0].includes('pathwayName(pack)') && named[1].includes("PHOEBE_PATHWAY_NAME['vwba-2.0']") && named[4].includes('const name = pathwayName(pack);'),
+      named.slice(1, 3).every((text) => text.includes("'Volumetric water benefits'")) &&
+      named[0].includes("PHOEBE_PATHWAY_NAME['vwba-2.0']") && named[3].includes('const name = pathwayName(pack);'),
     'a loose name for the pathway is back'
   );
   expect(

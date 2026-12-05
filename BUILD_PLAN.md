@@ -491,13 +491,13 @@ waits for the engineer. The list from #194, line numbers as merged in #194 (comm
 3. `src/lib/methodPacks.ts`, lines 1–298: the shape of this site's own calculators, kept only because `gsSdws.ts` is written in
    it. The water listing and the calculator list (lines 300–362) are used and stay.
 4. `src/lib/methodPacks.ts`, lines 364–381: `PackComparison`, `PACK_COMPARISONS` (an empty list), `cubicMetres`.
-5. `src/lib/visit.ts`, lines 612–660: `sendsSomewhere`, `rowTaken`, `nextStepRows`, `inviteSurface`, the old right-rail rows;
-   only a check reads them.
-6. `src/lib/visit.ts`, lines 438–545 (`deskRows`): the Phoebe, Bridget and Wellington rows; only Calvin's are drawn, in the
-   screening report.
+5. **Done on 5 Dec 2026 (the desktop console sprint's close, round 8).** `src/lib/visit.ts`: `sendsSomewhere`, `rowTaken`, `nextStepRows`,
+   `inviteSurface`, the old right-rail rows, and with them `currentInvite`, `pathwayAllowsQuantify`, `crewStatus` and the row types; the nine
+   checks that read them are gone from `check-wellington`.
+6. **Done on 5 Dec 2026 (round 8).** `src/lib/visit.ts` `deskRows`: the Phoebe, Bridget, Wellington and Violet rows.
 7. `src/lib/worksheetState.ts`, lines 108–109 (`PATHWAY_LABEL`, `READ_LABEL`) and 186–196 (`anyRowIn`).
 8. `src/lib/phoebeCards.ts`, lines 617–621: `CARDS_APPROVED_ON`.
-9. `src/lib/surfaces.ts`, lines 23–24: `ConsoleSurface`, a second name for the same type.
+9. **Done on 5 Dec 2026 (round 8).** `src/lib/surfaces.ts`: `ConsoleSurface`, a second name for the same type.
 10. `scripts/measure-levels.mjs` (126 lines) and `scripts/measure-join.mjs` (163 lines): one-off measurements from August 2026.
 11. **The checks switched off on 22 Nov 2026** (her ruling, family 1's first pull request): each matched exact sentences in an
     agent's instructions. Each is commented out where it stood, under one note at the top of its file, so it no longer runs. Line

@@ -170,20 +170,6 @@ body {
   border: 1px solid color-mix(in oklab, var(--host-accent, var(--ink-3)) 25%, transparent);
 }
 
-/* A dock is a panel that fills the full height of the shell, so it carries the
-   accent on its inner edge only. Flush and square; it takes no radius, and the
-   rule it replaces was a plain --line hairline.
-
-   A DOCK IS PART OF THE FRAME, so its ground is --frame rather than --card.
-   Maintainer's ruling, 29 Aug 2026: the frame is the top bar, the rail and both
-   docks' ground. The legend keeps --card, because it sits on the map and the
-   map is content. */
-.wb-dock {
-  --panel-ground: var(--frame);
-  border: 0;
-  border-left: 1px solid color-mix(in oklab, var(--host-accent, var(--ink-3)) 25%, transparent);
-}
-
 /* Inside a panel, nothing paints a second fill. §2.3: a card cannot contain a
    card, and one level of containment per region. Dividers and spacing do the
    work instead — which is why .wb-cite-line goes flat below. */
@@ -193,20 +179,6 @@ body {
    Only the Live dot pulses. Nothing else on any surface pulses.
 --------------------------------------------------------------------------- */
 
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background: var(--dot);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--dot) 22%, transparent);
-  flex: none;
-}
-
-.status-dot.is-live {
-  animation: wb-pulse 2.4s var(--ease) infinite;
-}
-
 @keyframes wb-pulse {
   0%,
   100% {
@@ -214,12 +186,6 @@ body {
   }
   50% {
     transform: scale(1.35);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-dot.is-live {
-    animation: none;
   }
 }
 
@@ -352,26 +318,6 @@ body {
 
 /* Page transitions are fades, never slides. No overshoot, no spring. */
 
-/* ---------------------------------------------------------------------------
-   Console shell — rail and chat dock
-
-   The rail sits on --frame, flush and square, and is never a card. The dock
-   is a host panel and rises like content — §2.3 names chrome as navigation,
-   rails and top bars, and a chat panel is none of those. Corrected
-   29 Aug 2026; both used to sit on the retired --chrome.
---------------------------------------------------------------------------- */
-
-.wb-rail-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px;
-  font-family: var(--font-sans);
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-
 /* The legend's collapse control. Full-width so the whole strip is the target
    when collapsed. */
 .wb-legend-toggle {
@@ -389,55 +335,6 @@ body {
 }
 .wb-legend-toggle[aria-expanded='false'] {
   gap: 10px;
-}
-
-/* ---------------------------------------------------------------------------
-   The calculator's controls.
-
-   Small, dense and mono, so the free calculator and the paid one read as
-   cousins. Taken from the reference the maintainer brought in by hand on
-   1 Sep 2026 — the LOOK only: an 11px right-aligned mono field on the card
-   plane, a hairline border, and Tide on focus.
-
-   Right-aligned because these are quantities. A column of numbers that agree
-   at their last digit can be compared down the page; one ragged on the right
-   cannot, which is why every value on this surface ends at the same edge.
---------------------------------------------------------------------------- */
-
-.wb-calc-input {
-  width: 108px;
-  flex: none;
-  font-size: 11px;
-  text-align: right;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 3px 7px;
-  outline: none;
-}
-.wb-calc-input::placeholder {
-  color: var(--ink-4);
-}
-.wb-calc-input:focus {
-  border-color: var(--tide);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--tide) 30%, transparent);
-}
-
-/* A segmented answer — Yes/No, Full/Limited. The pressed one carries the
-   host's accent as a wash and a border, never as a filled block: an accent
-   is an identity here, and a solid fill would read as a status. */
-.wb-calc-seg {
-  font-size: 11px;
-  line-height: 1.2;
-  padding: 4px 13px;
-  border: 1px solid var(--line);
-  cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.wb-calc-seg:focus-visible {
-  outline: 2px solid var(--tide);
-  outline-offset: 1px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -510,11 +407,6 @@ body {
 .wb-basin-tooltip::before {
   display: none; /* no callout arrow */
 }
-.wb-basin-tooltip .wb-tt-id {
-  display: block;
-  color: var(--ink);
-  font-weight: 500;
-}
 
 /* The stress reading leads the tooltip — it is the value being looked up.
    Sentence case, WRI's exact label, in sans rather than mono: it is a
@@ -537,25 +429,6 @@ body {
    The field is the calculator's input made sans and left-aligned — these are
    words, not quantities. The action is a quiet text link in Tide, one per
    row, exactly as the reference carries it. */
-.wb-context-input {
-  width: 260px;
-  max-width: 44vw;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 5px 9px;
-  transition: border-color var(--dur) var(--ease);
-}
-.wb-context-input:focus {
-  border-color: var(--tide-ui);
-  outline: none;
-}
-.wb-context-input::placeholder {
-  color: var(--ink-4);
-}
 
 .wb-row-action {
   display: inline-block;
@@ -572,31 +445,6 @@ body {
 .wb-row-action:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-/* The stage invite — the one filled-blue primary for the recommended next
-   action. Derived rows stay quiet text links. Save at the foot is a different
-   action (leave this site). Ruled 16 Sep 2026. */
-.wb-invite-action {
-  display: inline-block;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--tide-ui);
-  color: #ffffff;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-.wb-invite-action:hover {
-  background: var(--tide-hover);
-  text-decoration: none;
-}
-.wb-invite-action:active {
-  transform: scale(0.98);
 }
 
 /* The project's name, typed in the card itself — look pass, 8 Sep 2026. The
@@ -686,11 +534,6 @@ body {
   border-color: var(--ink-2);
   color: var(--ink);
   outline: none;
-}
-
-/* A live pack tab is a button; an unselected one lifts a little on hover. */
-.wb-pack-tab:hover span:nth-child(2) {
-  color: var(--ink);
 }
 
 /* The rail's record inputs — quiet, on the frame, a hairline only beneath.
@@ -1199,8 +1042,8 @@ button.wb-info {
   #root {
     height: auto;
   }
-  
-  
+
+
 
   /* WHILE A BOX IS TYPED IN, the menu and the Commons' way back step aside,
      and the chat takes the whole screen above the keyboard. */
@@ -1289,42 +1132,16 @@ button.wb-info {
     margin-right: 0;
   }
 
-  /* Phoebe's criteria: the state goes under the criterion. */
-  .wb-sheet-row {
-    display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 12px !important;
-    row-gap: 6px;
-    align-items: start !important;
-  }
-  .wb-sheet-row > :nth-child(1) {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    padding-top: 3px;
-  }
-  .wb-sheet-row > :nth-child(2) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .wb-sheet-row > :nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: start;
-  }
-  .wb-sheet-row > :nth-child(4) {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    align-self: center;
-  }
 
-  /* Calvin's calculator: the result drops under the pack's name. */
-  .wb-calc-head {
-    flex-wrap: wrap !important;
-  }
-  .wb-calc-head > :last-child {
-    flex: 1 1 100% !important;
-    min-width: 0 !important;
-  }
+
+
+
+
+
+
+
+
+
 
   /* Credentials: room on the right, clear of the edge. */
   .wb-credentials {
@@ -1560,7 +1377,7 @@ button.wb-info {
   .wb-right-rail .wb-agent-rail-close {
     display: inline-flex;
   }
-  
+
 }
 /* Rule 38: a fact an agent has just added or changed is marked for a moment, with the brand's quiet Tide wash. */
 .wb-record-row.is-fresh {
@@ -1811,16 +1628,6 @@ body.wb-report-tab .wb-screening-report {
   color: var(--ink);
 }
 
-/* THE CHAT RAIL NARROWS BETWEEN PHONE AND WIDE LAPTOP — the maintainer's
-   tablet walk of #174, 16 Nov 2026: at 1024px the calculator had 428px beside
-   the open left rail and a 372px right rail. Between 901 and 1279 pixels the
-   rail is 248px. */
-@media (min-width: 901px) and (max-width: 1279px) {
-  :root {
-    --chat-rail: 248px;
-  }
-}
-
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
 
 /* Rules 8 and 20: everything a visitor taps is at least 44 pixels (core's --wb-tap), at every width, not only on a
@@ -1844,8 +1651,8 @@ body.wb-report-tab .wb-screening-report {
   .wb-app textarea:not(:is(.wb-calvin, .wb-water) *) {
     min-height: var(--wb-tap, 44px);
   }
-  
-  
+
+
   /* Small marks inside a line keep their size; an unseen layer around each takes the tap. */
   .wb-info,
   .wb-link-button {
@@ -1982,26 +1789,7 @@ body.wb-report-tab .wb-screening-report {
 .wb-console-menu-part > .eyebrow {
   margin-bottom: 10px;
 }
-.wb-menu-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.wb-menu-tab {
-  min-height: var(--wb-tap, 44px);
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--card);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: var(--ink);
-  cursor: pointer;
-}
-.wb-menu-tab.is-selected {
-  border-color: var(--tide);
-  font-weight: 600;
-}
+
 /* Inside the menu the rail sits at the menu's width, with no edge of their own. */
 .wb-console-menu .wb-rail-embedded {
   min-height: 0;
