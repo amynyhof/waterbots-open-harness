@@ -7,7 +7,8 @@ agent's are in [AGENT_RULES.md](../../AGENT_RULES.md).
 
 - Her scope is the basin map and everything plotted on it. Her crew role is "Partners", the roster's
   word.
-- On the console her centre is the map, at full width, and her chat is in the right rail beside it; her
+- On the console her centre is the map, in the centre's one measure like every other page (core's shell, 4 Dec 2026), and she is an item of the
+  Partners phase in the left rail (her package's "Map and basin"); her chat is in the right rail beside it; her
   Knowledge pack and Credentials open from "About Bridget" at the head of the rail (3 Dec 2026). The Agent
   Commons keeps her tabs. Thirty messages a day, under her own counter.
 - The Map tab opens on the country the visitor told Wellington, matched from Natural Earth's country

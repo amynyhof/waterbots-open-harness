@@ -56,10 +56,10 @@
 import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, useState } from 'react';
 import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
-import { useConversation } from '../chat/useConversation';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { meetShowing } from '../lib/blue';
-import { Reached } from '../chat/reached';
+import { Reached } from '@waterbots/core/heroChat/reached';
 import { askBridget } from '../lib/bridgetClient';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
@@ -83,10 +83,10 @@ import { placeBox } from '../lib/placeBox';
 import type { MapPin } from '../lib/visit';
 import type { Bbox } from '../lib/basins';
 import AgentScreen from '../screen/AgentScreen';
-import { AgentAbout } from '../chat/railChat';
+import { AgentAbout, useSpoke } from '../chat/railChat';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackRow, type PackView } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
 import BasinMap, { type MapStatus } from './BasinMap';
 
 export const BRIDGET: AgentHost = {
@@ -227,6 +227,7 @@ export default function BridgetScreen({
   }
 
   const chat = useConversation(ask, BRIDGET.name);
+  useSpoke('map', chat.turns);
   /* ONE BLUE BUTTON (16 Nov 2026): the shell decides which button is blue, so
      it is told whether Wellington's "Meet <name>" is the latest thing here. */
   const reached = useContext(Reached);
@@ -294,9 +295,9 @@ export default function BridgetScreen({
       host={BRIDGET}
       toolLabel={MAP_TAB}
       tabs={{
-        chat: <ScreenChat host={BRIDGET} chat={chat} composerId="wb-bridget-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
+        chat: (onAbout) => <AgentPanel host={BRIDGET} chat={chat} composerId="wb-bridget-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
         tool: (
-          <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+          <div style={{ height: 'clamp(520px, 72vh, 860px)', position: 'relative' }}>
             <BasinMap onStatus={onStatus} pinnedHybas={pin?.hybasId ?? null} onPin={onPin} focus={focus} />
           </div>
         ),

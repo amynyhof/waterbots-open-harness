@@ -348,12 +348,11 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
        the verb follows this site's door facts (agent rule 17); from core 0.6.3 there is no "of 3" (rule 30). */
     /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\)/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) &&
       /handoffButton\(surface/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) && /buttonsAfter\(answer\.route/.test(wellingtonLib) &&
-      /\.wb-handoff \{[^}]*border: 1px solid var\(--handoff\);/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8')) &&
-      /* Family 4, rule 4: the same quiet chip, and "Keep chatting" with a blue outline. */
-      /blue \? 'btn btn-primary' : button\.label === KEEP_CHATTING \? 'wb-chip wb-chip-keep' : 'wb-chip'/.test(readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8')) &&
-      /\.wb-chip\.wb-chip-keep \{[^}]*border-color: var\(--tide\);/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /\.wb-chip \{[^}]*background: transparent;/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')),
+      /* The hand-off button's look, the quiet chip and "Keep chatting" with a blue outline are core's one chat's now (core 0.7.3, heroChat);
+         this site draws none of them. */
+      !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
+      /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')) &&
+      /wb-chip wb-chip-keep/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')),
     'the two buttons are not built from the route field'
   );
 }
@@ -717,7 +716,7 @@ expect(
 const bridgetSource = readFileSync('src/components/BridgetScreen.tsx', 'utf8');
 expect(
   'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
-  /chat: <ScreenChat host=\{BRIDGET\}/.test(bridgetSource) &&
+  /chat: \(onAbout\) => <AgentPanel host=\{BRIDGET\}/.test(bridgetSource) &&
     /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
     /const mapShown = !aboutShown;/.test(bridgetSource) && !/useState<ScreenTab>/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
@@ -773,7 +772,7 @@ expect(
     /reported\.current === pin\.hybasId/.test(bridgetSource) &&
     !/BRIDGET_GREETING|GREETING_TURN/.test(bridgetSource) &&
     /speaker: WELLINGTON \}\]\);\s*\}\s*void chatRef\.current\.askOpened\(\{ opened: true, introduced: invite\.trim\(\) !== '' \}\)/.test(bridgetSource) &&
-    /visible=\{onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
+    /visible=\{onConsole && onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
   'the opening or the pin report is not wired, or a fixed greeting is still shown'
 );
 /* SWITCHED OFF, 26 Nov 2026: Bridget is her package's (@waterbots/bridget 0.1.0), and after a pin Wellington joins with the
@@ -813,14 +812,14 @@ expect(
   "W22: Phoebe's first open shows his handoff line first, display only, then asks without a visitor bubble",
   /askOpened/.test(phoebeSource) && /speaker: WELLINGTON/.test(phoebeSource) && /\.seed\(\[/.test(phoebeSource) &&
     /invite=\{visit\.eligibilityInvite\}/.test(appSourceForInvite) &&
-    /turn\.role === 'agent' && !turn\.speaker/.test(readFileSync('src/chat/useConversation.ts', 'utf8')),
+    /turn\.role === ["']agent["'] && !turn\.speaker/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'useConversation.js'), 'utf8')),
   'his line is not seeded before her hello, or it could be sent to her as her own turn'
 );
 const screenSource = readFileSync('src/screen/AgentScreen.tsx', 'utf8');
 /* The left rail. The crew column that this was is gone (2 Dec 2026); the left rail holds neither Save nor next-step rows either. */
 const railSource = readFileSync('src/components/NavRail.tsx', 'utf8');
 const appSource = readFileSync('src/App.tsx', 'utf8');
-const chatComposerSource = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
+const chatComposerSource = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
 const screenFiles = ['Desk', 'PhoebeScreen', 'BridgetScreen', 'CalvinScreen', 'CommonsSeats'].map((f) =>
   readFileSync(`src/components/${f}.tsx`, 'utf8')
 );
@@ -850,7 +849,7 @@ expect(
   (() => {
     const left = readFileSync('src/components/NavRail.tsx', 'utf8');
     const door = readFileSync('src/components/SaveDoor.tsx', 'utf8');
-    const chatBox = readFileSync('src/screen/ScreenChat.tsx', 'utf8');
+    const chatBox = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
     const menu = readFileSync('src/components/SiteBar.tsx', 'utf8');
     return (
       /\{EXPORT_BUTTON\}/.test(left) && !/wb-save-button|Save and sign up|Send my project to the WaterBots team/.test(left) &&
@@ -1287,7 +1286,7 @@ console.log('\n  W28, W29 and V1 — the queued round, 16 Nov 2026');
   const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const desk = readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8');
   const leftRail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
-  const chatHeader = readFileSync(join('src', 'screen', 'ScreenChat.tsx'), 'utf8');
+  const chatHeader = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
   const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
   const { existsSync } = await import('node:fs');
   expect(
@@ -1543,7 +1542,8 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
   const { gatherBrings, loadedFor } = await import('@waterbots/core/journey');
   const { CALVIN_BRINGS } = await import('@waterbots/calvin');
   const { VIOLET_BRINGS } = await import('@waterbots/violet');
-  const gathered = gatherBrings({ phoebe: her.PHOEBE_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS }, { expect: ['phoebe', 'calvin', 'violet'] });
+  const { BRIDGET_BRINGS } = await import('@waterbots/bridget');
+  const gathered = gatherBrings({ phoebe: her.PHOEBE_BRINGS, bridget: BRIDGET_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS }, { expect: ['phoebe', 'bridget', 'calvin', 'violet'] });
   const blank = newProjectRecord();
   const line = her.recordEligibilityLine(blank);
   expect(
@@ -1583,9 +1583,10 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
     'the rail draws something of its own, or her line is not on her card'
   );
   expect(
-    "Bridget's map has no item of its own: her package declares nothing, and this site adds none",
-    !/partners-map/.test(journeyText + railText + appText) && !gathered.some((a) => a.agent === 'bridget' || a.agent === 'wellington'),
-    'an item for the map was made by this site'
+    "Bridget's map is her package's item under Partners (`basin-map`, 'Map and basin'), and this site opens its own map screen for it and makes no item of its own",
+    here.workspace.some((item) => item.id === 'basin-map' && item.agent === 'bridget' && item.phase === 'partners') &&
+      /bridget: BRIDGET_BRINGS/.test(journeyText) && !/partners-map/.test(journeyText + railText + appText) && !gathered.some((a) => a.agent === 'wellington'),
+    "the map is not her package's item, or this site made an item of its own"
   );
 }
 

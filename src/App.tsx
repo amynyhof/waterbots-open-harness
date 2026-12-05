@@ -76,9 +76,8 @@ import { SITE_URL, linkTo } from './lib/site';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
 import NarrowBar from './components/NarrowBar';
-import AgentFace from './components/AgentFace';
-import { AgentHead } from '@waterbots/core/ConsoleFrame';
-import type { AgentId } from '@waterbots/core/record';
+import { ConsoleShell } from '@waterbots/core/ConsoleFrame';
+import Pane from './components/Pane';
 import Desk from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
 import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
@@ -91,7 +90,7 @@ import { onward, type Ending } from './lib/steps';
 import type { CarbonFigure, VisitContext } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
 import { leaveWarning } from '@waterbots/core/consoleWords';
-import type { AgentTurn, TurnButton } from './chat/evidence';
+import type { AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import Commons from './components/Commons';
 import InterestPage from './components/InterestPage';
 import SupportersPage from './components/SupportersPage';
@@ -114,12 +113,12 @@ import SiteBar from './components/SiteBar';
 import { useNarrow, usePhone } from './lib/phone';
 import { blueButton, meetShowing } from './lib/blue';
 import type { SaveDoor } from './components/SaveDoor';
-import { Reached } from './chat/reached';
-import { DeskHandOff } from './chat/deskHandOff';
+import { Reached } from '@waterbots/core/heroChat/reached';
+import { DeskHandOff } from '@waterbots/core/heroChat/deskHandOff';
 import { AgentAbout, AgentSpoke, RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { CREW } from './lib/crew';
-import { useConversation } from './chat/useConversation';
+import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
 import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM } from '@waterbots/core/journey';
@@ -148,9 +147,6 @@ import {
 
 /** The desks that have a right rail: every specialist agent's. The team lead is the hero in the centre, with no right rail (rule 8). */
 const RAILED = SURFACES.filter((desk) => desk !== 'desk');
-
-/** The agent each desk's right rail draws, as core knows it (for its slim head and colour). The team lead has none. */
-const AGENT_OF_DESK: Record<(typeof RAILED)[number], AgentId> = { eligibility: 'phoebe', map: 'bridget', quantification: 'calvin', water: 'violet' };
 
 export default function App() {
   const [status, setStatus] = useState<MapStatus | null>(null);
@@ -608,18 +604,10 @@ export default function App() {
     }
   }, [counted, sheet, person, showPerson]);
 
-  /* A DESK OPENS AT ITS TOP (the shared console page of 26 Nov 2026, rule 5; S34).
-     Each desk keeps its own scroll while hidden, so moving from Calvin's long desk
-     to Violet's short one could open hers part way down, looking blank. On every
-     move, the desk now in view starts at its top. Only scrolled boxes that show
-     are touched, after the move has drawn. */
+  /* A DESK OPENS AT ITS TOP (the shared console page of 26 Nov 2026, rule 5; S34). The page scrolls as one now (the shell's), so on
+     every move to another desk the page starts at its top. */
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      for (const box of document.querySelectorAll<HTMLElement>('.wb-page-console div')) {
-        if (box.scrollTop > 0 && getComputedStyle(box).visibility === 'visible') box.scrollTop = 0;
-      }
-    });
-    return () => cancelAnimationFrame(frame);
+    window.scrollTo({ top: 0 });
   }, [surface]);
 
   /* A WARNING BEFORE UNSAVED WORK IS LOST (the shared console page of 26 Nov 2026,
@@ -675,6 +663,10 @@ export default function App() {
     setAboutShown({});
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
+  /* Under 1280 pixels the agent is a slide-over: when "About" is pressed in it, it closes, so the centre it just changed is in view. */
+  useEffect(() => {
+    if (narrow && aboutShown[surface] === true) setDrawer(null);
+  }, [narrow, aboutShown, surface]);
 
   /* THE RECORD IS ASKED FOR FROM THE LEFT RAIL (rule B5): it opens in the centre, which is the team lead's screen, showing the record. */
   const [heroView, setHeroView] = useState<'chat' | 'tool'>('chat');
@@ -760,336 +752,233 @@ export default function App() {
     onPerson: setPerson,
   };
 
-  return (
-    <div
-      className="wb-app"
-      style={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'var(--paper)',
-        color: 'var(--ink)',
-      }}
-    >
-      {/* THE TOP BAR, on every page (the new look of 3 Dec 2026, rule 1): core's, 66 pixels tall. The bright blue bar of the free
-          screening on the console, the white public bar on the Agent Commons and the pages under it. src/components/SiteBar.tsx. */}
-      <SiteBar
-        kind={onConsole ? 'free' : 'public'}
-        page={page}
-        onPage={goTo}
-        buttonBlue={blue === 'save' || blue === 'signup'}
-        save={onConsole ? saveDoor : undefined}
-      />
+  /* THE AGENT'S PLACES in the right rail: one for each specialist agent's chat, kept for the whole visit, drawn into by that agent's
+     screen (src/chat/railChat.ts). The same places sit in the shell's right column from 1280 pixels and in the agent's slide-over
+     below it. */
+  const agentPlaces = (
+    <div className="wb-rail-chat">
+      {RAILED.map((desk) => (
+        <div key={desk} ref={placeRefs[desk]} className={desk === surface ? 'wb-rail-chat-place is-active' : 'wb-rail-chat-place'} aria-hidden={desk !== surface} />
+      ))}
+    </div>
+  );
 
-      {/* THE TWO PAGES STACK, and the one you are not on is hidden, not
-          unmounted — see the note at the head of this file. */}
-      <div className="wb-pages" style={{ flex: 1, minHeight: 0, position: 'relative' }}>
-      {/* The rail is fixed; the column beside it carries the journey bar, the
-          tabs, and then the centre and the right column. The centre takes no
-          minimum width — a full-viewport working shell must never scroll
-          sideways, and a horizontal scrollbar is a worse failure than a narrow
-          map. The rail collapses instead, and the map holds a zoom floor so it
-          stays readable rather than shrinking to a postage stamp. */}
-      <Reached.Provider value={reached}>
-      {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. "Continue with [next agent]" is that hand-off button, in the chat (the maintainer, 2 Dec 2026); the band across the desk that named what was still open is gone. */}
-      <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
-      <RailChat.Provider value={places}>
-      <AgentSpoke.Provider value={heard}>
-      <AgentAbout.Provider value={about}>
-      <div
-        className={onConsole ? 'wb-page wb-page-console' : 'wb-page wb-page-console is-off'}
-        style={{ position: 'absolute', inset: 0, display: 'flex', overflow: 'hidden', visibility: onConsole ? 'visible' : 'hidden' }}
-        aria-hidden={!onConsole}
-      >
-        {!narrow && <NavRail {...railProps} />}
-
-        <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          {/* No journey bar across the top (rule 2). Under 1280 pixels a slim row holds the buttons for the two slide-overs. */}
-          {narrow && (
-            <NarrowBar
-              active={surface}
-              menu={{ open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } }}
-            />
-          )}
-          {/* THE MAP'S ONE LINE (the layer readout) stood in the old menu bar; the new bar has no room for it, so it stands here,
-              above the map, only while Bridget's map is in view. */}
-          {onMap && mapTabOpen && status && (
-            <p className="t-mono wb-map-readout" role="status">
-              {status.stressError ? (
-                <span style={{ color: 'var(--state-warn-text)' }}>Water stress data unavailable — basins are shown unfilled</span>
-              ) : status.detailError ? (
-                <span style={{ color: 'var(--state-warn-text)' }}>Detailed basins unavailable — showing the world view</span>
-              ) : status.loadingDetail ? (
-                'Loading detailed basins…'
-              ) : visit.pin ? (
-                'Click the pinned basin to unpin it, or another basin to pin that one.'
-              ) : (
-                'Click a basin to pin it.'
-              )}
-            </p>
-          )}
-
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
-            <main style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-              <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
-              {/* THE DESK STAYS MOUNTED, hidden when off-surface, because it
-                  holds Wellington's conversation. Unmounting threw the
-                  transcript away when a visitor stepped to a tab he had sent
-                  them to and came back — the item S4 fault, found again on
-                  3 Sep 2026 in the first browser walk and fixed the same way.
-
-                  THE OPEN SURFACE INHERITS VISIBILITY rather than setting it —
-                  all four wrappers below, from 11 Sep 2026. An explicit
-                  "visible" overrides the page's "hidden" above, and the desk
-                  showed through the Agent Commons in slice 2's first capture.
-                  The same fault, and the same fix, as the agent screen's
-                  panels in slice 4. */}
-              <div
-                style={{ position: 'absolute', inset: 0, visibility: onDesk ? undefined : 'hidden' }}
-                aria-hidden={!onDesk}
-              >
-                  <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />
-              </div>
-
-              {/* BRIDGET'S SCREEN, kept mounted, hidden when off-surface — see
-                  the note above. The map stands beside her chat (item A22,
-                  31 Oct 2026) and is mounted for the whole visit, as it was
-                  when the shell drew it here. The rail offers Quantify exactly
-                  when the stage is Quantify (currentInvite), so that is what
-                  tells her whether Calvin or Wellington is next. */}
-              <div
-                style={{ position: 'absolute', inset: 0, visibility: onMap ? undefined : 'hidden' }}
-                aria-hidden={!onMap}
-              >
-                <BridgetScreen
-                  onStatus={onStatus}
-                  pin={visit.pin}
-                  onPin={setPin}
-                  place={visit.context.provenance.place === 'pin' ? '' : visit.context.place}
-                  onNavigate={setSurface}
-                  phone={phone}
-                  visible={onMap}
-                  invite={visit.partnersInvite}
-                  onward={() => wayOnNow.current('map')}
-                  onPlace={(place) => setVisit((v) => ({ ...v, context: placedContext(v.context, place, (text) => countryIsoFor(text) !== null) }))}
-                  onHandedOn={() => {
-                    visitRef.current = { ...visitRef.current, partnersDone: true };
-                    setVisit((v) => ({ ...v, partnersDone: true }));
-                  }}
-                  waiting={waitsForHim('map')}
-                  onWellington={wellingtonComes}
-                  heAsks={heAsks}
-                  onReplyToHim={replyToHim}
-                  onMeet={onBridgetMeet}
-                  onMapTab={setMapTabOpen}
-                  record={carriedRecord(visit.context)}
-                />
-              </div>
-
-              {/* PHOEBE'S SCREEN STAYS MOUNTED, hidden when off-surface, for
-                  the same reason as the desk: her seat holds her conversation
-                  (item S16, slice 3, 9 Sep 2026). Her worksheet is its Tool
-                  tab; the shell still holds the worksheet's rows. THE LOOP —
-                  7 Sep 2026: the record goes to Phoebe with every ask; her
-                  verdicts come back through applyUpdates to the criteria, and
-                  her row on the desk follows. */}
-              <div
-                style={{ position: 'absolute', inset: 0, visibility: onEligibility ? undefined : 'hidden' }}
-                aria-hidden={!onEligibility}
-              >
-                <PhoebeScreen
-                  onVerdicts={onVerdicts}
-                  record={visit.context}
-                  sheet={sheet}
-                  onOpenMap={openMap}
-                  onNavigate={setSurface}
-                  visible={onEligibility}
-                  eligibilityDone={phoebeDone(visit, sheet)}
-                  invite={visit.eligibilityInvite}
-                  onward={() => wayOnNow.current('eligibility')}
-                  onHandedOn={() => {
-                    visitRef.current = { ...visitRef.current, eligibilityHanded: true };
-                    setVisit((v) => ({ ...v, eligibilityHanded: true }));
-                  }}
-                  onWorkedAgain={() => {
-                    const worked = (c: VisitContext): VisitContext => ({ ...c, readingsOff: false });
-                    visitRef.current = { ...visitRef.current, context: worked(visitRef.current.context) };
-                    setVisit((v) => ({ ...v, context: worked(v.context) }));
-                  }}
-                  waiting={waitsForHim('eligibility')}
-                  onWellington={wellingtonComes}
-                  heAsks={heAsks}
-                  onReplyToHim={replyToHim}
-                  onMeet={onPhoebeMeet}
-                  eligibilityLine={recordEligibilityLine(record)}
-                />
-              </div>
-
-              {/* CALVIN'S SCREEN, kept mounted like the others so its tab
-                  stays where the visitor left it. His carbon calculator is its
-                  Tool tab; when the agent map closes his desk (J4), what would
-                  change it stands in the calculator's place. */}
-              <div
-                style={{ position: 'absolute', inset: 0, visibility: onQuantification ? undefined : 'hidden' }}
-                aria-hidden={!onQuantification}
-              >
-                <CalvinScreen
-                  project={project}
-                  counts={counts.calvin}
-                  kindIs={kindIs}
-                  onSummary={setCalvinSummary}
-                  invite={visit.quantifyInvite}
-                  wayOn={wayOn('quantification')}
-                  waiting={waitsForHim('quantification')}
-                  visible={onQuantification}
-                  onTold={calvinTold}
-                  onDone={calvinEnded}
-                  onward={() => wayOnNow.current('quantification')}
-                  onWellington={wellingtonComes}
-                  heAsks={heAsks}
-                  onReplyToHim={replyToHim}
-                  closed={closed.calvin ? <NotCalled pathway="carbon" reading={facts.pathways.carbon} onCommons={() => goTo('commons')} /> : null}
-                />
-              </div>
-
-              {/* VIOLET'S DESK, her own from 23 Nov 2026 (J5). What she gives
-                  back is the shell's, in the visit, as it was. */}
-              <div
-                style={{ position: 'absolute', inset: 0, visibility: onWater ? undefined : 'hidden' }}
-                aria-hidden={!onWater}
-              >
-                <VioletScreen
-                  record={facts}
-                  counts={counts.violet}
-                  kindIs={kindIs}
-                  onWater={setWater}
-                  invite={visit.waterInvite}
-                  wayOn={wayOn('water')}
-                  waiting={waitsForHim('water')}
-                  visible={onWater}
-                  onTold={violetTold}
-                  onDone={violetEnded}
-                  onward={() => wayOnNow.current('water')}
-                  onWellington={wellingtonComes}
-                  heAsks={heAsks}
-                  onReplyToHim={replyToHim}
-                  closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
-                />
-              </div>
-              </div>
-            </main>
-
-            {/* THE RIGHT RAIL BELONGS TO THE SPECIALIST AGENTS, beside their own tools (the new look, rules 5 and 8): core's slim head
-                (the tile, the name, the role, "About" at the right, under a 3-pixel line in the agent's colour) over the agent's
-                one continuous chat, in the place the desk in view draws it into (src/chat/railChat.ts). The team lead is the hero in
-                the centre, so his screen has no right rail at all. Save is in the top bar, so it is reachable from every step. Under
-                1280 pixels this same rail is the agent's slide-over, opened from the slim bar (base.css), and it stays mounted so no
-                conversation is lost. */}
-            <div
-              id="wb-agent-rail"
-              className={`wb-right-rail wb-drawer wb-drawer-right${onDesk ? ' is-none' : ''}${drawer === 'agent' ? ' is-open' : ''}`}
-              {...(narrow ? { role: 'dialog', 'aria-label': agentName, 'aria-hidden': drawer !== 'agent' } : {})}
-            >
-              {narrow && (
-                <div className="wb-agent-rail-top">
-                  <button type="button" className="wb-drawer-close wb-agent-rail-close" onClick={closeDrawer} aria-label="Close the chat">
-                    Close
-                  </button>
-                </div>
-              )}
-              {!onDesk && (
-                <AgentHead
-                  agent={AGENT_OF_DESK[surface as (typeof RAILED)[number]]}
-                  picture={who ? <AgentFace portrait={who.portrait} name={who.name} size={34} /> : undefined}
-                  /* ABOUT [NAME] (3 Dec 2026): the agent's Knowledge pack and Credentials, shown in the centre. */
-                  onAbout={() => {
-                    setAbout(surface, aboutShown[surface] !== true);
-                    /* Under 1280 pixels the rail is a slide-over: it closes, so the centre it just changed is in view. */
-                    if (narrow) setDrawer(null);
-                  }}
-                />
-              )}
-              <div className="wb-rail-chat">
-                {RAILED.map((desk) => (
-                  <div
-                    key={desk}
-                    ref={placeRefs[desk]}
-                    className={desk === surface ? 'wb-rail-chat-place is-active' : 'wb-rail-chat-place'}
-                    aria-hidden={desk !== surface}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* THE JOURNEY UNDER 1280 PIXELS (the shared console page, rule 26; the agent has its own slide-over, above): the steps and the
-            rail, in one panel that slides over the page from the slim bar's menu button. The shade behind closes it. The desk's tabs
-            and its hand-off stay on the page (rule 29, 29 Nov 2026). */}
-        {narrow && (
-          <div
-            id="wb-console-menu"
-            className={`chrome wb-drawer wb-drawer-left wb-console-menu${drawer === 'menu' ? ' is-open' : ''}`}
-            role="dialog"
-            aria-label="Menu"
-            aria-hidden={drawer !== 'menu'}
-          >
-            <div className="wb-console-menu-head">
-              <span className="eyebrow">Menu</span>
-              <button type="button" className="wb-drawer-close" onClick={closeDrawer} aria-label="Close the menu">
-                Close
-              </button>
-            </div>
-            {/* The journey, as core draws it, with the foot: the menu links, Register your interest, the scope sentence and the sign-up line.
-                There is no phase bar to show first (rule 2). */}
-            <section className="wb-console-menu-part">
-              <NavRail {...railProps} embedded />
-            </section>
-          </div>
+  /* THE MAP'S ONE LINE (the layer readout) has no room in the top bar, so it stands above the map, only while Bridget's map is in view. */
+  const mapReadout =
+    onConsole && onMap && mapTabOpen && status ? (
+      <p className="t-mono wb-map-readout" role="status">
+        {status.stressError ? (
+          <span style={{ color: 'var(--state-warn-text)' }}>Water stress data unavailable — basins are shown unfilled</span>
+        ) : status.detailError ? (
+          <span style={{ color: 'var(--state-warn-text)' }}>Detailed basins unavailable — showing the world view</span>
+        ) : status.loadingDetail ? (
+          'Loading detailed basins…'
+        ) : visit.pin ? (
+          'Click the pinned basin to unpin it, or another basin to pin that one.'
+        ) : (
+          'Click a basin to pin it.'
         )}
-        {narrow && drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
-      </div>
-      </AgentAbout.Provider>
-      </AgentSpoke.Provider>
-      </RailChat.Provider>
-      </DeskHandOff.Provider>
+      </p>
+    ) : null;
+
+  return (
+    <div className="wb-app">
+      <Reached.Provider value={reached}>
+        {/* Each desk's hand-off, at the end of its tab row under 1280 pixels (rules 28 and 29): the hand-offs alone. "Continue with [next agent]" is that hand-off button, in the chat (the maintainer, 2 Dec 2026). */}
+        <DeskHandOff.Provider value={(here) => wayOn(here).filter((button) => button.handoff !== undefined)}>
+          <RailChat.Provider value={places}>
+            <AgentSpoke.Provider value={heard}>
+              <AgentAbout.Provider value={about}>
+                {/* ONE SHELL FOR EVERY PAGE (core 0.7.3, the maintainer, 4 Dec): core's `ConsoleShell` owns every width, the left rail and
+                    the right rail share the screen with the centre by one rule, and the centre has one measure. This site sets no width
+                    for the centre, the chat, a frame, a card or the map. Its parts: the top bar (the free screening's blue bar on the
+                    console, the white public bar on the Agent Commons and the pages under it), the journey in the left rail, and the
+                    specialist agent's panel in the right rail (none on the team lead's screen, where he is the hero). Under 1280 pixels
+                    core's shell is one column, and the journey and the agent are slide-overs opened from a slim row under the bar. */}
+                <ConsoleShell
+                  top={
+                    <>
+                      <SiteBar
+                        kind={onConsole ? 'free' : 'public'}
+                        page={page}
+                        onPage={goTo}
+                        buttonBlue={blue === 'save' || blue === 'signup'}
+                        save={onConsole ? saveDoor : undefined}
+                      />
+                      {onConsole && narrow && (
+                        <NarrowBar
+                          active={surface}
+                          menu={{ open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } }}
+                        />
+                      )}
+                    </>
+                  }
+                  {...(onConsole && !narrow ? { left: <NavRail {...railProps} /> } : {})}
+                  {...(onConsole && !narrow && !onDesk ? { right: agentPlaces } : {})}
+                >
+                  <div className="wb-centre-stack">
+                    {/* THE TEAM LEAD'S HERO CHAT is drawn only while he is in view: core sizes the centre to one screen while a hero is in
+                        it, so a hidden one would size every other page. His conversation is the shell's, so nothing is lost. */}
+                    {onConsole && onDesk && <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />}
+
+                    {/* EVERY OTHER DESK STAYS MOUNTED, hidden when off-surface (src/components/Pane.tsx), because each holds its own conversation. */}
+                    <Pane shown={onConsole && onMap} keepSized>
+                      {mapReadout}
+                      <BridgetScreen
+                        onStatus={onStatus}
+                        pin={visit.pin}
+                        onPin={setPin}
+                        place={visit.context.provenance.place === 'pin' ? '' : visit.context.place}
+                        onNavigate={setSurface}
+                        phone={phone}
+                        visible={onConsole && onMap}
+                        invite={visit.partnersInvite}
+                        onward={() => wayOnNow.current('map')}
+                        onPlace={(place) => setVisit((v) => ({ ...v, context: placedContext(v.context, place, (text) => countryIsoFor(text) !== null) }))}
+                        onHandedOn={() => {
+                          visitRef.current = { ...visitRef.current, partnersDone: true };
+                          setVisit((v) => ({ ...v, partnersDone: true }));
+                        }}
+                        waiting={waitsForHim('map')}
+                        onWellington={wellingtonComes}
+                        heAsks={heAsks}
+                        onReplyToHim={replyToHim}
+                        onMeet={onBridgetMeet}
+                        onMapTab={setMapTabOpen}
+                        record={carriedRecord(visit.context)}
+                      />
+                    </Pane>
+
+                    <Pane shown={onConsole && onEligibility}>
+                      <PhoebeScreen
+                        onVerdicts={onVerdicts}
+                        record={visit.context}
+                        sheet={sheet}
+                        onOpenMap={openMap}
+                        onNavigate={setSurface}
+                        visible={onConsole && onEligibility}
+                        eligibilityDone={phoebeDone(visit, sheet)}
+                        invite={visit.eligibilityInvite}
+                        onward={() => wayOnNow.current('eligibility')}
+                        onHandedOn={() => {
+                          visitRef.current = { ...visitRef.current, eligibilityHanded: true };
+                          setVisit((v) => ({ ...v, eligibilityHanded: true }));
+                        }}
+                        onWorkedAgain={() => {
+                          const worked = (c: VisitContext): VisitContext => ({ ...c, readingsOff: false });
+                          visitRef.current = { ...visitRef.current, context: worked(visitRef.current.context) };
+                          setVisit((v) => ({ ...v, context: worked(v.context) }));
+                        }}
+                        waiting={waitsForHim('eligibility')}
+                        onWellington={wellingtonComes}
+                        heAsks={heAsks}
+                        onReplyToHim={replyToHim}
+                        onMeet={onPhoebeMeet}
+                        eligibilityLine={recordEligibilityLine(record)}
+                      />
+                    </Pane>
+
+                    <Pane shown={onConsole && onQuantification}>
+                      <CalvinScreen
+                        project={project}
+                        counts={counts.calvin}
+                        kindIs={kindIs}
+                        onSummary={setCalvinSummary}
+                        invite={visit.quantifyInvite}
+                        wayOn={wayOn('quantification')}
+                        waiting={waitsForHim('quantification')}
+                        visible={onConsole && onQuantification}
+                        onTold={calvinTold}
+                        onDone={calvinEnded}
+                        onward={() => wayOnNow.current('quantification')}
+                        onWellington={wellingtonComes}
+                        heAsks={heAsks}
+                        onReplyToHim={replyToHim}
+                        closed={closed.calvin ? <NotCalled pathway="carbon" reading={facts.pathways.carbon} onCommons={() => goTo('commons')} /> : null}
+                      />
+                    </Pane>
+
+                    <Pane shown={onConsole && onWater}>
+                      <VioletScreen
+                        record={facts}
+                        counts={counts.violet}
+                        kindIs={kindIs}
+                        onWater={setWater}
+                        invite={visit.waterInvite}
+                        wayOn={wayOn('water')}
+                        waiting={waitsForHim('water')}
+                        visible={onConsole && onWater}
+                        onTold={violetTold}
+                        onDone={violetEnded}
+                        onward={() => wayOnNow.current('water')}
+                        onWellington={wellingtonComes}
+                        heAsks={heAsks}
+                        onReplyToHim={replyToHim}
+                        closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
+                      />
+                    </Pane>
+
+                    {/* THE AGENT COMMONS (item S18): the list, and a pack opened on its holder's screen, alone. The Commons holds no visit, so it
+                        has no left rail and no right rail, and an agent there stands on its own (the maintainer, 11 Sep 2026). */}
+                    <Pane shown={onCommons} className="wb-page-commons">
+                      <Commons path={path} navigate={navigate} />
+                    </Pane>
+
+                    {/* REGISTER YOUR INTEREST (a page at /interest, 16 Nov 2026) and SUPPORTERS (/supporters, 18 Nov 2026, #176): like the
+                        Commons they hold no visit; the console stays mounted, hidden, so a visit in progress survives the step away. */}
+                    <Pane shown={onInterest} className="wb-page-commons">
+                      <InterestPage shown={onInterest} onSupporters={() => navigate(pathForPage('supporters'))} />
+                    </Pane>
+                    <Pane shown={onSupporters} className="wb-page-commons">
+                      <SupportersPage shown={onSupporters} />
+                    </Pane>
+                  </div>
+                </ConsoleShell>
+
+                {/* THE JOURNEY AND THE AGENT UNDER 1280 PIXELS (rule 26 and O2): each a panel that slides over the page, one at a time, from
+                    the slim bar's buttons. The shade behind closes it. The desk's hand-off stays on the page (rule 29). */}
+                {onConsole && narrow && (
+                  <>
+                    <div
+                      id="wb-console-menu"
+                      className={`chrome wb-drawer wb-drawer-left wb-console-menu${drawer === 'menu' ? ' is-open' : ''}`}
+                      role="dialog"
+                      aria-label="Menu"
+                      aria-hidden={drawer !== 'menu'}
+                    >
+                      <div className="wb-console-menu-head">
+                        <span className="eyebrow">Menu</span>
+                        <button type="button" className="wb-drawer-close" onClick={closeDrawer} aria-label="Close the menu">
+                          Close
+                        </button>
+                      </div>
+                      {/* The journey, as core draws it, with the foot: the menu links, Register your interest, the scope sentence and the sign-up line. */}
+                      <section className="wb-console-menu-part">
+                        <NavRail {...railProps} embedded />
+                      </section>
+                    </div>
+                    <div
+                      id="wb-agent-rail"
+                      className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}
+                      role="dialog"
+                      aria-label={agentName}
+                      aria-hidden={drawer !== 'agent'}
+                    >
+                      <div className="wb-agent-rail-top">
+                        <button type="button" className="wb-drawer-close wb-agent-rail-close" onClick={closeDrawer} aria-label="Close the chat">
+                          Close
+                        </button>
+                      </div>
+                      {agentPlaces}
+                    </div>
+                    {drawer !== null && <div className="wb-scrim" aria-hidden onClick={closeDrawer} />}
+                  </>
+                )}
+              </AgentAbout.Provider>
+            </AgentSpoke.Provider>
+          </RailChat.Provider>
+        </DeskHandOff.Provider>
       </Reached.Provider>
-
-      {/* THE AGENT COMMONS (item S18, slices 2 and 3): the shelf, and a pack
-          opened on its holder's screen, alone. No left rail, no journey bar,
-          no crew column, no record and no save button, because the Commons
-          holds no visit and an agent there stands on its own — maintainer's
-          ruling, 11 Sep 2026. */}
-      <main
-        className={onCommons ? 'wb-page wb-page-commons' : 'wb-page wb-page-commons is-off'}
-        style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', visibility: onCommons ? 'visible' : 'hidden' }}
-        aria-hidden={!onCommons}
-      >
-        <Commons path={path} navigate={navigate} />
-      </main>
-
-      {/* REGISTER YOUR INTEREST — a third page at /interest, approved
-          16 Nov 2026. Like the Commons it holds no visit; the console stays
-          mounted, hidden, so a visit in progress survives the step away. */}
-      <main
-        className={onInterest ? 'wb-page wb-page-commons' : 'wb-page wb-page-commons is-off'}
-        style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', visibility: onInterest ? 'visible' : 'hidden' }}
-        aria-hidden={!onInterest}
-      >
-        <InterestPage shown={onInterest} onSupporters={() => navigate(pathForPage('supporters'))} />
-      </main>
-
-      {/* SUPPORTERS — a fourth page at /supporters, approved 16 Nov 2026 on
-          #176: only entries the maintainer approved, reached from the Commons
-          and the interest form. Like them it holds no visit. */}
-      <main
-        className={onSupporters ? 'wb-page wb-page-commons' : 'wb-page wb-page-commons is-off'}
-        style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', visibility: onSupporters ? 'visible' : 'hidden' }}
-        aria-hidden={!onSupporters}
-      >
-        <SupportersPage shown={onSupporters} />
-      </main>
-      </div>
 
       {/* S21 — the screening report, print-only; "Export screening report"
           in the left rail opens the print dialog on it. */}
@@ -1099,4 +988,3 @@ export default function App() {
     </div>
   );
 }
-

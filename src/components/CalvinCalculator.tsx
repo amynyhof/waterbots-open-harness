@@ -74,8 +74,8 @@ export default function CalvinCalculator({
      `readOnlyReason`. Nothing of the controls is in the left rail any more (the maintainer, 2 Dec 2026, B9: a tool is in the
      centre; the rail only lists it). */
   return (
-    <div className="wb-calvin wb-calvin-stack" style={{ position: 'absolute', inset: 0, overflowY: 'auto', background: 'var(--paper)' }}>
-      <div style={{ padding: '14px 18px 24px', maxWidth: 980 }}>
+    <div className="wb-calvin wb-calvin-stack">
+      <div style={{ padding: '14px 0 24px' }}>
         <CalculatorWork calc={calc} project={project} appVersion={CALVIN_PACKAGE_VERSION} tab="calculator" header={header} />
       </div>
     </div>

@@ -8,7 +8,8 @@
  * hero in the centre and the record opens in his place from "Project record" in the rail, with a plain way back to him
  * (src/components/Desk.tsx); it is drawn in core's centre frame.
  *
- * Its rows, titles, "not given yet" lines and the brief highlight are the rail's, carried over as they were:
+ * Its rows, titles, "not given yet" lines and the brief highlight are the rail's, carried over as they were, and drawn from 4 Dec 2026
+ * one line to a fact, in two columns on a wide screen, with the help hidden until asked for:
  *
  * THE ORDER IS THE SEATS' — ruled 5 Sep 2026: what it does (Phoebe, Calvin), what type and the stage (Phoebe, Calvin),
  * people served (a water supply project, ruling R4 of 27 Sep 2026, households kept as households), where it is (Phoebe,
@@ -131,9 +132,9 @@ export default function ProjectRecord({
         </div>
 
         {/* THE RECORD'S FACTS, under the name: every one, the empty ones as light "not given yet" lines (rule 56). */}
-        <div id="wb-record-facts" style={{ marginTop: 6 }}>
-          {rows.map((row, i) => (
-            <RecordRow key={row.label} {...row} fresh={fresh.has(row.label)} last={i === rows.length - 1} />
+        <div id="wb-record-facts" className="wb-record-facts">
+          {rows.map((row) => (
+            <RecordRow key={row.label} {...row} fresh={fresh.has(row.label)} />
           ))}
         </div>
     </div>
@@ -151,8 +152,10 @@ function typeHint(context: VisitContext): string | undefined {
 }
 
 /**
- * One row of the record. A value once known, "not given yet" until then, and the source in a small caption. A hint, where
- * the row has one, is the definition behind the value, shown on hover.
+ * One line of the record, for one fact (section 12 of the new look's rules, 4 Dec 2026): its name, then its value, on one line; two
+ * columns of them on a wide screen. A fact nobody has given reads "not given yet", which is the one mark an ordinary line carries, and
+ * the pin's line stays where the pin wrote the place. The help for a fact, where it has one, is hidden until it is asked for, behind a
+ * small "?", and says what the fact means in plain words (core's one-line definition).
  */
 function RecordRow({
   label,
@@ -160,7 +163,6 @@ function RecordRow({
   hint,
   provenance,
   fresh = false,
-  last,
 }: {
   label: string;
   value: string;
@@ -168,31 +170,21 @@ function RecordRow({
   provenance: Provenance;
   /** An agent has just added or changed this fact: the line is marked for a moment (rule 38). */
   fresh?: boolean;
-  last?: boolean;
 }) {
+  const [asked, setAsked] = useState(false);
   return (
-    <div className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'} style={{ padding: '8px 4px', borderBottom: last ? 0 : '1px solid var(--line)' }}>
-      <div className="t-mono wb-record-label">
-        {label}
+    <div className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}>
+      <div className="wb-record-line">
+        <span className="t-mono wb-record-label">{label}</span>
+        <span className={value ? 'wb-record-value' : 'wb-record-value wb-record-empty'}>{value || NOT_GIVEN}</span>
+        {value && hint && (
+          <button type="button" className="wb-record-help" aria-expanded={asked} aria-label={`What "${label}" means`} onClick={() => setAsked((open) => !open)}>
+            ?
+          </button>
+        )}
       </div>
-      <div
-        title={value ? hint : undefined}
-        className={value ? undefined : 'wb-record-empty'}
-        style={{
-          fontSize: 15,
-          lineHeight: 1.45,
-          marginTop: 3,
-          color: value ? 'var(--ink)' : 'var(--ink-3)',
-          overflowWrap: 'anywhere',
-        }}
-      >
-        {value || NOT_GIVEN}
-      </div>
-      {PROVENANCE_LABEL[provenance] !== '' && (
-        <div className="t-caption" style={{ fontSize: 12, marginTop: 2, color: 'var(--ink-3)' }}>
-          {PROVENANCE_LABEL[provenance]}
-        </div>
-      )}
+      {asked && hint && <p className="wb-record-hint">{hint}</p>}
+      {PROVENANCE_LABEL[provenance] !== '' && <div className="t-caption wb-record-mark">{PROVENANCE_LABEL[provenance]}</div>}
     </div>
   );
 }

@@ -9,12 +9,13 @@
  * opens the screen of the agent whose it is, and the team lead's screen is his chat, with the project record one click from the
  * rail (rule B5: the record is not a journey item).
  *
- * THE MAP HAS NO ITEM. Bridget's package declares nothing (core 0.7.1), so core's rail has no item for her map, and this site
- * does not add one: a visitor reaches her by the hand-off button in the chat, as before. It is on the maintainer's list (see
- * the report).
+ * THE MAP IS PARTNERS' ITEM (Bridget 0.5.0, core 0.7.3). Her package declares her map as a tool under Partners, "Map and basin"
+ * (`basin-map`); the map screen and its data stay with each site, so this site shows its own map screen when `onOpen` gets that id.
+ * A visitor still reaches her by the hand-off button in the chat as well.
  */
 
 import { gatherBrings, type PhaseId } from '@waterbots/core/journey';
+import { BRIDGET_BRINGS } from '@waterbots/bridget';
 import { CALVIN_BRINGS } from '@waterbots/calvin';
 import { PHOEBE_BRINGS } from '@waterbots/phoebe';
 import { VIOLET_BRINGS } from '@waterbots/violet';
@@ -22,24 +23,24 @@ import type { Surface } from './surfaces';
 
 /**
  * What the installed packages bring, gathered once. `expect` names the packages this site installed, so one left out is an
- * error and not a quiet gap in the rail. Bridget and Wellington declare nothing.
+ * error and not a quiet gap in the rail. Wellington declares nothing.
  */
 export const BRINGS = gatherBrings(
-  { phoebe: PHOEBE_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS },
-  { expect: ['phoebe', 'calvin', 'violet'] }
+  { phoebe: PHOEBE_BRINGS, bridget: BRIDGET_BRINGS, calvin: CALVIN_BRINGS, violet: VIOLET_BRINGS },
+  { expect: ['phoebe', 'bridget', 'calvin', 'violet'] }
 );
 
 /**
  * The screen each thing a package brings opens: the screen of the agent that brought it. Since core 0.7.2 every phase lists tools and
  * documents, so Calvin's carbon checklist and carbon report (documents, on a carbon project) are in the rail too; they open his screen,
- * where the checklist and the checked report are drawn. The map and the team lead's screen have no item.
+ * where the checklist and the checked report are drawn. The team lead's screen has no item.
  */
-const SCREEN_OF_AGENT: Readonly<Record<string, Surface>> = { phoebe: 'eligibility', calvin: 'quantification', violet: 'water' };
+const SCREEN_OF_AGENT: Readonly<Record<string, Surface>> = { phoebe: 'eligibility', bridget: 'map', calvin: 'quantification', violet: 'water' };
 const SURFACE_OF_ITEM: Readonly<Record<string, Surface>> = Object.fromEntries(
   BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.map((thing) => [thing.id, SCREEN_OF_AGENT[agent]] as const)))
 );
 
-/** The item each screen has open: its tool's id. The team lead's and the map's screens have none. */
+/** The item each screen has open: its tool's id. The team lead's screen has none. */
 export const ITEM_OF_SURFACE: Readonly<Partial<Record<Surface, string>>> = Object.fromEntries(
   BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.filter((thing) => thing.kind === 'tool').map((thing) => [SCREEN_OF_AGENT[agent], thing.id] as const)))
 );

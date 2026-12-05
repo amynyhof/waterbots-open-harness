@@ -41,10 +41,10 @@
 import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
-import { useConversation } from '../chat/useConversation';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { meetShowing } from '../lib/blue';
-import { Reached } from '../chat/reached';
+import { Reached } from '@waterbots/core/heroChat/reached';
 import { WELLINGTON } from '../lib/wellington';
 import {
   APPROVED_ON,
@@ -85,7 +85,8 @@ import KnowledgePackTab, {
   type PackSection,
   type PackView,
 } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { useSpoke } from '../chat/railChat';
 
 export const PHOEBE: AgentHost = {
   name: 'Phoebe',
@@ -298,6 +299,7 @@ export default function PhoebeScreen({
   }
 
   const chat = useConversation(ask, PHOEBE.name);
+  useSpoke('eligibility', chat.turns);
   /* ONE BLUE BUTTON (16 Nov 2026): the shell decides which button is blue, so
      it is told whether Wellington's "Meet <name>" is the latest thing here. */
   const reached = useContext(Reached);
@@ -324,12 +326,12 @@ export default function PhoebeScreen({
     <AgentScreen
       host={PHOEBE}
       tabs={{
-        chat: <ScreenChat host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
+        chat: (onAbout) => <AgentPanel host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
         tool: (
-          <div className="wb-phoebe-tool wb-record-page">
+          <div className="wb-phoebe-tool">
             {/* CORE'S CENTRE FRAME (the new look, rule 3): a title, one quiet line, and one white card. The worksheet draws no Save
                 or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. */}
-            <CenterFrame title="Eligibility" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="Eligibility check">
+            <CenterFrame title="Eligibility check" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="The criteria">
             {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
             <EligibilityWorksheet
               sheet={sheet}

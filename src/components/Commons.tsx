@@ -92,7 +92,7 @@ export default function Commons({
   const openHolder = open?.holder.name as Holder | undefined;
 
   return (
-    <div className="wb-commons" style={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div className="wb-commons">
       {/* THE ONE ROW, on an open pack only: the way back and the pack's name.
           Production's measure, as the journey bar's: 8px of vertical padding
           on the frame with a hairline beneath. */}
@@ -128,7 +128,7 @@ export default function Commons({
 
       {/* THE PANES STACK; the one not in view inherits nothing and sets
           hidden, as everywhere in this shell. */}
-      <div className="wb-commons-panes" style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+      <div className="wb-commons-panes">
         <Pane shown={how}>
           <CommonsHow onBack={back} onSupporters={() => navigate(SUPPORTERS_PATH)} />
         </Pane>
@@ -235,19 +235,7 @@ function AboutModule({ card }: { card: ShelfCard }) {
 
 function Pane({ shown, children }: { shown: boolean; children: React.ReactNode }) {
   return (
-    <div
-      className={shown ? 'wb-pane is-shown' : 'wb-pane'}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        /* The shown pane INHERITS visibility; an explicit "visible" would
-           override the shell's "hidden" on the Commons page itself. */
-        visibility: shown ? undefined : 'hidden',
-      }}
-      aria-hidden={!shown}
-    >
+    <div className={shown ? 'wb-pane is-shown' : 'wb-pane'} style={shown ? undefined : { display: 'none' }} aria-hidden={!shown}>
       {children}
     </div>
   );

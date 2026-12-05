@@ -60,7 +60,7 @@ const OPENING_REST =
 
 export default function CommonsHow({ onBack, onSupporters }: { onBack: () => void; onSupporters: () => void }) {
   return (
-    <div className="wb-shelf-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable both-edges' }}>
+    <div className="wb-shelf-scroll">
       <div className="wb-shelf-page wb-how-page">
         <WellingtonLeaning className="wb-commons-wellington" style={{ position: 'absolute', top: 108, right: 38, opacity: 0.13 }} />
         <a

@@ -17,8 +17,8 @@
 
 import { useEffect, useRef } from 'react';
 import type { Ask } from '@waterbots/core/chat';
-import type { AgentHost, AgentTurn, Turn, TurnButton } from '../chat/evidence';
-import { useConversation, type Conversation } from '../chat/useConversation';
+import type { AgentHost, AgentTurn, Turn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { useConversation, type Conversation } from '@waterbots/core/heroChat/useConversation';
 import { askCalculator, notTaken, type CalculatorAnswer } from '../lib/calculatorClient';
 import { chipsFor, withWayOn } from '../lib/chips';
 import type { Surface } from '../lib/surfaces';

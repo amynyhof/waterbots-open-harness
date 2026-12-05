@@ -139,7 +139,7 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
   }
 
   return (
-    <div className="wb-supporters" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+    <div className="wb-supporters">
       <div style={{ maxWidth: 880, margin: '0 auto', padding: '28px var(--gutter) 32px' }}>
         {/* The heading and the form side by side on a laptop, the form right under the heading on a
             phone, so the form is seen without scrolling. The cards come below. */}

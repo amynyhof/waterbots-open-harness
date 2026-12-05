@@ -12,7 +12,11 @@ handoff folder's `NEW_LOOK_RULES.md`): **the left rail is the journey, the centr
 agent who is helping, and nothing appears in two places.** The journey shows once, in the left rail, and the project's
 name shows once, in the left rail: there is no phase bar and no project name in the top bar. The team lead is the
 exception to the right rail: where he is the agent, he is the hero in the centre and the screen has none (section 8).
-The paid site and this one are one journey.
+**Every screen is drawn in core's `ConsoleShell`** (core 0.7.3, the maintainer, 4 Dec 2026), which owns every width: the left rail is fixed at
+316 pixels; the right rail is 352 pixels at 1280 and grows in a straight line to 450 at 2560, so a message uses its full width; and the
+centre has one measure, 960 pixels, centred, for every page: the hero chat, the record, the worksheet, the calculators, the map and the Agent
+Commons. This site sets no width, max-width or padding of its own for the centre, the chat, a frame, a card or the map. The page scrolls as one;
+the two rails stay in view. The paid site and this one are one journey.
 
 ## The top bar, the rails and the way through
 
@@ -38,7 +42,9 @@ The paid site and this one are one journey.
   plain text (it is typed in the record, never in the rail); "Project record", which opens the record in the centre; the
   label "Tools and documents" and "Your journey, phase by phase"; then the six phases in small capitals. Every
   phase folds open on its own and lists its tools and documents (core 0.7.2); a phase the visitor opens stays open as they
-  work, and one with nothing real in it says "coming soon" when opened. The current phase starts open and says "YOU ARE
+  work, and **opening a phase opens its first real item in the centre by itself** (`firstItem`: core gives the item, the site opens it); one
+  with nothing real in it says "coming soon" when opened. **Where no ruling is saved yet, Quantify says the eligibility check comes first**
+  (core's `EligibilityFirst`): the eligibility agent's saved ruling is the one source for pathways and method. The current phase starts open and says "YOU ARE
   HERE"; the open item sits on a white pill with a blue dot. Plan, Monitor and Communicate read "after sign-up" and start
   closed. An item opens the screen of the agent that brought it; Calvin's carbon checklist and report (documents, on a
   carbon project) open his screen. At the foot: Export (once
@@ -49,12 +55,12 @@ The paid site and this one are one journey.
   phase the visitor folds open does not look the same.
 - **"‹ Main site" has no list of projects to go back to**, so it opens the front page in a new tab and the visit stays where
   it is.
-- **The map has no item in the rail.** Bridget's package declares nothing, so core's rail has none, and this site adds none. A
-  visitor reaches her through an agent's hand-off button ("Meet Bridget").
+- **The map is Partners' item in the rail**: Bridget's package declares it as a tool, "Map and basin" (`basin-map`, Bridget 0.5.0), and the site
+  shows its own map screen when core gives it that id. A visitor still reaches her through an agent's hand-off button ("Meet Bridget") too.
 - **A visitor moves by opening an item in the rail, or by an agent's hand-off button** ("Meet …"). An item opens in the centre
   and brings its agent into the right rail.
-- **The left rail folds to its slim strip under 1440 pixels** (the maintainer's answer of 2 Dec 2026, kept on 3 Dec, from the
-  measure of the centre). It opens on tap. Export stays on the strip as an icon.
+- **The left rail does not fold.** The fold under 1440 pixels (2 Dec 2026) went with core 0.7.3: the shell fixes the rail's width, and no
+  page or site overrides it.
 - **Under 1280 pixels the centre keeps the screen.** One slim row under the top bar holds the menu button, the place in view
   and the agent's button, with a dot on it while the agent has said something the visitor has not opened. The journey (the
   rail, with its foot) and the agent are each a slide-over, one at a time. The team lead's screen has no agent button.

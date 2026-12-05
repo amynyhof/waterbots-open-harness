@@ -15,29 +15,24 @@
  * (Consulting, Open Source, Agent Commons), Register your interest, the scope sentence, and "Sign up to manage projects" in the
  * place where the paid site says "Manage". The project record is drawn once, in the centre (B5), never here too.
  *
- * UNDER 1440 PIXELS IT FOLDS TO ITS SLIM STRIP (the maintainer's answer of 2 Dec 2026, kept on 3 Dec), so the centre keeps room;
- * it opens on tap. UNDER 1280 IT IS A PANEL THAT SLIDES OVER THE PAGE from the left, at full width inside.
+ * THE RAIL IS FIXED, AT ONE WIDTH, FROM 1280 PIXELS (core 0.7.3: the shell owns every width, and "the left rail is fixed"). The fold under
+ * 1440 pixels that this site had from 2 Dec 2026 is gone with it. UNDER 1280 IT IS A PANEL THAT SLIDES OVER THE PAGE from the left,
+ * at full width inside.
  */
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { JourneyRail } from '@waterbots/core/JourneyRail';
-import type { PhaseId } from '@waterbots/core/journey';
+import { firstItem, railView, type PhaseId, type Shelf } from '@waterbots/core/journey';
 import type { ProjectRecord } from '@waterbots/core/record';
-import { MENU_LINKS, MENU_SIGN_UP, SITE_URL, linkTo, type MenuLink } from '../lib/site';
+import { MENU_LINKS, MENU_SIGN_UP, linkTo, type MenuLink } from '../lib/site';
 import { pathForInterest, type Page } from '../lib/pages';
 import { BRINGS } from '../lib/journey';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
 import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';
 
-const COLLAPSED = 52;
-
-/* Under 1440 pixels the rail folds to its slim strip, and opens on tap (the maintainer, 2 Dec 2026: the centre was about
-   520 pixels at 1280 with both rails open). Under 1280 it is the menu's panel. */
-const AUTO_COLLAPSE_BELOW = 1440;
-
 /** The rail's title when the visit has not named its project. Not a value. */
-const UNNAMED = 'Unnamed project';
+const UNNAMED = 'Untitled';
 
 /** The back link's words on the free screening (new look, rule 10 and the maintainer's answer of 3 Dec): it opens the front page. */
 const MAIN_SITE = 'Main site';
@@ -70,7 +65,7 @@ export interface JourneyInputs {
   /** "Project record": opens the record in the centre (B5). */
   onRecord: () => void;
   /** An item: opens in the centre (B3). */
-  onOpen: (item: string) => void;
+  onOpen: (item: string, shelf: Shelf) => void;
 }
 
 export default function NavRail({
@@ -89,34 +84,10 @@ export default function NavRail({
   /** Under 1280 pixels the rail is drawn inside the one menu: open, full width, no toggle. */
   embedded?: boolean;
 }) {
-  /* OPEN ON LANDING from 1440 pixels, folded under it, and a later resize follows the viewport until the reader chooses. */
-  const [railOpen, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= AUTO_COLLAPSE_BELOW);
-  /* A phone's panel always shows the whole rail; shut, it is off the screen. */
-  const open = embedded ? true : railOpen;
-
-  /* Only follows the viewport until the reader expresses a preference. */
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (touched) return;
-    const onResize = () => setOpen(window.innerWidth >= AUTO_COLLAPSE_BELOW);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [touched]);
-
   const name = journey.name.trim() || UNNAMED;
 
   /* Rule 22, core 0.6.1: the line says what Export will do here, the print window or the report's own tab, in core's words. */
   const exportHow = exportHint(useExportMode(siteExportMode()));
-
-  /* The Export button shows whenever the rail or its menu is on screen, folded or not (the maintainer, 2 Dec 2026). From the
-     folded strip it opens the rail as well, so a line saying that no print window opened is never out of sight. */
-  const exportNow = () => {
-    report.onExport();
-    if (!open) {
-      setTouched(true);
-      setOpen(true);
-    }
-  };
 
   /* A link to one of this site's own two pages opens in place, so a visit is not lost; a modified click keeps the browser's own. */
   const goTo = (link: MenuLink) => (e: MouseEvent<HTMLAnchorElement>) => {
@@ -130,7 +101,7 @@ export default function NavRail({
     <div className="wb-rail-foot">
       {report.show && (
         <div className="wb-rail-export">
-          <button type="button" className="wb-report-button" onClick={exportNow}>
+          <button type="button" className="wb-report-button" onClick={report.onExport}>
             {EXPORT_BUTTON}
           </button>
           <p className="wb-report-how">{exportHow}</p>
@@ -173,99 +144,34 @@ export default function NavRail({
     </div>
   );
 
-  return (
-    <div
-      className={embedded ? 'wb-rail-embedded' : 'wb-left-rail'}
-      style={{ width: embedded ? 'auto' : open ? 'var(--wb-left-rail, 316px)' : COLLAPSED }}
-    >
-      {embedded ? null : (
-        <button
-          className="wb-rail-toggle"
-          onClick={() => {
-            setTouched(true);
-            setOpen((v) => !v);
-          }}
-          aria-expanded={open}
-          aria-label={open ? 'Collapse the project rail' : 'Expand the project rail'}
-          title={open ? 'Collapse' : 'Expand'}
-        >
-          <Chevron open={open} />
-          {open && <span className="t-caption">Collapse</span>}
-        </button>
-      )}
+  /* A PHASE'S FIRST REAL ITEM OPENS IN THE CENTRE BY ITSELF (the maintainer, 4 Dec 2026), so no phase opens on a blank centre: when the
+     person opens a phase, core says which item is first (`firstItem`) and the site opens it. A phase with nothing real in it says
+     "coming soon" and opens nothing. Core folds a phase by itself, so the click on its row is where the site hears of it. */
+  const openFirst = (event: MouseEvent<HTMLDivElement>) => {
+    const row = (event.target as Element).closest('summary');
+    const fold = row?.parentElement;
+    if (!(fold instanceof HTMLDetailsElement) || fold.open) return;
+    const phase = fold.dataset.phase as PhaseId | undefined;
+    if (phase === undefined) return;
+    const item = firstItem(railView(journey.record, journey.current, { door: 'free-site', brings: BRINGS }), { phase });
+    if (item !== null) journey.onOpen(item.id, item.shelf);
+  };
 
-      {open ? (
-        <div className="wb-journey-rail">
-          {/* CORE'S RAIL (rules 2, 4, 9, 10): the head, "Project record", then the six phases with what the packages bring. */}
-          <JourneyRail
-            record={journey.record}
-            current={journey.current}
-            openItem={journey.openItem}
-            options={{ door: 'free-site', brings: BRINGS }}
-            projectName={name}
-            homeLabel={MAIN_SITE}
-            onHome={journey.onHome}
-            onRecord={journey.onRecord}
-            onOpen={journey.onOpen}
-            foot={foot}
-          />
-        </div>
-      ) : (
-        <div className="wb-rail-strip">
-          <span aria-hidden className="wb-rail-strip-dot" title={name} />
-          {report.show && (
-            <button type="button" className="wb-rail-export-icon" onClick={exportNow} title={EXPORT_BUTTON} aria-label={EXPORT_BUTTON}>
-              <ExportIcon />
-            </button>
-          )}
-          <a className="wb-rail-link" href={linkTo(SITE_URL)} target="_blank" rel="noopener noreferrer" title="Main site">
-            <ExternalIcon />
-          </a>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** A small page with an arrow out, in the button's own colour: Export, on the folded strip. */
-function ExportIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden style={{ flex: 'none' }}>
-      <path d="M4.5 2.5h5l3 3v8h-8v-11Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M9.5 2.5v3h3M8.5 12V8m0 0L7 9.5M8.5 8 10 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ExternalIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden style={{ flex: 'none' }}>
-      <path
-        d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5 7 9"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+    <div className={embedded ? 'wb-rail-embedded' : undefined} onClick={openFirst}>
+      {/* CORE'S RAIL (rules 2, 4, 9, 10): the head, "Project record", then the six phases with what the packages bring. */}
+      <JourneyRail
+        record={journey.record}
+        current={journey.current}
+        openItem={journey.openItem}
+        options={{ door: 'free-site', brings: BRINGS }}
+        projectName={name}
+        homeLabel={MAIN_SITE}
+        onHome={journey.onHome}
+        onRecord={journey.onRecord}
+        onOpen={journey.onOpen}
+        foot={foot}
       />
-    </svg>
-  );
-}
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-      style={{
-        transform: open ? 'rotate(0deg)' : 'rotate(180deg)',
-        transition: `transform var(--dur) var(--ease)`,
-        flex: 'none',
-      }}
-    >
-      <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    </div>
   );
 }

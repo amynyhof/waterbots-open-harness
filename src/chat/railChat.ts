@@ -13,7 +13,7 @@
  * serves both layouts on purpose; see the note at the head of that file.
  */
 
-import { createContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import type { Surface } from '../lib/surfaces';
 
 /** The rail's place for each desk's chat, or null where there is no rail (the Agent Commons). */
@@ -38,3 +38,16 @@ export interface AboutState {
   set: (surface: Surface, shown: boolean) => void;
 }
 export const AgentAbout = createContext<AboutState>({ shown: {}, set: () => undefined });
+
+/**
+ * Tells the shell how many turns an agent has spoken, so the dot shows on the agent's button under 1280 pixels while it has said
+ * something the person has not opened. Core's agent panel draws the chat and cannot report it, so each screen, which holds the
+ * conversation, does.
+ */
+export function useSpoke(surface: Surface, turns: readonly { role: string }[]): void {
+  const heard = useContext(AgentSpoke);
+  const spoken = turns.filter((turn) => turn.role === 'agent').length;
+  useEffect(() => {
+    heard(surface, spoken);
+  }, [heard, surface, spoken]);
+}

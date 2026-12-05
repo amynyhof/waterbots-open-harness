@@ -38,7 +38,7 @@ import type { Place } from '@waterbots/core/places';
 import type { GivenFacts } from '@waterbots/core/record';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
 import calvinPortrait from '../../brand/assets/bots/calvin.svg';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
 import type { Surface } from '../lib/surfaces';
@@ -46,7 +46,8 @@ import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import HandOff from './HandOff';
 import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
@@ -93,7 +94,7 @@ export function CalvinTool({
   seat?: MutableRefObject<CalculatorState | null>;
 }) {
   return (
-    <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+    <div>
       <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} />
     </div>
   );
@@ -205,16 +206,19 @@ export default function CalvinScreen({
     onDone,
   });
 
+  useSpoke('quantification', chat.turns);
+
   return (
     <AgentScreen
       host={CALVIN}
       tabs={{
         /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
-        chat: closed ? (
-          <HandOff line="" wayOn={wayOn} framed />
-        ) : (
-          <ScreenChat host={CALVIN} chat={chat} composerId={composerId} waitingFor={waiting ? WELLINGTON : undefined} />
-        ),
+        chat: (onAbout) =>
+          closed ? (
+            <HandOff line="" wayOn={wayOn} framed />
+          ) : (
+            <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
+          ),
         tool: (
           <>
             {closed ?? <HandOff line="" wayOn={wayOn} framed />}

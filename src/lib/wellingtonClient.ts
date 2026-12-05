@@ -23,7 +23,7 @@
 import { readKindFacts } from '@waterbots/core/projectKinds';
 import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS } from '@waterbots/core/record';
 import { readServed } from '@waterbots/wellington';
-import type { AskMeta } from '../chat/evidence';
+import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';

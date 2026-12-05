@@ -98,6 +98,10 @@ agent screen serves three layouts. There is no "Next phase" chip and no crew col
 calculators, drawn by their packages. Memory is never a tab: what the visit knows stays in the project record. The screen is built once and
 offered to production and the Agent Commons, which differ from this site only in memory and in how deep the tool goes.
 
+**Every screen is drawn in core's `ConsoleShell` (core 0.7.3, 4 Dec 2026)**, which owns every width: the left rail is fixed, the right rail grows from 352 pixels
+at 1280 to 450 at 2560, and the centre is one 960-pixel measure for every page, the map and the Agent Commons included. The team lead's chat is core's `HeroChat`
+(this site's own chat, carried whole into core) and each agent's panel is core's `AgentPanel`; this site draws no chat of its own.
+
 **Every page carries a top bar, core's, from 28 Oct 2026 (the bright blue bar of the free screening from 4 Dec 2026)**: the WaterBots.AI word mark to
 waterbots.ai, and Sign in. On the Agent Commons and the pages under it the bar also holds Consulting, Open Source and Agent Commons, the same
 words and order as the live waterbots.ai menu; during a screening those three links sit at the foot of the left rail. The two sites read as one.

@@ -19,7 +19,7 @@ import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
 import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/violet/screen';
 import { leavePart } from '../lib/reportParts';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
 import { FACT_LABEL } from '@waterbots/core/projectKinds';
@@ -33,7 +33,8 @@ import type { WaterEstimate } from '../lib/visit';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
 import HandOff from './HandOff';
@@ -174,16 +175,19 @@ export default function VioletScreen({
     if (ended) onDone();
   }, [ended, onDone]);
 
+  useSpoke('water', chat.turns);
+
   return (
     <AgentScreen
       host={VIOLET}
       tabs={{
         /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
-        chat: closed ? (
-          <HandOff line="" wayOn={wayOn} framed />
-        ) : (
-          <ScreenChat host={VIOLET} chat={chat} composerId={composerId} waitingFor={waiting ? WELLINGTON : undefined} />
-        ),
+        chat: (onAbout) =>
+          closed ? (
+            <HandOff line="" wayOn={wayOn} framed />
+          ) : (
+            <AgentPanel host={VIOLET} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
+          ),
         tool: (
           <>
             {closed ?? <HandOff line="" wayOn={wayOn} framed />}

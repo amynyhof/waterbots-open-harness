@@ -69,7 +69,7 @@ export default function CommonsShelf({
   return (
     /* The scrollbar's room is kept on both edges, so the centred page sits
        exactly under the bar, which has no scrollbar beside it. */
-    <div className="wb-shelf-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarGutter: 'stable both-edges' }}>
+    <div className="wb-shelf-scroll">
       <div className="wb-shelf-page">
         {/* THE SHORT TOP (the new look, rule 7, 3 Dec 2026): the label "OPEN LIBRARY", the title, one line, and one link to the longer
             explanation. The long text moved to its own page (src/components/CommonsHow.tsx); nothing was deleted. The button that
@@ -113,7 +113,6 @@ export default function CommonsShelf({
 
         {/* ONE WHITE CARD HOLDS THE TABLE (rule 7): every live row and every live column, each row with the agent's colour on its left edge. */}
         <div className="wb-shelf-card">
-        <ModuleHead />
         <ul className="wb-module-list">
           {SHELF.map((card) => (
             <ModuleRow
@@ -167,6 +166,7 @@ function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () =
 
       <Module title={card.title} line={card.line} version={card.version} />
 
+      <div className="wb-module-facts">
       <Cell label="Method">
         <Method text={card.tag} href={card.tagHref} />
       </Cell>
@@ -178,6 +178,7 @@ function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () =
       <Cell label="Community rating">
         <Rating />
       </Cell>
+      </div>
       <div>
         {card.opens ? (
           <button type="button" className="wb-row-action wb-hit" onClick={onOpen}>
@@ -206,39 +207,6 @@ function ModuleRow({ card, onOpen, onInterest }: { card: ShelfCard; onOpen: () =
         )}
       </div>
     </li>
-  );
-}
-
-/**
- * The list's header row; below 1280px it hides and each cell carries its label.
- * The words are hidden from a screen reader, which hears each cell's own; the
- * (i)s are not, so the stages and the grade-and-rating line can be reached.
- */
-function ModuleHead() {
-  return (
-    <div className="wb-module-head t-mono">
-      <span aria-hidden>Agent</span>
-      <span aria-hidden>What it does</span>
-      <span aria-hidden>Method</span>
-      <span className="wb-module-head-tip">
-        <span aria-hidden>Stage</span>
-        <InfoTip label="The six stages">{STAGE_LEGEND}</InfoTip>
-      </span>
-      <span aria-hidden>Owner</span>
-      <span className="wb-module-head-tip">
-        <span aria-hidden>Grade</span>
-        <InfoTip label="Grades and ratings" align="right">
-          {GRADE_AND_RATING}
-        </InfoTip>
-      </span>
-      <span className="wb-module-head-tip">
-        <span aria-hidden>Rating</span>
-        <InfoTip label="Grades and ratings" align="right">
-          {GRADE_AND_RATING}
-        </InfoTip>
-      </span>
-      <span />
-    </div>
   );
 }
 
@@ -282,6 +250,7 @@ function PlannedRow({ planned, seeking = false }: { planned: PlannedModule; seek
 
       <Module title={planned.title} line={planned.line} />
 
+      <div className="wb-module-facts">
       <Cell label="Method">{planned.method}</Cell>
       <Cell label="Stage">
         <Stage
@@ -298,6 +267,7 @@ function PlannedRow({ planned, seeking = false }: { planned: PlannedModule; seek
       <Cell label="Community rating">
         <Rating />
       </Cell>
+      </div>
       <div>
         {seeking ? (
           <a className="wb-row-action wb-hit" href={mail} style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
@@ -332,6 +302,7 @@ function InstalledRow({ installed }: { installed: InstalledModule }) {
 
       <Module title={installed.packageName} line={`Version ${installed.version}`} />
 
+      <div className="wb-module-facts">
       <Cell label="Method">{none}</Cell>
       <Cell label="Stage">{none}</Cell>
       <Cell label="Owner">{none}</Cell>
@@ -339,6 +310,7 @@ function InstalledRow({ installed }: { installed: InstalledModule }) {
       <Cell label="Community rating">
         <Rating />
       </Cell>
+      </div>
       <div>
         <Quiet>Coming soon</Quiet>
       </div>

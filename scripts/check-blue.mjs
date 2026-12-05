@@ -40,8 +40,14 @@ if (compile.status !== 0) {
 }
 writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
 const require = createRequire(import.meta.url);
-const found = require(join(out, 'lib', 'blue.js'));
-const { blueButton, meetShowing } = found.blueButton ? found : require(join(out, 'blue.js'));
+/* The file has no import from outside its own folder now, so the compiler puts it at the top of the output folder. */
+let found;
+try {
+  found = require(join(out, 'blue.js'));
+} catch {
+  found = require(join(out, 'lib', 'blue.js'));
+}
+const { blueButton, meetShowing } = found;
 rmSync(out, { recursive: true, force: true });
 
 console.log('One blue button at a time (16 Nov 2026)\n');
@@ -112,7 +118,7 @@ walk('src');
 const users = files.filter((f) => /btn-primary|wb-save-button|wb-bar-signup|wb-form-send|primary: true/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/')).sort();
 /* From 29 Nov 2026 (rule 44) src/lib/steps.ts marks the end of a screening's "Save and sign up" primary: it is the latest turn's
    primary button, so meetShowing counts it and the site menu's own button is quiet. Still one blue. */
-const allowed = ['src/chat/Transcript.tsx', 'src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteBar.tsx', 'src/lib/steps.ts', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
+const allowed = ['src/components/InterestPage.tsx', 'src/components/SaveDoor.tsx', 'src/components/SupportersPage.tsx', 'src/components/SiteBar.tsx', 'src/lib/steps.ts', 'src/lib/visit.ts', 'src/lib/wellington.ts'];
 expect(
   'no other file draws a solid blue button',
   users.every((f) => allowed.includes(f)),
@@ -121,7 +127,7 @@ expect(
 
 console.log('\n  The agents lead (21 Nov 2026)');
 const journey = readFileSync(join('src', 'components', 'NarrowBar.tsx'), 'utf8');
-const transcript = readFileSync(join('src', 'chat', 'Transcript.tsx'), 'utf8');
+const transcript = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8');
 expect(
   'there is no journey bar across the top: core\'s phase bar is gone, and the slim bar\'s two buttons are the menu and the agent',
   /* From core 0.7.1 (the new look, 3 Dec 2026, rule 2) the journey shows once, in the left rail, and core's PhaseBar is retired.
@@ -132,7 +138,7 @@ expect(
     /className="wb-menu-bar-button"\s+onClick=\{menu\.onOpen\}/.test(journey) &&
     /className="wb-menu-bar-agent"\s+onClick=\{menu\.agent\.onOpen\}/.test(journey) &&
     !/onNavigate/.test(journey) &&
-    /\{narrow && \(\s*<NarrowBar/.test(app) &&
+    /\{onConsole && narrow && \(\s*<NarrowBar/.test(app) &&
     !/AFTER_SAVE|GATED_NOTE|JOURNEY\b|Dispatches|DESK_LABEL/.test(journey.replace(/\/\*[\s\S]*?\*\//g, '')),
   'a phase bar is still drawn, or the slim bar is not the slide-overs\' two buttons'
 );

@@ -289,78 +289,6 @@ body {
    text carries the meaning on its own.
 --------------------------------------------------------------------------- */
 
-/* The inline marker — Level 2's trigger.
-
-   A .tag by the test from CITATIONS.md (retired in #192): "ref1" is a value, it changes when the
-   record changes, and it carries no state. It is a <button> rather than a link
-   because it discloses something already on the page; the link out to the
-   publisher lives inside the line it opens.
-
-   Sized down from a standing tag so it sits inside a sentence without pushing
-   the line height around, and given baseline alignment for the same reason. */
-
-.wb-cite-marker {
-  font-size: 10px;
-  padding: 1px 5px;
-  margin: 0 2px;
-  vertical-align: baseline;
-  cursor: pointer;
-  color: var(--tide-text);
-  border-color: color-mix(in oklab, var(--tide-ui) 40%, var(--line));
-  background: transparent;
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.wb-cite-marker:hover {
-  background: color-mix(in oklab, var(--tide-ui) 10%, transparent);
-}
-.wb-cite-marker[aria-expanded='true'] {
-  background: color-mix(in oklab, var(--tide-ui) 14%, transparent);
-  border-color: var(--tide-ui);
-}
-
-.wb-cite-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--r-xs);
-  /* FLAT SINCE 29 Aug 2026. It painted var(--card) with a hairline, which was
-     right while the dock was chrome. Now the dock is a panel, and a card inside
-     a card breaks §2.3, so the fill goes and a top divider carries the
-     separation. Nothing about the citation's content, order or link changes —
-     CITATIONS.md (retired in #192) is untouched. */
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.wb-cite-link {
-  color: var(--tide-text);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-  margin-left: auto;
-  transition: color var(--dur) var(--ease);
-}
-.wb-cite-link:hover {
-  color: var(--tide-hover);
-  text-decoration-thickness: 2px;
-}
-.wb-cite-ext {
-  font-size: 9px;
-  margin-left: 3px;
-  text-decoration: none;
-  display: inline-block;
-}
-
 /* ---------------------------------------------------------------------------
    Buttons — --r-sm, never a pill.
 --------------------------------------------------------------------------- */
@@ -433,43 +361,6 @@ body {
    29 Aug 2026; both used to sit on the retired --chrome.
 --------------------------------------------------------------------------- */
 
-.wb-rail-toggle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 12px 16px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-3);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  text-align: left;
-  transition: color var(--dur) var(--ease);
-}
-.wb-rail-toggle:hover {
-  color: var(--ink-2);
-}
-
-.wb-rail-link {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 16px;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  color: var(--ink-3);
-  text-decoration: none;
-  border-top: 1px solid var(--line);
-  transition: color var(--dur) var(--ease);
-}
-.wb-rail-link:hover {
-  color: var(--tide-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .wb-rail-item {
   display: flex;
   align-items: center;
@@ -498,66 +389,6 @@ body {
 }
 .wb-legend-toggle[aria-expanded='false'] {
   gap: 10px;
-}
-
-/* The composer is disabled, and looks it. A control that appears usable but
-   does nothing is a false success state. */
-.wb-composer {
-  width: 100%;
-  resize: none;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--ink-2);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 9px 11px;
-}
-.wb-composer:disabled {
-  color: var(--ink-4);
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
-  cursor: not-allowed;
-}
-.wb-composer::placeholder {
-  color: var(--ink-4);
-}
-
-/* THE DESK'S COMPOSER — shared chat language, carried 13 Sep 2026:
-   outlined field + Send, 10px corner (chat inner radius). One line, 13px
-   on 1.5, 8px by 12px inside, the card plane, the hairline, Tide ring on
-   focus. Send: 13px medium on Tide, faded to 45% while it cannot send. */
-.wb-composer-desk {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--card);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-.wb-composer-desk:focus-visible {
-  outline: 2px solid var(--tide-ui);
-  outline-offset: 0;
-}
-.wb-send-desk {
-  flex: none;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--tide-ui);
-  color: #ffffff;
-  cursor: pointer;
-  transition: opacity var(--dur) var(--ease);
-}
-.wb-send-desk:hover:not(:disabled) {
-  background: var(--tide-hover);
-}
-.wb-send-desk:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* ---------------------------------------------------------------------------
@@ -982,39 +813,6 @@ body {
   color: var(--ink-2);
   cursor: pointer;
 }
-/* A hand-off to the next step, in the next agent's colour — the maintainer's ruling
-   of 24 Nov 2026 (src/lib/steps.ts). The colour is a keyline and an edge, as the book
-   allows an identity (§2.6), never text and never behind a number; the label is ink. */
-.wb-handoff {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px 7px 10px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: left;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--handoff);
-  border-left-width: 4px;
-  border-radius: var(--r-md);
-  cursor: pointer;
-}
-.wb-handoff:hover {
-  background: var(--paper);
-}
-/* Rule 28: it never reads as a title. An arrow after the words says it goes on; it is quiet ink, like the label. */
-.wb-handoff-arrow {
-  flex: none;
-  margin-left: 2px;
-  font-weight: 400;
-  color: var(--ink-2);
-}
-.wb-handoff:hover .wb-handoff-arrow {
-  color: var(--ink);
-}
 
 /* RULES 28 AND 29, THE DESK IS NEVER BARE (the shared console page, 28 Nov 2026): under 1280 pixels the desk's tabs and
    its hand-off stay on the page in one row under the slim bar (AgentScreen.tsx). The hand-off sits at the row's end,
@@ -1030,9 +828,7 @@ body {
   padding: 4px 0 4px 12px;
   border-left: 1px solid color-mix(in oklab, var(--screen-accent) 25%, transparent);
 }
-.wb-tabs-next .wb-handoff {
-  min-width: 0;
-}
+
 @media (min-width: 1280px) {
   .wb-tabs-next {
     display: none;
@@ -1076,96 +872,11 @@ body {
 /* "Next phase" at the right end of the row — §7's secondary button: a
    Tide-tinted border with Tide text. Navigation, so Tide, not the agent. */
 
-/* Bubbles — shared chat language (src/chat/Transcript.tsx), carried 13 Sep 2026
-   from paid docs/chat/SHARED_CHAT.md. Visitor right, hairline; host left, tint,
-   35px face with no box, Name · Role above. Chat radii 10 / 14. --turn-accent
-   is set per turn from the host's token. */
-.wb-turn {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin: 0 0 14px;
-}
-.wb-turn-me {
-  justify-content: flex-end;
-}
-.wb-turn-me > .wb-turn-body {
-  max-width: 78%;
-}
-.wb-turn-host > .wb-turn-body {
-  flex: 1;
-  min-width: 0;
-}
-.wb-bubble {
-  padding: 10px 14px;
-  border-radius: 14px;
-  font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink);
-}
-/* THE NEW LOOK (rule 5, 3 Dec 2026): the person's own bubbles are bright blue with white words; the agent's are in the agent's soft tint. */
-.wb-turn-me .wb-bubble {
-  background: var(--wb-blue, #2b5bff);
-  border: 1px solid var(--wb-blue, #2b5bff);
-  color: #fff;
-  white-space: pre-wrap;
-}
-.wb-turn-host .wb-bubble {
-  max-width: 84%;
-  background: color-mix(in oklab, var(--turn-accent) 12%, #fff);
-  border: 1px solid color-mix(in oklab, var(--turn-accent) 22%, transparent);
-}
-.wb-bubble p {
-  margin: 0 0 8px;
-}
-.wb-bubble p:last-child {
-  margin-bottom: 0;
-}
-.wb-bubble > *:first-child {
-  margin-top: 0;
-}
-.wb-turn-face {
-  width: 35px;
-  height: 35px;
-  flex: none;
-  display: block;
-  overflow: hidden;
-}
-.wb-turn-face img {
-  display: block;
-  width: 35px;
-  height: 35px;
-}
-.wb-turn-who {
-  display: flex;
-  gap: 7px;
-  align-items: baseline;
-  margin: 0 0 5px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--turn-name, var(--turn-accent));
-}
-/* Rule 36: the host's own bubble has no name line, so its empty row takes no room. */
-.wb-turn-who:empty {
-  display: none;
-}
-
 /* Thinking — face + three opacity-pulse dots + the host's line. Never flush-left
    text. Only the thinking face floats, gently (4px, 2.4s, the live-dot duration
    so a duration is not invented). Dots fade in turn by opacity; nothing bounces.
    Item S14, landed on live chats by the shared-chat contract of 13 Sep 2026. */
-.wb-thinking {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-}
-.wb-turn-face-thinking {
-  animation: wb-face-float 2.4s ease-in-out infinite;
-}
+
 @keyframes wb-face-float {
   0%,
   100% {
@@ -1175,26 +886,7 @@ body {
     transform: translateY(-4px);
   }
 }
-.wb-thinking-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-.wb-thinking-dots span {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-pill);
-  background: var(--ink-3);
-  opacity: 0.28;
-  animation: wb-dot-pulse 1.2s ease-in-out infinite;
-}
-.wb-thinking-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.wb-thinking-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
+
 @keyframes wb-dot-pulse {
   0%,
   80%,
@@ -1203,21 +895,6 @@ body {
   }
   40% {
     opacity: 1;
-  }
-}
-.wb-thinking-line {
-  font-family: var(--font-sans);
-  font-size: var(--fs-caption);
-  color: var(--ink-3);
-  line-height: 1.4;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wb-turn-face-thinking,
-  .wb-thinking-dots span {
-    animation: none;
-  }
-  .wb-thinking-dots span {
-    opacity: 0.45;
   }
 }
 
@@ -1293,9 +970,6 @@ body {
   padding-left: 18px;
   list-style: disc;
 }
-.wb-pack-open .wb-cite-line {
-  padding-left: 0;
-}
 
 /* Under the top row: the box that sends the project to the team, which goes
    with Save, and what went wrong if saving failed. At the right, under the
@@ -1327,81 +1001,68 @@ body {
    to about 1250 the seven fixed columns left the module's own column no room, so the agent's role ("ELIGIBILITY")
    ran into the next column. 1280 is the console's own break (rule 19).
 --------------------------------------------------------------------------- */
-.wb-module-head,
+/* THE LIST'S ROWS (the new look, rule 7, with core's one measure, 4 Dec 2026): the centre is one measure wide on every screen, so a row
+   is two lines, not eight columns: the agent, what the module does and the action on the first, and the five facts that follow
+   (method, stage, owner, grade, community rating), each with its own label, on the second. Every column the page had is here. */
 .wb-module-row {
   display: grid;
-  /* The first column holds the portrait and the longest one-word role ("ELIGIBILITY", "VOLUMETRIC") at the rule-21 size:
-     it was 140px until 29 Nov 2026, and "ELIGIBILITY" ran into the module's column at every width. */
-  grid-template-columns: 172px minmax(0, 1fr) 146px 142px 112px 96px 104px 90px;
-  column-gap: 14px;
-  align-items: center;
-}
-.wb-module-head {
-  padding: 0 0 8px;
+  grid-template-columns: 172px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 10px;
+  align-items: start;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
+}
+.wb-module-row > :last-child {
+  grid-row: 1;
+  grid-column: 3;
+}
+.wb-module-facts {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+/* The two (i)s of the old header row, above the list. */
+.wb-module-tips-phone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
-/* A heading with its (i) beside it. */
-.wb-module-head-tip {
+.wb-module-tips-phone > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-/* The (i)s for a phone, where the header row is hidden. */
-.wb-module-tips-phone {
-  display: none;
 }
 .wb-module-list {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.wb-module-row {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .wb-module-label {
-  display: none;
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-right: 8px;
 }
-@media (max-width: 1279px) {
-  .wb-module-head {
-    display: none;
-  }
-  .wb-module-tips-phone {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin: 0 0 12px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  .wb-module-tips-phone > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .wb-module-list {
-    border-top: 1px solid var(--line);
-  }
+@media (max-width: 599px) {
   .wb-module-row {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
   }
-  .wb-module-label {
-    display: inline;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    margin-right: 8px;
+  .wb-module-row > :last-child,
+  .wb-module-facts {
+    grid-row: auto;
+    grid-column: auto;
   }
 }
 
@@ -1463,18 +1124,15 @@ button.wb-info {
 --------------------------------------------------------------------------- */
 .wb-module-page {
   --gutter: 0px;
-  position: absolute;
-  inset: 0;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 24px;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 240px;
   column-gap: 24px;
 }
 .wb-module-page-main {
   position: relative;
   min-height: 0;
+  height: clamp(520px, 74vh, 860px);
 }
 .wb-module-about {
   align-self: start;
@@ -1541,38 +1199,13 @@ button.wb-info {
   #root {
     height: auto;
   }
-  .wb-app {
-    height: auto !important;
-    min-height: var(--app-h, 100dvh);
-  }
-  .wb-pages {
-    flex: none !important;
-  }
-  .wb-page-console {
-    position: relative !important;
-    height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px));
-  }
-  .wb-page-commons {
-    position: relative !important;
-    inset: auto !important;
-    overflow: visible !important;
-    min-height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px));
-  }
-  .wb-page.is-off {
-    position: absolute !important;
-    inset: 0 0 auto 0 !important;
-    height: calc(var(--app-h, 100dvh) - var(--menu-h, 0px)) !important;
-    min-height: 0;
-    overflow: hidden !important;
-  }
+  
+  
 
   /* WHILE A BOX IS TYPED IN, the menu and the Commons' way back step aside,
      and the chat takes the whole screen above the keyboard. */
   html.wb-typing .wb-crumb {
     display: none;
-  }
-  html.wb-typing .wb-page-console {
-    height: var(--app-h, 100dvh);
   }
 
   /* TEXT IN EVERY BOX IS 16px, so a phone does not zoom the page in when one
@@ -1860,12 +1493,10 @@ button.wb-info {
    a line. */
 .wb-rail-chat {
   position: relative;
-  width: clamp(var(--chat-rail), 30vw, 480px);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1px solid var(--line);
-  background: var(--paper);
+  background: #fff;
 }
 /* A hidden place keeps its chat mounted: the conversation, its scroll and its half-typed message stay. The one in view
    inherits, so a page that is hidden hides it too. */
@@ -1879,12 +1510,7 @@ button.wb-info {
 .wb-rail-chat-place.is-active {
   visibility: inherit;
 }
-.wb-rail-chat-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
+
 /* THE RAIL'S HEAD (App.tsx): the agent's name, and "About [name]" (the maintainer, 3 Dec 2026), which shows the agent's Knowledge
    pack and Credentials in the centre. Under 1280 pixels the rail is the slide-over, and its head also holds Close. */
 .wb-right-rail {
@@ -1894,46 +1520,10 @@ button.wb-info {
   flex: 1;
 }
 
-.wb-rail-about {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--wb-tap, 44px);
-  padding: 0;
-  margin-left: auto;
-  background: transparent;
-  border: 0;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: var(--tide-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-.wb-rail-about[aria-pressed='true'] {
-  font-weight: 600;
-  text-decoration: none;
-}
 .wb-agent-rail-close {
   display: none;
 }
-/* Export on the folded strip: the icon alone, as Register your interest is (NavRail.tsx). */
-.wb-rail-export-icon {
-  display: grid;
-  place-items: center;
-  align-self: center;
-  width: 36px;
-  min-height: 36px;
-  margin: 0 0 6px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  color: var(--ink-2);
-  cursor: pointer;
-}
-.wb-rail-export-icon:hover {
-  color: var(--ink);
-}
+
 /* The agent's button in the slim bar under 1280 pixels, with its dot while the agent has said something not yet opened
    (JourneyBar.tsx). The dot is the tab dot's own, in the agent's colour. */
 .wb-menu-bar-agent {
@@ -2233,11 +1823,6 @@ body.wb-report-tab .wb-screening-report {
 
 /* FAMILY 4, CONSOLE AND SURFACES (the shared console page of 26 Nov 2026). Tokens only. */
 
-/* Rule 4: "Keep chatting" wears a blue outline; every other chip stays as it is. */
-.wb-chip.wb-chip-keep {
-  border-color: var(--tide);
-}
-
 /* Rules 8 and 20: everything a visitor taps is at least 44 pixels (core's --wb-tap), at every width, not only on a
    phone (the walk of 27 Nov 2026), the map's + and − included. From core 0.6.1 (28 Nov 2026) Calvin's and Violet's
    own screens (.wb-calvin, .wb-water) meet rule 20 themselves, so this site's rule stops at their edge. */
@@ -2251,8 +1836,7 @@ body.wb-report-tab .wb-screening-report {
   .wb-drawer a {
     min-height: var(--wb-tap, 44px);
   }
-  .wb-chip,
-  .wb-handoff {
+  .wb-chip {
     display: inline-flex;
     align-items: center;
     min-height: var(--wb-tap, 44px);
@@ -2285,17 +1869,6 @@ body.wb-report-tab .wb-screening-report {
     font-size: 20px !important;
   }
 
-/* Rule 6: every chat shows lists. The same size and ink as a reply's prose. */
-.wb-answer-list {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.wb-answer-list li + li {
-  margin-top: 3px;
-}
-
 /* Rule 24: the Commons says why an address did not open (src/components/Commons.tsx). Tokens only. */
 .wb-commons-asked {
   max-width: 760px;
@@ -2309,28 +1882,11 @@ body.wb-report-tab .wb-screening-report {
   background: var(--card);
 }
 
-/* RULE 21, TEXT IS READABLE (the shared console page, from the walk of 27 Nov 2026): body text at least 16 pixels; rail
-   and label text at least 14 pixels. These classes carry the site's small text (core's phase bar and rail meet the floor themselves, at 14 pixels), so they take
-   the floor; an inline size beneath them gives way. Colour stays as it is. The (i) mark's glyph is an icon with its own label.
-   From core 0.6.1 (28 Nov 2026) Calvin's and Violet's own screens (.wb-calvin, .wb-water) meet rule 21 themselves, so
-   the floor stops at their edge and their sizes are theirs. */
-.wb-app :is(.t-caption, .eyebrow, .t-mono, .tag, .wb-report-button, .wb-report-how, .wb-report-said, .wb-rail-link, .wb-row-action, .wb-send-desk, .wb-rail-about, .wb-tabs-back, .wb-chip, .wb-handoff, .wb-menu-bar-name, .wb-menu-bar-agent, .wb-drawer-close, .wb-commons-asked, .wb-tab, .wb-thinking-line):not(:is(.wb-calvin, .wb-water) *) {
-  font-size: 14px !important;
-}
-.wb-app :is(.wb-bubble, .wb-bubble p, .wb-bubble li, .wb-answer-list, .t-body):not(:is(.wb-calvin, .wb-water) *),
-.wb-app .wb-composer {
-  font-size: 16px !important;
-}
 /* THE LEFT RAIL IS CORE'S (core 0.7.1, the maintainer, 3 Dec 2026). It carries its own sizes (44 pixels to tap, 14 pixels of
    text) and reads its colours from core's token names, which here are this site's own tokens (BRAND.md governs). */
 [data-journey-rail] {
   --fg-3: var(--ink-3);
   --fg-4: var(--ink-3);
-}
-
-/* Rule 20: the folded rail's two links are 44 pixels each way. */
-.wb-app :is(.wb-rail-link, .wb-rail-export-icon) {
-  min-height: var(--wb-tap, 44px);
 }
 
 /* Rules 20 and 21 on this site's own Commons and interest pages (the walk of 27 Nov 2026). Calvin's and Violet's own
@@ -2462,28 +2018,15 @@ body.wb-report-tab .wb-screening-report {
    THE NEW LOOK (the maintainer, 3 Dec 2026; the rules are in the handoff folder's NEW_LOOK_RULES.md). The shared pieces (the top
    bar, the left rail, the agent's head, the centre's frame) are core's and carry their own inline styles from these tokens; what
    is here is the site's own: the bar's right end, the rail's foot, the centre's page, the right rail, and the Agent Commons.
-   Core's own base.css is not loaded here, so its tokens are set once, to the same values (core's look.ts defaults).
+   Core's own base.css is loaded first (src/main.tsx) and sets the --wb-* tokens, the two rails' widths and the one measure; this site sets
+   no width of its own for the centre or the rails (core 0.7.3, the maintainer, 4 Dec).
 --------------------------------------------------------------------------- */
-:root {
-  --wb-bar-height: 66px;
-  --wb-left-rail: 316px;
-  --wb-right-rail: 352px;
-  --wb-blue: #2b5bff;
-  --wb-white: #ffffff;
-  --wb-rail: #fbfbfe;
-  --wb-page: #f5f4fa;
-  --wb-line: #e6e7f0;
-  --wb-ink: #14212b;
-  --wb-quiet: #5e6b86;
-  --wb-pale: #657280;
-  --menu-h: 66px;
-}
 
 /* THE BAR'S RIGHT END: Sign in, and the one button (the save door). On the free screening's blue bar the button is white with blue
    words; on the white public bar it is blue with white words. "Quiet" is the same button when another is the next step (blue.ts). */
 .wb-top-bar {
-  flex: none;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
 }
 .wb-bar-end {
@@ -2583,47 +2126,21 @@ body.wb-report-tab .wb-screening-report {
   }
 }
 
-/* THE LEFT RAIL: core's rail (316 pixels, very light, a thin line on its right edge) and, at the bottom, its foot. It folds to a
-   strip under 1440 pixels and is the menu's panel under 1280. */
-.wb-left-rail {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--wb-rail);
-  border-right: 1px solid var(--wb-line);
-  transition: width var(--dur) var(--ease);
-}
-.wb-left-rail .wb-journey-rail {
-  flex: 1;
-  min-height: 0;
+/* THE LEFT RAIL: core's rail and, at the bottom, its foot. Under 1280 it is the menu's panel, at the panel's width. */
+/* The rail fits the column the shell gives it, with no sideways scroll. */
+[data-shell-left] {
   overflow-x: hidden;
-  overflow-y: auto;
 }
-.wb-left-rail [data-journey-rail],
-.wb-rail-embedded [data-journey-rail] {
+[data-shell-left] [data-journey-rail] {
   width: auto !important;
   border-right: 0 !important;
 }
 .wb-rail-embedded [data-journey-rail] {
+  width: auto !important;
   min-height: 0 !important;
+  border-right: 0 !important;
 }
-.wb-rail-strip {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 18px 0;
-}
-.wb-rail-strip-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-pill);
-  background: var(--ink-4);
-}
+
 .wb-rail-foot {
   display: flex;
   flex-direction: column;
@@ -2678,18 +2195,20 @@ body.wb-report-tab .wb-screening-report {
   min-height: var(--wb-tap, 44px);
 }
 
-/* THE CENTRE sits on the page's own light ground, with core's white card on it (rule 3). */
-.wb-page-console main {
-  background: var(--wb-page);
+/* THE CENTRE is the shell's: its ground, its one measure and its padding are core's. What is here is only what a page puts inside it. */
+.wb-centre-stack {
+  position: relative;
 }
-.wb-record-page {
+/* Core sizes the centre to one screen while the team lead's hero is in it, and passes that height down to the hero. This box sits
+   between the two, so it passes the height on. */
+[data-shell-center]:has([data-hero]) .wb-centre-stack {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
-.wb-record-page [data-center-frame] {
-  max-width: 920px;
-  margin: 0 auto;
+.wb-back-to-him {
+  margin-bottom: 8px;
 }
 .wb-record-name {
   padding: 4px 0 12px;
@@ -2718,26 +2237,16 @@ body.wb-report-tab .wb-screening-report {
   font-size: 12px;
   color: var(--ink-3);
 }
-/* The tab row holds nothing on the team lead's chat: only the way back, or the About tabs, ever show in it. */
-.wb-tabs.is-bare {
-  display: none;
-}
 
-/* THE RIGHT RAIL (rule 3): 352 pixels, white, only where a specialist agent belongs. Core's slim head, then the chat. The team
-   lead's screen has none (rule 8). */
-.wb-right-rail {
-  width: var(--wb-right-rail);
-  background: var(--wb-white);
-  border-left: 1px solid var(--wb-line);
-}
-.wb-right-rail.is-none {
-  display: none;
-}
+/* THE RIGHT RAIL: core's shell draws the column and sizes it (352 pixels at 1280, growing to 450 at 2560); core's agent panel fills it. Each
+   specialist agent's panel is drawn into its own place here, all kept mounted, and the one in view shows. */
 .wb-right-rail .wb-rail-chat {
-  width: 100%;
-  border-left: 0;
-  background: var(--wb-white);
+  position: relative;
   flex: 1;
+  min-height: 0;
+}
+[data-shell-right] .wb-rail-chat {
+  height: 100%;
 }
 .wb-agent-rail-top {
   display: flex;
@@ -2750,14 +2259,6 @@ body.wb-report-tab .wb-screening-report {
     display: none;
   }
 }
-.wb-right-rail [data-agent-head] {
-  flex: none;
-}
-/* In the right rail core's slim head names the agent, so the chat does not name them a second time; the team lead's chat in the
-   centre keeps its header, with "About" in it (the Agent Commons keeps its own, on its Chat tab). */
-.wb-rail-chat-body .wb-host-header {
-  display: none !important;
-}
 
 /* THE AGENT COMMONS (the new look, rule 7): a short top, one white card for the table, and the long text on its own page. */
 .wb-page-commons {
@@ -2765,9 +2266,7 @@ body.wb-report-tab .wb-screening-report {
 }
 .wb-shelf-page {
   position: relative;
-  max-width: 1392px;
-  margin: 0 auto;
-  padding: 22px 48px 40px;
+  padding: 8px 0 40px;
 }
 .wb-shelf-label {
   margin: 0 0 6px;
@@ -2835,9 +2334,6 @@ body.wb-report-tab .wb-screening-report {
 .wb-module-row {
   border-left: 4px solid var(--row-accent, var(--ink-4));
 }
-.wb-how-page {
-  max-width: 880px;
-}
 .wb-how-back {
   display: inline-flex;
   align-items: center;
@@ -2876,4 +2372,139 @@ body.wb-report-tab .wb-screening-report {
 }
 .wb-how-grading {
   margin-top: 26px;
+}
+/* THE PROJECT RECORD (section 12 of the new look's rules, 4 Dec 2026): one line for each fact, in two columns on a wide screen. */
+.wb-record-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 32px;
+  margin-top: 6px;
+}
+@media (min-width: 1280px) {
+  .wb-record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.wb-record-row {
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--wb-line);
+}
+.wb-record-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--wb-tap, 44px);
+}
+.wb-record-line .wb-record-label {
+  flex: none;
+  width: 8.5em;
+  align-self: center;
+}
+.wb-record-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.wb-record-value.wb-record-empty {
+  color: var(--ink-3);
+}
+.wb-record-help {
+  flex: none;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--wb-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--wb-quiet);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wb-record-hint {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.wb-record-mark {
+  margin: 0 0 6px;
+  color: var(--ink-3);
+}
+
+/* THE CITATION MARKER AND ITS LINE, in the Knowledge pack tab (src/screen/KnowledgePackTab.tsx), which draws core's `CiteLine` in the centre.
+   Core's own sheet styles the same classes only inside its chat, so these stay: the pack tab is not in the chat. */
+/* The inline marker — Level 2's trigger.
+
+   A .tag by the test from CITATIONS.md (retired in #192): "ref1" is a value, it changes when the
+   record changes, and it carries no state. It is a <button> rather than a link
+   because it discloses something already on the page; the link out to the
+   publisher lives inside the line it opens.
+
+   Sized down from a standing tag so it sits inside a sentence without pushing
+   the line height around, and given baseline alignment for the same reason. */
+
+.wb-cite-marker {
+  font-size: 10px;
+  padding: 1px 5px;
+  margin: 0 2px;
+  vertical-align: baseline;
+  cursor: pointer;
+  color: var(--tide-text);
+  border-color: color-mix(in oklab, var(--tide-ui) 40%, var(--line));
+  background: transparent;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.wb-cite-marker:hover {
+  background: color-mix(in oklab, var(--tide-ui) 10%, transparent);
+}
+.wb-cite-marker[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--tide-ui) 14%, transparent);
+  border-color: var(--tide-ui);
+}
+
+.wb-cite-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  /* FLAT SINCE 29 Aug 2026. It painted var(--card) with a hairline, which was
+     right while the dock was chrome. Now the dock is a panel, and a card inside
+     a card breaks §2.3, so the fill goes and a top divider carries the
+     separation. Nothing about the citation's content, order or link changes —
+     CITATIONS.md (retired in #192) is untouched. */
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.wb-cite-link {
+  color: var(--tide-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  margin-left: auto;
+  transition: color var(--dur) var(--ease);
+}
+.wb-cite-link:hover {
+  color: var(--tide-hover);
+  text-decoration-thickness: 2px;
+}
+.wb-cite-ext {
+  font-size: 9px;
+  margin-left: 3px;
+  text-decoration: none;
+  display: inline-block;
 }

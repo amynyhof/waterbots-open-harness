@@ -12,7 +12,6 @@ import type { PathwayReading } from '@waterbots/core/record';
 import type { StandardId } from '@waterbots/core/standards';
 import { NO_CALCULATOR_YET, PATHWAY_NAME } from '../lib/projectRecord';
 import { COMMONS_LABEL } from '../lib/pages';
-import { SCREEN_COLUMN } from '../screen/ScreenChat';
 
 export default function NotCalled({
   pathway,
@@ -26,7 +25,7 @@ export default function NotCalled({
 }) {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div data-not-called={pathway} style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '24px 16px' }}>
+      <div data-not-called={pathway} style={{ padding: '24px 0' }}>
         <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 12px', lineHeight: 1.3 }}>
           {PATHWAY_NAME[pathway] ?? pathway}: unlikely for this project
         </h2>
@@ -48,7 +47,7 @@ export default function NotCalled({
 export function NoCalculatorYet() {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div data-no-calculator style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '24px 16px' }}>
+      <div data-no-calculator style={{ padding: '24px 0' }}>
         <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>{NO_CALCULATOR_YET}</p>
       </div>
     </div>

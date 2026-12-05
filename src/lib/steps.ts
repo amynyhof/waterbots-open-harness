@@ -19,7 +19,7 @@
 
 import { EXPORT_WORDS, handoffLabel, type ConsoleStep } from '@waterbots/core/consoleWords';
 import { FREE_SITE_DOOR } from '../../api/_door';
-import type { TurnButton } from '../chat/evidence';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
 import { CREW } from './crew';
 import { openPhases, phaseOf } from '@waterbots/core/journey';
 import { PHASE_OF_SURFACE } from './journey';

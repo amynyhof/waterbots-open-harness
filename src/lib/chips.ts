@@ -9,7 +9,7 @@
  * visitor can see in their own bubble. Quiet chips, never blue: the one blue button is "Meet <name>" (src/lib/blue.ts).
  */
 
-import type { TurnButton } from '../chat/evidence';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
 
 /** The relay's own ceilings (api/_chips.ts), checked again here. */
 const MAX_CHIPS = 3;

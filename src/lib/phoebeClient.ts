@@ -20,7 +20,7 @@
 
 import { answersFrom } from './chips';
 import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
-import type { Evidence } from '../chat/evidence';
+import type { Evidence } from '@waterbots/core/heroChat/evidence';
 import type { KindFacts } from './visit';
 import { openTabOf } from '../chat/openTab';
 

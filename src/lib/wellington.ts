@@ -16,7 +16,7 @@
 import { crewMember } from './crew';
 import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
-import type { AgentHost, AgentTurn, Ask, AskMeta, TurnAction, TurnButton } from '../chat/evidence';
+import type { AgentHost, AgentTurn, Ask, AskMeta, TurnAction, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { chipsFor } from './chips';
 import { handoffButton, onward, type Ending } from './steps';
 import type { Surface } from './surfaces';
