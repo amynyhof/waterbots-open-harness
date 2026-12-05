@@ -1,6 +1,6 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E2 · J12 · K19 · O20 · P3 · S43 · SP10 · V2-3. Every pull request that files an item
+**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S43 · SP10 · V2-3. Every pull request that files an item
 moves it (the maintainer, 2 Dec 2026).
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
@@ -584,5 +584,22 @@ E1, the save's new shape, merged on 26 Nov 2026 (#202) and is in the build log.
 family 1's v1 scope, ruled by the maintainer on 22 Nov 2026. Its words there: "Saving a screening into the paid site: the count of
 people served crosses over correctly, and the paid record never shows "people" as a unit nobody chose." A shared job: the paid site's
 part is its receiver and the carry-over test (paid #323), and the paid site goes first when the save changes.
+
+**E2 · The original screening is sealed where it is made.** For the engineer. Filed on 5 Dec 2026, not built. Its words (the maintainer, 5 Dec
+2026): "The original screening is sealed where it is made, with a time stamp, so it cannot be edited on its way between the sites. The receiving
+site refuses one whose seal does not hold. The sealed original is kept as it arrived; any later version on the paid site is worked out again by
+the same agents from the new information." It is the same item as F10.2 in the open core's plan. Today the screening's ticket is stored on this
+site for an hour and the paid site claims it once, server to server, behind a shared key (item S7); her saved ruling crosses in it as saved
+(core 0.7.4, `screeningTicket`), and nothing seals it.
+The engineer's names, each explained once:
+- **Immutable record:** a record that is never changed after it is written; a change is a new record.
+- **Append-only versioning:** later versions are added beside the first and never replace it, so the first stays as it arrived.
+- **Digital signature, or message authentication code (the seal):** a short code worked out from the screening and a secret key; change one letter of the screening and the code no longer fits.
+- **Tamper-evident:** a change cannot be hidden, because the seal stops fitting.
+- **Trusted time stamp:** a time written where the screening is made, by a clock the receiver can trust, and covered by the seal.
+- **Provenance, or audit trail:** the record of where a thing came from and what happened to it on the way.
+
+Two limits: the seal does not prove the facts are true, only that nobody changed them on the way; and the secret key lives in the server's
+private settings and never in this public repository.
 
 S21 (the screening report) stays in Console and surfaces.
