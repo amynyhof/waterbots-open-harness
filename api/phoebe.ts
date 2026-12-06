@@ -29,6 +29,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { leavesWaiting, showable } from '@waterbots/core/lookUp';
+import { FOCUS_FIELD, readFocus } from '@waterbots/core/toolFocus';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, readingGrade, replyLength } from '@waterbots/core/reply';
 import {
   CARD_SETS,
@@ -46,6 +47,7 @@ import {
   phoebeTurn,
   readPhoebeAnswer,
   replySoFar,
+  worksheetToolKeys,
   type CardSet,
   type PhoebeAnswer as Answer,
   type PhoebeDoor,
@@ -72,6 +74,8 @@ const SITE_LINES: readonly string[] = [
   '**A transitioning project hears one more fact, once**, on the card that finds it: a transition-assistance module, overseen by trusted consultants, is coming to the paid site, and the visitor can save the project and sign up for access. Said there and nowhere else.',
   '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". You never name a tab at all: when you say where the worksheet can be followed, call it the eligibility check in the middle of the screen.',
   "Rule 8's (ref) marker is the worksheet's on this site.",
+  /* THE TOOL FOLLOWS HER (core 0.8.0, Phoebe 0.10.1). The keys are her package's own list of the rows the worksheet can show. */
+  `When your question is about one row of the eligibility check, put that row's key in "focus" and the check scrolls to it and marks it. Use only these keys, exactly as written, and leave "focus" empty when the question is about no row: ${worksheetToolKeys().join(', ')}.`,
 ];
 
 /** The lines that fit one door of this site only. */
@@ -104,7 +108,10 @@ const SYSTEM_PROMPTS: Record<'free-site' | 'agent-commons', string> = Object.fro
 ) as Record<'free-site' | 'agent-commons', string>;
 
 /** Her answer's shape, as her package gives it. */
-export const RESPONSE_SCHEMA = PHOEBE_ANSWER_SCHEMA;
+export const RESPONSE_SCHEMA = { ...PHOEBE_ANSWER_SCHEMA, properties: { ...PHOEBE_ANSWER_SCHEMA.properties, ...FOCUS_FIELD } };
+
+/** The name of her tool, as an answer's `focus` says it (core's `readFocus`). */
+export const WORKSHEET_TOOL = 'eligibility';
 
 /** The instructions at the Free site door, for the checks that measure them. */
 export const SYSTEM_PROMPT = SYSTEM_PROMPTS['free-site'];
@@ -566,7 +573,7 @@ ${changedLine}` : null;
    * loop below — so every failure message is written once rather than in two
    * places that could drift apart.
    */
-  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer } | { needs: CardSet } | { problem: Response } => {
+  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer; focus: string | null } | { needs: CardSet } | { problem: Response } => {
     const text = message.content
       .filter((b): b is Anthropic.TextBlock => b.type === 'text')
       .map((b) => b.text)
@@ -630,7 +637,9 @@ ${changedLine}` : null;
       };
     }
 
-    return { answer };
+    /* The row she names, kept only when it is one the worksheet really has: a made-up name moves nothing (core's `readFocus`). */
+    const named = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>).focus : undefined;
+    return { answer, focus: readFocus(named, WORKSHEET_TOOL, worksheetToolKeys())?.key ?? null };
   };
 
   /* UNTIL SHE ANSWERS — 24 Nov 2026, the maintainer's ruling (api/_lookUp.ts).
@@ -646,6 +655,7 @@ ${changedLine}` : null;
      answers delivered to a visitor, and this is one answer. */
   let usedSets: CardSet[] = [...sets];
   let answer: Answer;
+  let focus: string | null = null;
   let calls = 0;
   let inputTokens = 0;
   let outputTokens = 0;
@@ -670,6 +680,7 @@ ${changedLine}` : null;
       console.log(`phoebe: asked for ${asked}, so the same question goes again with it`);
     } else {
       answer = outcome.answer;
+      focus = outcome.focus;
       /* A reply that ends by promising a look-up is not an answer, unless Wellington is joining with the next step. */
       if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) break;
       console.log(`phoebe: the reply promised a look-up and did not answer, call ${calls} of ${MAX_PASSES}`);
@@ -691,7 +702,10 @@ ${changedLine}` : null;
   }
   /* MESSAGE 1 SETS NOTHING (P14, 14 Nov 2026): on the opened turn any row, test
      or sort she returns is dropped, so the worksheet waits for message 2. */
-  if (opened) answer = openedAnswer(answer);
+  if (opened) {
+    answer = openedAnswer(answer);
+    focus = null;
+  }
 
   /* Recorded before the answer goes out, and awaited rather than left running:
      once a Response is returned the platform may stop this function where it
@@ -732,6 +746,8 @@ ${changedLine}` : null;
   );
   return json(200, {
     ...answer,
+    /* The row of the eligibility check her question is about, or null: the check scrolls to it and marks it. */
+    focus,
     /* Which card sets this answer was given, so the console can send them back
        with the next ask and a set she has used does not disappear. */
     loaded: usedSets,

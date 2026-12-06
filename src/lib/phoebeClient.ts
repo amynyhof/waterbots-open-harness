@@ -19,8 +19,9 @@
  */
 
 import { answersFrom } from './chips';
-import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
+import { evidenceFor, readPhoebeAnswer, section, worksheetToolKeys, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '@waterbots/core/heroChat/evidence';
+import { readFocus, type ToolFocus } from '@waterbots/core/toolFocus';
 import type { CarriedRecord } from './carry';
 import { openTabOf } from '../chat/openTab';
 
@@ -34,6 +35,9 @@ import { openTabOf } from '../chat/openTab';
 export type HandBack = 'none' | 'wellington';
 
 const HAND_BACKS: readonly HandBack[] = ['none', 'wellington'];
+
+/** The name of her tool, as her answer's `focus` says it. */
+export const WORKSHEET_TOOL = 'eligibility';
 
 export interface PhoebeAnswer {
   reply: string;
@@ -50,6 +54,8 @@ export interface PhoebeAnswer {
   showTool: boolean;
   /** P21, 14 Nov 2026: one idea for a "Learn more about …" button, or "". */
   learnMore: string;
+  /** The row of her worksheet her question is about, if she named one it has: the check scrolls to it and marks it. */
+  focus: ToolFocus | null;
   abstained: boolean;
   abstentionTopic?: string;
   /** Which card sets the relay had loaded for this answer, so later asks keep them. */
@@ -195,6 +201,7 @@ export async function askPhoebe(
     handBack: HAND_BACKS.find((h) => h === checked.handBack) ?? 'none',
     showTool: checked.showTool,
     learnMore: checked.learnMore,
+    focus: readFocus(data.focus, WORKSHEET_TOOL, worksheetToolKeys()),
     abstained: checked.abstained,
     abstentionTopic: checked.abstentionTopic,
     loaded: Array.isArray(data.loaded) ? data.loaded.filter((s): s is string => typeof s === 'string') : undefined,

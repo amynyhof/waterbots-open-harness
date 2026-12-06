@@ -39,7 +39,8 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useContext, useEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ToolFocusFrame, type ToolFocus } from '@waterbots/core/toolFocus';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { newTurnId } from '../chat/turnId';
@@ -209,6 +210,8 @@ export default function PhoebeScreen({
      sends it with the next ask. It is visit state, not memory: a reload clears
      it with everything else. */
   const loaded = useRef<string[]>([]);
+  /* THE TOOL FOLLOWS HER (core 0.8.0): the row she names in her answer is scrolled into view and marked. Visit state, never kept. */
+  const [focus, setFocus] = useState<ToolFocus | null>(null);
 
   async function ask(
     history: { role: 'user' | 'agent'; text: string }[],
@@ -244,6 +247,7 @@ export default function PhoebeScreen({
     );
 
     if (answer.loaded) loaded.current = answer.loaded;
+    if (meta?.opened !== true) setFocus(answer.focus);
     /* She was told a fact changed, and this turn worked every reading out again: her results go on the record, and the
        mark comes off (`addPhoebeResults`, phoebe 0.2.0). Her first hello sets nothing, so it clears nothing. */
     if (sent?.again && meta?.opened !== true) onWorkedAgain?.();
@@ -338,13 +342,15 @@ export default function PhoebeScreen({
                 or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. */}
             <CenterFrame title="Eligibility check" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="The criteria">
             {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
-            <EligibilityWorksheet
-              sheet={sheet}
-              gsClass={herClass({ context: record })}
-              herPacks={HER_PACKS}
-              portrait={phoebePortrait}
-              resetsOnReload
-            />
+            <ToolFocusFrame focus={focus}>
+              <EligibilityWorksheet
+                sheet={sheet}
+                gsClass={herClass({ context: record })}
+                herPacks={HER_PACKS}
+                portrait={phoebePortrait}
+                resetsOnReload
+              />
+            </ToolFocusFrame>
             </CenterFrame>
           </div>
         ),

@@ -333,6 +333,7 @@ expect(
 --------------------------------------------------------------------------- */
 
 const { answerWithCleanReply } = await import(pathToFileURL(join(out, '_cleanReply.js')).href);
+const { cleanReplyEndDetail } = await import('@waterbots/core/replyEnd');
 const cleaned = (reply, agent = 'Wellington') => answerWithCleanReply({ reply, answers: ['A'] }, agent).reply;
 
 console.log('\n  No markup in a reply (core 0.8.0)');
@@ -341,6 +342,19 @@ expect(
   cleaned('Your well is a new source. Who will use the water?", "answers": ["Families","A school"]}') === 'Your well is a new source. Who will use the water?' &&
     cleaned('What does it do? "answers": ["Water", "Carbon"]}') === 'What does it do?',
   JSON.stringify(cleaned('What does it do? "answers": ["Water", "Carbon"]}'))
+);
+/* CORE 0.8.1 covers the two other forms the markup leaks in, so this site's relays need no repair of their own. */
+expect(
+  'the tag form (</reply><answers>[...]</answers>) and leaked tool-call markup are cut off by core, and the sentence stays',
+  cleaned('Is your source safe to drink?</reply><answers>["Yes","No"]</answers>') === 'Is your source safe to drink?' &&
+    cleaned('Is your source safe to drink?</parameter><parameter name="answers">["Yes","No"]</parameter></invoke>') === 'Is your source safe to drink?',
+  JSON.stringify([cleaned('Is your source safe to drink?</reply><answers>["Yes","No"]</answers>'), cleaned('Is your source safe to drink?</parameter><parameter name="answers">["Yes","No"]</parameter></invoke>')])
+);
+expect(
+  'prose that names a tag is kept, and core says why, so the relay logs it',
+  cleaned('Use the <answers> tag for chips.') === 'Use the <answers> tag for chips.' &&
+    typeof cleanReplyEndDetail('Use the <answers> tag for chips.').kept === 'string',
+  JSON.stringify(cleanReplyEndDetail('Use the <answers> tag for chips.'))
 );
 expect(
   'plain words, less-than signs before numbers, tag-like words and quoted words are left alone',

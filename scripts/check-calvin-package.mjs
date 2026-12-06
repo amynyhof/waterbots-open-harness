@@ -35,6 +35,8 @@
  * and 59), and Calvin's production slider beside what people use. No sum changed.
  * On 6 Dec 2026, round 2 of "One record, the whole journey": core-v0.8.0, wellington-v0.5.0, phoebe-v0.10.0, calvin-v0.14.0,
  * violet-v0.13.1 and bridget-v0.5.1 together, installed with scripts/install-release.mjs.
+ * Later on 6 Dec 2026: core-v0.8.1, phoebe-v0.10.1 and calvin-v0.14.1 (the others stay): the seal on core's writeSeal, Phoebe's
+ * tool keys, and core's cleanReplyEnd covering the tag form. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  *
@@ -60,14 +62,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.0';
+const RELEASE = 'calvin-v0.14.1';
 const VIOLET_RELEASE = 'violet-v0.13.1';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.0.tgz',
-    version: '0.14.0',
-    sha256: 'be9aee742483432f8797627c2cce7cd516b0385c22a210f526ae71fca8c03af8',
-    integrity: 'sha512-3kKfYLcj1qtXZBDdgma3EuQ4UAOEmceBGG0MLSrSkvU8lgNdKpEJ3zFKFidqba7ISDAzqVcPHA30jwo5ozpR2g==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.1.tgz',
+    version: '0.14.1',
+    sha256: '74a2095028ede435965e1e793e1e0b40a3e34369bfedec2711aba38ed7a2645a',
+    integrity: 'sha512-vEUaAoP5yIxKbK12keCAwDQcHerPx03MwTStVdlqPwDqY10qmgnWSacNQlghBRDWZaDNN79AmLyom9GDkoiT0g==',
   },
   '@waterbots/violet': {
     file: 'vendor/waterbots/waterbots-violet-0.13.1.tgz',
@@ -76,16 +78,16 @@ const FILES = {
     integrity: 'sha512-SAKW4G+G+QSbjhuJNcozCsc45TPdAA6LaE+fNhA3clOpKM8eHFW2SYY9Rge7w1nRWC3A/39JnT51ON5WixMYbg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.8.0.tgz',
-    version: '0.8.0',
-    sha256: 'ce69544b0273ff733524e447272c9cfb434edae0f429b9f7590d71483b9def5b',
-    integrity: 'sha512-MX35/F6R9YC2OUx+75SfE5IQAAMvXdcsWj70Dvw44gb7EATBtXdlkcOMu/dC1pRCRWLI4cXfFL6XD/ymjkNMwg==',
+    file: 'vendor/waterbots/waterbots-core-0.8.1.tgz',
+    version: '0.8.1',
+    sha256: 'e4695f01c05d98a1c6e36a31e7814ffd11eb7e135570e5c95407b44fa2cd4242',
+    integrity: 'sha512-V/XaPCKaRo1a7Vi3lUeJmpVxvvZLLhQkBrqUMYsQOx6Sfa0kOZ+1bkXBxGMm5YClnTnU1PUNTTq7fluO7caYcQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.0.tgz',
-    version: '0.10.0',
-    sha256: '3f6b0fa2df7b0d93781ed58284af9225a33da165bc7c6ace5957021dd31d64c0',
-    integrity: 'sha512-pOfcUtPMAlHKFJA9RgRHEBL63zbMFgaCJnJvgh+2kIEPz7UNX4/Vo7/+Vy94p6CI4LNAXooWWVoWZA4P5GJCsA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.1.tgz',
+    version: '0.10.1',
+    sha256: 'c3eb4a3f162b2ab51967d26b80dd2819fc7a56e0ab8cb028dca0da1e60b70368',
+    integrity: 'sha512-F/DyXxB9OP3LeWpw4WzOeyfLCGBMDqbmQ0FXGTBm77TKS3vKCAmYMdUnXpULNyKHWLbv6Snfo/WEMRdFy6VOvw==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.5.0.tgz',

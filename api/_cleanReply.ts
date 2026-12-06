@@ -3,9 +3,9 @@
  *
  * A model sometimes writes the rest of its answer's JSON into the reply text, after the last sentence. Core holds the one cleanup for both
  * sites (`cleanReplyEnd`, `@waterbots/core/replyEnd`); this site has no repair of its own. Each relay calls the one function below where
- * it reads the model's reply, before the length and reading checks. Core cuts only a tail that parses whole as JSON after one of the
- * answer's own fields, and only where the text before it ends a sentence; anything else is left as it was, and core says why, so one
- * line names the agent and the reason, never the words.
+ * it reads the model's reply, before the length and reading checks. Core cuts only a tail that is whole (the JSON tail, the tag form `</reply><answers>...`
+ * and leaked tool-call markup, from core 0.8.1) after one of the answer's own fields, and only where the text before it ends a
+ * sentence; anything else is left as it was, and core says why, so one line names the agent and the reason, never the words.
  */
 
 import { cleanReplyEndDetail } from '@waterbots/core/replyEnd';

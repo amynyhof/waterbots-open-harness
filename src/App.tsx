@@ -615,7 +615,7 @@ export default function App() {
   const onSeal = useCallback(async () => {
     setSealing({ kind: 'sealing' });
     try {
-      const seal = buildSeal(counted, sheet, projectRecord({ visit: counted, sheet }), showPerson ? person : NO_PERSON);
+      const seal = buildSeal(projectRecord({ visit: counted, sheet }), counted.water, showPerson ? person : NO_PERSON);
       const { ticketId } = await sealVisit(seal, seal.wantsHuman ? teamRows(sheet) : undefined);
       setSealing({ kind: 'sealed' });
       window.location.assign(handoffAddress(ticketId));
