@@ -6,7 +6,8 @@
  * THIS FILE IS IDENTITY, WIRING AND HER SIDE EFFECT, and nothing else. The
  * screen (src/screen/AgentScreen.tsx) draws the tabs; ScreenChat draws the
  * conversation; the transcript and every citation are the chat layer's. Her
- * tabs: Chat, her conversation in bubbles on her Anemone tint; Tool, the
+ * conversation, in bubbles on her Anemone tint, is in the right rail (from
+ * 2 Dec 2026, rules B1 and B2). Her tabs: Tool, the
  * eligibility worksheet, which the shell still holds so her verdicts and its
  * rows cannot disagree; Knowledge pack, every approved card set in both her
  * packs, water then carbon, assembled from her package (@waterbots/phoebe) so every
@@ -38,12 +39,13 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
-import { useConversation } from '../chat/useConversation';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { newTurnId } from '../chat/turnId';
+import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { meetShowing } from '../lib/blue';
-import { Reached } from '../chat/reached';
+import { Reached } from '@waterbots/core/heroChat/reached';
 import { WELLINGTON } from '../lib/wellington';
 import {
   APPROVED_ON,
@@ -69,13 +71,14 @@ import {
   type Verdicts,
 } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
+import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import '../styles/phoebe.css';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
 import { askPhoebe, carriedRecord, carriedSheet } from '../lib/phoebeClient';
 import type { Surface } from '../lib/surfaces';
 import { herClass, nothingLeftToAsk, onePathDone, type VisitContext } from '../lib/visit';
-import AgentScreen, { type ScreenTab } from '../screen/AgentScreen';
+import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, {
   type PackLayer,
@@ -83,7 +86,8 @@ import KnowledgePackTab, {
   type PackSection,
   type PackView,
 } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { useSpoke } from '../chat/railChat';
 
 export const PHOEBE: AgentHost = {
   name: 'Phoebe',
@@ -115,12 +119,13 @@ function learnMoreChip(learnMore: string, send: (text: string) => void): TurnBut
 /**
  * The chips under her latest message, from 24 Nov 2026 (src/lib/chips.ts): the
  * answers to the question she just asked, the one that opens her tool where she
- * points at it, then her one helper. Shared by the console and the Commons.
+ * points at it (the Commons only: on the console her tool is in the centre beside her chat, so a chip that only opens a tab
+ * is gone, 2 Dec 2026), then her one helper. Shared by the console and the Commons.
  */
 export function phoebeButtons(
   answer: { answers: readonly string[]; learnMore: string; showTool: boolean },
   send: (text: string) => void,
-  tool: { label: string; open: () => void }
+  tool: { label: string; open: () => void } | null
 ): TurnButton[] | undefined {
   return chipsFor({
     answers: answer.answers,
@@ -134,17 +139,16 @@ export default function PhoebeScreen({
   onVerdicts,
   record,
   sheet,
-  onOpenMap,
   visible,
   eligibilityDone,
   invite = '',
   waiting = false,
   onWellington,
   onMeet,
+  eligibilityLine,
   onward,
   onHandedOn,
   onWorkedAgain,
-  showChat = 0,
   heAsks,
   onReplyToHim,
 }: {
@@ -153,7 +157,6 @@ export default function PhoebeScreen({
   record: VisitContext;
   /** The worksheet as the shell holds it, per pack and per row. */
   sheet: Sheet;
-  onOpenMap: () => void;
   onNavigate: (surface: Surface) => void;
   /** True while Eligibility is the visible step — first-open runs then, not on mount. */
   visible: boolean;
@@ -174,14 +177,14 @@ export default function PhoebeScreen({
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Tells the shell whether "Meet <name>" is under her chat's latest turn (one blue button, 16 Nov 2026). */
   onMeet?: (showing: boolean) => void;
+  /** "N of M criteria met", from her package (`recordEligibilityLine`): it sits on the eligibility check's own card, not in the rail (rule 10). Null until she has a criterion to ask about. */
+  eligibilityLine: string | null;
   /** The buttons to what comes next, under her replies once her step is done (24 Nov 2026, src/lib/steps.ts). */
   onward?: () => TurnButton[];
   /** Tells the shell her step is ended: she handed the visitor on with a path done or closed (24 Nov 2026). */
   onHandedOn?: () => void;
   /** Tells the shell she has worked her readings out again, after a fact they rest on changed (core 0.5.0). */
   onWorkedAgain?: () => void;
-  /** Bumped each time the visitor opens her from the crew, which opens her Chat tab first (24 Nov 2026). */
-  showChat?: number;
 }) {
   const carried = carriedRecord(record);
 
@@ -203,17 +206,6 @@ export default function PhoebeScreen({
      sends it with the next ask. It is visit state, not memory: a reload clears
      it with everything else. */
   const loaded = useRef<string[]>([]);
-
-  /* THE TABS THAT GUIDE — the maintainer's word of 14 Nov 2026. A dot on the
-     Tool tab from the message that says her quiz is there (P15) until the
-     visitor opens it; a dot on the Chat tab while they are on Tool, to bring
-     them back (P20). In her own colour, through the screen's accent. */
-  const [tab, setTab] = useState<ScreenTab>('chat');
-  const [toolDot, setToolDot] = useState(false);
-  const onTab = (next: ScreenTab) => {
-    setTab(next);
-    if (next === 'tool') setToolDot(false);
-  };
 
   async function ask(
     history: { role: 'user' | 'agent'; text: string }[],
@@ -248,7 +240,6 @@ export default function PhoebeScreen({
     );
 
     if (answer.loaded) loaded.current = answer.loaded;
-    if (answer.showTool) setToolDot(true);
     /* She was told a fact changed, and this turn worked every reading out again: her results go on the record, and the
        mark comes off (`addPhoebeResults`, phoebe 0.2.0). Her first hello sets nothing, so it clears nothing. */
     if (carried?.factsChanged && meta?.opened !== true) onWorkedAgain?.();
@@ -279,6 +270,8 @@ export default function PhoebeScreen({
 
     return {
       role: 'agent',
+
+      id: newTurnId(),
       text: answer.reply,
       /* No citations in her chat, the maintainer's word of 12 Nov 2026: they
          stay on the worksheet rows, beside the row each one supports. What she
@@ -298,7 +291,7 @@ export default function PhoebeScreen({
               phoebeButtons(
                 meta?.opened ? { ...answer, learnMore: '', showTool: false } : answer,
                 (text) => void chatRef.current.sendText(text),
-                { label: 'Tool', open: () => onTab('tool') }
+                null
               ),
               nothingLeftToAsk(after, herClass({ context: record })) ? onward?.() : undefined
             ),
@@ -306,11 +299,8 @@ export default function PhoebeScreen({
     };
   }
 
-  useEffect(() => {
-    if (showChat > 0) setTab('chat');
-  }, [showChat]);
-
   const chat = useConversation(ask, PHOEBE.name);
+  useSpoke('eligibility', chat.turns);
   /* ONE BLUE BUTTON (16 Nov 2026): the shell decides which button is blue, so
      it is told whether Wellington's "Meet <name>" is the latest thing here. */
   const reached = useContext(Reached);
@@ -328,7 +318,7 @@ export default function PhoebeScreen({
     /* W22: his handoff line first, then her hello. The chat layer never sends
        a turn with a speaker to her (useConversation's forAsk). */
     if (invite.trim()) {
-      chatRef.current.seed([{ role: 'agent', text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
+      chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
     }
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
@@ -336,21 +326,22 @@ export default function PhoebeScreen({
   return (
     <AgentScreen
       host={PHOEBE}
-      active={tab}
-      onActiveChange={onTab}
-      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
-        chat: <ScreenChat host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" waitingFor={waiting ? WELLINGTON : undefined} />,
+        chat: (onAbout) => <AgentPanel host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
         tool: (
           <div className="wb-phoebe-tool">
+            {/* CORE'S CENTRE FRAME (the new look, rule 3): a title, one quiet line, and one white card. The worksheet draws no Save
+                or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. */}
+            <CenterFrame title="Eligibility check" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="The criteria">
+            {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
             <EligibilityWorksheet
               sheet={sheet}
               gsClass={herClass({ context: record })}
               herPacks={HER_PACKS}
-              onOpenMap={onOpenMap}
               portrait={phoebePortrait}
               resetsOnReload
             />
+            </CenterFrame>
           </div>
         ),
         pack: <KnowledgePackTab view={PHOEBE_PACK} />,

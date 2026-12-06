@@ -10,8 +10,8 @@
  * per pack, each with its tags, its version, one source line and its sets of
  * rows, each set with its own approval chip. A row opens to its layers and
  * closes again; the layers are the card's own plain words, and the citation
- * beneath them is the four-part shape CITATIONS.md (retired in #192) fixes, drawn by CiteLine
- * and nowhere else.
+ * beneath them is the four-part shape CITATIONS.md (retired in #192) fixes, drawn by core's one citation pop-up
+ * (a small "ref"), and nowhere else.
  *
  * EVERY WORD COMES FROM A COMMITTED CARD. Nothing here paraphrases a source;
  * the cards already did, and each carries its section, page and canonical
@@ -40,9 +40,8 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import CiteLine from '../chat/CiteLine';
+import AnswerBody from '@waterbots/core/heroChat/AnswerBody';
 import type { Citation } from '../lib/citation';
-import { SCREEN_COLUMN } from './ScreenChat';
 
 export interface PackLayer {
   heading: string;
@@ -63,7 +62,7 @@ export interface PackRow {
   tag?: string;
   layers: PackLayer[];
   citation: Citation;
-  /** Further canonical links the card names beyond the cite line's, in the card's order. */
+  /** Further canonical links the card names beyond the one the "ref" opens, in the card's order. */
   moreLinks?: string[];
 }
 
@@ -127,7 +126,7 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
 
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div style={{ maxWidth: SCREEN_COLUMN, margin: '0 auto', padding: '22px var(--gutter) 24px' }}>
+      <div style={{ padding: '22px 0 24px' }}>
         <h2 style={{ fontSize: 20, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
           {view.heading}
         </h2>
@@ -203,14 +202,14 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
                               </div>
                             ))}
                             <div className="wb-pack-k">Source</div>
-                            <CiteLine
-                              item={{
-                                id: row.id,
-                                label: row.title,
-                                citation: row.citation,
-                                plainEnglish: row.layers[0]?.text ?? row.title,
-                              }}
-                            />
+                            {/* One small "ref", and core's one pop-up behind it (core 0.7.5). The plain English is the card's own
+                                first layer; this site holds no source text, so no passage is passed and the pop-up says so. */}
+                            <div className="wb-hero-chat wb-pack-ref">
+                              <AnswerBody
+                                text={`[[${row.id}]]`}
+                                evidence={[{ id: row.id, label: row.title, citation: row.citation, plainEnglish: row.layers[0]?.text ?? '' }]}
+                              />
+                            </div>
                             {row.moreLinks && row.moreLinks.length > 0 && (
                               <p className="t-caption" style={{ margin: '6px 0 0', color: 'var(--ink-3)' }}>
                                 {row.moreLinks.length === 1 ? 'Second link: ' : 'Second links: '}

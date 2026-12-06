@@ -100,7 +100,7 @@ export default function InterestPage({ shown, onSupporters }: { shown: boolean; 
     }));
 
   return (
-    <div className="wb-interest" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+    <div className="wb-interest">
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '28px var(--gutter) 40px' }}>
         <h1 style={{ fontSize: 24, margin: '0 0 6px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
           Register your interest

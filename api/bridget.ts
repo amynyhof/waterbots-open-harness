@@ -55,6 +55,7 @@ import { BRIDGET, countOneMessage, timeUntilReset } from './_cap.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { freeSiteDoor } from './_door.js';
 import { readCarried } from './_record.js';
+import { answerWithoutMarkup } from './_replyMarkup.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
 /**
@@ -292,7 +293,7 @@ export async function POST(req: Request): Promise<Response> {
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = answerWithoutMarkup(JSON.parse(text), 'Bridget');
   } catch {
     console.error(`bridget: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(problem(502, 'Bridget answered in a shape this console could not read. Try asking again.'));
@@ -384,7 +385,8 @@ function fromApiError(error: unknown): Response {
   if (typeof status === 'number' && status >= 500) {
     return problem(503, 'The service behind Bridget is having trouble right now. Try again in a moment. The map still works.');
   }
-  if (pick(error, 'name') === 'APIConnectionTimeoutError' || pick(error, 'name') === 'AbortError') {
+  /* The library's own class, never its `name`: its timeout error is named plain "Error" (S39, found 1 Dec 2026). */
+  if (error instanceof Anthropic.APIConnectionTimeoutError || pick(error, 'name') === 'AbortError') {
     return problem(504, 'Bridget took too long to answer and the request was stopped. Try again.');
   }
   console.error('bridget: unexpected API error —', String(pick(error, 'message') ?? error).slice(0, 400));

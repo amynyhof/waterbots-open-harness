@@ -35,6 +35,7 @@ import { HOME_USES, PROJECT_TYPE_IDS, type ProjectFacts } from '@waterbots/core/
 import { fromWire, toWire } from './_answerShape.js';
 import { countOneMessage, timeUntilReset, type CapAgent } from './_cap.js';
 import { readDoor } from './_door.js';
+import { answerWithoutMarkup } from './_replyMarkup.js';
 import { FINISH_NOTE, leavesWaiting } from '@waterbots/core/lookUp';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, isLongReply, readingGrade, replyLength } from '@waterbots/core/reply';
 
@@ -301,7 +302,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     const text = response.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      parsed = answerWithoutMarkup(JSON.parse(text), name);
     } catch {
       console.error(`${log}: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${agent.settings.maxOutputTokens} output tokens`);
       return undelivered(problem(502, `${name} answered in a shape this console could not read. Try asking again.`));
@@ -381,7 +382,8 @@ function fromApiError(error: unknown, name: string, log: string): Response {
     return problem(503, `${name} is not connected in this environment — the API key was refused. This is a configuration problem on our side.`);
   }
   if (typeof status === 'number' && status >= 500) return problem(503, `The service behind ${name} is having trouble right now. Try again in a moment. The calculator still works.`);
-  if (pick(error, 'name') === 'APIConnectionTimeoutError' || pick(error, 'name') === 'AbortError') return problem(504, `${name} took too long to answer and the request was stopped. Try again.`);
+  /* The library's own class, never its `name`: its timeout error is named plain "Error" (S39, found 1 Dec 2026). */
+  if (error instanceof Anthropic.APIConnectionTimeoutError || pick(error, 'name') === 'AbortError') return problem(504, `${name} took too long to answer and the request was stopped. Try again.`);
   console.error(`${log}: unexpected API error —`, String(pick(error, 'message') ?? error).slice(0, 400));
   return problem(502, `${name} could not answer that one. This is a fault on our side rather than something you did — asking again usually works.`);
 }

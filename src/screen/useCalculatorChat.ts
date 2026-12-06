@@ -1,6 +1,6 @@
 /**
- * Calvin's chat and Violet's, the part they share — 25 Nov 2026, the shared console behaviours, item 9: "Clicking an agent
- * in the crew opens that agent's Chat tab first. The agent is introduced, then asks for the facts its tool needs, one
+ * Calvin's chat and Violet's, the part they share — 25 Nov 2026, the shared console behaviours, item 9: "Opening an agent's
+ * step starts with its chat. The agent is introduced, then asks for the facts its tool needs, one
  * question at a time, and the tool fills in as the visitor answers."
  *
  * HOW A CHAT GOES. The first time the desk shows, Wellington's line heads it and the agent speaks first. Each answer
@@ -15,15 +15,15 @@
  * This hook holds no calculator and writes no words. The seat it is handed knows its own agent's screen.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Ask } from '@waterbots/core/chat';
-import type { AgentHost, AgentTurn, Turn, TurnButton } from '../chat/evidence';
-import { useConversation, type Conversation } from '../chat/useConversation';
+import { newTurnId } from '../chat/turnId';
+import type { AgentHost, AgentTurn, Turn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { useConversation, type Conversation } from '@waterbots/core/heroChat/useConversation';
 import { askCalculator, notTaken, type CalculatorAnswer } from '../lib/calculatorClient';
 import { chipsFor, withWayOn } from '../lib/chips';
 import type { Surface } from '../lib/surfaces';
 import { WELLINGTON } from '../lib/wellington';
-import type { ScreenTab } from './AgentScreen';
 
 /** What the agent's own screen gives the chat, read at the moment it is asked. */
 export interface CalculatorSeat {
@@ -45,8 +45,6 @@ export interface CalculatorChatOptions {
   visible: boolean;
   invite: string;
   waiting: boolean;
-  /** Bumped each time the visitor opens the agent from the crew. */
-  showChat: number;
   onward?: () => TurnButton[];
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something in this chat, so the visitor's next words are for him; and what sends them to him. */
@@ -69,9 +67,8 @@ export function hisTurn(turn: AgentTurn, heAsks: (() => boolean) | undefined, se
   return { ...turn, speaker: WELLINGTON, ...(buttons ? { buttons } : {}) };
 }
 
-export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversation; tab: ScreenTab; setTab: (tab: ScreenTab) => void; composerId: string } {
+export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversation; composerId: string } {
   const composerId = `wb-${o.name.toLowerCase()}-composer`;
-  const [tab, setTab] = useState<ScreenTab>('chat');
   /* Read at answer time, never from the render the question was sent in. */
   const now = useRef(o);
   now.current = o;
@@ -139,8 +136,6 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
             /* Rule 43 (29 Nov 2026): the chips that answer the question the agent asked, from its package (0.11.0). */
             answers: answer.answers,
             send: (text) => void chatRef.current.sendText(text),
-            /* The calculator has something new to see: the visitor is one tap from it. */
-            tab: applied.filled || now.current.seat.figure() ? { label: 'Tool', open: () => setTab('tool') } : null,
           }),
           /* Nothing is left to ask, whether or not there is a figure: the way on is here, so the visitor is never left
              with nothing to do (item 8). */
@@ -148,6 +143,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
         );
     return {
       role: 'agent',
+      id: newTurnId(),
       text: answer.reply,
       evidence: [],
       /* A number that was refused: what it is and its range, in core's one message. And what was not filled in. */
@@ -165,15 +161,11 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
     if (!o.visible || spoken.current || o.waiting) return;
     spoken.current = true;
     const line = o.invite.trim();
-    if (line) chatRef.current.seed([{ role: 'agent', text: line, evidence: [], speaker: WELLINGTON }]);
+    if (line) chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: line, evidence: [], speaker: WELLINGTON }]);
     void chatRef.current.askOpened({ opened: true, introduced: line !== '' });
   }, [o.visible, o.invite, o.waiting]);
 
-  useEffect(() => {
-    if (o.showChat > 0) setTab('chat');
-  }, [o.showChat]);
-
-  return { chat, tab, setTab, composerId };
+  return { chat, composerId };
 }
 
 /** Gives React time to hold what was just written, so the next read is of the new state. */

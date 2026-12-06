@@ -8,9 +8,9 @@
  */
 
 import { useContext } from 'react';
-import Transcript, { TurnButtons } from '../chat/Transcript';
-import { RowHandOffs, allInRow } from '../chat/deskHandOff';
-import type { TurnButton } from '../chat/evidence';
+import Transcript, { TurnButtons } from '@waterbots/core/heroChat/Transcript';
+import { RowHandOffs, allInRow } from '@waterbots/core/heroChat/deskHandOff';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
 import { WELLINGTON } from '../lib/wellington';
 
 export default function HandOff({
@@ -36,7 +36,7 @@ export default function HandOff({
     <>
     {(text !== '' || waiting) && <Transcript
       host={WELLINGTON}
-      turns={text === '' ? [] : [{ role: 'agent', text, evidence: [] }]}
+      turns={text === '' ? [] : [{ role: 'agent', id: 'hand-off', text, evidence: [] }]}
       pending={text === '' && waiting}
       error={null}
     />}

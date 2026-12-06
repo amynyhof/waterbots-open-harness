@@ -32,8 +32,9 @@
  *     where it is treated, whether it is safe, and the yes-or-no facts asked
  *     only where they apply, with the version of the rules they were given
  *     under. Each is there only where the visitor said it; a blank is left out,
- *     never filled. The paid site reads it back with core's `addKindTicket`
- *     and works the kind out itself. A visitor is never asked for a kind;
+ *     never filled. The paid site reads it back with core's `addScreeningTicket`
+ *     and works the kind out itself. From 5 Dec 2026 (core 0.7.4) it also holds her saved ruling, under `ruling`,
+ *     which crosses as saved and is read back by core's `readRuling`; null where her check had not ended. A visitor is never asked for a kind;
  *   - the basin pin as ids: the HydroSHEDS and Pfafstetter ids, the level,
  *     the stress label, the published area;
  *   - Phoebe's worksheet: each criterion's state and its way forward;
@@ -72,7 +73,8 @@
 
 import { randomBytes } from 'node:crypto';
 import { KIND_FACTS, PROJECT_RULES, TREATMENTS, WATER_SOURCES, YES_NO_FACTS } from '@waterbots/core/projectKinds';
-import { DRINKING_WATER_TYPE, PROJECT_STAGES, PROJECT_TYPE_IDS, type KindTicket, type ProjectStage, type ProjectTypeId } from '@waterbots/core/record';
+import { readRuling, type ScreeningTicket } from '@waterbots/core/agentMap';
+import { DRINKING_WATER_TYPE, PROJECT_STAGES, PROJECT_TYPE_IDS, type ProjectStage, type ProjectTypeId } from '@waterbots/core/record';
 
 /**
  * The name of this shape, so production can tell a seal from anything else, and one shape from the other. Shape 1 carried
@@ -191,7 +193,7 @@ export interface SealPack {
 export interface SealBody {
   record: SealRecord;
   /** The kind facts the visitor gave, as core's save ticket holds them (shape 2). */
-  kindTicket: KindTicket;
+  kindTicket: ScreeningTicket;
   pin: SealPin | null;
   worksheet: SealCriterion[];
   packs: SealPack[];
@@ -314,9 +316,9 @@ function readRecord(value: unknown): SealRecord {
  * The kind facts, as core's save ticket holds them. Only core's own keys, a word on core's list or a yes or no for each, and
  * the version of the rules: anything else refuses the seal, as every other part does.
  */
-function readKindTicket(value: unknown): KindTicket {
-  const v = object(value, 'kindTicket', [...KIND_FACTS, 'rules']);
-  const ticket: KindTicket = {};
+function readScreeningTicket(value: unknown): ScreeningTicket {
+  const v = object(value, 'kindTicket', [...KIND_FACTS, 'rules', 'ruling']);
+  const ticket: Omit<ScreeningTicket, "ruling"> & { ruling?: ScreeningTicket["ruling"] } = {};
   if (v.waterSource !== undefined) ticket.waterSource = oneOf(v.waterSource, 'kindTicket.waterSource', WATER_SOURCES);
   if (v.treatment !== undefined) ticket.treatment = oneOf(v.treatment, 'kindTicket.treatment', TREATMENTS);
   for (const key of YES_NO_FACTS) {
@@ -328,7 +330,11 @@ function readKindTicket(value: unknown): KindTicket {
     if (!Number.isInteger(v.rules) || (v.rules as number) < 1 || (v.rules as number) > PROJECT_RULES) refuse(`kindTicket.rules is not a version from 1 to ${PROJECT_RULES}`);
     ticket.rules = v.rules as number;
   }
-  return ticket;
+  /* HER SAVED RULING, as the screening carries it (core 0.7.4): null when her check had not ended. Anything that is not a ruling of this
+     rule's version refuses the seal; a ruling is copied exactly as core reads it, and never ruled again here. */
+  const ruling = v.ruling === undefined || v.ruling === null ? null : readRuling(v.ruling);
+  if (v.ruling !== undefined && v.ruling !== null && ruling === null) refuse('kindTicket.ruling is not a ruling of the version this site reads');
+  return { ...ticket, ruling };
 }
 
 function readPin(value: unknown): SealPin | null {
@@ -408,7 +414,7 @@ export function readSeal(value: unknown): SealReading {
     }
     const seal: SealBody = {
       record: readRecord(v.record),
-      kindTicket: readKindTicket(v.kindTicket),
+      kindTicket: readScreeningTicket(v.kindTicket),
       pin: readPin(v.pin),
       worksheet: readWorksheet(v.worksheet),
       packs: readPacks(v.packs),

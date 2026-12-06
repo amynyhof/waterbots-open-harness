@@ -15,7 +15,9 @@
  *     stage, people served as said (from 27 Sep 2026, never converted), where,
  *     what it is called;
  *   - from 26 Nov 2026 (shape 2, core 0.4.0), no class: `kindTicket`, the kind
- *     facts the visitor gave, in core's own save-ticket shape (`kindTicket`);
+ *     facts the visitor gave; and from 5 Dec 2026 (core 0.7.4) her saved ruling
+ *     as it is, under `ruling` (null when her check had not ended), in core's
+ *     own screening-ticket shape (`screeningTicket`);
  *   - `kind`, the retired word, derived from the type and asked of nobody,
  *     because production's receiver still reads it (item O14, the save-door
  *     patch of 25 Sep 2026);
@@ -37,8 +39,8 @@
  * ticket. A reload after the click starts over, as any reload does.
  */
 
-import { factsWithKind } from '@waterbots/core/projectKinds';
-import { DRINKING_WATER_TYPE, PROJECT_TYPE_IDS, kindTicket, type KindTicket } from '@waterbots/core/record';
+import { screeningTicket, type ScreeningTicket } from '@waterbots/core/agentMap';
+import { DRINKING_WATER_TYPE, PROJECT_TYPE_IDS, type ProjectRecord } from '@waterbots/core/record';
 import { HER_PACKS, section, stateOf, type Sheet } from '@waterbots/phoebe';
 import { HANDOFF_LANDING } from './site';
 import { WATER_METHOD_ID, WATER_METHOD_NAME, type Visit, type WaterEstimate } from './visit';
@@ -94,8 +96,8 @@ export interface SealBody {
     /** People served, as said — digits and a unit, or both blank. Ruling R4, 27 Sep 2026. */
     served: SealField & { unit: '' | 'people' | 'households' };
   };
-  /** The kind facts the visitor gave, as core's save ticket holds them, with the rules' version. */
-  kindTicket: KindTicket;
+  /** The kind facts the visitor gave and her saved ruling as it is (`ruling`, null when her check had not ended), as core's screening ticket holds them. */
+  kindTicket: ScreeningTicket;
   pin: {
     hybasId: number;
     pfafId: number;
@@ -190,7 +192,10 @@ function waterAnswers(water: WaterEstimate): Record<string, string> {
   return answers;
 }
 
-export function buildSeal(visit: Visit, sheet: Sheet, person: PersonAsk = NO_PERSON): SealBody {
+/**
+ * `record` is the project record after her check (`addPhoebeResults`), worked out from this same visit; the screening ticket is made from it.
+ */
+export function buildSeal(visit: Visit, sheet: Sheet, record: ProjectRecord, person: PersonAsk = NO_PERSON): SealBody {
   const { context, pin } = visit;
   const field = (name: 'does' | 'type' | 'stage' | 'place' | 'name'): SealField => ({
     value: context[name],
@@ -212,8 +217,8 @@ export function buildSeal(visit: Visit, sheet: Sheet, person: PersonAsk = NO_PER
         ? { value: String(context.served.count), unit: context.served.unit, source: context.provenance.served }
         : { value: '', unit: '', source: '' },
     },
-    /* Core's own save ticket, from the facts as the visitor gave them: only what they said, never a blank filled in. */
-    kindTicket: kindTicket({ facts: factsWithKind(context.kindFacts) }),
+    /* Core's own screening ticket, on the record after her check: the facts as the visitor gave them, and her saved ruling exactly as saved. */
+    kindTicket: screeningTicket(record),
     pin: pin
       ? {
           hybasId: pin.hybasId,

@@ -324,6 +324,77 @@ expect(
   'the reader picked up a quoted key'
 );
 
+/* ---------------------------------------------------------------------------
+   No markup in a reply (5 Dec 2026). The paid lobby once printed the end of its reply markup and its chip list as plain
+   text. Here the chips are their own field, so the one way left is markup written inside the reply string.
+--------------------------------------------------------------------------- */
+
+const { withoutMarkup, answerWithoutMarkup } = await import(pathToFileURL(join(out, '_replyMarkup.js')).href);
+
+console.log('\n  No markup in a reply (5 Dec 2026)');
+expect(
+  'a closing tag and a chip list after the last sentence are cut off, and the sentence stays',
+  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>') ===
+    'Your well is a new source. Who will use the water?',
+  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>')
+);
+expect(
+  'a field name written as text ends the reply there',
+  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]') === 'What does it do?',
+  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]')
+);
+expect(
+  'plain words, less-than signs before numbers and quoted words are left alone',
+  ['Is it under 5 km? Use x < 3 or a > b.', 'She said "reply" is not a word here.', 'It costs 2 < 3 dollars.'].every((said) => withoutMarkup(said) === said),
+  'a plain reply was cut'
+);
+{
+  /* The attack on #217: the cut never cuts real words. Only a fragment at the very end is cut; anywhere else the reply stands whole. */
+  const warned = [];
+  const realWarn = console.warn;
+  console.warn = (line) => warned.push(String(line));
+  const prose = 'Your plant treats less than 5 < 10 litres a day, so use the <b> word, and the "answers" you gave are fine. Who will use it?';
+  const middle = 'First part. </reply><answers>["A","B"]</answers> and then more real words follow here.';
+  const atEnd = 'Who will use it?</reply><answers>["Families","A school"]</answers>';
+  const cutShort = 'Who will use it? <answers>["Fam';
+  const results = { prose: withoutMarkup(prose, 'Phoebe'), middle: (warned.length = 0, withoutMarkup(middle, 'Wellington')), atEnd: withoutMarkup(atEnd, 'Bridget'), cutShort: withoutMarkup(cutShort, 'Bridget') };
+  console.warn = realWarn;
+  expect(
+    'ordinary prose with "less than 5 < 10", a tag-like word and the word "answers" in quotes stays whole, even with a fragment at its end',
+    results.prose === prose && withoutMarkup(prose + '</reply>', 'Phoebe') === prose && withoutMarkup('Say "answers" and "reply" aloud.') === 'Say "answers" and "reply" aloud.',
+    results.prose
+  );
+  expect(
+    'a fragment in the middle, with words after it, is left alone, and one line names the agent and never the words',
+    results.middle === middle && warned.length === 1 && warned[0].includes('Wellington') && !warned[0].includes('real words'),
+    JSON.stringify({ result: results.middle, warned })
+  );
+  expect(
+    'a fragment at the end is cut, including one the reply ended in the middle of',
+    results.atEnd === 'Who will use it?' && results.cutShort === 'Who will use it?',
+    JSON.stringify({ atEnd: results.atEnd, cutShort: results.cutShort })
+  );
+}
+expect(
+  'a reply that is only markup is left empty, so the relay refuses it honestly',
+  withoutMarkup('<reply></reply>') === '',
+  JSON.stringify(withoutMarkup('<reply></reply>'))
+);
+expect(
+  'only the reply is cut; the chips and the rest of the answer pass through as they came',
+  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] })) === JSON.stringify({ reply: 'Hello there.', answers: ['A'] }) &&
+    answerWithoutMarkup(null) === null &&
+    answerWithoutMarkup('text') === 'text',
+  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] }))
+);
+for (const relay of ['phoebe.ts', 'wellington.ts', 'bridget.ts', '_calculatorChat.ts']) {
+  expect(
+    `${relay} cuts markup out of the parsed answer before it reads it`,
+    /answerWithoutMarkup\(JSON\.parse\(text\), /.test(readFileSync(join('api', relay), 'utf8')),
+    `api/${relay} does not call answerWithoutMarkup(JSON.parse(text), agent)`
+  );
+}
+
 rmSync(out, { recursive: true, force: true });
 
 if (problems.length) {

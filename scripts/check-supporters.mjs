@@ -547,7 +547,8 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
 expect('/supporters is served by the page', /"source": "\/supporters"/.test(readFileSync('vercel.json', 'utf8')), 'no rewrite');
 expect(
   'the ways in: one quiet line on the Commons and on the interest form',
-  /SUPPORTERS_LINK/.test(readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8')) && /<SupportersLink/.test(form),
+  /* From 3 Dec 2026 the long text moved off the list's top to its own page (src/components/CommonsHow.tsx), and the quiet line to the Supporters page went with it. */
+  /SUPPORTERS_LINK/.test(readFileSync(join('src', 'components', 'CommonsHow.tsx'), 'utf8')) && /<SupportersLink/.test(form),
   'a way in is missing'
 );
 expect('her command is one npm script', JSON.parse(readFileSync('package.json', 'utf8')).scripts?.supporters === 'node scripts/supporters.mjs', 'no npm script');

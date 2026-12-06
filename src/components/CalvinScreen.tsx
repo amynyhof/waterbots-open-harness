@@ -31,14 +31,14 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useRef, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
 import type { GivenFacts } from '@waterbots/core/record';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
 import calvinPortrait from '../../brand/assets/bots/calvin.svg';
-import type { AgentHost, AgentTurn, TurnButton } from '../chat/evidence';
+import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { TurnFacts } from '../lib/told';
 import type { Surface } from '../lib/surfaces';
@@ -46,7 +46,8 @@ import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import ScreenChat from '../screen/ScreenChat';
+import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import HandOff from './HandOff';
 import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
@@ -93,7 +94,7 @@ export function CalvinTool({
   seat?: MutableRefObject<CalculatorState | null>;
 }) {
   return (
-    <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+    <div>
       <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} />
     </div>
   );
@@ -109,7 +110,6 @@ export default function CalvinScreen({
   waiting = false,
   wayOn = [],
   visible,
-  showChat = 0,
   onTold,
   onDone,
   onward,
@@ -134,8 +134,6 @@ export default function CalvinScreen({
   wayOn?: TurnButton[];
   /** True while Quantify, on his desk, is the step in view: he speaks first then, not on mount. */
   visible: boolean;
-  /** Bumped each time the visitor opens him from the crew, which opens his Chat tab first. */
-  showChat?: number;
   /** Writes what the visitor told him to the visit, and returns a message for each number refused. A kind of project their
       words no longer fit comes off the record. */
   onTold: (given: GivenFacts) => string[];
@@ -154,11 +152,7 @@ export default function CalvinScreen({
     const calc = seat.current;
     return countsNow.current && calc !== null && calc.result !== null && calc.missingFacts.length === 0 && !calc.fnrbRefusal && !calc.filedFnrbRefusal;
   };
-  /* THE TOOL TAB'S DOT (rule 41, 29 Nov 2026), as Phoebe's: on when the chat put something new on the calculator while
-     the person was on another tab, off when they open it. */
-  const [toolDot, setToolDot] = useState(false);
-  const tabNow = useRef<string>('chat');
-  const { chat, tab, setTab, composerId } = useCalculatorChat({
+  const { chat, composerId } = useCalculatorChat({
     host: CALVIN,
     name: 'Calvin',
     desk: 'quantification',
@@ -197,8 +191,6 @@ export default function CalvinScreen({
         if (served !== undefined || householdSize !== undefined) onTold({ population: { ...(served !== undefined ? { served } : {}), ...(householdSize !== undefined ? { householdSize } : {}) } });
         await settled();
         const out = { refused: [...new Set([...refused, ...(fill?.refused.map((r) => r.message) ?? [])])], filled: told || (fill?.filled.length ?? 0) > 0 };
-        /* Rule 41 (29 Nov 2026): something new on the Tool tab while the person is elsewhere lights its dot. */
-        if (out.filled && tabNow.current !== 'tool') setToolDot(true);
         return out;
       },
       asks: () => seat.current?.asks ?? [],
@@ -207,7 +199,6 @@ export default function CalvinScreen({
     visible: visible && closed === null,
     invite,
     waiting,
-    showChat,
     onward,
     onWellington,
     heAsks,
@@ -215,29 +206,22 @@ export default function CalvinScreen({
     onDone,
   });
 
-  tabNow.current = tab;
+  useSpoke('quantification', chat.turns);
+
   return (
     <AgentScreen
       host={CALVIN}
-      active={tab}
-      onActiveChange={(next) => {
-        setTab(next);
-        if (next === 'tool') setToolDot(false);
-      }}
-      dots={{ tool: toolDot, chat: tab === 'tool' && chat.turns.some((turn) => turn.role === 'agent') }}
       tabs={{
-        chat: closed ? (
-          <>
+        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
+        chat: (onAbout) =>
+          closed ? (
             <HandOff line="" wayOn={wayOn} framed />
-            {closed}
-          </>
-        ) : (
-          <ScreenChat host={CALVIN} chat={chat} composerId={composerId} waitingFor={waiting ? WELLINGTON : undefined} />
-        ),
+          ) : (
+            <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
+          ),
         tool: (
           <>
-            <HandOff line="" wayOn={wayOn} framed />
-            {closed}
+            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
                 visitor types here is their answer too, so a figure it gives ends his part. */}
             <div style={{ display: closed ? 'none' : 'contents' }} onInput={() => window.setTimeout(() => void settled().then(() => shows() && onDone()), 0)}>

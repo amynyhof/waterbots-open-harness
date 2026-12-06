@@ -57,6 +57,7 @@ import { freeSiteDoor, readDoor } from './_door.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { readCarried, readSheet } from './_record.js';
+import { answerWithoutMarkup } from './_replyMarkup.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
 /**
@@ -69,7 +70,7 @@ const SITE_LINES: readonly string[] = [
   '**This site holds no link to the consulting page yet:** name the page, never an address.',
   '**When you set a Blocked row, the console shows the box to reach the WaterBots team**, beside the save button; point to it.',
   '**A transitioning project hears one more fact, once**, on the card that finds it: a transition-assistance module, overseen by trusted consultants, is coming to the paid site, and the visitor can save the project and sign up for access. Said there and nowhere else.',
-  '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". The one tab you name is your own Tool tab, when you say where the worksheet can be followed.',
+  '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". You never name a tab at all: when you say where the worksheet can be followed, call it the eligibility check in the middle of the screen.',
   "Rule 8's (ref) marker is the worksheet's on this site.",
 ];
 
@@ -568,7 +569,7 @@ export async function POST(req: Request): Promise<Response> {
 
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      parsed = answerWithoutMarkup(JSON.parse(text), 'Phoebe');
     } catch {
       console.error(
         `phoebe: reply was not the JSON shape requested — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`

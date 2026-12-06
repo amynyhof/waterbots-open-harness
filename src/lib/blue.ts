@@ -19,7 +19,6 @@
  * holds every case to exactly one blue button.
  */
 
-import type { Turn } from '../chat/evidence';
 import type { Surface } from './surfaces';
 
 export type Blue = 'meet' | 'save' | 'signup' | 'send';
@@ -49,10 +48,13 @@ export function blueButton(state: BlueState): Blue {
 /**
  * Whether a thread's latest turn carries a primary button — "Meet <name>" —
  * that is still the next step. Only the latest turn draws its buttons
- * (src/chat/Transcript.tsx). From 21 Nov 2026 a Meet button whose agent the
+ * (core's one chat, heroChat/Transcript). From 21 Nov 2026 a Meet button whose agent the
  * visitor has already reached is drawn quiet, so it does not count.
  */
-export function meetShowing(turns: readonly Turn[], reached: ReadonlySet<Surface> = new Set()): boolean {
+/** The part of a turn this rule reads: its role and its buttons. Core's `Turn` (heroChat/evidence) has both, and is what the shell passes. */
+type TurnLike = { role: string; buttons?: readonly { primary?: boolean; reaches?: Surface }[] };
+
+export function meetShowing(turns: readonly TurnLike[], reached: ReadonlySet<Surface> = new Set()): boolean {
   const last = turns[turns.length - 1];
   return (
     last !== undefined &&

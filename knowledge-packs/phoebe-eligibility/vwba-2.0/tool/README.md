@@ -7,8 +7,8 @@
   from, and each row's citations by card id. From 25 Sep 2026 the runtime reads
   it — the worksheet on screen, Phoebe's prompt, and the checks all come from
   that one file.
-- **The checklist on screen** is the Eligibility worksheet on the Tool tab of
-  Phoebe's screen: [`src/components/EligibilityWorksheet.tsx`](../../../../src/components/EligibilityWorksheet.tsx).
+- **The checklist on screen** is the Eligibility worksheet, the eligibility
+  check in the middle of the screen: [`src/components/EligibilityWorksheet.tsx`](../../../../src/components/EligibilityWorksheet.tsx).
   One section per pathway: the rows asked here with their five states and their
   cited routes, then the rows acted on at later phases, then the ten
   considerations.

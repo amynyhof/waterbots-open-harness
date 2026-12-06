@@ -66,7 +66,7 @@ export function stageNumber(stage: ModuleStage): number {
   return STAGES.findIndex((s) => s.name === stage) + 1;
 }
 
-const OWNERS = ['WaterBots', 'WaterBots + partner (to be named)', 'Partner pending', 'Open to partners'] as const;
+const OWNERS = ['WaterBots', 'WaterBots + partner (to be named)'] as const;
 
 export type ModuleOwner = (typeof OWNERS)[number];
 
@@ -110,10 +110,9 @@ export interface ShelfCard {
 }
 
 /**
- * A module that is named on the Commons but has nothing to open yet —
- * maintainer's rulings, 28 Oct 2026. It never carries a partner's name. Its
- * agent is a name only, or none; its method is what she wrote, or the
- * document it would be built from.
+ * A module that is named on the Commons but is not built — maintainer's rulings, 28 Oct 2026, and the close walk of 5 Dec 2026.
+ * It says it is not built, and it has no owner, so it never carries a partner's name. Its agent is a name only, or none; its
+ * method is what she wrote, or the document it would be built from.
  */
 export interface PlannedModule {
   key: string;
@@ -123,7 +122,6 @@ export interface PlannedModule {
   line: string;
   method: string;
   stage: ModuleStage;
-  owner: ModuleOwner;
   grade: null;
 }
 
@@ -135,6 +133,10 @@ export interface InstalledModule {
   key: string;
   /** The crew list's name for the seat. */
   agent: string;
+  /** The seat's role word, and its job in core's words, from core's reader: nothing typed here. */
+  role: string;
+  title: string;
+  line: string;
   packageName: string;
   version: string;
   grade: null;
@@ -272,7 +274,6 @@ function plannedModule(list: string) {
       line: text(row, 'line', at),
       method: text(row, 'method', at),
       stage: stageOf(row, at),
-      owner: ownerOf(row, at),
       grade: null,
     };
   };
@@ -305,4 +306,13 @@ export const SEEKING: PlannedModule[] = rows(CONTENT, 'seeking').map(plannedModu
  */
 export const INSTALLED_WITHOUT_ROW: InstalledModule[] = COMMONS_AGENTS.filter(
   (agent) => agent.status === 'installed' && agent.version !== null && !SHELF.some((card) => card.packageName === `@waterbots/${agent.id}`)
-).map((agent) => ({ key: `installed-${agent.id}`, agent: agent.name, packageName: `@waterbots/${agent.id}`, version: agent.version ?? '', grade: null }));
+).map((agent) => ({
+  key: `installed-${agent.id}`,
+  agent: agent.name,
+  role: agent.role,
+  title: `${agent.name}’s chat`,
+  line: agent.job,
+  packageName: `@waterbots/${agent.id}`,
+  version: agent.version ?? '',
+  grade: null,
+}));

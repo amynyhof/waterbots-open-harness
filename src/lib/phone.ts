@@ -18,7 +18,7 @@
 import { useEffect, useState } from 'react';
 
 /* FAMILY 4, RULE 19 (the walk of 27 Nov 2026): the phone layout is under 600 pixels (it was 900). From 600 to 1279 the
-   crew is a drawer and the left rail a slim strip (NARROW_QUERY); from 1280, three columns. */
+   crew is a drawer and the menu a slide-over (NARROW_QUERY); from 1280, three columns (core's shell). */
 export const PHONE_QUERY = '(max-width: 599px)';
 export const NARROW_QUERY = '(max-width: 1279px)';
 

@@ -16,9 +16,8 @@
  * Quantify: the left rail's "Export screening report" is the one export there, and it
  * carries his figure and full working; the Commons, which has no screening report,
  * keeps his export, as ruled on 16 Nov 2026 (it was hidden by its title until then). The engine does every
- * sum; this file draws nothing but the frame around the core's two zones —
- * the lens (the project facts and the controls) and the work surface (the
- * derivation, the version tabs, the tags).
+ * sum; this file draws nothing but the frame around the core's work surface (the
+ * controls, the derivation, the version tabs, the tags).
  *
  * HIS PLACE FROM 0.6.0 (J2, 23 Nov 2026). The host names it: the Free site on Quantify, the Agent Commons on
  * his seat there. Neither has a note box. His export in both carries his own notes on the values still blank
@@ -27,7 +26,7 @@
  * NO SAVE BUTTON. The core draws Save only when a host passes `onSave`, and
  * this site passes none: the save door is this site's, the site menu's one button.
  *
- * THE HOST'S HEADER. The lens takes the host's own top. On the console it says
+ * THE HOST'S HEADER. The work surface takes the host's own top (from calvin 0.12.0; before it, the lens did). On the console it says
  * only what the record still lacks, when it lacks something: the introduction
  * that stood there ("Calvin reads the facts from your project record, on the
  * left …") came out on 22 Nov 2026, her word on #189, as Calvin's 0.5.0 README
@@ -45,7 +44,6 @@ import { isoDay } from '@waterbots/core/report';
 import { siteExportMode } from '../lib/exportReport';
 import { leavePart } from '../lib/reportParts';
 import {
-  CalculatorLens,
   CalculatorWork,
   calvinReportPart,
   useCalculatorState,
@@ -70,28 +68,15 @@ export default function CalvinCalculator({
   project: CalvinProject;
   header?: ReactNode;
 }) {
-  /* ONE COLUMN, ONE SCROLL — the maintainer's word of 16 Nov 2026 on #174,
-     after her tablet walk: the side column squeezed the figures to about
-     100px at tablet width. The core's lens (where the facts come from, its
-     note, Export report) sits above the calculator, full width, and scrolls
-     away with it; the work surface takes the whole width below.
-     FROM 0.5.0 THE LENS HOLDS ONLY THE HOST'S TOP AND CALVIN'S BUTTONS, so on
-     Quantify, with nothing missing and his export hidden, it would be an empty
-     band: it is drawn only when it has something to hold (22 Nov 2026). */
-  const lensHolds = Boolean(header) || calc.exportButton || calc.canSave || calc.readOnly;
+  /* ONE COLUMN, ONE SCROLL — the maintainer's word of 16 Nov 2026 on #174, after her tablet walk. FROM CALVIN 0.12.0 (3 Dec
+     2026) THE CONTROLS ARE DRAWN BY THE WORK SURFACE ITSELF: `CalculatorLens` is gone, and the host's top, the line saying what
+     the record still lacks, goes to `CalculatorWork` as its `header`. This site sets no read-only seat, so it passes no
+     `readOnlyReason`. Nothing of the controls is in the left rail any more (the maintainer, 2 Dec 2026, B9: a tool is in the
+     centre; the rail only lists it). */
   return (
-    <div className="wb-calvin wb-calvin-stack" style={{ position: 'absolute', inset: 0, overflowY: 'auto', background: 'var(--paper)' }}>
-      {lensHolds && (
-        <section
-          aria-label="The calculator's project facts and controls"
-          className="wb-calvin-lens"
-          style={{ background: 'var(--card)', borderBottom: '1px solid var(--line)', padding: '12px 18px 14px' }}
-        >
-          <CalculatorLens calc={calc} header={header} />
-        </section>
-      )}
-      <div style={{ padding: '14px 18px 24px', maxWidth: 980 }}>
-        <CalculatorWork calc={calc} project={project} appVersion={CALVIN_PACKAGE_VERSION} tab="calculator" />
+    <div className="wb-calvin wb-calvin-stack">
+      <div style={{ padding: '14px 0 24px' }}>
+        <CalculatorWork calc={calc} project={project} appVersion={CALVIN_PACKAGE_VERSION} tab="calculator" header={header} />
       </div>
     </div>
   );

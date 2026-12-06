@@ -7,8 +7,10 @@ agent's are in [AGENT_RULES.md](../../AGENT_RULES.md).
 
 - Her scope is the basin map and everything plotted on it. Her crew role is "Partners", the roster's
   word.
-- Her screen has tabs Chat, Map, Knowledge pack and Credentials, and opens on Chat. Thirty messages a
-  day, under her own counter.
+- On the console her centre is the map, in the centre's one measure like every other page (core's shell, 4 Dec 2026), and she is an item of the
+  Partners phase in the left rail (her package's "Map and basin"); her chat is in the right rail beside it; her
+  Knowledge pack and Credentials open from "About Bridget" at the head of the rail (3 Dec 2026). The Agent
+  Commons keeps her tabs. Thirty messages a day, under her own counter.
 - The Map tab opens on the country the visitor told Wellington, matched from Natural Earth's country
   names, or on the whole world when no single country is named; never a guess. The map zooms to the
   country as soon as the place is known.
@@ -20,9 +22,9 @@ agent's are in [AGENT_RULES.md](../../AGENT_RULES.md).
   square kilometres, or more about the basin, unless asked.
 - She opens in her own words, from her voice card. Where Wellington's line shows
   above her first answer, he has introduced her, and she does not say again who she is (agent rule
-  17). A pin brings the visitor back
-  to Chat, where she gives the basin and its water-stress reading, and says when it is derived.
-- Where she asks the visitor to open the Map tab, a "Go to map" chip under her reply opens it (24 Nov 2026).
+  17). A pin leaves the visitor on the map, and she gives the basin and its water-stress reading in the rail beside it,
+  and says when it is derived.
+- There is no "Go to map" chip on the console (gone on 2 Dec 2026): the map is in the centre already.
 - She never guesses, never names a project, partner, funder or place the visitor did not type, and
   never says she checks anything.
 

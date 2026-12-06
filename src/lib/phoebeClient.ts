@@ -20,7 +20,7 @@
 
 import { answersFrom } from './chips';
 import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
-import type { Evidence } from '../chat/evidence';
+import type { Evidence } from '@waterbots/core/heroChat/evidence';
 import type { KindFacts } from './visit';
 import { openTabOf } from '../chat/openTab';
 
@@ -46,7 +46,7 @@ export interface PhoebeAnswer {
   /** What a pack's own tests settled about which rows this project has. */
   sorts: { pack: string; value: string }[];
   handBack: HandBack;
-  /** P15, 14 Nov 2026: this message says her quiz is on the Tool tab — the console dots the tab. */
+  /** P15, 14 Nov 2026: this message says the eligibility check is in the middle of the screen — the console dots its tab. */
   showTool: boolean;
   /** P21, 14 Nov 2026: one idea for a "Learn more about …" button, or "". */
   learnMore: string;

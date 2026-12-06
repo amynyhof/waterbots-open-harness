@@ -28,8 +28,6 @@ export interface BridgetAnswer {
   abstained: boolean;
   /** Chips that answer the question just asked (24 Nov 2026). */
   answers: string[];
-  /** She asked the visitor to open the Map tab: the console draws "Go to map" (24 Nov 2026). */
-  showMap: boolean;
   /** The more exact place the visitor typed, in their own words, or '' (24 Nov 2026). */
   place: string;
 }
@@ -102,7 +100,6 @@ export async function askBridget(
     handBack: HAND_BACKS.find((h) => h === data.handBack) ?? 'none',
     abstained: data.abstained === true,
     answers: answersFrom(data.answers),
-    showMap: data.showMap === true,
     place: typeof data.place === 'string' ? data.place.trim().slice(0, 80) : '',
   };
 }

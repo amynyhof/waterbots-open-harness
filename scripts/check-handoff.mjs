@@ -191,8 +191,9 @@ const sample = () => ({
     /* People served, as said — households never converted. 27 Sep 2026. */
     served: { value: '240', unit: 'households', source: 'chat' },
   },
-  /* SHAPE 2, 26 Nov 2026: no class; the kind facts the visitor gave, in core's save-ticket shape. Made up. */
-  kindTicket: { waterSource: 'existing', treatment: 'none', sourceSafe: true, rules: 1 },
+  /* SHAPE 2, 26 Nov 2026: no class; the kind facts the visitor gave, in core's screening-ticket shape, and from 5 Dec 2026 her saved
+     ruling under `ruling` (null here: her check had not ended). Made up. */
+  kindTicket: { waterSource: 'existing', treatment: 'none', sourceSafe: true, rules: 1, ruling: null },
   pin: {
     hybasId: 1040021560,
     pfafId: 142534,
@@ -489,11 +490,39 @@ await refused(
 );
 
 expect('none of those refusals stored anything', values.size === before, `the store grew from ${before} to ${values.size}`);
+
+
 expect(
   'none of those refusals counted against anyone — shape is checked before the cap is charged',
   numbers.size === countersBefore,
   `the counters grew from ${countersBefore} to ${numbers.size}`
 );
+
+/* From 5 Dec 2026 (core 0.7.4) her saved ruling crosses with the screening as saved; one that is not a ruling of this rule's version is turned away.
+   Posted after the refusal blocks, which prove refusals store and count nothing. */
+const { ruleOn, readRuling } = await import(pathToFileURL(join(process.cwd(), 'node_modules/@waterbots/core/dist/agentMap.js')).href);
+const { newProjectRecord } = await import(pathToFileURL(join(process.cwd(), 'node_modules/@waterbots/core/dist/record.js')).href);
+const ruled = ruleOn(newProjectRecord());
+const withRuling = (ruling) => {
+  const s = sample();
+  s.kindTicket.ruling = ruling;
+  return s;
+};
+const rulingBody = await (await post(withRuling(ruled), '203.0.113.41')).json();
+const rulingStored = JSON.parse(values.get(sealKey(rulingBody.ticketId)) ?? '{}');
+expect(
+  'her saved ruling is stored with the screening exactly as sent',
+  readRuling(rulingStored.kindTicket?.ruling) !== null && JSON.stringify(rulingStored.kindTicket.ruling) === JSON.stringify(ruled),
+  'the stored ruling differs from the one sent'
+);
+await refused('a ruling of another version is turned away', withRuling({ ...ruled, version: 99 }), 400, 'kindTicket.ruling');
+await refused('something that is not a ruling is turned away', withRuling({ pathways: 'all' }), 400, 'kindTicket.ruling');
+await refused('a ruling made up of anything else is turned away', withRuling('in play'), 400, 'kindTicket.ruling');
+const noRuling = sample();
+delete noRuling.kindTicket.ruling;
+const noRulingBody = await (await post(noRuling, '203.0.113.42')).json();
+const noRulingStored = JSON.parse(values.get(sealKey(noRulingBody.ticketId)) ?? '{}');
+expect('a screening sent with no ruling is stored as having none', noRulingStored.kindTicket?.ruling === null, 'it was not stored as null');
 
 /* People served, accepted: blank, and absent from an older sender. Posted
    after the refusal block, which proves refusals store nothing. */
@@ -824,8 +853,17 @@ const sheet = {
   },
   sorts: {},
 };
-const built = buildSeal(visit, sheet);
+/* The record after her check, as the desk makes it. Made up: a new record, with her ruling saved on it. */
+const { newProjectRecord: newRecord } = await import(pathToFileURL(join(process.cwd(), 'node_modules/@waterbots/core/dist/record.js')).href);
+const afterHerCheck = { ...newRecord(), ruling: ruleOn(newRecord()) };
+const built = buildSeal(visit, sheet, afterHerCheck);
 const reading = readSeal(built);
+
+expect(
+  'the seal the desk builds carries her saved ruling as saved, and one made before her check ended says none',
+  JSON.stringify(built.kindTicket.ruling) === JSON.stringify(afterHerCheck.ruling) && buildSeal(visit, sheet, newRecord()).kindTicket.ruling === null,
+  JSON.stringify(built.kindTicket)
+);
 
 expect('the seal the desk builds is one the server accepts', 'seal' in reading, JSON.stringify(reading));
 /* THE SAVE-DOOR PATCH, 25 Sep 2026. Production's receiver still reads
@@ -891,7 +929,7 @@ expect(
   JSON.stringify(built.packs[0]?.answers)
 );
 {
-  const partWay = buildSeal({ ...visit, water: { ...madeUpWater, result: { ...madeUpWater.result, vwbM3PerYear: null } } }, sheet);
+  const partWay = buildSeal({ ...visit, water: { ...madeUpWater, result: { ...madeUpWater.result, vwbM3PerYear: null } } }, sheet, afterHerCheck);
   expect('a water estimate still waiting on a value crosses as incomplete', partWay.packs[0]?.status === 'incomplete', JSON.stringify(partWay.packs));
 }
 const builtText = JSON.stringify(built);
@@ -910,13 +948,13 @@ expect(
   !('wantsHuman' in built) && !('humanNote' in built),
   Object.keys(built).join(', ')
 );
-const ticked = buildSeal(visit, sheet, { wanted: true, note: '  Please look at criterion 4.  ' });
+const ticked = buildSeal(visit, sheet, afterHerCheck, { wanted: true, note: '  Please look at criterion 4.  ' });
 expect(
   'a ticked box sends the ask and the note, trimmed at its ends, and the server accepts it',
   ticked.wantsHuman === true && ticked.humanNote === 'Please look at criterion 4.' && 'seal' in readSeal(ticked),
   JSON.stringify({ wantsHuman: ticked.wantsHuman, humanNote: ticked.humanNote })
 );
-const tickedBlank = buildSeal(visit, sheet, { wanted: true, note: '   ' });
+const tickedBlank = buildSeal(visit, sheet, afterHerCheck, { wanted: true, note: '   ' });
 expect(
   'a ticked box with an empty note sends the ask alone',
   tickedBlank.wantsHuman === true && !('humanNote' in tickedBlank) && 'seal' in readSeal(tickedBlank),
@@ -938,13 +976,13 @@ expect(
   tickedThrough.status === 200 && mails.length === 1 && /Volumetric water benefits: Unlikely\./.test(mails[0].text),
   `got ${tickedThrough.status}: ${mails[0]?.text}`
 );
-const noteUnticked = buildSeal(visit, sheet, { wanted: false, note: 'typed, then unticked' });
+const noteUnticked = buildSeal(visit, sheet, afterHerCheck, { wanted: false, note: 'typed, then unticked' });
 expect(
   'a note typed and then unticked is not sent',
   !('wantsHuman' in noteUnticked) && !('humanNote' in noteUnticked),
   Object.keys(noteUnticked).join(', ')
 );
-const untouched = buildSeal(EMPTY_VISIT, { rows: {}, sorts: {} });
+const untouched = buildSeal(EMPTY_VISIT, { rows: {}, sorts: {} }, newRecord());
 expect(
   'an empty visit seals as empty fields, a null pin, six unchecked criteria and no packs — never invented',
   'seal' in readSeal(untouched) && untouched.pin === null && untouched.packs.length === 0 &&
