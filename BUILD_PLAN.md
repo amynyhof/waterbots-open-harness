@@ -1,7 +1,7 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E5 · J16 · K19 · O20 · P3 · S49 · SP11 · V2-3. Every pull request that files an item
-moves it (the maintainer, 2 Dec 2026).
+**Numbering (the maintainer, 5 Dec 2026).** Each family keeps its own count, under its own heading, as "Next number: F<family>.<n>". A new item
+takes that number and moves that one line. Items filed before 5 Dec 2026 keep their letters and numbers, and those letters are not used again.
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
 
@@ -118,6 +118,8 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
+**Next number: F1.1**
+
 What belongs here: how agents plug into both sites; the one shared project record; what each agent reads and writes; which pathway and method a project is on and which are unlikely; hand-offs between agents; installing core releases.
 
 **The v1 scope of family 1, ruled by the maintainer on 22 Nov 2026.** The same words go to all three sessions. Everything else in family 1 stays "after v1". The sprint opened 22 Nov 2026; this repository's part comes in two pull requests, the second after Session C's release.
@@ -207,6 +209,8 @@ own rulings for Phoebe, Wellington and Bridget are core's part (Session C). Ruli
 
 ### 2 · Calculators and methods
 
+**Next number: F2.1**
+
 What belongs here: the maths, method values, defaults, labels and where each value comes from.
 
 **CM1 · The walk of 21 Nov 2026 — the water calculator's inputs.** v1 (coach, for the maintainer, 26 Nov) · BONES. One finding from her walk of the live
@@ -221,6 +225,8 @@ replace the screening's conservative fuel-mix floor with WHO's by-fuel-type mix.
 yet.
 
 ### 3 · Knowledge
+
+**Next number: F3.1**
 
 What belongs here: what the agents are allowed to know: cards, packs, hosted copies.
 
@@ -276,6 +282,8 @@ or an agent reads the word changed to "organization". Her three card files must 
 with her next release (Session C).
 
 ### 4 · Console and surfaces
+
+**Next number: F4.1**
 
 What belongs here: what a visitor sees and clicks, the same on both sites: layout, navigation, header, Save, words, phone, design, report.
 
@@ -426,6 +434,8 @@ sprint's work. Mark: not set.
 
 ### 5 · v1 proof and grading
 
+**Next number: F5.1**
+
 What belongs here: showing it works: real-filing matches, same numbers, whole-journey walks, question counts, exams, the grading rig.
 
 **A22 · Bridget's chat.** Step 6 · BONES. Built and merged 31 Oct 2026 on her three rulings (#167). Done when a walk passes through her and back with no wrong turn (road step 6). Closes A12.
@@ -438,6 +448,8 @@ measured walk on everyday pull requests. The measured walk runs once before v1, 
 and Violet's figure in the report; "Meet Violet" when Calvin finishes (rule 61), in the code in core's words; and S23's Commons check.
 
 ### 6 · Data and map
+
+**Next number: F6.1**
 
 What belongs here: real outside data and the rights to use it: basins, project points, corporate goals.
 
@@ -460,6 +472,8 @@ and reads its water facts. Every fact traceable to its source; no invented value
 
 ### 7 · Paid platform
 
+**Next number: F7.1**
+
 What belongs here: paid-only structure: roles, organizations, programs, documents.
 
 **P1 · Findable projects on the map.** v1 (the maintainer, 27 Nov 2026), the last piece of v1, after family 4 · PARTNER.
@@ -475,6 +489,8 @@ it is.
 can ask to follow projects and group them into their own portfolios. Cohorts group organisations.
 
 ### 8 · Security and hygiene
+
+**Next number: F8.1**
 
 What belongs here: secrets, names to block, alerts, repo settings, speed and weight, stale rules and docs, close-outs.
 
@@ -617,6 +633,8 @@ on the other. The crossing was proven on the live sites instead. Make the two pr
 
 ### 9 · Experts and partners
 
+**Next number: F9.1**
+
 What belongs here: what outside experts review, what we owe partners, and what we send them.
 
 **SP7 · Ask the experts: does community level water treatment count as a community water supply for the carbon method?** v1 (coach, for the maintainer, 26 Nov).
@@ -626,6 +644,8 @@ what would you keep, what would you fix first, what would you worry about. It co
 review itself is her hand's work, outside this repository (rule zero); only its findings come back here, as items.
 
 ### 10 · Project data and evidence
+
+**Next number: F10.1**
 
 What belongs here: saving, the save's shape, versions, and the report's pinned inputs. Added by the maintainer on 25 Nov 2026.
 

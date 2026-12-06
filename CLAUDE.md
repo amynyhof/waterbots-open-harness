@@ -26,8 +26,9 @@ Beside them:
 - **[BUILD_PLAN.md](./BUILD_PLAN.md)**: the v1 finish line at the top, then every open item in its
   family.
 - **[BUILD_LOG.md](./BUILD_LOG.md)**: the last three months only. GitHub's history keeps the rest.
-- **The "Next free number" line** at the top of BUILD_PLAN.md gives the next number for each letter.
-  Every pull request that files an item moves it (the maintainer, 2 Dec 2026).
+- **Numbering is by family** (the maintainer, 5 Dec 2026). Each family's heading in BUILD_PLAN.md carries its own
+  "Next number: F<family>.<n>" line; a new item takes it and moves that one line, so two pull requests never
+  change the same line. Items filed before keep their letters and numbers.
 
 ## How-to facts
 
@@ -44,6 +45,9 @@ Beside them:
 - `vendor/waterbots/` holds the open core's release files, pinned by fingerprint.
   `scripts/check-calvin-package.mjs` checks them against the release's SHA-256 and the lockfile's
   SHA-512, and re-runs the package's own test cases.
+  One command installs a release and checks its fingerprints: `node scripts/install-release.mjs <package>-v<version>`
+  (more than one at a time is fine). It reads the release folder in the handoff folder, writes the new files, the
+  lockfile and the check's own numbers, and runs the check. The history line in the check and the log line stay yours.
 
 **Knowledge packs** (`knowledge-packs/`). A pack holds `cards/`, `tool/`, `evals/`, a README and a
 CHANGELOG. A tool is defined once, in `<pack>/tool/<tool-id>.yaml`, citing cards by id;
@@ -54,21 +58,22 @@ disagrees with it.
 
 **Before every push.** A push that changes only docs (lane 1 files) runs the name scan alone. Any other
 push runs, on this machine, the typecheck (`npx tsc -b`), the test (`node --test scripts/check-names.test.mjs`)
-and the build (`npm run build`), then the name scan and the secrets scan. The other checks GitHub runs
-on every pull request are not run here too (the maintainer, 2 Dec 2026). Commit first: both scans read
-committed changes only.
+and the build (`npm run build`), then the name scan and the secrets scan. On top of these, run each check
+`scripts/check-<name>.mjs` that reads a file the push changes; GitHub runs every check on every pull
+request, so no push runs them all (the maintainer, 5 Dec 2026). Commit first: both scans read committed
+changes only.
 - The name scan: `node scripts/check-names.mjs --added origin/main` checks the lines and file names a
   pull request adds; `node scripts/check-names.mjs` alone checks every tracked file. The machine
   setting `WB_NAMES_LIST` holds the list's path. The list is in two places, the maintainer's file and
   the repository secret `NAMES_TO_BLOCK`, and she changes both together. Its output shows file, line,
   kind and counts, never a name. Never print or copy the list.
 - The secrets scan: `git diff origin/main...HEAD | node scripts/scan-diff.mjs --secrets`.
-- Gitleaks and trufflehog run on every pull request. The full-history gitleaks run by hand at a family
-  close is retired (the maintainer, 2 Dec 2026): it found the same five pack names after the word "key"
-  each time, never a secret.
+- Gitleaks and trufflehog run on every pull request. There is no full-history secret scan at a close
+  (FAMILY_OPEN_CLOSE.md, step 5).
 
 **A carry** through the handoff folder checks each file's SHA-256 against the bundle's packing list
-and runs the name scan on it.
+and runs the name scan on it. A carried file stays an exact copy, except for a one-line fix the maintainer approves by name; the
+session records the file's new fingerprint in the log and says so in its report (RULINGS.md, section 7).
 
 **Checks.** `.github/workflows/checks.yml` lists every check; each runs as `node scripts/check-<name>.mjs`.
 Also `node scripts/build-prompt-modules.mjs --check`, `node scripts/build-calvin-css.mjs --check`,
