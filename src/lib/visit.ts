@@ -311,6 +311,8 @@ export interface MapPin {
   stressLabel: string;
   /** Sub-basin area in km², as published. */
   subAreaKm2: number;
+  /** Where the visitor pinned it, in degrees. Core works the country out from it (core 0.8.0). */
+  point?: { lat: number; lng: number };
 }
 
 /** One line naming the basin the way the map's tooltip does. */

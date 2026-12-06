@@ -22,6 +22,7 @@
  * THE MAP IS CORE'S (@waterbots/core/agentMap), and Wellington reads it through his package (`mapNote`).
  */
 
+import { addPinCountry } from '@waterbots/core/country';
 import { agentMap, stepOf, type AgentCall, type AgentMap, type Step } from '@waterbots/core/agentMap';
 import { NO_CALCULATOR_YET as CORE_NO_CALCULATOR_YET, type KindFact } from '@waterbots/core/projectKinds';
 import {
@@ -42,7 +43,6 @@ import { addVioletFacts, addVioletResults, violetGivenFacts } from '@waterbots/v
 import type { D3Input, D3Result } from '@waterbots/violet/engine';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
 import { mapNote, type MapNote } from '@waterbots/wellington';
-import { countryIsoFor } from './calvinProject';
 import type { Surface } from './surfaces';
 import type { CarbonFigure, KindFacts, Visit } from './visit';
 
@@ -90,11 +90,8 @@ export function projectRecord({ visit, sheet, carbon = null }: RecordInput): Pro
   let record = newProjectRecord();
 
   /* WELLINGTON. What the visitor told him counts as a question he asked; what they typed themselves does not. */
-  const typed = { by: 'person' as const, note: 'typed on the project card' };
   const name = context.name.trim();
-  const country = context.provenance.place === 'pin' ? null : countryIsoFor(context.place);
   if (name && context.provenance.name === 'typed') record.facts.name = name;
-  if (country && context.provenance.place === 'typed') record.place.country = { value: country, source: typed };
   const place = context.provenance.place === 'pin' ? '' : context.place.trim();
   const kinds = kindByAgent(visit);
   record = addGivenFacts(record, 'wellington', {
@@ -106,24 +103,7 @@ export function projectRecord({ visit, sheet, carbon = null }: RecordInput): Pro
     ...(context.homeUse ? { homeUse: context.homeUse } : {}),
     ...(context.served ? { population: { mode: context.served.unit, served: context.served.count } } : {}),
     ...(place ? { placeWords: place } : {}),
-    ...(country ? { country } : {}),
   }).record;
-
-  /* PHOEBE, by her package's own helper. Her step is ended once she has handed the visitor on with a path done or closed,
-     so nobody is sent back to a step she has ended (24 Nov 2026). */
-  record = addPhoebeResults(record, sheet, { handedOn: visit.eligibilityHanded === true });
-  /* A FACT HER READINGS REST ON CHANGED (core 0.5.0): each pathway's reading comes off and her part is not done, until her
-     next turn works them out again. Her rows stay on her worksheet for her to check. As core's `changeFacts` does. */
-  if (visit.context.readingsOff && Object.keys(record.pathways).length + Object.keys(record.eligibility ?? {}).length > 0) {
-    record = { ...record, pathways: {}, agents: { ...record.agents, phoebe: { ...record.agents.phoebe, done: false, factsChanged: true } } };
-  }
-
-  /* BRIDGET. The basin, in core's own place for it. Her step is done with a basin, or once she has handed the visitor on
-     without one: we are guides, not gates (24 Nov 2026). */
-  if (visit.pin) {
-    record = addGivenFacts(record, 'bridget', { basin: { id: visit.pin.hybasId, level: visit.pin.level, areaKm2: visit.pin.subAreaKm2, stressLabel: visit.pin.stressLabel } }).record;
-  }
-  if (visit.pin || visit.partnersDone) record = setAgentResults(record, 'bridget', { done: true });
 
   /* WHAT THE VISITOR TOLD CALVIN AND VIOLET (src/lib/told.ts). Only a fact the record lacks is added, as core rules; the
      source and the treatment they told them are on the visit's one list of kind facts, the newest word standing. */
@@ -131,6 +111,28 @@ export function projectRecord({ visit, sheet, carbon = null }: RecordInput): Pro
     const told: GivenFacts = { ...visit.told?.[agent], ...kinds[agent] };
     if (Object.keys(told).length > 0) record = addGivenFacts(record, agent, told).record;
   }
+
+  /* BRIDGET. The basin, in core's own place for it. */
+  if (visit.pin) {
+    record = addGivenFacts(record, 'bridget', {
+      basin: { id: visit.pin.hybasId, level: visit.pin.level, areaKm2: visit.pin.subAreaKm2, stressLabel: visit.pin.stressLabel, ...(visit.pin.point ? { point: visit.pin.point } : {}) },
+    }).record;
+    /* THE COUNTRY COMES FROM THE PIN, through core (core 0.8.0): never near a border, never over a country the visitor gave,
+       and no country is guessed from the words of the place. With no pin, the carbon agent asks it once. */
+    record = addPinCountry(record);
+  }
+
+  /* PHOEBE, by her package's own helper, once every fact is on the record, so her saved ruling reads them all. Her step is
+     ended once she has handed the visitor on with a path done or closed, so nobody is sent back to a step she has ended. */
+  record = addPhoebeResults(record, sheet, { handedOn: visit.eligibilityHanded === true });
+  /* A FACT HER READINGS REST ON CHANGED (core 0.5.0): each pathway's reading comes off and her part is not done, until her
+     next turn works them out again. Her rows stay on her worksheet for her to check. As core's `changeFacts` does. */
+  if (visit.context.readingsOff && Object.keys(record.pathways).length + Object.keys(record.eligibility ?? {}).length > 0) {
+    record = { ...record, pathways: {}, agents: { ...record.agents, phoebe: { ...record.agents.phoebe, done: false, factsChanged: true } } };
+  }
+
+  /* Bridget's step is done with a basin, or once she has handed the visitor on without one: we are guides, not gates. */
+  if (visit.pin || visit.partnersDone) record = setAgentResults(record, 'bridget', { done: true });
 
   /* CALVIN. The figure is his engine's; this file only writes it down, and only while core says his method counts the
      project, under the version the figure is for. A fact that changes takes a figure that no longer fits off. */

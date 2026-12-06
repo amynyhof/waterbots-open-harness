@@ -55,7 +55,7 @@ import { BRIDGET, countOneMessage, timeUntilReset } from './_cap.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { freeSiteDoor } from './_door.js';
 import { readCarried } from './_record.js';
-import { answerWithoutMarkup } from './_replyMarkup.js';
+import { answerWithCleanReply } from './_cleanReply.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
 /**
@@ -293,7 +293,7 @@ export async function POST(req: Request): Promise<Response> {
 
   let parsed: unknown;
   try {
-    parsed = answerWithoutMarkup(JSON.parse(text), 'Bridget');
+    parsed = answerWithCleanReply(JSON.parse(text), 'Bridget');
   } catch {
     console.error(`bridget: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(problem(502, 'Bridget answered in a shape this console could not read. Try asking again.'));

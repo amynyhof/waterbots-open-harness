@@ -24,7 +24,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -70,6 +70,8 @@ if (compile.status !== 0) {
 }
 
 writeFileSync(join(out, 'package.json'), '{"type":"module"}');
+/* The compiled folder sees this site's installed packages through a link, as the other checks do. */
+symlinkSync(join(process.cwd(), 'node_modules'), join(out, 'node_modules'), 'junction');
 const { MIN_REPLY_CHARS, isDegenerateReply } = await import('@waterbots/core/reply');
 
 console.log('Reply guard — what counts as an answer\n');
@@ -325,76 +327,67 @@ expect(
 );
 
 /* ---------------------------------------------------------------------------
-   No markup in a reply (5 Dec 2026). The paid lobby once printed the end of its reply markup and its chip list as plain
-   text. Here the chips are their own field, so the one way left is markup written inside the reply string.
+   No markup in a reply (core 0.8.0, 6 Dec 2026). The paid lobby once printed the end of its reply markup and its chip list as
+   plain text. Core holds the one cleanup (`cleanReplyEnd`); this site has none of its own, and each relay calls the one adapter
+   below where it reads the model's reply. These are cases the site has seen or must never cut.
 --------------------------------------------------------------------------- */
 
-const { withoutMarkup, answerWithoutMarkup } = await import(pathToFileURL(join(out, '_replyMarkup.js')).href);
+const { answerWithCleanReply } = await import(pathToFileURL(join(out, '_cleanReply.js')).href);
+const cleaned = (reply, agent = 'Wellington') => answerWithCleanReply({ reply, answers: ['A'] }, agent).reply;
 
-console.log('\n  No markup in a reply (5 Dec 2026)');
+console.log('\n  No markup in a reply (core 0.8.0)');
 expect(
-  'a closing tag and a chip list after the last sentence are cut off, and the sentence stays',
-  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>') ===
-    'Your well is a new source. Who will use the water?',
-  withoutMarkup('Your well is a new source. Who will use the water?</reply><answers>["Families","A school"]</answers>')
+  'the rest of the answer JSON written after the last sentence is cut off, and the sentence stays',
+  cleaned('Your well is a new source. Who will use the water?", "answers": ["Families","A school"]}') === 'Your well is a new source. Who will use the water?' &&
+    cleaned('What does it do? "answers": ["Water", "Carbon"]}') === 'What does it do?',
+  JSON.stringify(cleaned('What does it do? "answers": ["Water", "Carbon"]}'))
 );
 expect(
-  'a field name written as text ends the reply there',
-  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]') === 'What does it do?',
-  withoutMarkup('What does it do? "answers": ["Water", "Carbon"]')
-);
-expect(
-  'plain words, less-than signs before numbers and quoted words are left alone',
-  ['Is it under 5 km? Use x < 3 or a > b.', 'She said "reply" is not a word here.', 'It costs 2 < 3 dollars.'].every((said) => withoutMarkup(said) === said),
+  'plain words, less-than signs before numbers, tag-like words and quoted words are left alone',
+  [
+    'Is it under 5 km? Use x < 3 or a > b.',
+    'She said "reply" is not a word here.',
+    'It costs 2 < 3 dollars.',
+    'Your plant treats less than 5 < 10 litres a day, so use the <b> word, and the "answers" you gave are fine. Who will use it?',
+  ].every((said) => cleaned(said) === said),
   'a plain reply was cut'
 );
 {
-  /* The attack on #217: the cut never cuts real words. Only a fragment at the very end is cut; anywhere else the reply stands whole. */
+  /* A tail that stops short, or has words after it, is left as it was; one line names the agent and never the words. */
   const warned = [];
   const realWarn = console.warn;
   console.warn = (line) => warned.push(String(line));
-  const prose = 'Your plant treats less than 5 < 10 litres a day, so use the <b> word, and the "answers" you gave are fine. Who will use it?';
-  const middle = 'First part. </reply><answers>["A","B"]</answers> and then more real words follow here.';
-  const atEnd = 'Who will use it?</reply><answers>["Families","A school"]</answers>';
-  const cutShort = 'Who will use it? <answers>["Fam';
-  const results = { prose: withoutMarkup(prose, 'Phoebe'), middle: (warned.length = 0, withoutMarkup(middle, 'Wellington')), atEnd: withoutMarkup(atEnd, 'Bridget'), cutShort: withoutMarkup(cutShort, 'Bridget') };
+  const middle = 'First part. "answers": ["A","B"]} and then more real words follow here.';
+  const short = 'Who will use it? "answers": ["Fam';
+  const results = { middle: cleaned(middle, 'Wellington'), short: cleaned(short, 'Bridget') };
   console.warn = realWarn;
   expect(
-    'ordinary prose with "less than 5 < 10", a tag-like word and the word "answers" in quotes stays whole, even with a fragment at its end',
-    results.prose === prose && withoutMarkup(prose + '</reply>', 'Phoebe') === prose && withoutMarkup('Say "answers" and "reply" aloud.') === 'Say "answers" and "reply" aloud.',
-    results.prose
-  );
-  expect(
-    'a fragment in the middle, with words after it, is left alone, and one line names the agent and never the words',
-    results.middle === middle && warned.length === 1 && warned[0].includes('Wellington') && !warned[0].includes('real words'),
-    JSON.stringify({ result: results.middle, warned })
-  );
-  expect(
-    'a fragment at the end is cut, including one the reply ended in the middle of',
-    results.atEnd === 'Who will use it?' && results.cutShort === 'Who will use it?',
-    JSON.stringify({ atEnd: results.atEnd, cutShort: results.cutShort })
+    'a tail that is not whole markup is left alone, and one line names the agent and never the words',
+    results.middle === middle && results.short === short && warned.length === 2 && warned[0].includes('Wellington') && warned[1].includes('Bridget') && !warned.join(' ').includes('real words'),
+    JSON.stringify({ results, warned })
   );
 }
 expect(
-  'a reply that is only markup is left empty, so the relay refuses it honestly',
-  withoutMarkup('<reply></reply>') === '',
-  JSON.stringify(withoutMarkup('<reply></reply>'))
-);
-expect(
-  'only the reply is cut; the chips and the rest of the answer pass through as they came',
-  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] })) === JSON.stringify({ reply: 'Hello there.', answers: ['A'] }) &&
-    answerWithoutMarkup(null) === null &&
-    answerWithoutMarkup('text') === 'text',
-  JSON.stringify(answerWithoutMarkup({ reply: 'Hello there.</reply>', answers: ['A'] }))
+  'only the reply is cleaned; the chips and the rest of the answer pass through as they came',
+  JSON.stringify(answerWithCleanReply({ reply: 'Hello there.', answers: ['A'] }, 'Phoebe')) === JSON.stringify({ reply: 'Hello there.', answers: ['A'] }) &&
+    answerWithCleanReply(null, 'Phoebe') === null &&
+    answerWithCleanReply('text', 'Phoebe') === 'text',
+  'the answer changed'
 );
 for (const relay of ['phoebe.ts', 'wellington.ts', 'bridget.ts', '_calculatorChat.ts']) {
   expect(
-    `${relay} cuts markup out of the parsed answer before it reads it`,
-    /answerWithoutMarkup\(JSON\.parse\(text\), /.test(readFileSync(join('api', relay), 'utf8')),
-    `api/${relay} does not call answerWithoutMarkup(JSON.parse(text), agent)`
+    `${relay} cleans the end of the parsed answer's reply with core's cleanup before it reads it`,
+    /answerWithCleanReply\(JSON\.parse\(text\), /.test(readFileSync(join('api', relay), 'utf8')),
+    `api/${relay} does not call answerWithCleanReply(JSON.parse(text), agent)`
   );
 }
+expect(
+  'this site holds no repair of its own: api/_replyMarkup.ts is gone',
+  !existsSync(join('api', '_replyMarkup.ts')),
+  'api/_replyMarkup.ts is still there'
+);
 
+unlinkSync(join(out, 'node_modules'));
 rmSync(out, { recursive: true, force: true });
 
 if (problems.length) {

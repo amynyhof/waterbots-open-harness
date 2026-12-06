@@ -57,7 +57,7 @@ import { freeSiteDoor, readDoor } from './_door.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { readCarried, readSheet } from './_record.js';
-import { answerWithoutMarkup } from './_replyMarkup.js';
+import { answerWithCleanReply } from './_cleanReply.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
 /**
@@ -569,7 +569,7 @@ export async function POST(req: Request): Promise<Response> {
 
     let parsed: unknown;
     try {
-      parsed = answerWithoutMarkup(JSON.parse(text), 'Phoebe');
+      parsed = answerWithCleanReply(JSON.parse(text), 'Phoebe');
     } catch {
       console.error(
         `phoebe: reply was not the JSON shape requested — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`
