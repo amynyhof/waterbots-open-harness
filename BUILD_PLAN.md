@@ -142,6 +142,8 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 - **J14.** One set of facts. The team lead retells the facts to the next agent, and she asks again what the person already said. Hand-offs should point to the record. Seen again in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built. Mark: not set.
 - **J15.** The water source and the treatment the person gave do not show on the free site's project record. Seen in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built here. Mark: not set.
 
+**Close-out of this sprint (the maintainer, 6 Dec 2026).** Remove `check-tool-focus` from the workflow once the maintainer's walk confirms the tool follows Phoebe.
+
 **S45 · Waiting on core: the reply repair belongs in core's shared model adapter.** v1 · BONES. Filed from the attack on #217
 (5 Dec 2026), not built. The repair that cuts a tool-call fragment off the end of a reply (`api/_replyMarkup.ts`) lives in two places, this site
 and the paid site. It belongs in core's shared model adapter, so both sites run one repair. Move it at core's next change. Session C.
