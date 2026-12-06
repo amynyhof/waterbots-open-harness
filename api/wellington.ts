@@ -403,7 +403,7 @@ export async function POST(req: Request): Promise<Response> {
     .join('');
 
   try {
-    parsed = answerWithoutMarkup(JSON.parse(text));
+    parsed = answerWithoutMarkup(JSON.parse(text), 'Wellington');
   } catch {
     console.error(`wellington: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(

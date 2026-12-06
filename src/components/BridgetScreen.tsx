@@ -322,8 +322,8 @@ export default function BridgetScreen({
    and the words inside each open row are the licences module's required
    strings, verbatim and unchanged. Nothing on this tab is typed twice.
 
-   A DATASET HAS NO PAGE. The cite line draws document · version · publisher →
-   link, and core's pop-up drops the empty page slot rather than drawing it blank.
+   A DATASET HAS NO PAGE. Core's pop-up shows document · version · publisher →
+   link, and drops the empty page slot rather than drawing it blank.
    -------------------------------------------------------------------------- */
 
 const BASINS = 'hydrosheds-hydrobasins';

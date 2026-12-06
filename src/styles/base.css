@@ -170,10 +170,6 @@ body {
   border: 1px solid color-mix(in oklab, var(--host-accent, var(--ink-3)) 25%, transparent);
 }
 
-/* Inside a panel, nothing paints a second fill. §2.3: a card cannot contain a
-   card, and one level of containment per region. Dividers and spacing do the
-   work instead — which is why .wb-cite-line goes flat below. */
-
 /* ---------------------------------------------------------------------------
    Status dots — 7–10px with a 3px soft halo.
    Only the Live dot pulses. Nothing else on any surface pulses.
@@ -232,28 +228,6 @@ body {
   background: transparent;
   color: var(--ink-2);
 }
-
-/* ---------------------------------------------------------------------------
-   The citation line — Level 2, owned by the shared chat layer.
-
-   CITATIONS.md (retired in #192) fixes both its contents and its order:
-   source · version · section · page → canonical link, and nothing more. There
-   is no Level 3 on the free site, so this line is where a citation ends.
-
-   It renders in the map's attribution-bar style, deliberately: the same faint
-   card wash, the same muted ink, the same 11px. Attribution and citation are
-   the same promise made about two different things, and a reader who has met
-   one on the map should recognise the other in the chat.
-
-   The link carries a real affordance rather than reading as fine print — the
-   .wb-licences-link pattern below does the same job for the licence statements,
-   for the same reason. It needs stating because Tailwind's preflight, imported
-   at the top of this file, sets `a { text-decoration: inherit }` and strips the
-   underline a browser would otherwise give every link.
-
-   The arrow is decorative and marked aria-hidden at the call site; the link
-   text carries the meaning on its own.
---------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------
    Buttons — --r-sm, never a pill.

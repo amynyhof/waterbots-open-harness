@@ -302,7 +302,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     const text = response.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
     let parsed: unknown;
     try {
-      parsed = answerWithoutMarkup(JSON.parse(text));
+      parsed = answerWithoutMarkup(JSON.parse(text), name);
     } catch {
       console.error(`${log}: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${agent.settings.maxOutputTokens} output tokens`);
       return undelivered(problem(502, `${name} answered in a shape this console could not read. Try asking again.`));

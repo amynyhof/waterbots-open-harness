@@ -1,6 +1,6 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S45 · SP10 · V2-3. Every pull request that files an item
+**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S46 · SP10 · V2-3. Every pull request that files an item
 moves it (the maintainer, 2 Dec 2026).
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
@@ -384,6 +384,10 @@ worksheet's own props cannot turn these off, and this site does not build its ow
 (5 Dec 2026). The screening report with a carbon figure prints on six pages and its last page holds only "Nothing from this visit is kept on this
 site" and the questions line; with no calculator it prints on two, the second nearly empty. No page is blank, clipped or shifted. Core's report
 frame (`report.css`) is where a page break keeps the closing lines with the section above. Session C.
+
+**S45 · Waiting on core: the reply repair belongs in core's shared model adapter.** v1 · FAMILY 1. Filed from the attack on #217
+(5 Dec 2026), not built. The repair that cuts a tool-call fragment off the end of a reply (`api/_replyMarkup.ts`) lives in two places, this site
+and the paid site. It belongs in core's shared model adapter, so both sites run one repair. Move it at core's next change. Session C.
 
 **S42 · Waiting on core: two looks family 4 found.** After v1 · WALKTHROUGH. Not this repository's to build (Session C).
 - Core's "The report is open in its own tab" line shows in its warning colour, although the tab did open.

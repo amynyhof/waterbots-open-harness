@@ -68,7 +68,7 @@ export const SHORT_CREDIT =
    The publishers and their canonical pages, named on their own.
 
    ADDED 24 SEP 2026, build-order step 1 under "V1 — the done line". Bridget's
-   Knowledge tab draws the same four-part citation line every other tab draws
+   Knowledge tab shows the same four-part citation every other tab shows
    — document · version · publisher → link — so it needs the publisher and the
    address as values, not buried inside a verbatim statement that must not be
    altered to get at them. Every one of these four already appears, word for

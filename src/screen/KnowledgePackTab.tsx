@@ -62,7 +62,7 @@ export interface PackRow {
   tag?: string;
   layers: PackLayer[];
   citation: Citation;
-  /** Further canonical links the card names beyond the cite line's, in the card's order. */
+  /** Further canonical links the card names beyond the one the "ref" opens, in the card's order. */
   moreLinks?: string[];
 }
 

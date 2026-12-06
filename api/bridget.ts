@@ -293,7 +293,7 @@ export async function POST(req: Request): Promise<Response> {
 
   let parsed: unknown;
   try {
-    parsed = answerWithoutMarkup(JSON.parse(text));
+    parsed = answerWithoutMarkup(JSON.parse(text), 'Bridget');
   } catch {
     console.error(`bridget: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(problem(502, 'Bridget answered in a shape this console could not read. Try asking again.'));

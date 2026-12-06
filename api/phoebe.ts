@@ -569,7 +569,7 @@ export async function POST(req: Request): Promise<Response> {
 
     let parsed: unknown;
     try {
-      parsed = answerWithoutMarkup(JSON.parse(text));
+      parsed = answerWithoutMarkup(JSON.parse(text), 'Phoebe');
     } catch {
       console.error(
         `phoebe: reply was not the JSON shape requested — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`
