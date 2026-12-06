@@ -56,6 +56,7 @@ import {
 import { COUNTRIES } from '@waterbots/calvin/engine';
 import { calvinProjectFromRecord } from '@waterbots/calvin/agent';
 import type { AgentTurn, AskMeta } from '@waterbots/core/heroChat/evidence';
+import { newTurnId } from '../chat/turnId';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { EMPTY_SHEET, HER_PACKS, applyUpdates, type Sheet } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
@@ -115,6 +116,7 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
     }
     return {
       role: 'agent',
+      id: newTurnId(),
       text: answer.reply,
       evidence: answer.evidence,
       abstained: answer.abstained,

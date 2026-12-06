@@ -17,6 +17,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { Ask } from '@waterbots/core/chat';
+import { newTurnId } from '../chat/turnId';
 import type { AgentHost, AgentTurn, Turn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { useConversation, type Conversation } from '@waterbots/core/heroChat/useConversation';
 import { askCalculator, notTaken, type CalculatorAnswer } from '../lib/calculatorClient';
@@ -142,6 +143,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
         );
     return {
       role: 'agent',
+      id: newTurnId(),
       text: answer.reply,
       evidence: [],
       /* A number that was refused: what it is and its range, in core's one message. And what was not filled in. */
@@ -159,7 +161,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
     if (!o.visible || spoken.current || o.waiting) return;
     spoken.current = true;
     const line = o.invite.trim();
-    if (line) chatRef.current.seed([{ role: 'agent', text: line, evidence: [], speaker: WELLINGTON }]);
+    if (line) chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: line, evidence: [], speaker: WELLINGTON }]);
     void chatRef.current.askOpened({ opened: true, introduced: line !== '' });
   }, [o.visible, o.invite, o.waiting]);
 

@@ -372,7 +372,7 @@ links that leave the site would be new design. The maintainer's to say.
 **S41 · Phoebe does not speak first in the Agent Commons.** After v1 · PARK. Found in family 4 (#212). On the console she opens with
 her own greeting; on the Commons she waits, because speaking first would spend a model call on every visit. The maintainer's to say.
 
-**S43 · Waiting on Phoebe's package: three things on the eligibility check.** v1 · WALKTHROUGH. Found in the close walk of 5 Dec 2026 (#217). The
+**S43 · Three things on the eligibility check.** **Done on 5 Dec 2026 (#217, round 10): built in Phoebe 0.9.0, installed with core 0.7.5, and seen on screen at 1440 wide: the "next stop" box is gone, her note says "Phoebe has finished checking your project against these criteria." when she has finished, and the total reads 12 from the first answer to the last.** v1 · WALKTHROUGH. Found in the close walk of 5 Dec 2026 (#217). The
 worksheet's own props cannot turn these off, and this site does not build its own (CLAUDE.md, if core lacks a piece). Session C.
 - The box "This pathway reads likely — next stop: Partners" sits at the top of the check. The next step lives in the chat, so the box goes.
   This site no longer passes the "Open the map" button (done in #217); the box and its words stay until the package lets a site leave it out.

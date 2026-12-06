@@ -74,16 +74,16 @@ const FILES = {
     integrity: 'sha512-wXYaDPy1XVXUcx/61RGOPuQSyKRB6V70/EtCkMX5XVqcD2/QTg71p2a4oPNNJAYoWglOylsGDU6RFo2tSpElZg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.7.4.tgz',
-    version: '0.7.4',
-    sha256: '21140d5b54de609b7901ded07f30a4af6abf1dc756f7988f37f95913b714341c',
-    integrity: 'sha512-hSTL8kA4dbXzZW1CrOTUKpCrh+3HKvkcx6AeXSrjqlgcEf/D2/sDjLhdMPNNCRe4gBo9AnALT3WABauHcje67g==',
+    file: 'vendor/waterbots/waterbots-core-0.7.5.tgz',
+    version: '0.7.5',
+    sha256: 'bd9b4a47e8501354b41d97b30300ea948b2ffc51a3fd0199dcd5cbb7491b4d2d',
+    integrity: 'sha512-0Ulrw9igk28WQkDYnL35bsE5jTM0tvBJyIviVTiYuo9gmQd/OTWnB/eHXUXG1y9ySV83TRxzh284DqtRLxACTQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.8.0.tgz',
-    version: '0.8.0',
-    sha256: 'b8a3afc6d18df250bb5155d73ff74082b06b131dd9a6935e3313f6af0405d00d',
-    integrity: 'sha512-YAvz9xE64JZUTgbk+BsKB9aKd7xY11+/IBQo2gKJwbmHquBMAFA4tVPtDpehJtHuey9HdhKNb7X06EJ7wzlHiA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.9.0.tgz',
+    version: '0.9.0',
+    sha256: 'e9f31715846f3eb1869b1fcc8405495c9ffb71ec93f04afd48e2dfc28264fbfa',
+    integrity: 'sha512-1chgJjnLqPY0ZAWfiLesFGqX0/u0uhOLyv0vDt6i7/TnbgZwaaq60fN+WMa6qJq+dMvYQhm4piKIxFtD6+herQ==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.4.0.tgz',
@@ -1045,6 +1045,37 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       !modules.shelf.concat(modules.planned, modules.seeking).some((row) => row.key === 'how-it-works' || row.slug === 'how-it-works'),
     'a piece of the long text was lost, or the page has no address'
   );
+  /* Core 0.7.5 and Phoebe 0.9.0 (5 Dec 2026): the chat draws citations and thumbs itself, so this site draws none and passes no prop for them;
+     every agent turn this site builds has a stable id; no line of this site's names a Tool tab for Phoebe. */
+  {
+    const src = (...parts) => readFileSync(join(...parts), 'utf8');
+    const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+    const code = walk('src').filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => ({ f, text: readFileSync(f, 'utf8') }));
+    const removed = ['onSeePassage', 'underAnswer', 'onOpenMap', 'seePassage'];
+    const used = (name) => code.filter(({ text }) => new RegExp('(?:\\b' + name + '\\b\\s*=|\\b' + name + '\\s*:|import[^\\n]*' + name + ')').test(text)).map(({ f }) => f);
+    expect(
+      'core 0.7.5: no prop that core removed is passed (onSeePassage, underAnswer, onOpenMap), and nothing imports the CiteLine module',
+      removed.every((n) => used(n).length === 0) && !code.some(({ text }) => /heroChat\/CiteLine/.test(text)),
+      'a removed prop or module is back: ' + removed.flatMap(used).join(', ')
+    );
+    const built = ['src/components/PhoebeScreen.tsx', 'src/components/BridgetScreen.tsx', 'src/components/CommonsSeats.tsx', 'src/lib/wellington.ts', 'src/screen/useCalculatorChat.ts'];
+    expect(
+      'core 0.7.5: every agent turn this site builds carries a stable id from newTurnId()',
+      built.every((f) => {
+        const text = src(...f.split('/'));
+        const turns = text.match(/role: 'agent',/g) ?? [];
+        const ids = text.match(/role: 'agent',\s+id: newTurnId\(\),/g) ?? [];
+        return turns.length > 0 && turns.length === ids.length;
+      }),
+      'an agent turn has no id'
+    );
+    expect(
+      'Phoebe 0.9.0: no line of this site names a Tool tab for her; she is told to say the eligibility check in the middle of the screen',
+      !/Tool tab/.test(src('api', 'phoebe.ts')) && /eligibility check in the middle of the screen/.test(src('api', 'phoebe.ts')) &&
+        !/Tool tab/.test(src('knowledge-packs', 'product-shared', 'agent-primer.md')),
+      'her prompt or the primer names a Tool tab'
+    );
+  }
 }
 
 console.log(failures ? `\nFAILED — ${failures} of ${passes + failures} checks did not hold.\n` : `\nPASSED — ${passes} checks: the release, the lockfile and the package's own cases.\n`);

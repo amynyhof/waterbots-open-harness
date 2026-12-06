@@ -3,8 +3,9 @@
  *
  * THE JOURNEY IS CORE'S (core 0.7.1, `JourneyRail`, the new look of 3 Dec 2026, rules 2, 4, 9 and 10). Its head says "‹ Main site"
  * and the PROJECT tag, then the project's name, then "Project record" (core's word, which opens the record in the centre). Under it,
- * a small label, "Your journey, phase by phase", and the six phases in small capitals. The current phase is open and says "YOU ARE
- * HERE"; where no phase is current (the team lead's screen) none does. The open item sits on a white pill. The three later phases
+ * the six phases in small capitals (core 0.7.5 draws no label above them, and none here). Every phase starts folded except the current
+ * one, which starts open, says "YOU ARE HERE" and opens itself when it becomes current; where no phase is current (the team lead's
+ * screen) none does. The open item sits on a white pill. The three later phases
  * read "after sign-up" and hold nothing here, so they are plain rows and stay closed.
  *
  * THE RAIL FILLS FROM THE PACKAGES (rule 9, src/lib/journey.ts): this site passes core what the installed agents bring

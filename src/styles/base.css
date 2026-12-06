@@ -890,7 +890,6 @@ body {
   border-top: 1px solid var(--line);
 }
 .wb-module-label {
-  display: inline;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.13em;
@@ -2223,85 +2222,12 @@ body.wb-report-tab .wb-screening-report {
   color: var(--ink-3);
 }
 
-/* THE CITATION MARKER AND ITS LINE, in the Knowledge pack tab (src/screen/KnowledgePackTab.tsx), which draws core's `CiteLine` in the centre.
-   Core's own sheet styles the same classes only inside its chat, so these stay: the pack tab is not in the chat. */
-/* The inline marker — Level 2's trigger.
-
-   A .tag by the test from CITATIONS.md (retired in #192): "ref1" is a value, it changes when the
-   record changes, and it carries no state. It is a <button> rather than a link
-   because it discloses something already on the page; the link out to the
-   publisher lives inside the line it opens.
-
-   Sized down from a standing tag so it sits inside a sentence without pushing
-   the line height around, and given baseline alignment for the same reason. */
-
-.wb-cite-marker {
-  font-size: 10px;
-  padding: 1px 5px;
-  margin: 0 2px;
-  vertical-align: baseline;
-  cursor: pointer;
-  color: var(--tide-text);
-  border-color: color-mix(in oklab, var(--tide-ui) 40%, var(--line));
+/* THE "REF" IN THE KNOWLEDGE PACK TAB (src/screen/KnowledgePackTab.tsx) is core's own, with core's one pop-up behind it (core 0.7.5).
+   Core styles it only inside its chat element, so the tab wraps it in that class and takes back the chat's own page fill. */
+.wb-hero-chat.wb-pack-ref {
   background: transparent;
-  transition:
-    background var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.wb-cite-marker:hover {
-  background: color-mix(in oklab, var(--tide-ui) 10%, transparent);
-}
-.wb-cite-marker[aria-expanded='true'] {
-  background: color-mix(in oklab, var(--tide-ui) 14%, transparent);
-  border-color: var(--tide-ui);
-}
-
-.wb-cite-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--r-xs);
-  /* FLAT SINCE 29 Aug 2026. It painted var(--card) with a hairline, which was
-     right while the dock was chrome. Now the dock is a panel, and a card inside
-     a card breaks §2.3, so the fill goes and a top divider carries the
-     separation. Nothing about the citation's content, order or link changes —
-     CITATIONS.md (retired in #192) is untouched. */
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.wb-cite-link {
-  color: var(--tide-text);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-  margin-left: auto;
-  transition: color var(--dur) var(--ease);
-}
-.wb-cite-link:hover {
-  color: var(--tide-hover);
-  text-decoration-thickness: 2px;
-}
-.wb-cite-ext {
-  font-size: 9px;
-  margin-left: 3px;
-  text-decoration: none;
-  display: inline-block;
-}
-
-/* ONE TYPE SIZE FOR EVERY MESSAGE (the close walk, 5 Dec 2026). Core sets a chat message at 16 pixels, but an agent's paragraph carries its
-   own inline 14, which beats that rule, so the person's own messages read larger than the agents'. This puts the agents' paragraphs at
-   the size core gave every message. Core's own piece (the inline size) is to go when core's next release lands; then this goes. */
-.wb-hero-chat .wb-turn-host .wb-bubble p.t-body {
-  font-size: 16px !important;
+  position: static;
+  z-index: auto;
 }
 
 /* THE FIVE FACTS LINE UP DOWN THE LIST (the close walk, 5 Dec 2026): method, stage, owner, grade and community rating each have their own
@@ -2317,4 +2243,10 @@ body.wb-report-tab .wb-screening-report {
     display: block;
     margin: 0 0 4px;
   }
+}
+
+/* A NATIVE DIALOG IS CENTRED BY ITS MARGIN. Tailwind's reset (imported at the top) sets every margin to zero, which pins core's citation
+   pop-up (a modal dialog) to the page's top-left corner. This gives a modal dialog its browser-given centring back; nothing else changes. */
+dialog:modal {
+  margin: auto;
 }

@@ -57,6 +57,7 @@ import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, useState } from 'react';
 import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { newTurnId } from '../chat/turnId';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { meetShowing } from '../lib/blue';
 import { Reached } from '@waterbots/core/heroChat/reached';
@@ -207,6 +208,7 @@ export default function BridgetScreen({
     if (answer.handBack === 'wellington') window.setTimeout(() => void wellingtonJoins(), 0);
     return {
       role: 'agent',
+      id: newTurnId(),
       text: answer.reply,
       evidence: [],
       abstained: answer.abstained,
@@ -245,7 +247,7 @@ export default function BridgetScreen({
     opened.current = true;
     /* His line to her first, then her opening. */
     if (invite.trim()) {
-      chatRef.current.seed([{ role: 'agent', text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
+      chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
     }
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
@@ -321,7 +323,7 @@ export default function BridgetScreen({
    strings, verbatim and unchanged. Nothing on this tab is typed twice.
 
    A DATASET HAS NO PAGE. The cite line draws document · version · publisher →
-   link, and CiteLine drops the empty page slot rather than drawing it blank.
+   link, and core's pop-up drops the empty page slot rather than drawing it blank.
    -------------------------------------------------------------------------- */
 
 const BASINS = 'hydrosheds-hydrobasins';

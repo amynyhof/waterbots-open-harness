@@ -42,6 +42,7 @@ import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
+import { newTurnId } from '../chat/turnId';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { meetShowing } from '../lib/blue';
 import { Reached } from '@waterbots/core/heroChat/reached';
@@ -269,6 +270,8 @@ export default function PhoebeScreen({
 
     return {
       role: 'agent',
+
+      id: newTurnId(),
       text: answer.reply,
       /* No citations in her chat, the maintainer's word of 12 Nov 2026: they
          stay on the worksheet rows, beside the row each one supports. What she
@@ -315,7 +318,7 @@ export default function PhoebeScreen({
     /* W22: his handoff line first, then her hello. The chat layer never sends
        a turn with a speaker to her (useConversation's forAsk). */
     if (invite.trim()) {
-      chatRef.current.seed([{ role: 'agent', text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
+      chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
     }
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);

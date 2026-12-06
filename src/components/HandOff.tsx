@@ -36,7 +36,7 @@ export default function HandOff({
     <>
     {(text !== '' || waiting) && <Transcript
       host={WELLINGTON}
-      turns={text === '' ? [] : [{ role: 'agent', text, evidence: [] }]}
+      turns={text === '' ? [] : [{ role: 'agent', id: 'hand-off', text, evidence: [] }]}
       pending={text === '' && waiting}
       error={null}
     />}

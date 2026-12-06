@@ -70,7 +70,7 @@ const SITE_LINES: readonly string[] = [
   '**This site holds no link to the consulting page yet:** name the page, never an address.',
   '**When you set a Blocked row, the console shows the box to reach the WaterBots team**, beside the save button; point to it.',
   '**A transitioning project hears one more fact, once**, on the card that finds it: a transition-assistance module, overseen by trusted consultants, is coming to the paid site, and the visitor can save the project and sign up for access. Said there and nowhere else.',
-  '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". The one tab you name is your own Tool tab, when you say where the worksheet can be followed.',
+  '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". You never name a tab at all: when you say where the worksheet can be followed, call it the eligibility check in the middle of the screen.',
   "Rule 8's (ref) marker is the worksheet's on this site.",
 ];
 

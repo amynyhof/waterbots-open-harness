@@ -16,6 +16,7 @@
 import { crewMember } from './crew';
 import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
+import { newTurnId } from '../chat/turnId';
 import type { AgentHost, AgentTurn, Ask, AskMeta, TurnAction, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { chipsFor } from './chips';
 import { handoffButton, onward, type Ending } from './steps';
@@ -207,6 +208,7 @@ export function wellingtonAsk(
     const caption = answer.refused ? REFUSED_LINE[answer.refused] : notice(meta);
     return {
       role: 'agent',
+      id: newTurnId(),
       text: answer.reply,
       evidence: [],
       abstained: answer.abstained,

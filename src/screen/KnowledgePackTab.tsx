@@ -10,8 +10,8 @@
  * per pack, each with its tags, its version, one source line and its sets of
  * rows, each set with its own approval chip. A row opens to its layers and
  * closes again; the layers are the card's own plain words, and the citation
- * beneath them is the four-part shape CITATIONS.md (retired in #192) fixes, drawn by CiteLine
- * and nowhere else.
+ * beneath them is the four-part shape CITATIONS.md (retired in #192) fixes, drawn by core's one citation pop-up
+ * (a small "ref"), and nowhere else.
  *
  * EVERY WORD COMES FROM A COMMITTED CARD. Nothing here paraphrases a source;
  * the cards already did, and each carries its section, page and canonical
@@ -40,7 +40,7 @@
  */
 
 import { useState, type ReactNode } from 'react';
-import CiteLine from '@waterbots/core/heroChat/CiteLine';
+import AnswerBody from '@waterbots/core/heroChat/AnswerBody';
 import type { Citation } from '../lib/citation';
 
 export interface PackLayer {
@@ -202,14 +202,14 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
                               </div>
                             ))}
                             <div className="wb-pack-k">Source</div>
-                            <CiteLine
-                              item={{
-                                id: row.id,
-                                label: row.title,
-                                citation: row.citation,
-                                plainEnglish: row.layers[0]?.text ?? row.title,
-                              }}
-                            />
+                            {/* One small "ref", and core's one pop-up behind it (core 0.7.5). The plain English is the card's own
+                                first layer; this site holds no source text, so no passage is passed and the pop-up says so. */}
+                            <div className="wb-hero-chat wb-pack-ref">
+                              <AnswerBody
+                                text={`[[${row.id}]]`}
+                                evidence={[{ id: row.id, label: row.title, citation: row.citation, plainEnglish: row.layers[0]?.text ?? '' }]}
+                              />
+                            </div>
                             {row.moreLinks && row.moreLinks.length > 0 && (
                               <p className="t-caption" style={{ margin: '6px 0 0', color: 'var(--ink-3)' }}>
                                 {row.moreLinks.length === 1 ? 'Second link: ' : 'Second links: '}
