@@ -1,6 +1,6 @@
 # BUILD_PLAN.md — the one plan file
 
-**Next free number:** A37 · C7 · CM2 · D4 · E3 · J12 · K19 · O20 · P3 · S46 · SP10 · V2-3. Every pull request that files an item
+**Next free number:** A37 · C7 · CM2 · D4 · E5 · J16 · K19 · O20 · P3 · S49 · SP11 · V2-3. Every pull request that files an item
 moves it (the maintainer, 2 Dec 2026).
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
@@ -134,6 +134,14 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 - **J9.** Close the gaps against the agent rules: agents never talk about their own limits (rule 6); a build rule for a needed fact left blank (rule 11); no repeat introductions (rule 17); the link to the WaterBots team and the consulting page (rule 13; the address waits on the maintainer).
 - **J10.** Check first when this family reopens. After v1; filed, not built (the maintainer, 4 Dec 2026): **the eligibility agent's saved ruling is the one source for pathways and method.** Audit every reader on this site (the record, the agent map's use, the rail, the calculators, the report, the save). The plan for that sprint is in the maintainer's Project: `claude/AGENT_ORCHESTRATION_BEST_PRACTICE_4-Dec-2026.md` and `claude/SPRINT_PLAN_after-console_4-Dec-2026.md`.
 - **J11.** One name for the partners agent. After v1; filed, not picked (the maintainer's build paste for core 0.7.3). The roster and core's crew list name her seat "Bridget & Ally", and core's `agentLook` and its top-bar pieces would show that. This site's own words say "Bridget": the agent's panel header (its host name), the hand-off button ("Meet Bridget"), the Agent Commons row, "About Bridget" and the map's chat. Core's agent panel shows the host's name, which here is "Bridget". Which name every site and every agent uses is the maintainer's call.
+- **J12.** The seal's shape lives in core, in one place. Filed on 5 Dec 2026 (the coach, from the walks), not this sprint, not built. All three sites read and write the seal from core, so the bridge cannot drift again. (Found 5 Dec: the paid site refused every seal from 26 Nov, when this site moved to shape 2.) This site's part: `src/lib/handoff.ts` and `api/_handoff.ts` would read and write it from core. Mark: not set; the maintainer's. Session C, with Sessions A and B.
+- **J13.** Agents open with "welcome" or "welcome back" and say their own names. Seen again in the close walk of 5 Dec 2026 on the free site (filed by the coach as family 1, opening words). Rule 17 and J9 are built; the walk shows it still happens. The agents' words come from their packages (core); this site builds nothing for it. Mark: not set.
+- **J14.** One set of facts. The team lead retells the facts to the next agent, and she asks again what the person already said. Hand-offs should point to the record. Seen again in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built. Mark: not set.
+- **J15.** The water source and the treatment the person gave do not show on the free site's project record. Seen in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built here. Mark: not set.
+
+**S45 · Waiting on core: the reply repair belongs in core's shared model adapter.** v1 · BONES. Filed from the attack on #217
+(5 Dec 2026), not built. The repair that cuts a tool-call fragment off the end of a reply (`api/_replyMarkup.ts`) lives in two places, this site
+and the paid site. It belongs in core's shared model adapter, so both sites run one repair. Move it at core's next change. Session C.
 
 **Where this repository stands on them.** J4's design is approved as Session C designed it (22 Nov 2026), with the maintainer's lobby chat on the paid site, not a door and not this repository's. **Built in the first pull request:** J9's rules 6, 11 and 17 (A31); rule 13's link waits on the address. **J1 in its own pull request, 22 Nov 2026:** calvin-violet-v0.5.1 installed (Calvin 0.5.1, Violet 0.5.1, core 0.1.2), no sum changed; every agent here reads rules 1 to 21 from core. **The second pull request, 23 Nov 2026:** core 0.2.0, Calvin 0.6.0 and Violet 0.6.0 installed, no sum changed; each agent told its place (J2, A27); Violet her own crew member (J5, A23); the shared record and the fact check where a count is entered (J3); the agent map, with the site's own rules it replaces switched off (J4, A29, A30); the agents' notes in the export. **Her walk of 24 Nov 2026**, the five shared console behaviours, in the same pull request: an answer in the same turn, the crew, the chips, "Go to map", and the same hand-off for every agent. For Session C: core's map calls Bridget and Violet from the type alone, before Phoebe has read a path, so this site waits for her (`calledSurfaces`). **Her walk of 24 Nov, items 6 to 8 and 10, and Bridget's first question:** built in the same pull request. **25 Nov 2026, in the same pull request:** core 0.3.0, Calvin 0.7.0 and Violet 0.7.0 installed, no sum changed; Calvin's and Violet's chats (item 9) on what the packages ship; Step 3 done by a figure from the visitor's answers; home use asked when the map asks; the site's own guard, its map workarounds and its label look-up removed; the status sheet's new part. Four guards on both chats, in code: the visitor's own numbers and kind of project, and the message for a number out of range. Each chat still wants its first measured run with the real model. **26 Nov 2026, the third pull request, on her word ("The carry is named"):** core 0.4.0, Calvin 0.8.0, Violet 0.8.0 and the first releases of Phoebe, Wellington and Bridget installed in one step, one copy of core, no sum changed; all five agents come from their packages, and this site's own copies of their instructions, answer shapes and checks are gone (J5). A new project starts from core's new record: the source, the treatment and whether the water is safe are plain facts, and nobody is asked for a kind or a class. The save sends its new shape (`handoff/2`); the paid site's receiver takes both shapes. Bridget's map and its data stay here until the rights check. **The same day, core's fix release, in the same pull request:** core 0.5.0, Calvin 0.9.0, Violet 0.9.0, and Phoebe, Wellington and Bridget 0.2.0, no sum changed. An agent fills a fact only when the visitor gave it; each agent is told this door's facts; neither calculator screen points to a Project Record page; a fact that changes takes Phoebe's readings and the old line for what the project does off, and her next turn works them out again. Merged 26 Nov 2026 (#202). **Still open here:** this site's side of J6 (now in family 10). D3 (J5) finished on 26 Nov 2026 and is in the build log. J7 is the maintainer's; J8 is Session A's.
 
@@ -271,7 +279,15 @@ with her next release (Session C).
 
 What belongs here: what a visitor sees and clicks, the same on both sites: layout, navigation, header, Save, words, phone, design, report.
 
-**Family 4's sprint closed on 1 Dec 2026.** Its one pull request, #212, merged that day. What it finished is in the build log; what
+**Family 4's desktop pass closed on 5 Dec 2026 (the maintainer's close-out).** Its one pull request, #217, merged that evening: core's one shell, core 0.7.3
+to 0.7.5, Wellington 0.4.0, Phoebe 0.9.0, the chat pieces, the map in the rail, the Agent Commons rows, the reply repair, the exports printed at 1440. What it
+finished is in the build log. **The live crossing was proven the same night** (the coach, 5 Dec, live sites): a screening saved here arrived on the paid
+site as a project with her ruling, the new source, central treatment and people served; the country did not cross (E3). **Still open in family 4:** the
+mobile sprint (S24, and every item here that reads "phone"), the measured walks (A26, A28, A32), S21 until she prints one report from a real walk, S11
+(held in #217), the Commons slices and features (S18, S19, S20, S27), the parked items (S5, S12, S14, S15, S17, S22, S30, S31), S38 (brand-book art), S40
+and S41 (the maintainer's to say), and what waits on core: S42, S44, S45 (now in family 1), S46, S47 and S48 below.
+
+**Family 4's earlier sprint closed on 1 Dec 2026.** Its one pull request, #212, merged that day. What it finished is in the build log; what
 it found is filed below and in families 1, 3, 5 and 8.
 
 **A26 · Wellington's rewrite.** Step 3 · v1 · BONES. Built 5 Nov 2026 as approved; her walks' fixes, the voice card and "Wellington comes to you" 12–14 Nov 2026. His prompt is 35,272 against a gate of 35,772, measured 25 Nov 2026 in family 1's second pull request. Waiting on the one measured walk before v1 (A32).
@@ -385,14 +401,28 @@ worksheet's own props cannot turn these off, and this site does not build its ow
 site" and the questions line; with no calculator it prints on two, the second nearly empty. No page is blank, clipped or shifted. Core's report
 frame (`report.css`) is where a page break keeps the closing lines with the section above. Session C.
 
-**S45 · Waiting on core: the reply repair belongs in core's shared model adapter.** v1 · FAMILY 1. Filed from the attack on #217
-(5 Dec 2026), not built. The repair that cuts a tool-call fragment off the end of a reply (`api/_replyMarkup.ts`) lives in two places, this site
-and the paid site. It belongs in core's shared model adapter, so both sites run one repair. Move it at core's next change. Session C.
-
 **S42 · Waiting on core: two looks family 4 found.** After v1 · WALKTHROUGH. Not this repository's to build (Session C).
 - Core's "The report is open in its own tab" line shows in its warning colour, although the tab did open.
 - Calvin's status boxes ("The calculator can't run yet", "Pump emissions needed") set their text at 14 pixels, the floor for small
   text. Whether text in a box should be 16 is core's to say.
+
+**S46 · Waiting on core: three looks from the second walk, and this site's one rule.** Later round (the maintainer's paste of 5 Dec 2026), not this
+sprint. Found by the coach on the paid preview, after core 0.7.5, and in #217. Session C.
+- In the rail, a phase's "Items due" line sits under its name and crowds the fold arrow. It should sit on the same line, or line up under the name.
+- Core's pop-up repeats the citation's title as its first "Where it comes from" line.
+- Core's pop-up is a native dialog that a site's style reset can push into the corner. Core should centre it itself. **This site's one rule**
+  (`dialog:modal { margin: auto; }`, the last rule in `src/styles/base.css`) stays until core centres its own pop-up; then it is removed, in a later round.
+
+**S47 · The partners agent's "Map tab" words.** Mark: not set (the coach, 5 Dec 2026). The close walk found the eligibility agent saying "Tool tab" and
+the partners agent saying to pin the project "on the Map tab". Neither tab exists; the work is in the middle of the screen. The eligibility agent's words
+were fixed in #217. Left, both sites: the partners agent's own words come from her package, and core says they wait for the next agent release. This
+site's own copies, found with a search on 5 Dec 2026 and not changed: `knowledge-packs/product-shared/agent-primer.md` (two lines, 119 and 189, the second
+a rule that names "Bridget's Map tab" as the one tab an agent may point at), `knowledge-packs/bridget-map/README.md` (lines 11 and 12), and the build
+status sheet (line 45, carried, so the maintainer's). Changing the primer changes every agent's prompt (lane 3, the gate).
+
+**S48 · What goes on each method's lists in the rail.** Later sprint (the maintainer, 5 Dec 2026). For the desktop sprint it is enough that the rail fills
+itself from the project's data: its pathways and standards pick each phase's shelves. What each methodology's lists hold, phase by phase, is the later
+sprint's work. Mark: not set.
 
 ### 5 · v1 proof and grading
 
@@ -581,6 +611,10 @@ name scan's list is in two places, the maintainer's file and each repository's s
 hand. A shared job for all three repositories: one command that updates her file and every repository's secret together. Which
 repository holds it is hers to say. Proposal first.
 
+**SP10 · The two previews cannot be walked as a pair.** For the engineer. Found in the close walk of 5 Dec 2026 (the coach), not built. Each preview needs a
+Vercel sign-in, and the free preview's Save goes to the live paid site, not to the paid preview, so a screening cannot be saved on one preview and claimed
+on the other. The crossing was proven on the live sites instead. Make the two previews walkable as a pair. Mark: not set.
+
 ### 9 · Experts and partners
 
 What belongs here: what outside experts review, what we owe partners, and what we send them.
@@ -619,4 +653,16 @@ The engineer's names, each explained once:
 Two limits: the seal does not prove the facts are true, only that nobody changed them on the way; and the secret key lives in the server's
 private settings and never in this public repository.
 
+
+**E3 · The country does not cross as its own fact.** Filed on 5 Dec 2026 (the maintainer's close-out of the desktop console sprint), not built. In the live
+crossing the person wrote "a rural district of Tanzania", and the country did not cross: the paid site no longer guesses a country from wording, so its team
+lead asked again, "where is this project?". This site should ask for the country as its own fact, **given by the person, or taken from the pin when the pin
+carries one**, keep it on the record, and send it in the seal as its own field. The paid site's plan is told the field's name when it is built (Session A).
+Mark: not set; the carry-over test (J6) is v1, so the maintainer may mark it v1.
+
+**E4 · What the seal must carry: the carry-over test decides.** Filed on 5 Dec 2026 (the coach, from the walks), the paid site's item named here so it
+is not lost. The seal does not yet carry the technology label and class, water per person, pump power, the V1.0 answer, access level, the
+without-project volume or her readings. The carry-over test decides what must cross. **Proven on the live sites on 5 Dec 2026, about 9 pm:** a made-up
+screening ran to the end of her check here, was saved, and arrived in the paid site as a project: her ruling came with it (eligibility done, Partners
+current, Quantify listing the carbon and water calculators), and the record held the new source, central treatment and 1,200 people served. Mark: not set.
 S21 (the screening report) stays in Console and surfaces.

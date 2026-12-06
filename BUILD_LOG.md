@@ -21,6 +21,7 @@ GitHub's history keeps everything else. Newest last.
 - 26 Nov 2026: the releases core-v0.5.0 `187a49e7b7acbda4a646a296a8aded5c54dd4ebaf4853a6d254730e50f2abf71`, calvin-v0.9.0 `5f6c77ca0a33fa25b8964f9e88a50e5baa58f6c9d9e7a97d6906e6808af47e14`, violet-v0.9.0 `408a12f9920e2eda6744aad5f7f5253a5d33ea4ef4387e55ebdadb3ece931679`, phoebe-v0.2.0 `c9abb169f203d0d7cbf47df122d70ecd0411ca06ae3872f2b94d6a85ccd55a55`, wellington-v0.2.0 `18145856f460b23386a7e318de2ee3ded4986d1ed37ccb6c05e940b32dda49f9` and bridget-v0.2.0 `c09f50a8813b3dd599ad846bcea423beedde1b012bce32b74462ecd5960132ea` (SHA-256), installed in one step, one copy of core, in place of the three of 25 Nov. The releases of earlier that day (core-v0.4.0 and the five agents' before these) were installed first in the same pull request.
 - 1 Dec 2026 (#212): the releases core 0.6.6 `ee1c797137219ec97f3cd05d3442ded2da933966074342155bc5f28bedd511a2`, calvin 0.11.2 `ba9f29c69a7c6370a47f5322e5dfc67f1505139cb01ef6d37be8cd109b2068e6`, violet 0.12.1 `72f037e2eea3adf6c46c33704753a2e8390f63ef2dc6afa967abb0daf98291bb`, phoebe 0.5.0 `ff3c672824f1007ec472f2ab75375ee579f30c0688ea04a86e5b18d2f65e7445`, bridget 0.4.2 `a4b5efb73eb40ffec21aae34eed6ae674ee1da55c708db53856a99759095d787` and wellington 0.3.1 `d91b482f6a3d340db1c93c7cf3d75ed64e25f9c7921a1a2d2c03990771410195` (SHA-256), installed together, in place of the six of 26 Nov. On the way, in the same pull request: core 0.6.0 to 0.6.5 with their agents, 27 to 30 Nov 2026.
 - 1 Dec 2026 (#212): `AGENT_RULES.md` `8f470fb77238ccbad5b1e6318deb8283c6ccbe74fcef286997994fbf294503ed` and the build status sheet `2f0f3c22096282eadad2f327d4fa4cd0a097facdb8d15ded19a2b3d8abd8334f` (SHA-256), each brought in line with its master word for word.
+- 5 Dec 2026 (#217): the releases core 0.7.4 `21140d5b54de609b7901ded07f30a4af6abf1dc756f7988f37f95913b714341c`, Wellington 0.4.0 `18c8d02a241a6ee0718b8aa234a41cc209ad546795bf4dc14f5b8fcb0883c900` and Phoebe 0.8.0 `b8a3afc6d18df250bb5155d73ff74082b06b131dd9a6935e3313f6af0405d00d`, then core 0.7.5 `bd9b4a47e8501354b41d97b30300ea948b2ffc51a3fd0199dcd5cbb7491b4d2d` and Phoebe 0.9.0 `e9f31715846f3eb1869b1fcc8405495c9ffb71ec93f04afd48e2dfc28264fbfa` (SHA-256), each checked against the release's `SHA256SUMS.txt` and the lockfile's SHA-512. Calvin 0.13.0, Violet 0.13.0 and Bridget 0.5.0 did not move. Core 0.7.3 came in the same pull request.
 
 ## Finished items, one line each
 
@@ -202,3 +203,15 @@ GitHub's history keeps everything else. Newest last.
   - Also: this site's parts of the shared console page's rules, up to rule 65; Wellington's two-call limit per message; the rail tested against Phoebe's own progress.
 - 2 Dec 2026: SP9 closed: the outside review's tool name is off the maintainer's block list (her file and all three secrets), so the three commit messages on `main` hold no listed name.
 - 2 Dec 2026: Built: check-phoebe, check-tool and check-handoff join GitHub's checks (C4's line), and the maintainer's friction rulings of family 4's close go into CLAUDE.md.
+- 5 Dec 2026: #217 Built: the desktop console sprint, family 4's desktop pass. It is closed. It finished these items:
+  - Core's one shell for every screen, the left rail fixed with a folded journey, the map in the rail, the right rail's agent panel, and core's chat pieces in place of this site's own copies (core 0.7.3 to 0.7.5).
+  - Wellington 0.4.0 and Phoebe 0.9.0: her saved ruling leaves with the screening; her eligibility check says when she has finished, keeps one total, and has no "next stop" box (S43).
+  - Core's one citation pop-up and thumbs; every agent turn this site builds has an id; the pop-up is centred again.
+  - The Agent Commons: one row shape, status from what is installed, a module not built says "Not built", the five facts in columns.
+  - The reply repair: a tool-call fragment at the end of a reply is cut, and real words never are (S45 asks core to hold it).
+  - S39: a stuck call in Bridget's and the calculators' relays says it took too long.
+  - One type size for every message; "Open the map" button gone from the eligibility check; the chat scrolls to the hand-off chip.
+  - The exports printed from inside the console at 1440 wide (four reports, no blank, clipped or shifted page); S44 filed for core.
+  - Dead code out: C3 items 5, 6 and 9, and what this sprint left behind.
+  - Filed from the sprint: S42 to S48, J12 to J15, E3 and E4, SP10.
+- 5 Dec 2026: the live crossing proven by the coach on the live sites: a screening saved here arrived on the paid site as a project with her ruling; the country did not cross (E3).
