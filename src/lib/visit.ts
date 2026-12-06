@@ -137,12 +137,6 @@ export interface VisitContext {
   served: Served | null;
   /** A new or alternative supply only: whether people use the water at home. Absent until they say. */
   homeUse?: HomeUse;
-  /**
-   * A fact Phoebe's readings rest on changed after the visitor first gave it (core 0.5.0, 26 Nov 2026): the source, the
-   * treatment, another kind fact, or home use. Her readings are off the record until her next turn, which works every row
-   * and pathway out again; then it clears. As core's `changeFacts` does on a record.
-   */
-  readingsOff?: boolean;
   provenance: {
     does: Provenance;
     name: Provenance;
@@ -233,7 +227,7 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
     next = { ...next, served: learned.served, provenance: { ...next.provenance, served: 'chat' } };
   }
   /* A fact about a new or alternative supply and nothing else. */
-  if (learned.homeUse && next.type === HOME_USE_TYPE) next = { ...next, homeUse: learned.homeUse, ...(next.homeUse && next.homeUse !== learned.homeUse ? { readingsOff: true } : {}) };
+  if (learned.homeUse && next.type === HOME_USE_TYPE) next = { ...next, homeUse: learned.homeUse };
   else if (next.homeUse && next.type !== HOME_USE_TYPE) {
     const { homeUse: _gone, ...rest } = next;
     next = rest;
@@ -254,10 +248,10 @@ export function withKind(context: VisitContext, given: KindFacts, by: KindTeller
     if (by === 'wellington') delete kindFactsBy[key];
     else kindFactsBy[key] = by;
   }
-  /* A FACT THAT CHANGES, as core's `changeFacts` rules (core 0.5.0): one the visitor had given, now said otherwise. Every
-     reading is worked out again, and what the project does was said about the old source and treatment, so it comes off. */
+  /* A FACT THAT CHANGES, as core's `changeFacts` rules (core 0.5.0): one the visitor had given, now said otherwise. What the project
+     does was said about the old source and treatment, so it comes off. Her ruling is read again by the map (core 0.8.0). */
   const changed = (Object.keys(said) as (keyof KindFacts)[]).filter((key) => context.kindFacts[key] !== undefined && context.kindFacts[key] !== said[key]);
-  const next: VisitContext = { ...context, kindFacts: { ...context.kindFacts, ...said }, kindFactsBy, ...(changed.length > 0 ? { readingsOff: true } : {}) };
+  const next: VisitContext = { ...context, kindFacts: { ...context.kindFacts, ...said }, kindFactsBy };
   if (changed.includes('waterSource') || changed.includes('treatment')) return { ...next, does: '', provenance: { ...next.provenance, does: '' } };
   return next;
 }
@@ -536,10 +530,10 @@ export function applyEligibilityProgress(visit: Visit, sheet: Sheet): Visit {
  * unlikely (RULINGS.md, section 3; the screens' older words went on 23 Nov 2026).
  * A path that does not apply and a path with a Blocked row are both unlikely.
  */
-export function pathStatus(visit: Visit, sheet: Sheet, pack: string): 'likely' | 'unlikely' | 'more to learn' | 'not started' {
+export function pathStatus(visit: Visit, sheet: Sheet, pack: string, rulingDue = false): 'likely' | 'unlikely' | 'more to learn' | 'not started' {
   const context = contextFor(sheet, pack, herClass(visit));
-  /* A fact her readings rest on changed: no old reading stands until she has worked it out again (core 0.5.0). */
-  if (visit.context.readingsOff) {
+  /* A fact her ruling reads was changed by someone else: no old reading stands until she has ruled again (core 0.8.0). */
+  if (rulingDue) {
     const looked = verdictRows(pack, context).some((row) => stateOf(sheet, pack, row.id).state !== 'unchecked');
     return looked || pathwayState(sheet, pack, context) !== 'unchecked' ? 'more to learn' : 'not started';
   }

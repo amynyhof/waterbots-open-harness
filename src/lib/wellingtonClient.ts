@@ -25,34 +25,22 @@ import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS } from '@waterbots/core/rec
 import { readServed } from '@waterbots/wellington';
 import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
+import type { CarriedRecord } from './carry';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';
-import type { KindFacts, Learned, Served } from './visit';
+import type { Learned, Served } from './visit';
 import { openTabOf } from '../chat/openTab';
 
 export type WellingtonRoute = 'none' | 'eligibility' | 'quantification' | 'water' | 'map' | 'paid';
 
 export type { Learned };
-
-/** The visit as the relay reads it (api/_record.ts). Empty strings are fine; omit the object when nothing is filled. */
-export interface VisitRecord {
-  does: string;
-  type: string;
-  /** The source, the treatment and whether the water is safe, as the visitor said them (core 0.4.0). */
-  kindFacts: KindFacts;
-  stage: string;
-  place: string;
-  name: string;
-  served?: Served;
-}
+export type { CarriedRecord };
 
 export interface WellingtonAnswer {
   reply: string;
   route: WellingtonRoute;
   /** Chips that answer the question just asked (24 Nov 2026). */
   answers: string[];
-  /** W24: his one line to a colleague, at the top of their page; only on a route to them. Every colleague's from 24 Nov 2026. */
-  introduction?: string;
   learned: Learned;
   abstained: boolean;
   abstentionTopic?: string;
@@ -100,7 +88,7 @@ export async function askWellington(
    */
   carried = false,
   /** The visit as it stands. Null when nothing is filled — he may still ask. */
-  record: VisitRecord | null = null,
+  record: CarriedRecord | null = null,
   /** The screening loop stage the console owns. Never inferred from his prose. */
   stage: 'learn' | 'eligibility' | 'partners' | 'quantify' = 'learn',
   /**
@@ -133,7 +121,7 @@ export async function askWellington(
     const body: {
       messages: typeof history;
       carried?: true;
-      record?: VisitRecord;
+      record?: CarriedRecord;
       stage?: typeof stage;
       sheet?: FoundSheet[];
       returned?: true;
@@ -223,16 +211,10 @@ export async function askWellington(
     if (homeUse) learned.homeUse = homeUse;
   }
 
-  const introduction =
-    route !== 'none' && route !== 'paid' && typeof data.introduction === 'string' && data.introduction.trim()
-      ? data.introduction.trim()
-      : undefined;
-
   return {
     reply: data.reply,
     answers: answersFrom(data.answers),
     route,
-    ...(introduction ? { introduction } : {}),
     learned,
     abstained: data.abstained === true,
     abstentionTopic: typeof data.abstentionTopic === 'string' ? data.abstentionTopic : undefined,

@@ -822,11 +822,9 @@ expect(
 );
 const adapterSource = readFileSync('src/lib/wellington.ts', 'utf8');
 expect(
-  'the adapter reads the visit at send time and omits a blank record',
-  /recordFrom\(visit\)/.test(adapterSource) &&
-    /* From 26 Nov 2026 the kind facts the visitor gave count as something said (core 0.4.0). */
-    /return record\.does \|\| record\.type \|\| record\.stage \|\| record\.place \|\| record\.name \|\| record\.served \|\| Object\.keys\(record\.kindFacts\)\.length > 0 \? record : null/.test(adapterSource),
-  'a blank visit would still be posted'
+  'the adapter sends the one record as core makes it (src/lib/carry.ts), read at send time, and omits it when nothing is on it',
+  adapterSource.includes('getCarried?.() ?? null') && !adapterSource.includes('recordFrom') && clientSource.includes('if (record) body.record = record'),
+  'the adapter still builds its own copy of the visit'
 );
 expect(
   'the first carried send reads the visit from a ref written before the send, not the last paint',

@@ -1,0 +1,113 @@
+/**
+ * THE JOURNEY TEST (core 0.8.0, 6 Dec 2026): a made-up project is walked through every agent on RECORDED answers, and the questions
+ * are counted. Core's own `runWalk` does the walking, on core's own rules: the agent map says who is called, the fact table says who
+ * asks what. Nothing here calls a model, so it costs nothing and runs on every pull request. A live run (the real models, on the one
+ * test workspace capped at 20 dollars a month) happens only when the maintainer asks.
+ *
+ * WHAT IT HOLDS THIS SITE TO:
+ *   - no fact is asked twice, by anyone;
+ *   - the team lead asks the type first, and asks the source and the treatment only for a type that needs them;
+ *   - nobody asks the project's name, and nobody asks the country when the pin gives it;
+ *   - with no pin the carbon agent asks the country once;
+ *   - what the visitor volunteered up front is never asked for again;
+ *   - the walk reaches its end on the recorded answers.
+ *
+ * `@waterbots/core/walk` cannot be imported by plain Node yet (core 0.8.0: an extensionless import in countryBorders.js), so the
+ * walk is bundled first with esbuild, which the build already installs. When core fixes that, the bundle step can go.
+ *
+ * Run:  node scripts/check-journey.mjs
+ */
+
+import { build } from 'esbuild';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+let failed = 0;
+function expect(what, ok, detail = '') {
+  if (ok) console.log(`  ok    ${what}`);
+  else {
+    failed += 1;
+    console.log(`  FAIL  ${what}${detail ? ` — ${detail}` : ''}`);
+  }
+}
+
+const dir = mkdtempSync(join(tmpdir(), 'journey-'));
+let walk;
+try {
+  await build({
+    entryPoints: ['@waterbots/core/walk'],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    outfile: join(dir, 'walk.mjs'),
+    absWorkingDir: process.cwd(),
+    logLevel: 'error',
+  });
+  walk = await import(pathToFileURL(join(dir, 'walk.mjs')).href);
+} finally {
+  /* The bundle is read; nothing of it stays. */
+}
+rmSync(dir, { recursive: true, force: true });
+const { runWalk, countQuestions } = walk;
+
+/* THE RECORDED ANSWERS: what a made-up visitor says to each question, by the fact it asks. */
+const source = { by: 'phoebe', note: 'recorded' };
+const likely = { reading: 'likely', reason: 'recorded', wouldChange: 'recorded', source };
+const unlikely = { ...likely, reading: 'unlikely' };
+/* Core's walk reads every pathway; this site reads two, and the others are recorded as not for this project. */
+const readings = { carbon: likely, vwba: likely, wqba: unlikely, 'wash-ba': unlikely };
+const answers = {
+  type: { type: 'C-11' },
+  waterSource: { waterSource: 'new' },
+  treatment: { treatment: 'none' },
+  sourceSafe: { sourceSafe: true },
+  homeUse: { homeUse: 'yes' },
+  placeWords: { placeWords: 'Near Nakuru' },
+  country: { country: 'KEN' },
+  accessLevel: { accessLevel: 'full' },
+  pumpPower: { pumpPower: 'solar' },
+  lpcd: { lpcd: 20 },
+  withoutProjectM3PerYear: { withoutProjectM3PerYear: 1500 },
+  'population.served': { population: { mode: 'people', served: 2400 } },
+  'population.mode': { population: { mode: 'people', served: 2400 } },
+};
+/* What the visitor says in their first words, before anyone asks. */
+const volunteered = { does: 'Pipes a new borehole to a village', stage: 'paper', creditedUnderV1: false };
+const pin = { id: 1, level: 4, areaKm2: 100, stressLabel: 'High', point: { lat: -1.0, lng: 36.0 } };
+
+function report(label, result) {
+  const counts = countQuestions(result.asked);
+  console.log(`  ${label}: ${result.asked.length} questions — ${JSON.stringify(counts)}; asked: ${result.asked.map((a) => `${a.agent}:${a.fact}`).join(', ') || 'none'}`);
+}
+
+console.log('\nThe made-up project: a new borehole, piped to a village, with a pin');
+const pinned = runWalk({ volunteered, answers, readings, pin });
+report('with a pin', pinned);
+expect('the walk reaches its end on the recorded answers', pinned.stuckOn === null, `stuck on ${pinned.stuckOn}`);
+expect('no fact is asked twice', pinned.askedTwice.length === 0, pinned.askedTwice.join(', '));
+expect('the team lead asks the type first', pinned.asked[0]?.agent === 'wellington' && pinned.asked[0]?.fact === 'type');
+expect('nobody asks the project name', !pinned.asked.some((a) => a.fact === 'name'));
+expect('what the visitor volunteered is never asked', !pinned.asked.some((a) => ['does', 'stage', 'creditedUnderV1'].includes(a.fact)));
+expect('the country comes from the pin, so nobody asks it', !pinned.asked.some((a) => a.fact === 'country') && pinned.record.place.country !== undefined, `country: ${pinned.record.place.country?.value}`);
+expect('Phoebe asks nothing the record holds', (countQuestions(pinned.asked).phoebe ?? 0) === 0);
+
+console.log('\nThe same project with no pin');
+const unpinned = runWalk({ volunteered, answers, readings });
+report('with no pin', unpinned);
+expect('the walk reaches its end', unpinned.stuckOn === null, `stuck on ${unpinned.stuckOn}`);
+expect('with no pin the carbon agent asks the country, once', unpinned.asked.filter((a) => a.fact === 'country').length === 1 && unpinned.asked.find((a) => a.fact === 'country')?.agent === 'calvin');
+expect('no fact is asked twice', unpinned.askedTwice.length === 0, unpinned.askedTwice.join(', '));
+
+console.log('\nA project that is not drinking water or a new supply');
+const other = runWalk({ volunteered, answers: { ...answers, type: { type: 'C-5' } }, readings, pin });
+report('another type', other);
+expect('the team lead never assumes drinking water: no source, no treatment asked', !other.asked.some((a) => a.fact === 'waterSource' || a.fact === 'treatment'), other.asked.map((a) => a.fact).join(', '));
+expect('no fact is asked twice', other.askedTwice.length === 0, other.askedTwice.join(', '));
+
+if (failed > 0) {
+  console.log(`\nFAILED — ${failed} journey checks did not hold.`);
+  process.exit(1);
+}
+console.log('\nPASSED — the journey test on recorded answers.');

@@ -118,7 +118,11 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.1**
+**Next number: F1.4**
+
+- **F1.1.** (open, blocked on core) The seal on core's `writeSeal` and `readSeal`. Core 0.8.0 cannot be imported by plain Node: `@waterbots/core/seal`, `/country` and `/walk` fail in `countryBorders.js` (an extensionless `./countryBorders.data` import), so the server half of this site's seal (`api/_handoff.ts`) cannot read a seal with `readSeal`. It works in the browser build. The change is written and kept as a patch by the session that found it; it goes in once core imports under Node. This site's seal sends no key core's shape refuses at the screening: the keys are the screening's own (record, kind ticket, pin, worksheet, packs) and the ruling now crosses without its revision. Seal signing stays the engineer's.
+- **F1.2.** (open, blocked on Phoebe's package) Tool focus for Phoebe's worksheet. `worksheetToolKeys` and `rowToolKey` are in the package's file but not in what `@waterbots/phoebe/screen` exports, so the screen cannot check what she names against her rows. Her answer would also need `FOCUS_FIELD` in her schema. Nothing of this site's own was built.
+- **F1.3.** (open, core) `cleanReplyEnd` repairs the JSON tail form, not the tag form (`</reply><answers>`). This site's own tag repair was removed with the rest of its copy, so a tag-form leak now shows. Needs core to cover the tag form, or the maintainer to say it can wait.
 
 What belongs here: how agents plug into both sites; the one shared project record; what each agent reads and writes; which pathway and method a project is on and which are unlikely; hand-offs between agents; installing core releases.
 

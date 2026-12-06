@@ -29,3 +29,7 @@ The bridge between this site and the paid site, in both directions. The whole si
 - A bad or empty field is ignored with no message. The page opens as it always opens and never invents
   a question.
 - Ten carried questions a day per visitor, on a counter of their own, on top of Wellington's thirty.
+
+## The one carried record (6 Dec 2026, core 0.8.0)
+
+Every relay (Wellington, Phoebe, Bridget, Calvin, Violet) gets the same record, made by core's `sealFacts` and `screeningTicket` plus the pin (`src/lib/carry.ts`), and reads it with core's `addGivenFacts` and `addScreeningTicket` (`api/_record.ts`). Her saved ruling is the one source; the record's revision and change list live for the visit in `src/lib/keptRecord.ts`, and a fact changed by anyone but her check makes the map call her once more. The seal still goes by this site's own server check; moving it to core's `writeSeal` waits on F1.1. Her ruling crosses without its revision.

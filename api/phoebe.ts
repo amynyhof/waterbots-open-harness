@@ -56,7 +56,7 @@ import { PHOEBE, countOneMessage, timeUntilReset } from './_cap.js';
 import { freeSiteDoor, readDoor } from './_door.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
-import { readCarried, readSheet } from './_record.js';
+import { carriedAgain, readCarried, readSheet } from './_record.js';
 import { answerWithCleanReply } from './_cleanReply.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
@@ -351,6 +351,10 @@ export async function POST(req: Request): Promise<Response> {
      builds the blocks for the turn after her instructions (`phoebeTurn`): the cards it reaches, the door, the record, the
      worksheet (never on her first turn) and the visit's notes. Every verdict in them is her own. */
   const record = readCarried(body.record);
+  /* WHAT CHANGED SINCE HER RULING (core 0.8.0): a fact her ruling reads was changed by the person or by another agent. The facts, never a line to say. */
+  const changedLine = carriedAgain(body.record);
+  const changedSince = changedLine ? `# What changed since you last ruled
+${changedLine}` : null;
   const door: 'free-site' | 'agent-commons' = readDoor(body.door) === 'agent-commons' ? 'agent-commons' : 'free-site';
   const sheet = readSheet(body.sheet) ?? { rows: {}, sorts: {} };
   /* A set the visit has already been given rides along in `loaded`, because a set she has used must not disappear from
@@ -490,6 +494,7 @@ export async function POST(req: Request): Promise<Response> {
           { type: 'text', text: cards, cache_control: { type: 'ephemeral' } },
           /* The door, the record, the worksheet, the notes, and on a further call the note that it has to end now. */
           ...rest.map((text) => ({ type: 'text' as const, text })),
+          ...(changedSince ? [{ type: 'text' as const, text: changedSince }] : []),
         ],
         messages: clean,
         /* Stated rather than inherited. This model thinks adaptively whether

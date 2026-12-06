@@ -14,8 +14,11 @@
  * Nothing here is stored. The visit still ends with the page.
  */
 
-import { readKindFacts } from '@waterbots/core/projectKinds';
-import { addGivenFacts, newProjectRecord, PROJECT_STAGES, PROJECT_TYPE_IDS, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
+import { readChangeLog, type ChangeLog } from '@waterbots/core/changes';
+import { readHandoff, type Handoff } from '@waterbots/core/handoff';
+import { KIND_FACTS } from '@waterbots/core/projectKinds';
+import { addScreeningTicket } from '@waterbots/core/agentMap';
+import { addGivenFacts, HOME_USES, newProjectRecord, projectExists, PROJECT_STAGES, PROJECT_TYPE_IDS, type Basin, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import {
   HER_PACKS,
   PATHWAY_STATE_IDS,
@@ -31,7 +34,7 @@ import {
   type RowStatus,
   type Sheet,
 } from '@waterbots/phoebe';
-import { readServed, type FoundPathway } from '@waterbots/wellington';
+import type { FoundPathway } from '@waterbots/wellington';
 
 /** The longest sentence a row may carry, as core's record holds it. */
 export const MAX_BECAUSE_CHARS = 500;
@@ -40,32 +43,109 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 }
 
+const PUMPS = ['hand', 'gravity', 'solar', 'diesel', 'grid'] as const;
+const ACCESS = ['full', 'limited'] as const;
+/** The longest "what changed" line a request may carry. */
+const MAX_AGAIN_CHARS = 600;
+
+function plainObject(value: unknown): Record<string, unknown> | null {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+const finite = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+
 /**
- * The visit as the browser carries it, on to core's record. Null when it holds nothing. Each fact counts as said to
- * Wellington, where the visitor gave it; core's check decides what is kept.
+ * The facts of the one record as the browser carries them (src/lib/carry.ts), held to their kinds before core's own check sees
+ * them: a text is a text, a word is on its list, a number is a number. Core's `addGivenFacts` then holds each to its lists and
+ * limits and leaves a value that fails out whole, never cut and never guessed.
  */
-export function readCarried(value: unknown): ProjectRecord | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  const v = value as Record<string, unknown>;
-  const given: GivenFacts = { ...readKindFacts(v.kindFacts) };
-  const does = text(v.does);
-  const name = text(v.name);
-  const place = text(v.place);
-  const type = PROJECT_TYPE_IDS.find((id) => id === v.type);
-  const stage = PROJECT_STAGES.find((id) => id === v.stage);
-  const served = readServed(v.served);
-  if (does) given.does = does;
+function givenFrom(value: unknown): GivenFacts {
+  const f = plainObject(value);
+  const given: GivenFacts = {};
+  if (!f) return given;
+  const name = text(f.name);
+  const does = text(f.does);
+  const place = text(f.placeWords);
+  const type = PROJECT_TYPE_IDS.find((id) => id === f.type);
+  const stage = PROJECT_STAGES.find((id) => id === f.stage);
+  const homeUse = HOME_USES.find((id) => id === f.homeUse);
+  const pump = PUMPS.find((id) => id === f.pumpPower);
+  const access = ACCESS.find((id) => id === f.accessLevel);
   if (name) given.name = name;
+  if (does) given.does = does;
   if (place) given.placeWords = place;
   if (type) given.type = type;
   if (stage) given.stage = stage;
-  if (served) given.population = { served: served.count, mode: served.unit };
-  if (Object.keys(given).length === 0) return null;
-  const record = addGivenFacts(newProjectRecord(), 'wellington', given).record;
-  /* A fact Phoebe's readings rest on changed since she worked them out (core 0.5.0): her turn reads it from her part of the
-     record, and works every reading out again. Only exactly `true` counts. */
-  if (v.factsChanged === true) record.agents.phoebe = { ...record.agents.phoebe, factsChanged: true };
+  if (homeUse) given.homeUse = homeUse;
+  if (pump) given.pumpPower = pump;
+  if (access) given.accessLevel = access;
+  if (typeof f.country === 'string' && /^[A-Z]{3}$/.test(f.country)) given.country = f.country;
+  if (typeof f.creditedUnderV1 === 'boolean') given.creditedUnderV1 = f.creditedUnderV1;
+  const lpcd = finite(f.lpcd);
+  if (lpcd !== undefined) given.lpcd = lpcd;
+  const without = finite(f.withoutProjectM3PerYear);
+  if (without !== undefined) given.withoutProjectM3PerYear = without;
+  const pop = plainObject(f.population);
+  if (pop) {
+    const served = finite(pop.served);
+    const mode = pop.mode === 'people' || pop.mode === 'households' ? pop.mode : undefined;
+    const householdSize = finite(pop.householdSize);
+    given.population = { ...(served !== undefined ? { served } : {}), ...(mode ? { mode } : {}), ...(householdSize !== undefined ? { householdSize } : {}) };
+    if (Object.keys(given.population).length === 0) delete given.population;
+  }
+  return given;
+}
+
+/** The pin as core's basin, or nothing: whole numbers and a label only, the point only when it is a place on the globe. */
+function basinFrom(value: unknown): Basin | undefined {
+  const b = plainObject(value);
+  if (!b) return undefined;
+  const id = finite(b.id);
+  const areaKm2 = finite(b.areaKm2);
+  const label = text(b.stressLabel);
+  if (id === undefined || areaKm2 === undefined || !label || (b.level !== 4 && b.level !== 6)) return undefined;
+  const at = plainObject(b.point);
+  const lat = finite(at?.lat);
+  const lng = finite(at?.lng);
+  const point = lat !== undefined && lng !== undefined && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { point: { lat, lng } } : {};
+  return { id, level: b.level, areaKm2, stressLabel: label, ...point };
+}
+
+/**
+ * THE ONE RECORD OFF A REQUEST BODY, on to core's record (core 0.8.0). The browser carries the whole record by core's own parts
+ * (src/lib/carry.ts): its facts, its kind facts with her saved ruling, and the pin. Each is read through core's one fact check
+ * (`addGivenFacts`, `addScreeningTicket`), so a value off core's lists, a text too long or a count out of range is left out whole.
+ * Null when it holds nothing. While she is due to rule again, her part says a fact her readings rest on changed.
+ */
+export function readCarried(value: unknown): ProjectRecord | null {
+  const v = plainObject(value);
+  if (!v) return null;
+  const given = givenFrom(v.facts);
+  const basin = basinFrom(v.pin);
+  if (basin) given.basin = basin;
+  let record = addGivenFacts(newProjectRecord(), 'wellington', given).record;
+  record = addScreeningTicket(record, v.ticket).record;
+  if (!projectExists(record) && Object.keys(given).length === 0 && !KIND_FACTS.some((key) => record.facts[key] !== undefined)) return null;
+  if (carriedAgain(v) !== null) record.agents.phoebe = { ...record.agents.phoebe, factsChanged: true };
   return record;
+}
+
+/**
+ * WHAT AN AGENT OPENS FROM, read off a request body (core 0.8.0): who handed it the project, and what others changed since its last
+ * turn. Both are read by core (`readHandoff`, `readChangeLog`), which drops anything that is not its own shape.
+ */
+export function readOpening(value: unknown): { handoff: Handoff | null; changes?: ChangeLog; lastSeen?: number } {
+  const v = plainObject(value);
+  const handoff = readHandoff(v?.handoff);
+  const seen = finite(v?.lastSeen);
+  const log = Array.isArray(v?.changes) ? readChangeLog({ entries: (v?.changes as unknown[]).slice(0, 60) }) : undefined;
+  return { handoff, ...(log && seen !== undefined && Number.isInteger(seen) && seen >= 0 ? { changes: log, lastSeen: seen } : {}) };
+}
+
+/** The one line that says what changed since her ruling, while she is due to rule again; null otherwise. */
+export function carriedAgain(value: unknown): string | null {
+  const again = plainObject(value)?.again;
+  return typeof again === 'string' && again.trim() !== '' && again.length <= MAX_AGAIN_CHARS ? text(again) : null;
 }
 
 /**

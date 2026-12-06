@@ -21,7 +21,7 @@
 import { answersFrom } from './chips';
 import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '@waterbots/core/heroChat/evidence';
-import type { KindFacts } from './visit';
+import type { CarriedRecord } from './carry';
 import { openTabOf } from '../chat/openTab';
 
 /**
@@ -59,42 +59,6 @@ export interface PhoebeAnswer {
 
 /** Thrown with a message that is already fit to show a reader. */
 export class PhoebeError extends Error {}
-
-/**
- * The project record as the desk holds it, carried to Phoebe with every ask —
- * slice 3, 7 Sep 2026. The visitor's own words, never a verdict or a figure.
- * The relay checks it again (api/_record.ts); this side only sends what
- * is there, and sends nothing when nothing is.
- */
-export interface CarriedRecord {
-  does: string;
-  type: string;
-  /** The source, the treatment and whether the water is safe, as the visitor said them (core 0.4.0). */
-  kindFacts: KindFacts;
-  stage: string;
-  place: string;
-  name: string;
-  /** People served, as the visitor said it — ruling R5, 27 Sep 2026, so she need not ask again. */
-  served?: { count: number; unit: string } | null;
-  /** A fact her readings rest on changed since she worked them out (core 0.5.0): her turn works them all out again. */
-  factsChanged?: true;
-}
-
-export function carriedRecord(context: Omit<CarriedRecord, 'factsChanged'> & { readingsOff?: boolean }): CarriedRecord | null {
-  const record: CarriedRecord = {
-    does: context.does.trim(),
-    type: context.type,
-    kindFacts: context.kindFacts,
-    stage: context.stage,
-    place: context.place.trim(),
-    name: context.name.trim(),
-    ...(context.served ? { served: context.served } : {}),
-    ...(context.readingsOff ? { factsChanged: true as const } : {}),
-  };
-  return record.does || record.type || record.stage || record.place || record.name || record.served || Object.keys(record.kindFacts).length > 0
-    ? record
-    : null;
-}
 
 /**
  * The worksheet as it travels — contract line 3, item A15, step 3. One entry

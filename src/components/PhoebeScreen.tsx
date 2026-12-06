@@ -75,7 +75,8 @@ import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import '../styles/phoebe.css';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
-import { askPhoebe, carriedRecord, carriedSheet } from '../lib/phoebeClient';
+import { askPhoebe, carriedSheet } from '../lib/phoebeClient';
+import type { CarriedRecord } from '../lib/carry';
 import type { Surface } from '../lib/surfaces';
 import { herClass, nothingLeftToAsk, onePathDone, type VisitContext } from '../lib/visit';
 import AgentScreen from '../screen/AgentScreen';
@@ -138,6 +139,7 @@ export function phoebeButtons(
 export default function PhoebeScreen({
   onVerdicts,
   record,
+  carried,
   sheet,
   visible,
   eligibilityDone,
@@ -155,6 +157,8 @@ export default function PhoebeScreen({
   onVerdicts: (verdicts: Verdicts) => void;
   /** The visit's project record, carried to Phoebe with every ask. */
   record: VisitContext;
+  /** The one record as it travels, read as each turn is sent (src/lib/carry.ts). */
+  carried: () => CarriedRecord | null;
   /** The worksheet as the shell holds it, per pack and per row. */
   sheet: Sheet;
   onNavigate: (surface: Surface) => void;
@@ -186,7 +190,6 @@ export default function PhoebeScreen({
   /** Tells the shell she has worked her readings out again, after a fact they rest on changed (core 0.5.0). */
   onWorkedAgain?: () => void;
 }) {
-  const carried = carriedRecord(record);
 
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When her
      answer sets handBack (her part done, or a question not hers) he joins this
@@ -218,12 +221,13 @@ export default function PhoebeScreen({
       const his = await onReplyToHim?.(last.text, 'eligibility', 'wb-phoebe-composer');
       if (his) return hisTurn(his, heAsks, (text) => void chatRef.current.sendText(text));
     }
+    const sent = carried();
     const answer = await askPhoebe(
       history.map(({ role, text }) => ({
         role: role === 'agent' ? ('assistant' as const) : ('user' as const),
         content: text,
       })),
-      carried,
+      sent,
       signal,
       /* The rows go with every ask — contract line 3, 21 Sep 2026 — so she
          sees what is filled in and what is still missing. */
@@ -242,7 +246,7 @@ export default function PhoebeScreen({
     if (answer.loaded) loaded.current = answer.loaded;
     /* She was told a fact changed, and this turn worked every reading out again: her results go on the record, and the
        mark comes off (`addPhoebeResults`, phoebe 0.2.0). Her first hello sets nothing, so it clears nothing. */
-    if (carried?.factsChanged && meta?.opened !== true) onWorkedAgain?.();
+    if (sent?.again && meta?.opened !== true) onWorkedAgain?.();
 
     /* Her side effect, fired before the turn is returned so a failed request
        never half-moves the worksheet. */

@@ -498,7 +498,7 @@ expect(
   `the counters grew from ${countersBefore} to ${numbers.size}`
 );
 
-/* From 5 Dec 2026 (core 0.7.4) her saved ruling crosses with the screening as saved; one that is not a ruling of this rule's version is turned away.
+/* From 5 Dec 2026 (core 0.7.4) her saved ruling crosses with the screening as saved, without its revision: that belongs to the record it was made on (core 0.8.0); one that is not a ruling of this rule's version is turned away.
    Posted after the refusal blocks, which prove refusals store and count nothing. */
 const { ruleOn, readRuling } = await import(pathToFileURL(join(process.cwd(), 'node_modules/@waterbots/core/dist/agentMap.js')).href);
 const { newProjectRecord } = await import(pathToFileURL(join(process.cwd(), 'node_modules/@waterbots/core/dist/record.js')).href);
@@ -512,7 +512,7 @@ const rulingBody = await (await post(withRuling(ruled), '203.0.113.41')).json();
 const rulingStored = JSON.parse(values.get(sealKey(rulingBody.ticketId)) ?? '{}');
 expect(
   'her saved ruling is stored with the screening exactly as sent',
-  readRuling(rulingStored.kindTicket?.ruling) !== null && JSON.stringify(rulingStored.kindTicket.ruling) === JSON.stringify(ruled),
+  readRuling(rulingStored.kindTicket?.ruling) !== null && JSON.stringify(rulingStored.kindTicket.ruling) === JSON.stringify((({ revision, ...rest }) => rest)(ruled)),
   'the stored ruling differs from the one sent'
 );
 await refused('a ruling of another version is turned away', withRuling({ ...ruled, version: 99 }), 400, 'kindTicket.ruling');
@@ -861,7 +861,7 @@ const reading = readSeal(built);
 
 expect(
   'the seal the desk builds carries her saved ruling as saved, and one made before her check ended says none',
-  JSON.stringify(built.kindTicket.ruling) === JSON.stringify(afterHerCheck.ruling) && buildSeal(visit, sheet, newRecord()).kindTicket.ruling === null,
+  JSON.stringify(built.kindTicket.ruling) === JSON.stringify((({ revision, ...rest }) => rest)(afterHerCheck.ruling)) && buildSeal(visit, sheet, newRecord()).kindTicket.ruling === null,
   JSON.stringify(built.kindTicket)
 );
 

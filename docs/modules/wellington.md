@@ -67,3 +67,9 @@ Wellington's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md)
 - **Gap, for the maintainer.** The repository gives him no reason yet.
 - **A link is needed:** this site holds no address for the consulting page, so he names the page and
   gives no address.
+
+## One record, the whole journey (6 Dec 2026, core 0.8.0)
+
+- He confirms the project's type first and never assumes drinking water. He asks the source and the treatment only for a drinking-water type or a new supply, never the project's name, and never the country (the pin gives it).
+- He has no `introduction` field. A colleague's page opens under his reply, and the colleague reads the record.
+- Every ask carries the one record (`src/lib/carry.ts`), read back by core's own functions (`api/_record.ts`), and what others changed since his last turn.

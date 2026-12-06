@@ -195,6 +195,15 @@ function waterAnswers(water: WaterEstimate): Record<string, string> {
 /**
  * `record` is the project record after her check (`addPhoebeResults`), worked out from this same visit; the screening ticket is made from it.
  */
+/* Core's screening ticket for the seal. Her ruling crosses without its revision: that belongs to the record it was made on, and the receiving
+   record stamps its own (core 0.8.0, `addScreeningTicket`). */
+function ticketOf(record: ProjectRecord): ScreeningTicket {
+  const ticket = screeningTicket(record);
+  if (!ticket.ruling) return ticket;
+  const { revision: _revision, ...ruling } = ticket.ruling;
+  return { ...ticket, ruling };
+}
+
 export function buildSeal(visit: Visit, sheet: Sheet, record: ProjectRecord, person: PersonAsk = NO_PERSON): SealBody {
   const { context, pin } = visit;
   const field = (name: 'does' | 'type' | 'stage' | 'place' | 'name'): SealField => ({
@@ -218,7 +227,7 @@ export function buildSeal(visit: Visit, sheet: Sheet, record: ProjectRecord, per
         : { value: '', unit: '', source: '' },
     },
     /* Core's own screening ticket, on the record after her check: the facts as the visitor gave them, and her saved ruling exactly as saved. */
-    kindTicket: screeningTicket(record),
+    kindTicket: ticketOf(record),
     pin: pin
       ? {
           hybasId: pin.hybasId,

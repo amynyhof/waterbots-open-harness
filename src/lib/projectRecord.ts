@@ -22,6 +22,7 @@
  * THE MAP IS CORE'S (@waterbots/core/agentMap), and Wellington reads it through his package (`mapNote`).
  */
 
+import type { ChangeLog } from '@waterbots/core/changes';
 import { addPinCountry } from '@waterbots/core/country';
 import { agentMap, stepOf, type AgentCall, type AgentMap, type Step } from '@waterbots/core/agentMap';
 import { NO_CALCULATOR_YET as CORE_NO_CALCULATOR_YET, type KindFact } from '@waterbots/core/projectKinds';
@@ -71,6 +72,17 @@ export interface RecordInput {
   sheet: Sheet;
   /** Calvin's figure, once his screen shows it. */
   carbon?: CarbonFigure | null;
+  /**
+   * THE RECORD'S REVISION, which this site keeps with the change list (src/lib/keptRecord.ts): a whole number that goes up by one
+   * with every write that changes a fact. The record is worked out again from the visit, so the number is handed in, never
+   * counted from the writes of one working out.
+   */
+  revision?: number;
+  /**
+   * HER SAVED RULING, held from her last turn (core 0.8.0). While it is held it is the ruling, as saved: a fact changed by someone
+   * else does not change it, and the map calls her once more (`rulingAgain`). Absent until her check has ended once.
+   */
+  ruling?: ProjectRecord['ruling'];
 }
 
 /** The kind facts as the visit holds them, grouped by the agent they were said to. */
@@ -85,7 +97,7 @@ function kindByAgent(visit: Visit): Partial<Record<AgentId, KindFacts>> {
 }
 
 /** The shared project record, worked out from the visit and the worksheet as they stand. */
-export function projectRecord({ visit, sheet, carbon = null }: RecordInput): ProjectRecord {
+export function projectRecord({ visit, sheet, carbon = null, revision = 0, ruling }: RecordInput): ProjectRecord {
   const { context } = visit;
   let record = newProjectRecord();
 
@@ -125,11 +137,9 @@ export function projectRecord({ visit, sheet, carbon = null }: RecordInput): Pro
   /* PHOEBE, by her package's own helper, once every fact is on the record, so her saved ruling reads them all. Her step is
      ended once she has handed the visitor on with a path done or closed, so nobody is sent back to a step she has ended. */
   record = addPhoebeResults(record, sheet, { handedOn: visit.eligibilityHanded === true });
-  /* A FACT HER READINGS REST ON CHANGED (core 0.5.0): each pathway's reading comes off and her part is not done, until her
-     next turn works them out again. Her rows stay on her worksheet for her to check. As core's `changeFacts` does. */
-  if (visit.context.readingsOff && Object.keys(record.pathways).length + Object.keys(record.eligibility ?? {}).length > 0) {
-    record = { ...record, pathways: {}, agents: { ...record.agents, phoebe: { ...record.agents.phoebe, done: false, factsChanged: true } } };
-  }
+  /* HER RULING IS THE SAVED ONE (core 0.8.0). A fact changed by someone else leaves it as saved; the map sees the change in the
+     change list and calls her once more (`rulingAgain`), and her next turn replaces it. */
+  record = ruling ? { ...record, ruling } : record;
 
   /* Bridget's step is done with a basin, or once she has handed the visitor on without one: we are guides, not gates. */
   if (visit.pin || visit.partnersDone) record = setAgentResults(record, 'bridget', { done: true });
@@ -152,7 +162,8 @@ export function projectRecord({ visit, sheet, carbon = null }: RecordInput): Pro
     record = addVioletFacts(record, { ...violetGivenFacts(input), population: undefined }).record;
     if (counted(record, 'violet')) record = addVioletResults(record, { input, result, done: result.vwbM3PerYear !== null && visit.violetDone === true });
   }
-  return record;
+  /* The revision is the change list's, and a ruling worked out here is stamped with it. */
+  return { ...record, revision, ...(record.ruling && !ruling ? { ruling: { ...record.ruling, revision } } : {}) };
 }
 
 /* --------------------------------------------------------------------------
@@ -167,8 +178,8 @@ export function metFrom(reached: ReadonlySet<Surface>): AgentId[] {
 }
 
 /** Core's map for this site: the two pathways Phoebe reads here, and the five agents this site has. */
-export function siteMap(record: ProjectRecord, met: readonly AgentId[] = []): AgentMap {
-  return agentMap({ place: 'free-site', record, met, reads: READ_HERE, crew: AGENTS });
+export function siteMap(record: ProjectRecord, met: readonly AgentId[] = [], changes?: ChangeLog): AgentMap {
+  return agentMap({ place: 'free-site', record, met, reads: READ_HERE, crew: AGENTS, ...(changes ? { changes } : {}) });
 }
 
 /** One agent's call on the map. */
