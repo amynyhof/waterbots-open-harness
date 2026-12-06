@@ -1,6 +1,6 @@
-15553198858c62c0b6dad54ae552f8f0b84e27779e8143e60df7c1ade5e79639 *waterbots-bridget-0.5.0.tgz
-29c63bd34d0e6665dc64fcbc2d66b2677ead1e21cd8174be6bdaf9a9506ab25f *waterbots-calvin-0.13.0.tgz
-bd9b4a47e8501354b41d97b30300ea948b2ffc51a3fd0199dcd5cbb7491b4d2d *waterbots-core-0.7.5.tgz
-e9f31715846f3eb1869b1fcc8405495c9ffb71ec93f04afd48e2dfc28264fbfa *waterbots-phoebe-0.9.0.tgz
-1db14af8c71b2548cd02bcd232d1fac62031bf90c18ffb9c4e9b5145984c928e *waterbots-violet-0.13.0.tgz
-18c8d02a241a6ee0718b8aa234a41cc209ad546795bf4dc14f5b8fcb0883c900 *waterbots-wellington-0.4.0.tgz
+bbb609a9cfa23849eb2efe42ab6e9e51a9c7275e9b2287c7486b4c02d11af85f *waterbots-bridget-0.5.1.tgz
+be9aee742483432f8797627c2cce7cd516b0385c22a210f526ae71fca8c03af8 *waterbots-calvin-0.14.0.tgz
+ce69544b0273ff733524e447272c9cfb434edae0f429b9f7590d71483b9def5b *waterbots-core-0.8.0.tgz
+3f6b0fa2df7b0d93781ed58284af9225a33da165bc7c6ace5957021dd31d64c0 *waterbots-phoebe-0.10.0.tgz
+31ebbf2689b570ae7f3bf4fc55a8ca6c96ffc375f326083767926013fa239030 *waterbots-violet-0.13.1.tgz
+e21198dd28b50567964fb8aa6d5e129b9891659e6bd1671e8e8cff595f586074 *waterbots-wellington-0.5.0.tgz
