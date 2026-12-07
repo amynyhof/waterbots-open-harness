@@ -12,17 +12,10 @@
  *   - what the visitor volunteered up front is never asked for again;
  *   - the walk reaches its end on the recorded answers.
  *
- * `@waterbots/core/walk` cannot be imported by plain Node yet (core 0.8.0: an extensionless import in countryBorders.js), so the
- * walk is bundled first with esbuild, which the build already installs. When core fixes that, the bundle step can go.
- *
  * Run:  node scripts/check-journey.mjs
  */
 
-import { build } from 'esbuild';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { countQuestions, runWalk } from '@waterbots/core/walk';
 
 let failed = 0;
 function expect(what, ok, detail = '') {
@@ -33,24 +26,6 @@ function expect(what, ok, detail = '') {
   }
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'journey-'));
-let walk;
-try {
-  await build({
-    entryPoints: ['@waterbots/core/walk'],
-    bundle: true,
-    format: 'esm',
-    platform: 'node',
-    outfile: join(dir, 'walk.mjs'),
-    absWorkingDir: process.cwd(),
-    logLevel: 'error',
-  });
-  walk = await import(pathToFileURL(join(dir, 'walk.mjs')).href);
-} finally {
-  /* The bundle is read; nothing of it stays. */
-}
-rmSync(dir, { recursive: true, force: true });
-const { runWalk, countQuestions } = walk;
 
 /* THE RECORDED ANSWERS: what a made-up visitor says to each question, by the fact it asks. */
 const source = { by: 'phoebe', note: 'recorded' };
@@ -105,6 +80,35 @@ const other = runWalk({ volunteered, answers: { ...answers, type: { type: 'C-5' 
 report('another type', other);
 expect('the team lead never assumes drinking water: no source, no treatment asked', !other.asked.some((a) => a.fact === 'waterSource' || a.fact === 'treatment'), other.asked.map((a) => a.fact).join(', '));
 expect('no fact is asked twice', other.askedTwice.length === 0, other.askedTwice.join(', '));
+
+/* THE PROJECT OF THE PAID WALK OF 6 DEC 2026 (core 0.8.2): a source people already use, not safe before treatment, treated with chlorine where
+   people collect the water (core's "central": in the community), and used for drinking. Her ruling is saved when her check is done, and a
+   likely reading brings Violet in after it, with the source not safe counted (K4, F1.70). */
+console.log('\nThe walk project: an existing source, not safe, chlorinated at community pumps, used for drinking');
+const walkAnswers = {
+  ...answers,
+  waterSource: { waterSource: 'existing' },
+  treatment: { treatment: 'central' },
+  sourceSafe: { sourceSafe: false },
+  homeUse: { homeUse: 'yes' },
+  publicPiped: { publicPiped: false },
+  pipedShownUnsafe: { pipedShownUnsafe: false },
+  outThreeMonths: { outThreeMonths: false },
+  repairPlanned: { repairPlanned: false },
+  noRepairThreeMonths: { noRepairThreeMonths: false },
+};
+/* The person says the source is not safe in their first words, as they did on the walk. */
+const walkVolunteered = { ...volunteered, sourceSafe: false };
+const walked = runWalk({ volunteered: walkVolunteered, answers: walkAnswers, readings, pin });
+report('the walk project', walked);
+expect('the walk reaches its end', walked.stuckOn === null, `stuck on ${walked.stuckOn}`);
+expect('no fact is asked twice', walked.askedTwice.length === 0, walked.askedTwice.join(', '));
+expect('the source is the person\'s own word, never filled for them', walked.record.facts.waterSource?.value === 'existing');
+expect('Violet joins after Phoebe\'s check', walked.called.includes('violet') && walked.called.indexOf('phoebe') !== -1 && walked.called.indexOf('violet') > walked.called.indexOf('phoebe'), `called: ${walked.called.join(', ')}`);
+expect('Phoebe asks nothing the record holds', (countQuestions(walked.asked).phoebe ?? 0) === 0);
+/* Her check ends with every pathway unlikely or none likely: nobody joins, and the way on is the report or the sign-up, not "no path". */
+const noneLikely = runWalk({ volunteered: walkVolunteered, answers: walkAnswers, readings: { carbon: unlikely, vwba: unlikely, wqba: unlikely, 'wash-ba': unlikely }, pin });
+expect('with no pathway likely no calculator joins', !noneLikely.called.includes('violet') && !noneLikely.called.includes('calvin'), `called: ${noneLikely.called.join(', ')}`);
 
 if (failed > 0) {
   console.log(`\nFAILED — ${failed} journey checks did not hold.`);

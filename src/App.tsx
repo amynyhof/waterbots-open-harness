@@ -714,6 +714,7 @@ export default function App() {
     current: PHASE_OF_SURFACE[surface],
     openItem,
     name: visit.context.name,
+    changes: kept.log,
     /* This site has no list of projects to go back to: "‹ Main site" opens the front page, in a new tab, so the visit and its unsaved
        work stay where they are. */
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),

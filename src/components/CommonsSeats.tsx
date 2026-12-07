@@ -186,7 +186,7 @@ interface CommonsFacts {
   unit: 'people' | 'households';
   /** The source, the treatment and each further fact core asked, as the visitor chose them. */
   kind: GivenKindFacts;
-  /** Whether people use the water at home, when core asks it. */
+  /** Whether people use the water for drinking, cooking or other household needs, wherever they collect it (core 0.8.2), when core asks it. */
   homeUse?: HomeUse;
 }
 
@@ -445,7 +445,7 @@ export function CalvinCommonsSeat() {
 export function VioletCommonsSeat() {
   const [facts, setFacts] = useState<CommonsFacts>(NO_FACTS);
   const record: ProjectRecord = useMemo(() => commonsRecord(facts), [facts]);
-  /* Core's answer on the whole record: for a new source it also asks whether people use the water at home. */
+  /* Core's answer on the whole record: for a new source it also asks whether people use the water (core's wording). */
   const answer = useMemo(() => waterAnswer(commonsRecord(facts).facts), [facts]);
   return (
     <AgentScreen

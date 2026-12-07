@@ -349,6 +349,7 @@ export default function PhoebeScreen({
                 herPacks={HER_PACKS}
                 portrait={phoebePortrait}
                 resetsOnReload
+                focusKey={focus?.key ?? null}
               />
             </ToolFocusFrame>
             </CenterFrame>

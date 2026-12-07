@@ -361,6 +361,15 @@ expect(
 await refused('a ruling of another version is turned away', withRuling({ ...ruled, version: 99 }), 400, 'ruling');
 await refused('something that is not a ruling is turned away', withRuling({ pathways: 'all' }), 400, 'ruling');
 await refused('a ruling made up of anything else is turned away', withRuling('in play'), 400, 'ruling');
+/* A SEAL WITH A BAD VALUE IS REFUSED WHOLE (core 0.8.2, why "bad value"): a type outside the list, or a population that is not a number, is
+   never dropped and read on; the person is told, and nothing is stored or counted. */
+{
+  const badType = sample();
+  badType.facts.type = { value: 'C-999', source: badType.facts.type?.source ?? { by: 'wellington' } };
+  const badRead = readSeal(badType);
+  expect('a type outside core\'s list refuses the whole seal', 'problem' in badRead && /value/.test(badRead.problem), JSON.stringify(badRead).slice(0, 200));
+  await refused('a seal carrying a type outside the list is turned away', badType, 400, 'value');
+}
 const noRulingBody = await (await post(sample(), '203.0.113.42')).json();
 const noRulingStored = JSON.parse(values.get(sealKey(noRulingBody.ticketId)) ?? '{}');
 expect('a screening sent with no ruling is stored as having none', noRulingStored.ticket?.ruling === null, 'it was not stored as null');
@@ -697,6 +706,11 @@ expect(
   'the seal carries her saved ruling as saved, and one made before her check ended says none',
   afterHerCheck.ruling !== undefined && readRuling(built.ticket.ruling) !== null && buildSeal(projectRecord({ visit: { ...visit, eligibilityHanded: false }, sheet }), null).ticket.ruling === null,
   JSON.stringify(built.ticket)
+);
+expect(
+  'a crossing ruling carries no revision: the receiving record stamps its own (core 0.8.2)',
+  built.ticket.ruling !== null && !('revision' in built.ticket.ruling),
+  JSON.stringify(built.ticket.ruling)
 );
 expect(
   'the facts are the visitor’s: the typed name, what it does, its type and stage',

@@ -45,6 +45,7 @@ const WHY = {
   'too big': 'the seal is bigger than a seal may be',
   'unknown key': 'the seal carries a key that is not part of a seal',
   'over a limit': 'something in the seal is longer or more than a seal may carry',
+  'bad value': 'a value in the seal is not one a seal may carry',
 } as const;
 
 /**

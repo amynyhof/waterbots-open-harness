@@ -73,3 +73,9 @@ Wellington's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md)
 - He confirms the project's type first and never assumes drinking water. He asks the source and the treatment only for a drinking-water type or a new supply, never the project's name, and never the country (the pin gives it).
 - He has no `introduction` field. A colleague's page opens under his reply, and the colleague reads the record.
 - Every ask carries the one record (`src/lib/carry.ts`), read back by core's own functions (`api/_record.ts`), and what others changed since his last turn.
+
+## Core 0.8.2 (7 Dec 2026)
+
+- His turn is given the countries (`api/wellington.ts`). A country the person names exactly, one country and never from a city or a region, fills Country as theirs (`src/lib/visit.ts`). A pin that disagrees is asked about, by core's one line.
+- He says in a few words that he saw a change, and never introduces himself under his own header. The words are his package's. This site has no lobby chat, so the lobby buttons are not here.
+- The home-use fact is core's wording: whether people use the water for drinking, cooking or other household needs, wherever they collect it. This site types none of its own.

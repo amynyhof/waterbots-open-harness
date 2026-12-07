@@ -209,6 +209,8 @@ export async function askWellington(
     if (served) learned.served = served;
     const homeUse = HOME_USES.find((h) => h === c.homeUse);
     if (homeUse) learned.homeUse = homeUse;
+    /* A country the person named exactly: his package matched it to core's list and sent its code. */
+    if (typeof c.country === 'string' && /^[A-Z]{3}$/.test(c.country)) learned.country = c.country;
   }
 
   return {

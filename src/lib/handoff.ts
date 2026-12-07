@@ -17,7 +17,7 @@
  * NOTHING IS KEPT HERE. The seal leaves; this site holds no copy and no ticket. A reload after the click starts over.
  */
 
-import { writeSeal, type Seal, type SealPack } from '@waterbots/core/seal';
+import { SEAL_LIMITS, writeSeal, type Seal, type SealPack } from '@waterbots/core/seal';
 import type { ProjectRecord } from '@waterbots/core/record';
 import { HER_PACKS, type Sheet } from '@waterbots/phoebe';
 import { HANDOFF_LANDING } from './site';
@@ -38,7 +38,7 @@ export interface PersonAsk {
 }
 
 export const NO_PERSON: PersonAsk = { wanted: false, note: '' };
-export const MAX_HUMAN_NOTE_CHARS = 280;
+export const MAX_HUMAN_NOTE_CHARS = SEAL_LIMITS.humanNote;
 
 /**
  * VIOLET'S D-3 ANSWERS IN THE SAVE — what the visitor set on her screen, each answer a short text, never a figure. People served are

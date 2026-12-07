@@ -57,3 +57,8 @@ Phoebe's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md); ev
 - **A link is needed:** this site holds no address for the consulting page, so she names the page and
   gives no address.
 - **Partly a gap, for the maintainer.** The repository gives no other reason.
+
+## Core 0.8.2 (7 Dec 2026)
+
+- Her ruling is saved when her check is done, and only a `likely` reading puts a pathway in play. The rail and the crew come from core with the change list, so no calculator shows while she is due to rule again.
+- Her `focus` goes to the eligibility check as `focusKey` inside `ToolFocusFrame`: the row is scrolled into view and marked, and the folded part that holds it opens.

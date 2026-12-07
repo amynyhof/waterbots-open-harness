@@ -34,6 +34,7 @@
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { COUNTRIES } from '@waterbots/calvin/engine';
 import { MIN_REPLY_CHARS, READING_GRADE, isHardReply, readingGrade } from '@waterbots/core/reply';
 import { cardWordsIn } from '@waterbots/phoebe';
 import {
@@ -252,6 +253,8 @@ export async function POST(req: Request): Promise<Response> {
     pass,
     ...(changes ? { changes, lastSeen } : {}),
     messages: said,
+    /* The countries, so a country the person names exactly fills Country and a pin that disagrees is asked about (core 0.8.2). */
+    countries: COUNTRIES,
     ...(asked ? { asked } : {}),
     /* With the tab he has open (rule 42, core 0.6.4). */
     door: freeSiteDoor((body as Record<string, unknown>).openTab),

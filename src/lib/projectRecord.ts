@@ -113,6 +113,7 @@ export function projectRecord({ visit, sheet, carbon = null, revision = 0, rulin
     ...kinds.wellington,
     ...(context.stage ? { stage: context.stage } : {}),
     ...(context.homeUse ? { homeUse: context.homeUse } : {}),
+    ...(context.country ? { country: context.country } : {}),
     ...(context.served ? { population: { mode: context.served.unit, served: context.served.count } } : {}),
     ...(place ? { placeWords: place } : {}),
   }).record;

@@ -63,6 +63,7 @@ const client = readFileSync(join('src', 'lib', 'phoebeClient.ts'), 'utf8');
 const screen = readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8');
 expect('the client checks the key again, against her list, before the screen sees it', /readFocus\(data\.focus, WORKSHEET_TOOL, worksheetToolKeys\(\)\)/.test(client), 'the client takes the key as it came');
 expect('the eligibility check sits in core’s frame, which scrolls to the row and marks it', /<ToolFocusFrame focus=\{focus\}>\s*<EligibilityWorksheet/.test(screen), 'the worksheet is not in ToolFocusFrame');
+expect('her folded rows open for her key: the worksheet gets the same key as `focusKey` (phoebe 0.10.2)', /<EligibilityWorksheet[\s\S]*?focusKey=\{focus\?\.key \?\? null\}/.test(screen), 'the worksheet is not given focusKey');
 expect('the screen sets the focus from every answer but her first hello', /meta\?\.opened !== true\) setFocus\(answer\.focus\)/.test(screen), 'setFocus is not tied to her answers');
 expect('this site holds no list of rows or keys of its own for it', !/wb-row-(vwba|gs|carbon)/.test(screen + client + relaySource), 'a row key is written out in this site’s code');
 

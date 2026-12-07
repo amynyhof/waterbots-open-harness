@@ -137,6 +137,8 @@ export interface VisitContext {
   served: Served | null;
   /** A new or alternative supply only: whether people use the water at home. Absent until they say. */
   homeUse?: HomeUse;
+  /** A country the person named exactly to Wellington, as its three-letter code (core 0.8.2): never from a city or a region. */
+  country?: string;
   provenance: {
     does: Provenance;
     name: Provenance;
@@ -182,6 +184,7 @@ export interface Learned extends KindFacts {
   stage?: ProjectStageId;
   served?: Served;
   homeUse?: HomeUse;
+  country?: string;
 }
 
 /**
@@ -226,6 +229,8 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
   if (learned.served) {
     next = { ...next, served: learned.served, provenance: { ...next.provenance, served: 'chat' } };
   }
+  /* A country the person named exactly (core 0.8.2): their own words, so it stands until they say another. */
+  if (learned.country) next = { ...next, country: learned.country };
   /* A fact about a new or alternative supply and nothing else. */
   if (learned.homeUse && next.type === HOME_USE_TYPE) next = { ...next, homeUse: learned.homeUse };
   else if (next.homeUse && next.type !== HOME_USE_TYPE) {

@@ -33,3 +33,8 @@ The bridge between this site and the paid site, in both directions. The whole si
 ## The one carried record (6 Dec 2026, core 0.8.0)
 
 Every relay (Wellington, Phoebe, Bridget, Calvin, Violet) gets the same record, made by core's `sealFacts` and `screeningTicket` plus the pin (`src/lib/carry.ts`), and reads it with core's `addGivenFacts` and `addScreeningTicket` (`api/_record.ts`). Her saved ruling is the one source; the record's revision and change list live for the visit in `src/lib/keptRecord.ts`, and a fact changed by anyone but her check makes the map call her once more. The seal is core's, written by `writeSeal` (`src/lib/handoff.ts`) and read by `readSeal` (`api/_handoff.ts`, which refuses what core refuses and the older shape, and turns away a ruling that is not of today's rule); this site holds no field list or shape name of its own. A seal may carry `olderRows` and `packs`; core's reader allows both. Signing a seal stays the engineer's (F10.2). The tool follows Phoebe: she may name a row of her worksheet in `focus`, the relay keeps it only if her package lists it, and the eligibility check scrolls to it and marks it.
+
+## Core 0.8.2 (7 Dec 2026)
+
+- A seal with a bad value (a type outside the list, an answer that is not text) is refused whole with `why: "bad value"`. The person is told and nothing is stored or counted.
+- A crossing ruling carries no revision: the receiving record stamps its own.

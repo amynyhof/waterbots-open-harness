@@ -1492,6 +1492,16 @@ rmSync(apiOut, { recursive: true, force: true });
 unlinkSync(join(libOut, 'node_modules'));
 rmSync(libOut, { recursive: true, force: true });
 
+/* COUNTRIES TO HIS TURN (core 0.8.2): a country the person names exactly fills Country, and a pin that disagrees is asked about. */
+{
+  const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  const client = readFileSync(join('src', 'lib', 'wellingtonClient.ts'), 'utf8');
+  const visitLib = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
+  expect('his turn is given the country list, so a country named exactly fills Country', relay.includes("import { COUNTRIES } from '@waterbots/calvin/engine';") && relay.includes('countries: COUNTRIES,'), 'the turn carries no countries');
+  expect('the client keeps the country his package matched, and only a three-letter code', client.includes('learned.country = c.country') && client.includes('/^[A-Z]{3}$/.test(c.country)'), 'the client drops or trusts the country');
+  expect('a country the person named is kept on the visit and put on the record as theirs', visitLib.includes('if (learned.country) next = { ...next, country: learned.country };') && readFileSync(join('src', 'lib', 'projectRecord.ts'), 'utf8').includes('context.country ? { country: context.country } : {}'), 'the country is not carried onto the record');
+}
+
 console.log('');
 if (problems.length) {
   console.log(`FAILED — ${problems.length} of ${checks} checks did not hold.\n`);
