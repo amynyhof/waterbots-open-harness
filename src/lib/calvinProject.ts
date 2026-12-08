@@ -29,14 +29,14 @@ import { COUNTRIES } from '@waterbots/calvin/engine';
 import { foldPlace } from './placeBox';
 
 /** The installed package's version, held to the lockfile by scripts/check-calvin-package.mjs. */
-export const CALVIN_PACKAGE_VERSION = '0.14.2';
+export const CALVIN_PACKAGE_VERSION = '0.14.3';
 
 /** Violet's D-3 package, the water calculator from 22 Nov 2026. */
-export const VIOLET_PACKAGE_VERSION = '0.13.2';
+export const VIOLET_PACKAGE_VERSION = '0.13.3';
 
 /** Each package has a release and a tag of its own from 23 Nov 2026 (J1). */
-export const CALVIN_RELEASE = 'calvin-v0.14.2';
-export const VIOLET_RELEASE = 'violet-v0.13.2';
+export const CALVIN_RELEASE = 'calvin-v0.14.3';
+export const VIOLET_RELEASE = 'violet-v0.13.3';
 
 /** The ISO 3166-1 alpha-3 code of the one country the place names, or null. */
 export function countryIsoFor(place: string): string | null {

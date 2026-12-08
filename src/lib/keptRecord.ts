@@ -26,6 +26,8 @@ import type { Visit } from './visit';
 export const WRITERS = {
   /** What the visitor said to Wellington, wherever his chat is. */
   wellington: { via: 'chat', agent: 'wellington' },
+  /** What the visitor told Phoebe: her own write, so it never makes the map call her again (core). */
+  phoebe: { via: 'her check', agent: 'phoebe' },
   /** What the visitor said to Bridget. */
   bridget: { via: 'chat', agent: 'bridget' },
   /** The pin on the map: the visitor's own click in her tool. */
@@ -93,14 +95,14 @@ export function useKeptRecord(visit: Visit, sheet: Sheet): Kept {
     if (tracked.entries.length > 0) setLog(tracked.log);
   }, [facts, visit]);
 
-  /* HER RULING IS HELD, and replaced when her worksheet moves: her turn is what ends her check. */
+  /* HER RULING IS HELD, and replaced when her worksheet moves or she writes a fact the visitor told her: her turn is what ends her check. */
   const hold = useCallback(() => {
     const ruling = freshRef.current.ruling;
     setHeld(ruling ? { ...ruling, revision: revisionOf(logRef.current) } : undefined);
   }, []);
   useEffect(() => {
     hold();
-  }, [sheet, hold]);
+  }, [sheet, visit.heardByPhoebe, hold]);
 
   const writer = useCallback((next: Writer) => {
     writerRef.current = next;

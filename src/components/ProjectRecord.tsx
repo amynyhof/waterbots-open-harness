@@ -27,6 +27,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { typeWords as projectType } from '@waterbots/core/projectWords';
+import { FACT_NAMES } from '@waterbots/core/factNames';
 import { WATER_SUPPLY_TYPES, servedWords, type MapPin, type Provenance, type VisitContext } from '../lib/visit';
 import { RECORD_TITLES, locationWords, stageHint, stageWords } from '../lib/recordTitles';
 
@@ -51,6 +52,9 @@ const PROVENANCE_LABEL: Record<Provenance, string> = {
 /** A fact the record needs that nobody has given yet (rule 56): a light line, so the person sees what is still to come. */
 const NOT_GIVEN = 'not given yet';
 
+/** The start date's title, in core's own words for the fact (core 0.8.3). */
+const STARTED_TITLE = FACT_NAMES.startDate.charAt(0).toUpperCase() + FACT_NAMES.startDate.slice(1);
+
 export default function ProjectRecord({
   context,
   onTyped,
@@ -65,6 +69,9 @@ export default function ProjectRecord({
     { label: RECORD_TITLES.does, value: context.does, provenance: context.provenance.does },
     { label: RECORD_TITLES.type, value: typeWords(context), hint: typeHint(context), provenance: context.provenance.type },
     { label: RECORD_TITLES.stage, value: stageWords(context.stage), hint: stageHint(context.stage), provenance: context.provenance.stage },
+    ...(context.startDate || context.stage === 'running'
+      ? [{ label: STARTED_TITLE, value: context.startDate?.value ?? '', provenance: context.provenance.stage }]
+      : []),
     ...(WATER_SUPPLY_TYPES.includes(context.type) || context.served
       ? [{ label: RECORD_TITLES.served, value: context.served ? servedWords(context.served) : '', provenance: context.provenance.served }]
       : []),

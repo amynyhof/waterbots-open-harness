@@ -39,6 +39,8 @@
  */
 
 import { crewMember } from '../lib/crew';
+import { readKindFacts } from '@waterbots/core/projectKinds';
+import type { PhoebeLearned } from '@waterbots/phoebe';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ToolFocusFrame, type ToolFocus } from '@waterbots/core/toolFocus';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
@@ -139,6 +141,7 @@ export function phoebeButtons(
 
 export default function PhoebeScreen({
   onVerdicts,
+  onHeard,
   record,
   carried,
   sheet,
@@ -156,6 +159,8 @@ export default function PhoebeScreen({
   onReplyToHim,
 }: {
   onVerdicts: (verdicts: Verdicts) => void;
+  /** What the visitor told her about the project, for the one record (Phoebe 0.10.3). */
+  onHeard: (learned: PhoebeLearned) => void;
   /** The visit's project record, carried to Phoebe with every ask. */
   record: VisitContext;
   /** The one record as it travels, read as each turn is sent (src/lib/carry.ts). */
@@ -210,6 +215,8 @@ export default function PhoebeScreen({
      sends it with the next ask. It is visit state, not memory: a reload clears
      it with everything else. */
   const loaded = useRef<string[]>([]);
+  /* The one fact her last reply asked for, so the visitor's next words are read as its answer (Phoebe 0.10.3). */
+  const asked = useRef<string | undefined>(undefined);
   /* THE TOOL FOLLOWS HER (core 0.8.0): the row she names in her answer is scrolled into view and marked. Visit state, never kept. */
   const [focus, setFocus] = useState<ToolFocus | null>(null);
 
@@ -240,6 +247,7 @@ export default function PhoebeScreen({
         eligibilityDone,
         sheet: carriedSheet(sheet, HER_PACKS),
         loaded: loaded.current,
+        asked: asked.current,
         door: 'free-site',
         /* Her reply shows as it is written (13 Nov 2026). */
         onLive,
@@ -247,6 +255,10 @@ export default function PhoebeScreen({
     );
 
     if (answer.loaded) loaded.current = answer.loaded;
+    asked.current = answer.asking;
+    /* WHAT THE VISITOR TOLD HER goes into the one record, before anything reads it. */
+    if (answer.context) onHeard(answer.context);
+    const kindNow = answer.context ? { kindFacts: { ...record.kindFacts, ...readKindFacts(answer.context) } } : record;
     if (meta?.opened !== true) setFocus(answer.focus);
     /* She was told a fact changed, and this turn worked every reading out again: her results go on the record, and the
        mark comes off (`addPhoebeResults`, phoebe 0.2.0). Her first hello sets nothing, so it clears nothing. */
@@ -262,17 +274,17 @@ export default function PhoebeScreen({
     /* He joins once her answer has landed, from the field alone. */
     /* HE COMES AT THE END OF HER STEP, EVERY TIME (24 Nov 2026). It hung on her remembering the field. Where nothing
        is left for her to ask, and she was told so on this ask, he comes whether or not she set it, once. */
-    const done = eligibilityDone && nothingLeftToAsk(sheet, herClass({ context: record })) && meta?.opened !== true && !joined.current;
+    const done = eligibilityDone && nothingLeftToAsk(sheet, herClass({ context: kindNow })) && meta?.opened !== true && !joined.current;
     const joins = answer.handBack === 'wellington' || done;
     const after = applyUpdates(sheet, {
       rows: answer.rows,
       pathways: answer.pathways,
       sorts: answer.sorts,
     });
-    if (answer.handBack === 'wellington' && !answer.abstained && onePathDone(after, herClass({ context: record }))) onHandedOn?.();
+    if (answer.handBack === 'wellington' && !answer.abstained && onePathDone(after, herClass({ context: kindNow }))) onHandedOn?.();
     if (joins) {
       /* Coming for a question that is not hers, part-way, is not the end of her step. */
-      if (nothingLeftToAsk(after, herClass({ context: record }))) joined.current = true;
+      if (nothingLeftToAsk(after, herClass({ context: kindNow }))) joined.current = true;
       window.setTimeout(() => void wellingtonJoins(), 0);
     }
 
@@ -301,7 +313,7 @@ export default function PhoebeScreen({
                 (text) => void chatRef.current.sendText(text),
                 null
               ),
-              nothingLeftToAsk(after, herClass({ context: record })) ? onward?.() : undefined
+              nothingLeftToAsk(after, herClass({ context: kindNow })) ? onward?.() : undefined
             ),
           }),
     };

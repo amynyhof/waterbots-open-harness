@@ -18,7 +18,7 @@ import { readChangeLog, type ChangeLog } from '@waterbots/core/changes';
 import { readHandoff, type Handoff } from '@waterbots/core/handoff';
 import { KIND_FACTS } from '@waterbots/core/projectKinds';
 import { addScreeningTicket } from '@waterbots/core/agentMap';
-import { addGivenFacts, HOME_USES, newProjectRecord, projectExists, PROJECT_STAGES, PROJECT_TYPE_IDS, type Basin, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
+import { addGivenFacts, HOME_USES, newProjectRecord, projectExists, PROJECT_STAGES, PROJECT_TYPE_IDS, START_DATE, type Basin, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import {
   HER_PACKS,
   PATHWAY_STATE_IDS,
@@ -76,6 +76,7 @@ function givenFrom(value: unknown): GivenFacts {
   if (place) given.placeWords = place;
   if (type) given.type = type;
   if (stage) given.stage = stage;
+  if (typeof f.startDate === 'string' && START_DATE.test(f.startDate)) given.startDate = f.startDate;
   if (homeUse) given.homeUse = homeUse;
   if (pump) given.pumpPower = pump;
   if (access) given.accessLevel = access;

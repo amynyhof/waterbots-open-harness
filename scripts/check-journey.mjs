@@ -106,6 +106,11 @@ expect('no fact is asked twice', walked.askedTwice.length === 0, walked.askedTwi
 expect('the source is the person\'s own word, never filled for them', walked.record.facts.waterSource?.value === 'existing');
 expect('Violet joins after Phoebe\'s check', walked.called.includes('violet') && walked.called.indexOf('phoebe') !== -1 && walked.called.indexOf('violet') > walked.called.indexOf('phoebe'), `called: ${walked.called.join(', ')}`);
 expect('Phoebe asks nothing the record holds', (countQuestions(walked.asked).phoebe ?? 0) === 0);
+/* NOT SAID UP FRONT (core 0.8.3): the safety of the source decides the water method, so it is asked once and Violet then joins. */
+const unsaid = runWalk({ volunteered, answers: walkAnswers, readings, pin });
+report('safety not said', unsaid);
+expect('left unsaid, the safety of the source is asked once', unsaid.asked.filter((a) => a.fact === 'sourceSafe').length === 1, unsaid.asked.map((a) => a.fact).join(', '));
+expect('and Violet then joins, with no fact asked twice', unsaid.called.includes('violet') && unsaid.askedTwice.length === 0 && unsaid.stuckOn === null, `called: ${unsaid.called.join(', ')}; stuck on ${unsaid.stuckOn}`);
 /* Her check ends with every pathway unlikely or none likely: nobody joins, and the way on is the report or the sign-up, not "no path". */
 const noneLikely = runWalk({ volunteered: walkVolunteered, answers: walkAnswers, readings: { carbon: unlikely, vwba: unlikely, wqba: unlikely, 'wash-ba': unlikely }, pin });
 expect('with no pathway likely no calculator joins', !noneLikely.called.includes('violet') && !noneLikely.called.includes('calvin'), `called: ${noneLikely.called.join(', ')}`);

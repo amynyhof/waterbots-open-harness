@@ -58,6 +58,11 @@ Phoebe's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md); ev
   gives no address.
 - **Partly a gap, for the maintainer.** The repository gives no other reason.
 
+## Core 0.8.3 (8 Dec 2026)
+
+- What the visitor tells her (the stage, the start date, the source, the treatment, whether the source water is safe) goes into the one record with `addPhoebeFacts`, only as their own words say it. The relay reads her answer with `{ asked, messages }`, and the console holds it to the same check.
+- Her write never makes the map call her again, and her held ruling is read again with it.
+
 ## Core 0.8.2 (7 Dec 2026)
 
 - Her ruling is saved when her check is done, and only a `likely` reading puts a pathway in play. The rail and the crew come from core with the change list, so no calculator shows while she is due to rule again.

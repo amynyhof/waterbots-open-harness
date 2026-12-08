@@ -310,6 +310,8 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const opened = body.opened === true;
+  const named = (body as Record<string, unknown>).asked;
+  const asked = typeof named === 'string' && /^[\w.]{1,40}$/.test(named) ? named : undefined;
   /* Rule 17, 22 Nov 2026: Wellington's line shows above her first answer, so he has introduced her. */
   const introduced = opened && body.introduced === true;
   const eligibilityDone = body.eligibilityDone === true;
@@ -573,7 +575,7 @@ ${changedLine}` : null;
    * loop below — so every failure message is written once rather than in two
    * places that could drift apart.
    */
-  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer; focus: string | null } | { needs: CardSet } | { problem: Response } => {
+  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer; focus: string | null; heard: unknown } | { needs: CardSet } | { problem: Response } => {
     const text = message.content
       .filter((b): b is Anthropic.TextBlock => b.type === 'text')
       .map((b) => b.text)
@@ -606,7 +608,8 @@ ${changedLine}` : null;
        which described a different fault and sent two days of hunting in the
        wrong direction. Item A4. Do not paper over it by accepting an empty
        reply: showing a blank turn would be the dishonest fix. */
-    const answer = readPhoebeAnswer(parsed);
+    /* Her facts are kept only as the visitor's own words say them (Phoebe 0.10.3): their messages, never hers. */
+    const answer = readPhoebeAnswer(parsed, { asked, messages: clean.filter((m) => m.role === 'user').map((m) => m.content as string) });
     if (!answer) {
       console.error(
         `phoebe: returned an empty answer — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens, most of it hidden thinking`
@@ -639,7 +642,8 @@ ${changedLine}` : null;
 
     /* The row she names, kept only when it is one the worksheet really has: a made-up name moves nothing (core's `readFocus`). */
     const named = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>).focus : undefined;
-    return { answer, focus: readFocus(named, WORKSHEET_TOOL, worksheetToolKeys())?.key ?? null };
+    const heard = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>).heard : undefined;
+    return { answer, focus: readFocus(named, WORKSHEET_TOOL, worksheetToolKeys())?.key ?? null, heard };
   };
 
   /* UNTIL SHE ANSWERS — 24 Nov 2026, the maintainer's ruling (api/_lookUp.ts).
@@ -656,6 +660,7 @@ ${changedLine}` : null;
   let usedSets: CardSet[] = [...sets];
   let answer: Answer;
   let focus: string | null = null;
+  let heard: unknown;
   let calls = 0;
   let inputTokens = 0;
   let outputTokens = 0;
@@ -681,6 +686,7 @@ ${changedLine}` : null;
     } else {
       answer = outcome.answer;
       focus = outcome.focus;
+      heard = outcome.heard;
       /* A reply that ends by promising a look-up is not an answer, unless Wellington is joining with the next step. */
       if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) break;
       console.log(`phoebe: the reply promised a look-up and did not answer, call ${calls} of ${MAX_PASSES}`);
@@ -748,6 +754,8 @@ ${changedLine}` : null;
     ...answer,
     /* The row of the eligibility check her question is about, or null: the check scrolls to it and marks it. */
     focus,
+    /* The visitor's words behind each fact, so the console can hold them to the same check. */
+    heard,
     /* Which card sets this answer was given, so the console can send them back
        with the next ask and a set she has used does not disappear. */
     loaded: usedSets,

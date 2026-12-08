@@ -41,6 +41,7 @@
  * preview's walk. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
+ * On 8 Dec 2026: core-v0.8.3, wellington-v0.5.2, phoebe-v0.10.3, violet-v0.13.3, calvin-v0.14.3 and bridget-v0.5.2.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -64,44 +65,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.2';
-const VIOLET_RELEASE = 'violet-v0.13.2';
+const RELEASE = 'calvin-v0.14.3';
+const VIOLET_RELEASE = 'violet-v0.13.3';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.2.tgz',
-    version: '0.14.2',
-    sha256: 'f59b7eea55b0bc1d8f3ad9677fb6a313fd07242e737258d503f3ecc364db25e7',
-    integrity: 'sha512-fDFm9LI98dVICBEj85YBzJIFTt1OoaMfFxN8AEN3txZcgi/y2TSpN2LK3fMe7fsRif8kUc37kEPLGLwFWoWFkw==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.3.tgz',
+    version: '0.14.3',
+    sha256: '65b3d224f7cdb557964824dcc8e5fa9838d9973564691f63983d79e459792461',
+    integrity: 'sha512-FbLmKd5H7ymCr0C6yN09vKD+kiHOZCtKXXMdSQaM4yQ2OexovUFn8B8rpVPArpI7oFek3Dw54F+w+h+w79zWqA==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.2.tgz',
-    version: '0.13.2',
-    sha256: '53deb4b4f380d99e04e0594f4cb58a70043c493ea2a4f3d57409ebf9b934eb7a',
-    integrity: 'sha512-xIqRJuELwDUj3n2hP4EIhbqB93dLMlmhXhPYfeGyjvD+KdUg16PzeK348H4zQyol+B+pWqF79F55LQK1VAWZ2g==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.3.tgz',
+    version: '0.13.3',
+    sha256: '617b7d491f2ed8dadb1f47e363fe4f8d8577b35d96f9fb782efa59ec9457c70f',
+    integrity: 'sha512-+lWaohp4ZbLYmdZGf4VbPjCLdGV1cHAv6at/KUgqzUZ5Rj/1IL9Lhcbw1MuTq7SPEwDwaDx6Rk+c03exzsswdQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.8.2.tgz',
-    version: '0.8.2',
-    sha256: '266ef57df93c33572f57734f8de44d61a4e95f8b2e5adf934b4d58c40d277052',
-    integrity: 'sha512-JTtzQpTq8CDFkvcgy5GtDIOq3ZAB8X5IYxljV51Slz8atLiB5aB4xbZhuYHrZEx9IogrdKganXOXFCdmZVxAuQ==',
+    file: 'vendor/waterbots/waterbots-core-0.8.3.tgz',
+    version: '0.8.3',
+    sha256: '86d6f90c9d1d6d8b2ccef0d3f91b9e8970bd63cfb3b2561470493ff09476b59b',
+    integrity: 'sha512-cLhikxEq4SJ7vutcYcGheCLMuPvR99xnkgPFtUOu3fFnk8lzVWCNNVvA/o3Jtuvf7/AdM1kMRS4bXQD5nqpZPw==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.2.tgz',
-    version: '0.10.2',
-    sha256: 'bfa8a228a361d9f7f6df161105c8ddb7b1aa5588fc52299fc2fdd4b5e73f1224',
-    integrity: 'sha512-qprpeNHu8RqFRfAkvqjuUWi8JOEmO3HRL/tVATLHQzIiaIfwufHB3+brC3rdMXgssnWvVXM3NrfTcDKt5mlACw==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.3.tgz',
+    version: '0.10.3',
+    sha256: '7acdfc9e15d969d3872a5893c10229dffea59d5fc4aef397120e0571ec521b89',
+    integrity: 'sha512-490qFznWbsF902FBgDwzbb3c32k4uEUfe63tM5DVT2JzaheaQDkTZmzdMeORaLI45bIuzWEvHZ6fQY9X3VuwvQ==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.5.1.tgz',
-    version: '0.5.1',
-    sha256: '37a0a55245ef72de81842757d756b72d108dd7fa801fa8841cc5903578364d13',
-    integrity: 'sha512-gnoM52BbCBof9Md5tHRQRwqd+tZ7nW+iiY2orUYrAqzNyA4iyBuSSTMBT47CqATqjAXAsk1TWMw+JZWvXxwmPg==',
+    file: 'vendor/waterbots/waterbots-wellington-0.5.2.tgz',
+    version: '0.5.2',
+    sha256: '5e356cf2dda6f39ef30d3883e7ef3472222cc9f070c45cd187d9a15f041a9d23',
+    integrity: 'sha512-ySGvgbJshaux+GMkjNSFzVe/BzmrF5ILKorCegEarfriE4kNotCDkhg0AqBYnMnp9tp7GMmox93W2XI6C/tbuw==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.5.1.tgz',
-    version: '0.5.1',
-    sha256: 'bbb609a9cfa23849eb2efe42ab6e9e51a9c7275e9b2287c7486b4c02d11af85f',
-    integrity: 'sha512-eDrd03z2TbjRKEDa8LvqxHIoe4zG3sqpLkjXUPe8zkvNDcBLYaz9QXDbOgOkS+jW5vrojb4Tez05dvYKlWEWXQ==',
+    file: 'vendor/waterbots/waterbots-bridget-0.5.2.tgz',
+    version: '0.5.2',
+    sha256: '9cae558e36b93966de3794ca9bc74fbc7d9e1720adcefde4aed7f56262ab88b4',
+    integrity: 'sha512-rc6mr0VUcv9CkrZ8vc6TTKcnmTyb3L22U8QdoNJ6TGb1b2gsHWMv5o8RxF0nRiST5HE2MNJRthXpWTigUk0Nlg==',
   },
 };
 const ENGINE_VERSION = '0.19.0';

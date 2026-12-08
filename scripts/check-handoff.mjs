@@ -656,8 +656,9 @@ rmSync(libOut, { recursive: true, force: true });
 writeFileSync(join(libOut, 'package.json'), '{"type":"commonjs"}');
 const requireLib = createRequire(import.meta.url);
 const { buildSeal, handoffAddress, teamRows } = requireLib(join(libOut, 'handoff.js'));
-const { EMPTY_VISIT, typedContext, learnedContext, pinnedContext } = requireLib(join(libOut, 'visit.js'));
-const { projectRecord } = requireLib(join(libOut, 'projectRecord.js'));
+const { EMPTY_VISIT, typedContext, learnedContext, pinnedContext, heardByHer } = requireLib(join(libOut, 'visit.js'));
+const { projectRecord, siteMap, nextStep, callOf } = requireLib(join(libOut, 'projectRecord.js'));
+const { readPhoebeAnswer } = await import('@waterbots/phoebe');
 const { readRuling } = await import('@waterbots/core/agentMap');
 
 /* THE WATER ESTIMATE IN THE SEAL, from 22 Nov 2026: Violet's D-3 screen hands the
@@ -811,6 +812,43 @@ expect(
     Object.values(untouched.eligibility).every((sheet) => Object.keys(sheet.rows).length === 0),
   JSON.stringify(untouched)
 );
+/* WHAT THE VISITOR TELLS PHOEBE (core 0.8.3, the paid walk of 7 Dec): her package holds each fact to their words, and this site
+   puts it on the one record, where the start date fills the stage and an unsafe source brings Violet in. Made-up words. */
+const said = {
+  reply: 'Thank you. Is the work beyond what the law asks?',
+  context: { startDate: '2023', sourceSafe: false },
+  heard: [{ fact: 'startDate', words: 'they started running in early 2023' }, { fact: 'sourceSafe', words: "the water isn't safe at the source" }],
+};
+const herWords = ["they started running in early 2023, and the water isn't safe at the source"];
+const heardAnswer = readPhoebeAnswer(said, { messages: herWords });
+expect('with the visitor’s own words her facts are kept, and with none, nothing is', heardAnswer?.context?.startDate === '2023' && heardAnswer.context.sourceSafe === false && readPhoebeAnswer(said)?.context === undefined, JSON.stringify(heardAnswer?.context));
+const pumps = learnedContext(EMPTY_VISIT.context, { does: 'Doses chlorine at hand pumps', type: 'C-11', waterSource: 'existing', treatment: 'central', homeUse: 'yes' });
+const pumpVisit = { ...EMPTY_VISIT, context: pumps, eligibilityHanded: true };
+const waterSheet = { rows: {}, sorts: {}, pathways: { 'vwba-2.0': { applies: { state: 'applies', because: 'recorded' } } } };
+const toldHer = heardByHer(pumpVisit, heardAnswer.context);
+const told = projectRecord({ visit: toldHer, sheet: waterSheet });
+expect(
+  'what she heard is on the record as given to her: the start date, the stage it fills, and the unsafe source',
+  told.facts.startDate?.value === '2023' && told.facts.stage?.value === 'running' && told.facts.sourceSafe?.value === false && /phoebe/i.test(JSON.stringify([told.facts.startDate.source, told.facts.sourceSafe.source])),
+  JSON.stringify({ stage: told.facts.stage, startDate: told.facts.startDate, sourceSafe: told.facts.sourceSafe })
+);
+expect('her write is counted, so her held ruling is read again with it, and hearing nothing new changes nothing', toldHer.heardByPhoebe === 1 && heardByHer(toldHer, { startDate: '2020' }) === toldHer, String(toldHer.heardByPhoebe));
+expect('a stage the visitor already gave is not replaced by what she heard', heardByHer({ ...pumpVisit, context: learnedContext(pumps, { stage: 'paper' }) }, { stage: 'running' }).context.stage === 'paper', 'the stage moved');
+const dated = buildSeal(told, null);
+expect('the start date crosses in the seal, and the server accepts it', dated.facts.startDate === '2023' && 'seal' in readSeal(dated), JSON.stringify(dated.facts));
+
+/* THE FACT THAT DECIDES THE WATER METHOD (core 0.8.3): after her check, a blank safety of the source is Wellington's to ask from
+   core's one list, with no way on until it is answered; heard by her, it gives the method and the way on is to the next step. */
+const likelyWater = { rows: { 'vwba-2.0': Object.fromEntries(['W1', 'W2', '1', '2', '3', '4', '5', '6'].map((id) => [id, { state: 'met', because: 'recorded' }])) }, sorts: {} };
+const blank = projectRecord({ visit: pumpVisit, sheet: likelyWater });
+const unsafe = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: likelyWater });
+expect('left blank, the safety of the source is asked before anyone is sent on', nextStep(blank, siteMap(blank)).kind === 'gather' && nextStep(blank, siteMap(blank)).deciding === true, JSON.stringify(nextStep(blank, siteMap(blank))));
+expect(
+  'said unsafe to her, the water method is worked out and Violet waits only for her turn in the journey',
+  unsafe.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(unsafe, siteMap(unsafe)).kind === 'call' && callOf(siteMap(unsafe), 'violet').because === 'waiting for the agent before',
+  JSON.stringify([unsafe.ruling?.pathways.vwba, callOf(siteMap(unsafe), 'violet')])
+);
+
 expect(
   'the address carries only the ticket, on production’s welcome page',
   handoffAddress('abc_DEF-123456789012') === 'https://www.waterbots.ai/welcome?handoff=abc_DEF-123456789012',

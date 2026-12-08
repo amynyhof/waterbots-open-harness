@@ -79,3 +79,8 @@ Wellington's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md)
 - His turn is given the countries (`api/wellington.ts`). A country the person names exactly, one country and never from a city or a region, fills Country as theirs (`src/lib/visit.ts`). A pin that disagrees is asked about, by core's one line.
 - He says in a few words that he saw a change, and never introduces himself under his own header. The words are his package's. This site has no lobby chat, so the lobby buttons are not here.
 - The home-use fact is core's wording: whether people use the water for drinking, cooking or other household needs, wherever they collect it. This site types none of its own.
+
+## Core 0.8.3 (8 Dec 2026)
+
+- A fact that decides the water method (home use, or whether the source water is safe) is his to ask, from core's one list (`factsToAsk`), at the end of Phoebe's step. No way on shows until it is answered.
+- A start date he hears is kept, shows on the project record, and fills a blank stage with running.

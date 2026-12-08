@@ -21,7 +21,7 @@
  */
 
 import { readKindFacts } from '@waterbots/core/projectKinds';
-import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS } from '@waterbots/core/record';
+import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS, START_DATE } from '@waterbots/core/record';
 import { readServed } from '@waterbots/wellington';
 import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
@@ -205,6 +205,7 @@ export async function askWellington(
     Object.assign(learned, readKindFacts(c));
     const projectStage = PROJECT_STAGES.find((id) => id === c.stage);
     if (projectStage) learned.stage = projectStage;
+    if (typeof c.startDate === 'string' && START_DATE.test(c.startDate)) learned.startDate = c.startDate;
     const served: Served | undefined = readServed(c.served);
     if (served) learned.served = served;
     const homeUse = HOME_USES.find((h) => h === c.homeUse);

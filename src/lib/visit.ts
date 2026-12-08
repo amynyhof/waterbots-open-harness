@@ -67,7 +67,7 @@ export type ProjectStage = '' | ProjectStageId;
 export type KindFacts = GivenKindFacts;
 
 /** The agents a visitor may tell a kind fact to. */
-export type KindTeller = 'wellington' | 'calvin' | 'violet';
+export type KindTeller = 'wellington' | 'phoebe' | 'calvin' | 'violet';
 
 /**
  * Where a context field came from. Provenance stays honest on the card:
@@ -133,6 +133,10 @@ export interface VisitContext {
   /** Who each kind fact was said to, for the record's source. Left out: Wellington. */
   kindFactsBy?: Partial<Record<keyof KindFacts, KindTeller>>;
   stage: ProjectStage;
+  /** Set when the stage was heard by Phoebe, for the record's source. Left out: Wellington. */
+  stageBy?: 'phoebe';
+  /** When it started running, a year or a year and month, and who heard it (core 0.8.3). Absent until said. */
+  startDate?: { value: string; by: 'wellington' | 'phoebe' };
   /** People served, as the visitor said it. Null until they say. */
   served: Served | null;
   /** A new or alternative supply only: whether people use the water at home. Absent until they say. */
@@ -182,6 +186,7 @@ export interface Learned extends KindFacts {
   place?: string;
   type?: ProjectTypeId;
   stage?: ProjectStageId;
+  startDate?: string;
   served?: Served;
   homeUse?: HomeUse;
   country?: string;
@@ -225,7 +230,18 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
   const held = next.provenance.place === 'chat' ? next.place.trim().toLowerCase() : '';
   if (learned.place && !(held !== heard && held.includes(heard))) take('place', learned.place);
   if (learned.type) take('type', learned.type);
-  if (learned.stage) take('stage', learned.stage);
+  if (learned.stage) {
+    take('stage', learned.stage);
+    if (next.stageBy) {
+      const { stageBy: _was, ...rest } = next;
+      next = rest;
+    }
+  }
+  /* A start date says the project is running: a blank stage is filled with it, as core's record does (core 0.8.3). */
+  if (learned.startDate) {
+    next = { ...next, startDate: { value: learned.startDate, by: 'wellington' } };
+    if (next.stage === '') take('stage', 'running');
+  }
   if (learned.served) {
     next = { ...next, served: learned.served, provenance: { ...next.provenance, served: 'chat' } };
   }
@@ -238,6 +254,20 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
     next = rest;
   }
   return next;
+}
+
+/**
+ * WHAT THE VISITOR TOLD PHOEBE (Phoebe 0.10.3, core 0.8.3): her package has already held it to their own words. A kind fact they
+ * change is changed; the stage and the start date fill only a blank. `heardByPhoebe` counts the writes, so her held ruling is read
+ * again with them. The visit comes back as it was when nothing is new.
+ */
+export function heardByHer(visit: Visit, learned: KindFacts & { stage?: ProjectStageId; startDate?: string }): Visit {
+  let context = withKind(visit.context, learned, 'phoebe');
+  const date = learned.startDate && !context.startDate ? learned.startDate : undefined;
+  if (date) context = { ...context, startDate: { value: date, by: 'phoebe' } };
+  const stage = learned.stage ?? (date ? 'running' : undefined);
+  if (stage && context.stage === '') context = { ...context, stage, stageBy: 'phoebe', provenance: { ...context.provenance, stage: 'chat' } };
+  return context === visit.context ? visit : { ...visit, context, heardByPhoebe: (visit.heardByPhoebe ?? 0) + 1 };
 }
 
 /** The kind facts a turn gave, in place of what the visit held: the last word the visitor said stands. */
@@ -385,6 +415,8 @@ export interface Visit {
   waterInvite: string;
   /** Bridget has handed the visitor on without a basin: her step does not hold them (24 Nov 2026). */
   partnersDone?: boolean;
+  /** How many times Phoebe has written a fact the visitor told her (core 0.8.3). */
+  heardByPhoebe?: number;
   /** Phoebe has handed the visitor on with a path done or closed: what she has not read is "more to learn" (24 Nov 2026). */
   eligibilityHanded?: boolean;
   /** What the visitor told Calvin and Violet about the project, for the shared record (25 Nov 2026). */

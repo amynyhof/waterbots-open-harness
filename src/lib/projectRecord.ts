@@ -24,6 +24,7 @@
 
 import type { ChangeLog } from '@waterbots/core/changes';
 import { addPinCountry } from '@waterbots/core/country';
+import { factsToAsk } from '@waterbots/core/facts';
 import { agentMap, stepOf, type AgentCall, type AgentMap, type Step } from '@waterbots/core/agentMap';
 import { NO_CALCULATOR_YET as CORE_NO_CALCULATOR_YET, type KindFact } from '@waterbots/core/projectKinds';
 import {
@@ -39,7 +40,7 @@ import {
   type ProjectRecord,
 } from '@waterbots/core/record';
 import type { StandardId } from '@waterbots/core/standards';
-import { PATHWAY_NAME as PHOEBE_PATHWAY_NAME, READ_HERE as HER_READS, addPhoebeResults, type Sheet } from '@waterbots/phoebe';
+import { PATHWAY_NAME as PHOEBE_PATHWAY_NAME, READ_HERE as HER_READS, addPhoebeFacts, addPhoebeResults, type PhoebeLearned, type Sheet } from '@waterbots/phoebe';
 import { addVioletFacts, addVioletResults, violetGivenFacts } from '@waterbots/violet';
 import type { D3Input, D3Result } from '@waterbots/violet/engine';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
@@ -111,7 +112,8 @@ export function projectRecord({ visit, sheet, carbon = null, revision = 0, rulin
     ...(context.does.trim() ? { does: context.does.trim() } : {}),
     ...(context.type ? { type: context.type } : {}),
     ...kinds.wellington,
-    ...(context.stage ? { stage: context.stage } : {}),
+    ...(context.stage && context.stageBy !== 'phoebe' ? { stage: context.stage } : {}),
+    ...(context.startDate?.by === 'wellington' ? { startDate: context.startDate.value } : {}),
     ...(context.homeUse ? { homeUse: context.homeUse } : {}),
     ...(context.country ? { country: context.country } : {}),
     ...(context.served ? { population: { mode: context.served.unit, served: context.served.count } } : {}),
@@ -124,6 +126,14 @@ export function projectRecord({ visit, sheet, carbon = null, revision = 0, rulin
     const told: GivenFacts = { ...visit.told?.[agent], ...kinds[agent] };
     if (Object.keys(told).length > 0) record = addGivenFacts(record, agent, told).record;
   }
+
+  /* WHAT THE VISITOR TOLD PHOEBE, by her package's own writer, with them as the source (Phoebe 0.10.3). */
+  const heard: PhoebeLearned = {
+    ...(kinds.phoebe as PhoebeLearned | undefined),
+    ...(context.stage && context.stageBy === 'phoebe' ? { stage: context.stage } : {}),
+    ...(context.startDate?.by === 'phoebe' ? { startDate: context.startDate.value } : {}),
+  };
+  if (Object.keys(heard).length > 0) record = addPhoebeFacts(record, heard).record;
 
   /* BRIDGET. The basin, in core's own place for it. */
   if (visit.pin) {
@@ -233,11 +243,12 @@ export function stepAt(map: AgentMap, surface: Surface): StepWords | undefined {
  * WHAT COMES NEXT, read from the map — the maintainer's ruling of 24 Nov 2026 (src/lib/steps.ts draws it). It is
  * Wellington's own reading of the map (`mapNote`, his package), so the screen and his chat never disagree.
  *
- * HOME USE is asked when the map asks: a new or alternative supply whose water path is in play. Wellington asks it,
+ * A FACT THAT DECIDES THE WATER METHOD (home use, or whether the water at the source is safe) is Wellington's to ask, from
+ * core's one list of facts to ask (`factsToAsk`, core 0.8.3), once his map note asks it at the end of Phoebe's step. He asks it
  * wherever he is, before he names the next agent; `then` is who that will be.
  */
 export type NextStep =
-  | { kind: 'gather'; homeUse?: boolean; then?: Surface[]; steps?: Partial<Record<Surface, StepWords>> }
+  | { kind: 'gather'; deciding?: boolean; then?: Surface[]; steps?: Partial<Record<Surface, StepWords>> }
   | { kind: 'call'; surfaces: Surface[]; steps?: Partial<Record<Surface, StepWords>> }
   | { kind: 'team' }
   | { kind: 'done' };
@@ -258,7 +269,8 @@ export function nextStep(record: ProjectRecord, map: AgentMap): NextStep {
   if (note.next === 'point to the WaterBots team') return { kind: 'team' };
   if (note.next === 'report or sign-up') return { kind: 'done' };
   if (note.next === 'call') return { kind: 'call', surfaces, steps: stepsOf(map, surfaces) };
-  return note.facts.includes('homeUse') ? { kind: 'gather', homeUse: true, then: surfaces, steps: stepsOf(map, surfaces) } : { kind: 'gather' };
+  const decides = factsToAsk(record, map).some((ask) => (ask.fact === 'homeUse' || ask.fact === 'sourceSafe') && note.facts.includes(ask.fact));
+  return decides ? { kind: 'gather', deciding: true, then: surfaces, steps: stepsOf(map, surfaces) } : { kind: 'gather' };
 }
 
 function stepsOf(map: AgentMap, surfaces: readonly Surface[]): Partial<Record<Surface, StepWords>> {

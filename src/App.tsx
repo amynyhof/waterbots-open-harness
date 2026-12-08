@@ -125,7 +125,7 @@ import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { CREW } from './lib/crew';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
-import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM } from '@waterbots/core/journey';
 import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
 import { phoebeDone } from './lib/visit';
@@ -134,6 +134,7 @@ import {
   applyEligibilityProgress,
   applyWellingtonRoute,
   handedOver,
+  heardByHer,
   inviteFor,
   learnedContext,
   openedEligibility,
@@ -268,6 +269,13 @@ export default function App() {
   const kept = useKeptRecord(visit, sheet);
   const keptRef = useRef(kept);
   keptRef.current = kept;
+
+  /* What the visitor told Phoebe (Phoebe 0.10.3). The ref moves with it, so Wellington, who joins right after, reads it. */
+  const onHeard = useCallback((learned: PhoebeLearned) => {
+    kept.writer(WRITERS.phoebe);
+    visitRef.current = heardByHer(visitRef.current, learned);
+    setVisit((v) => heardByHer(v, learned));
+  }, [kept.writer]);
 
   /* Three writers into one context, each under its own rule in
      src/lib/visit.ts: the visitor's typing, Wellington's hearing, the pin. */
@@ -566,12 +574,12 @@ export default function App() {
     [askHim]
   );
 
-  /* HE ASKS WHERE HE IS (25 Nov 2026). The map has him ask one thing more, home use, at the end of a step, in that agent's
+  /* HE ASKS WHERE HE IS (25 Nov 2026). The map has him ask one thing more, home use or whether the source water is safe, at the end of a step, in that agent's
      chat. The visitor's next words there are his, so they go to his one conversation and his answer comes back with his
      face. Read at the moment they are sent. */
   const heAsks = useCallback((): boolean => {
     const n = nextNow.current();
-    return n.kind === 'gather' && n.homeUse === true;
+    return n.kind === 'gather' && n.deciding === true;
   }, []);
   const sendHim = chat.sendText;
   const replyToHim = useCallback(
@@ -879,6 +887,7 @@ export default function App() {
                     <Pane shown={onConsole && onEligibility}>
                       <PhoebeScreen
                         onVerdicts={onVerdicts}
+                        onHeard={onHeard}
                         record={visit.context}
                         carried={() => carryNow.current('phoebe')}
                         sheet={sheet}

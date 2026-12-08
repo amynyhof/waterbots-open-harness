@@ -10,6 +10,7 @@ One list for this repository. Each line: what it is, and when it goes. Nothing l
 - `scripts/check-tool-focus.mjs`, and its line in `.github/workflows/checks.yml`: temporary. Goes once the maintainer's walk confirms the tool follows Phoebe (the maintainer, 6 Dec 2026).
 - `scripts/check-journey.mjs` records the other two pathways (water quality and WASH) as unlikely, because core's walk reads four and this site reads two. Goes when core's walk takes the pathways a site reads.
 - `scripts/check-calvin-package.mjs` (about 100 checks) and `scripts/check-wellington.mjs` hold many source-text checks from past walks. Some guard what now works and is proven. Not reviewed yet; goes through the family 1 close (step 7), each kept, changed or retired.
+- After Phoebe's check, when Wellington asks home use or whether the source water is safe, core counts the answer as a change she must read again, while Wellington's map note says "report or sign-up". So Violet joins only after the visitor sends Phoebe one more message (found by a code test, 8 Dec 2026). Goes when core or Wellington's package sends the visitor back to her, or does not count that answer.
 - Several checks (`check-handoff`, `check-tool-focus`, `check-wellington`, `check-reply-guard`) bundle this site's TypeScript with esbuild to load it under plain Node. Goes when plain Node loads the site's own files.
 
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)

@@ -19,7 +19,7 @@
  */
 
 import { answersFrom } from './chips';
-import { evidenceFor, readPhoebeAnswer, section, worksheetToolKeys, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
+import { evidenceFor, readPhoebeAnswer, section, worksheetToolKeys, type PathwayUpdate, type PhoebeLearned, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '@waterbots/core/heroChat/evidence';
 import { readFocus, type ToolFocus } from '@waterbots/core/toolFocus';
 import type { CarriedRecord } from './carry';
@@ -56,6 +56,10 @@ export interface PhoebeAnswer {
   learnMore: string;
   /** The row of her worksheet her question is about, if she named one it has: the check scrolls to it and marks it. */
   focus: ToolFocus | null;
+  /** What the visitor told her about the project, held to their own words (Phoebe 0.10.3). */
+  context?: PhoebeLearned;
+  /** The one fact her reply asks for, sent back as `asked` on the next turn. */
+  asking?: string;
   abstained: boolean;
   abstentionTopic?: string;
   /** Which card sets the relay had loaded for this answer, so later asks keep them. */
@@ -104,6 +108,8 @@ export async function askPhoebe(
     /** On the opened turn: Wellington's line shows above hers, so he has introduced her (rule 17). */
     introduced?: boolean;
     eligibilityDone?: boolean;
+    /** The fact her last reply asked for: its `asking`. */
+    asked?: string;
     sheet?: CarriedSheet[];
     /** Where she is working (J2): the Free site, or alone in the Agent Commons. */
     door?: 'free-site' | 'agent-commons';
@@ -130,7 +136,9 @@ export async function askPhoebe(
       door?: 'free-site' | 'agent-commons';
       stream?: true;
       openTab?: string;
+      asked?: string;
     } = { messages: history };
+    if (opts?.asked) body.asked = opts.asked;
     /* Rule 42: which of her tabs is open, one fact in the door's facts (core 0.6.4). */
     const tab = openTabOf('Phoebe');
     if (tab) body.openTab = tab;
@@ -186,7 +194,8 @@ export async function askPhoebe(
 
   /* Her answer is held to her tool files again here, by her package's own check (`readPhoebeAnswer`): a row, a state, a
      route or a card that is not on its list is dropped rather than shown. */
-  const checked = typeof data.reply === 'string' ? readPhoebeAnswer(data) : null;
+  const messages = history.filter((m) => m.role === 'user').map((m) => m.content);
+  const checked = typeof data.reply === 'string' ? readPhoebeAnswer(data, { asked: opts?.asked, messages }) : null;
   if (!checked) {
     throw new PhoebeError('Phoebe answered in a shape this console could not read.');
   }
@@ -202,6 +211,8 @@ export async function askPhoebe(
     showTool: checked.showTool,
     learnMore: checked.learnMore,
     focus: readFocus(data.focus, WORKSHEET_TOOL, worksheetToolKeys()),
+    ...(checked.context ? { context: checked.context } : {}),
+    ...(checked.asking ? { asking: checked.asking } : {}),
     abstained: checked.abstained,
     abstentionTopic: checked.abstentionTopic,
     loaded: Array.isArray(data.loaded) ? data.loaded.filter((s): s is string => typeof s === 'string') : undefined,
