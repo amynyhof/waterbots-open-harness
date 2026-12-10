@@ -345,6 +345,9 @@ export async function POST(req: Request): Promise<Response> {
     clean.push({ role: m.role, content: m.content });
     if (m.role === 'user') lastQuestion = m.content;
   }
+  /* THE VISITOR'S OWN MESSAGES, whole, taken before the opened turn's line goes in: that line is this site's, never theirs, and core
+     reads only the person's words for a fact (core 0.8.4). */
+  const said = clean.flatMap((m) => (m.role === 'user' && typeof m.content === 'string' ? [m.content] : []));
   if (opened && (clean.length === 0 || clean[clean.length - 1].role !== 'user')) {
     /* Display-only on the thread: Wellington's copied invite. The model still
        needs a user turn. This sentence is never shown as a visitor bubble. */
@@ -609,7 +612,7 @@ ${changedLine}` : null;
        wrong direction. Item A4. Do not paper over it by accepting an empty
        reply: showing a blank turn would be the dishonest fix. */
     /* Her facts are kept only as the visitor's own words say them (Phoebe 0.10.3): their messages, never hers. */
-    const answer = readPhoebeAnswer(parsed, { asked, messages: clean.filter((m) => m.role === 'user').map((m) => m.content as string) });
+    const answer = readPhoebeAnswer(parsed, { asked, messages: said });
     if (!answer) {
       console.error(
         `phoebe: returned an empty answer — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens, most of it hidden thinking`

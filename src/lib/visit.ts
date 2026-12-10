@@ -99,11 +99,11 @@ export function servedWords(served: Served): string {
 }
 
 /**
- * WHETHER PEOPLE USE THE WATER AT HOME — the agent map's one more fact for a new or alternative supply (C-11), asked once
- * the water path is in play (core 0.3.0, 25 Nov 2026). "not sure" is an answer. The words are core's.
+ * WHETHER PEOPLE USE THE WATER for drinking, cooking or other household needs, at home or at a community point (core 0.8.2).
+ * Kept whenever the person says it; core works the type out from it with the source and the treatment (core 0.8.4). "not sure"
+ * is an answer. The words are core's.
  */
 export type HomeUse = 'yes' | 'no' | 'not sure';
-export const HOME_USE_TYPE = 'C-11';
 
 /**
  * PROJECT FACTS THE VISITOR TOLD CALVIN OR VIOLET that Wellington's fields do not hold, for the shared record (agent rule
@@ -247,12 +247,8 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
   }
   /* A country the person named exactly (core 0.8.2): their own words, so it stands until they say another. */
   if (learned.country) next = { ...next, country: learned.country };
-  /* A fact about a new or alternative supply and nothing else. */
-  if (learned.homeUse && next.type === HOME_USE_TYPE) next = { ...next, homeUse: learned.homeUse };
-  else if (next.homeUse && next.type !== HOME_USE_TYPE) {
-    const { homeUse: _gone, ...rest } = next;
-    next = rest;
-  }
+  /* Home use is kept whenever the person says it (core 0.8.2), whatever the type: core works the type out from it (core 0.8.4). */
+  if (learned.homeUse) next = { ...next, homeUse: learned.homeUse };
   return next;
 }
 

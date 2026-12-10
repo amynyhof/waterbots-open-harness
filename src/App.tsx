@@ -854,7 +854,7 @@ export default function App() {
                   <div className="wb-centre-stack">
                     {/* THE TEAM LEAD'S HERO CHAT is drawn only while he is in view: core sizes the centre to one screen while a hero is in
                         it, so a hidden one would size every other page. His conversation is the shell's, so nothing is lost. */}
-                    {onConsole && onDesk && <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />}
+                    {onConsole && onDesk && <Desk chat={chat} context={visit.context} record={record} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />}
 
                     {/* EVERY OTHER DESK STAYS MOUNTED, hidden when off-surface (src/components/Pane.tsx), because each holds its own conversation. */}
                     <Pane shown={onConsole && onMap} keepSized>

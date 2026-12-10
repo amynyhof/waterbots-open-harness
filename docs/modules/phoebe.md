@@ -58,6 +58,13 @@ Phoebe's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md); ev
   gives no address.
 - **Partly a gap, for the maintainer.** The repository gives no other reason.
 
+## Core 0.8.4 (10 Dec 2026)
+
+- Core reads the visitor's own messages for a fact. The relay hands her answer only their messages, taken before this site's opening line goes in, so that line is never read as theirs.
+- Her opening starts with her own hi (`openedAnswer`); this site adds no greeting. Her reply streams with `replySoFar` and is then replaced by her answer.
+- A ruling that was waiting for a fact is completed by core when the fact arrives, from anyone: this site sends her nothing.
+- The eligibility check draws no line of this site's about filling in as you talk, and lists no later rows.
+
 ## Core 0.8.3 (8 Dec 2026)
 
 - What the visitor tells her (the stage, the start date, the source, the treatment, whether the source water is safe) goes into the one record with `addPhoebeFacts`, only as their own words say it. The relay reads her answer with `{ asked, messages }`, and the console holds it to the same check.

@@ -42,6 +42,7 @@
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
  * On 8 Dec 2026: core-v0.8.3, wellington-v0.5.2, phoebe-v0.10.3, violet-v0.13.3, calvin-v0.14.3 and bridget-v0.5.2.
+ * On 10 Dec 2026: core-v0.8.4, phoebe-v0.10.4 and wellington-v0.5.3 (the others stay): the free preview's walk of 8 Dec. No sum changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -81,22 +82,22 @@ const FILES = {
     integrity: 'sha512-+lWaohp4ZbLYmdZGf4VbPjCLdGV1cHAv6at/KUgqzUZ5Rj/1IL9Lhcbw1MuTq7SPEwDwaDx6Rk+c03exzsswdQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.8.3.tgz',
-    version: '0.8.3',
-    sha256: '86d6f90c9d1d6d8b2ccef0d3f91b9e8970bd63cfb3b2561470493ff09476b59b',
-    integrity: 'sha512-cLhikxEq4SJ7vutcYcGheCLMuPvR99xnkgPFtUOu3fFnk8lzVWCNNVvA/o3Jtuvf7/AdM1kMRS4bXQD5nqpZPw==',
+    file: 'vendor/waterbots/waterbots-core-0.8.4.tgz',
+    version: '0.8.4',
+    sha256: 'ae81026153e23c19e592b126e623908266e1eb71342aecb6031a24bbd3683910',
+    integrity: 'sha512-2bZ76WW4Oy1NCVC1eiUpw4X9AhxVJTgeLjfXJKs9JYYMEUNxHESc5u5JtUd8w5xjUUJjYPLVrvLUtQudnmyb+w==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.3.tgz',
-    version: '0.10.3',
-    sha256: '7acdfc9e15d969d3872a5893c10229dffea59d5fc4aef397120e0571ec521b89',
-    integrity: 'sha512-490qFznWbsF902FBgDwzbb3c32k4uEUfe63tM5DVT2JzaheaQDkTZmzdMeORaLI45bIuzWEvHZ6fQY9X3VuwvQ==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.4.tgz',
+    version: '0.10.4',
+    sha256: '3770d7c4f959bf09d8e877eecf778e5801cd4677c106e9a6e5e5aaa91b9a2efb',
+    integrity: 'sha512-D2wqBEdy+YOEdoEatS15VZT480cuW6ZN8bpqd6jNaihyvEiofrqknkOilLk9xtYYalyqAkugBj1ydEHkNiIxQg==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.5.2.tgz',
-    version: '0.5.2',
-    sha256: '5e356cf2dda6f39ef30d3883e7ef3472222cc9f070c45cd187d9a15f041a9d23',
-    integrity: 'sha512-ySGvgbJshaux+GMkjNSFzVe/BzmrF5ILKorCegEarfriE4kNotCDkhg0AqBYnMnp9tp7GMmox93W2XI6C/tbuw==',
+    file: 'vendor/waterbots/waterbots-wellington-0.5.3.tgz',
+    version: '0.5.3',
+    sha256: '6334f06e790da82188ac011e5f056725c64dd028d0093c6a830c5765ff7845cf',
+    integrity: 'sha512-UIKUqzt1Jz8b+EHz1vK99hqUPUIN1E/107VOxkYGZAG61iQVEN+bu08kzzxhCTc7+DShM1NUOIGhYar9bK/G7w==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.5.2.tgz',
@@ -815,7 +816,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 37 to 39, and B5: the record is the centre while Wellington gathers, with "Type a name"; a new line marked; the shared titles, "Planning", and the pinned basin in Location',
     projectRecord.includes("const NAME_PLACEHOLDER = 'Type a name';") && projectRecord.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") && projectRecord.includes('className="wb-record-facts"') &&
       /* From 3 Dec 2026 (rule 8) the record opens in the team lead's place, in core's centre frame, with a way back to him. */
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} onTyped={onTyped} pin={pin} />') &&
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} record={record} onTyped={onTyped} pin={pin} />') &&
       readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<CenterFrame title="Project record"') &&
       readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('Back to {WELLINGTON.name}') &&
       /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */

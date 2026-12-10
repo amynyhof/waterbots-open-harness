@@ -176,7 +176,7 @@ const { HANDOFF_DAILY_CAP } = await load('_cap.js');
 /* THE SEAL IS CORE'S (core 0.8.0 and 0.8.1): written by core's `writeSeal`, read by core's `readSeal`. Core 0.8.1 loads under plain Node,
    so this check calls both directly. */
 const { SEAL_SHAPE, SEAL_LIMITS, writeSeal, readSeal: readCoreSeal } = await import('@waterbots/core/seal');
-const { newProjectRecord, addGivenFacts } = await import('@waterbots/core/record');
+const { newProjectRecord, addGivenFacts, WORKED_TYPE_NOTE } = await import('@waterbots/core/record');
 
 /* ---------------------------------------------------------------------------
    A sample seal — a test stand-in, never shown to anyone. Made by core's own writer from a made-up record.
@@ -834,6 +834,15 @@ expect(
 );
 expect('her write is counted, so her held ruling is read again with it, and hearing nothing new changes nothing', toldHer.heardByPhoebe === 1 && heardByHer(toldHer, { startDate: '2020' }) === toldHer, String(toldHer.heardByPhoebe));
 expect('a stage the visitor already gave is not replaced by what she heard', heardByHer({ ...pumpVisit, context: learnedContext(pumps, { stage: 'paper' }) }, { stage: 'running' }).context.stage === 'paper', 'the stage moved');
+/* THE TYPE, WORKED OUT BY CORE (core 0.8.4): home use is kept whatever the type, so with the source and the treatment core names the
+   type and marks it; the site works out nothing. Made-up words. */
+const untyped = learnedContext(EMPTY_VISIT.context, { does: 'A new borehole with chlorine at the tap', waterSource: 'new', treatment: 'central', homeUse: 'yes' });
+const workedRecord = projectRecord({ visit: { ...EMPTY_VISIT, context: untyped }, sheet: waterSheet });
+expect(
+  'with no type said, the source, the treatment and home use give core’s worked-out type, with its note',
+  untyped.homeUse === 'yes' && workedRecord.facts.type?.value === 'C-11' && workedRecord.facts.type.source.note === WORKED_TYPE_NOTE,
+  JSON.stringify({ homeUse: untyped.homeUse, type: workedRecord.facts.type })
+);
 const dated = buildSeal(told, null);
 expect('the start date crosses in the seal, and the server accepts it', dated.facts.startDate === '2023' && 'seal' in readSeal(dated), JSON.stringify(dated.facts));
 
@@ -847,6 +856,13 @@ expect(
   'said unsafe to her, the water method is worked out and Violet waits only for her turn in the journey',
   unsafe.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(unsafe, siteMap(unsafe)).kind === 'call' && callOf(siteMap(unsafe), 'violet').because === 'waiting for the agent before',
   JSON.stringify([unsafe.ruling?.pathways.vwba, callOf(siteMap(unsafe), 'violet')])
+);
+/* Told to Wellington instead (core 0.8.4): the ruling that waited for the fact is completed by core, so nobody sends Phoebe anything. */
+const toldHim = projectRecord({ visit: { ...pumpVisit, context: learnedContext(pumps, { sourceSafe: false }) }, sheet: likelyWater });
+expect(
+  'said unsafe to Wellington after her check, the method is worked out with no message to her, and Violet waits only for her turn',
+  toldHim.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(toldHim, siteMap(toldHim)).kind === 'call' && callOf(siteMap(toldHim), 'violet').because === 'waiting for the agent before',
+  JSON.stringify([toldHim.ruling?.pathways.vwba, nextStep(toldHim, siteMap(toldHim)), callOf(siteMap(toldHim), 'violet')])
 );
 
 expect(

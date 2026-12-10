@@ -27,11 +27,13 @@ import { AgentAbout } from '../chat/railChat';
 import { WELLINGTON } from '../lib/wellington';
 import CredentialsTab from '../screen/CredentialsTab';
 import type { MapPin, VisitContext } from '../lib/visit';
+import type { ProjectRecord as CoreRecord } from '@waterbots/core/record';
 import ProjectRecord from './ProjectRecord';
 
 export default function Desk({
   chat,
   context,
+  record,
   onTyped,
   pin,
   view,
@@ -40,6 +42,8 @@ export default function Desk({
   chat: Conversation;
   /** The visit's project record, which his tool shows filling in. */
   context: VisitContext;
+  /** The one record (core's): the type and the water facts are read from it. */
+  record: CoreRecord;
   /** The visitor's own typing of the project's name. */
   onTyped: (field: 'name' | 'place', value: string) => void;
   /** The basin pinned with Bridget, for the record's Location. */
@@ -90,7 +94,7 @@ export default function Desk({
           <span aria-hidden>‹ </span>Back to {WELLINGTON.name}
         </button>
         <CenterFrame title="Project record" line="Wellington fills this in as you talk. A fact nobody has given yet says so." cardTitle="What the record holds so far">
-          <ProjectRecord context={context} onTyped={onTyped} pin={pin} />
+          <ProjectRecord context={context} record={record} onTyped={onTyped} pin={pin} />
         </CenterFrame>
       </div>
     );
