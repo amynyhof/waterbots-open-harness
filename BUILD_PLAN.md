@@ -3,6 +3,18 @@
 **Numbering (the maintainer, 5 Dec 2026).** Each family keeps its own count, under its own heading, as "Next number: F<family>.<n>". A new item
 takes that number and moves that one line. Items filed before 5 Dec 2026 keep their letters and numbers, and those letters are not used again.
 
+## Debt list (running; RULINGS.md, section 8)
+
+One list for this repository. Each line: what it is, and when it goes. Nothing lives only in a report. Started 7 Dec 2026.
+
+- `scripts/check-tool-focus.mjs`, and its line in `.github/workflows/checks.yml`: temporary. Goes once the maintainer's walk confirms the tool follows Phoebe (the maintainer, 6 Dec 2026).
+- `scripts/check-journey.mjs` records the other two pathways (water quality and WASH) as unlikely, because core's walk reads four and this site reads two. Goes when core's walk takes the pathways a site reads.
+- `scripts/check-calvin-package.mjs` (about 100 checks) and `scripts/check-wellington.mjs` hold many source-text checks from past walks. Some guard what now works and is proven. Not reviewed yet; goes through the family 1 close (step 7), each kept, changed or retired.
+- When Phoebe's own verdicts end her check, her withheld reply shows for a moment while it streams, then is cleared before her further answer: her answer gives its reply before its verdicts, so the relay cannot know sooner (found by `check-phoebe`, 11 Dec 2026). Goes when core or her package says before the reply streams that it may be withheld, or the maintainer rules the brief showing is fine.
+- Core's rail leaves a calculator out while a fact its method needs is blank: a water path that reads "more to learn" with the source not yet said gets no method, so Violet's calculator is not in Quantify ("coming soon"), against the ruling of 10 Dec (the coach's walk of 11 Dec; the site draws core's rail and adds nothing). Goes when core lists the calculator on "likely" or "more to learn" with a blank fact.
+- Phoebe's package keeps a "Met" she writes on a "does this apply" row (water W1 and W2, carbon T1 to T3), which take only "Applies" or "Does not apply": the row shows Met while the pathway's badge stays "Not yet checked" and the count leaves it out (the coach's walk of 11 Dec; the worksheet, the badge and the count are hers, and the site draws them as they come). Goes when her package refuses or turns such a "Met".
+- Several checks (`check-handoff`, `check-tool-focus`, `check-wellington`, `check-reply-guard`) bundle this site's TypeScript with esbuild to load it under plain Node. Goes when plain Node loads the site's own files.
+
 ## The v1 fence — the one finish line (the maintainer's word, 30 Oct 2026)
 
 **V1 is done when both parts hold.**
@@ -118,7 +130,8 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.1**
+**Next number: F1.4**
+
 
 What belongs here: how agents plug into both sites; the one shared project record; what each agent reads and writes; which pathway and method a project is on and which are unlikely; hand-offs between agents; installing core releases.
 
@@ -136,7 +149,7 @@ GUIDING LINE: Wellington manages the team to gather what the project needs and k
 - **J9.** Close the gaps against the agent rules: agents never talk about their own limits (rule 6); a build rule for a needed fact left blank (rule 11); no repeat introductions (rule 17); the link to the WaterBots team and the consulting page (rule 13; the address waits on the maintainer).
 - **J10.** Check first when this family reopens. After v1; filed, not built (the maintainer, 4 Dec 2026): **the eligibility agent's saved ruling is the one source for pathways and method.** Audit every reader on this site (the record, the agent map's use, the rail, the calculators, the report, the save). The plan for that sprint is in the maintainer's Project: `claude/AGENT_ORCHESTRATION_BEST_PRACTICE_4-Dec-2026.md` and `claude/SPRINT_PLAN_after-console_4-Dec-2026.md`.
 - **J11.** One name for the partners agent. After v1; filed, not picked (the maintainer's build paste for core 0.7.3). The roster and core's crew list name her seat "Bridget & Ally", and core's `agentLook` and its top-bar pieces would show that. This site's own words say "Bridget": the agent's panel header (its host name), the hand-off button ("Meet Bridget"), the Agent Commons row, "About Bridget" and the map's chat. Core's agent panel shows the host's name, which here is "Bridget". Which name every site and every agent uses is the maintainer's call.
-- **J12.** The seal's shape lives in core, in one place. Filed on 5 Dec 2026 (the coach, from the walks), not this sprint, not built. All three sites read and write the seal from core, so the bridge cannot drift again. (Found 5 Dec: the paid site refused every seal from 26 Nov, when this site moved to shape 2.) This site's part: `src/lib/handoff.ts` and `api/_handoff.ts` would read and write it from core. Mark: not set; the maintainer's. Session C, with Sessions A and B.
+- **J12.** The seal's shape lives in core, in one place. Filed on 5 Dec 2026 (the coach, from the walks), not this sprint, not built. All three sites read and write the seal from core, so the bridge cannot drift again. (Found 5 Dec: the paid site refused every seal from 26 Nov, when this site moved to shape 2.) This site's part: `src/lib/handoff.ts` and `api/_handoff.ts` would read and write it from core (done here on 6 Dec 2026, #220). Mark: not set; the maintainer's. Session C, with Sessions A and B.
 - **J13.** Agents open with "welcome" or "welcome back" and say their own names. Seen again in the close walk of 5 Dec 2026 on the free site (filed by the coach as family 1, opening words). Rule 17 and J9 are built; the walk shows it still happens. The agents' words come from their packages (core); this site builds nothing for it. Mark: not set.
 - **J14.** One set of facts. The team lead retells the facts to the next agent, and she asks again what the person already said. Hand-offs should point to the record. Seen again in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built. Mark: not set.
 - **J15.** The water source and the treatment the person gave do not show on the free site's project record. Seen in the close walk of 5 Dec 2026; filed by the coach as family 1. Not built here. Mark: not set.

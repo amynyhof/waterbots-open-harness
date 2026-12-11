@@ -80,6 +80,7 @@ export function calvinBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       /* This door's facts, and whether the visitor has talked with him before (calvin 0.9.0). */
       door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
+      ...(parts.opening ? { opening: parts.opening } : {}),
     });
   } catch {
     /* A state his package cannot read is a request this site never sends. */

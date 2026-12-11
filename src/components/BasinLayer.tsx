@@ -167,7 +167,7 @@ export default function BasinLayer({
         /* Under the pointer only, the old ink line shows which basin it is. */
         mouseover: (e) => e.target.setStyle(pinned ? PINNED_STROKE : { ...STROKE, weight: 1.6, opacity: 0.95 }),
         mouseout: (e) => e.target.setStyle(pinned ? PINNED_STROKE : softEdge(s.fill, s.fillOpacity)),
-        click: () => {
+        click: (e) => {
           if (!onPin) return;
           onPin(
             pinned
@@ -178,6 +178,7 @@ export default function BasinLayer({
                   level,
                   stressLabel: s.label,
                   subAreaKm2: p.SUB_AREA,
+                  point: { lat: e.latlng.lat, lng: e.latlng.lng },
                 }
           );
         },

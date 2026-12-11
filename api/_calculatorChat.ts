@@ -30,12 +30,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { AgentTool } from '@waterbots/core/agent';
 import type { ChatSettings } from '@waterbots/core/chat';
-import { factsWithKind, readKindFacts } from '@waterbots/core/projectKinds';
-import { HOME_USES, PROJECT_TYPE_IDS, type ProjectFacts } from '@waterbots/core/record';
+import { factsWithKind } from '@waterbots/core/projectKinds';
+import type { ProjectFacts } from '@waterbots/core/record';
 import { fromWire, toWire } from './_answerShape.js';
 import { countOneMessage, timeUntilReset, type CapAgent } from './_cap.js';
 import { readDoor } from './_door.js';
-import { answerWithoutMarkup } from './_replyMarkup.js';
+import { openingFacts } from '@waterbots/core/opening';
+import { readCarried, readOpening } from './_record.js';
+import { answerWithCleanReply } from './_cleanReply.js';
 import { FINISH_NOTE, leavesWaiting } from '@waterbots/core/lookUp';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, isLongReply, readingGrade, replyLength } from '@waterbots/core/reply';
 
@@ -67,6 +69,8 @@ export interface TurnParts {
   refused: string[];
   /** The visitor has talked with this agent before in this visit (core 0.5.0), so a first turn never greets them as known. */
   talkedBefore: boolean;
+  /** What the agent opens from (core's `openingFacts`): new or worked on, who handed it the project and the one open question, what changed. */
+  opening?: readonly string[];
   /** The tab the person has open, as the browser said it (rule 42): checked against core's list where the door's facts are made. */
   openTab?: unknown;
 }
@@ -133,18 +137,16 @@ export function toolName(id: string): string {
 }
 
 /**
- * THE PROJECT'S FACTS a turn carries, as core's record holds them (core 0.4.0): the source, the treatment and whether the
- * water is safe, the type, home use, and whether the project is already credited under V1.0. Only a word on core's list,
- * or a yes or no, is kept; what the agent does with the project is worked out from them here, never taken from the browser.
+ * THE PROJECT'S FACTS a turn carries: the one record, read by core's own checks (api/_record.ts), with every fact the visitor has
+ * given, the country, home use and the facts they told the other calculator included. What the agent does with the project is
+ * worked out from them here, never taken from the browser. A calculator screen that has settled a transition says so
+ * (`transition`), and that fills the fact only where the record does not hold it.
  */
 export function turnFacts(turn: unknown): ProjectFacts {
-  const source = { by: 'site intake' as const, note: 'the project record' };
-  const facts = factsWithKind(readKindFacts(pick(turn, 'kindFacts')), 'site intake');
-  const type = PROJECT_TYPE_IDS.find((id) => id === pick(turn, 'type'));
-  if (type) facts.type = { value: type, source };
-  const homeUse = HOME_USES.find((h) => h === pick(turn, 'homeUse'));
-  if (homeUse) facts.homeUse = { value: homeUse, source };
-  if (pick(turn, 'transition') === true) facts.creditedUnderV1 = { value: true, source };
+  const facts = readCarried(pick(turn, 'record'))?.facts ?? factsWithKind({}, 'site intake');
+  if (pick(turn, 'transition') === true && facts.creditedUnderV1 === undefined) {
+    facts.creditedUnderV1 = { value: true, source: { by: 'site intake', note: 'the project record' } };
+  }
   return facts;
 }
 
@@ -196,6 +198,9 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
   const outOfRange = opened || said.length === 0 ? null : guard.outOfRange(said);
   const refusedNow = outOfRange ? [outOfRange] : [];
 
+  /* HE OPENS FROM FACTS (core 0.8.0): the header names him, so he does not name himself, and he never says "welcome back". */
+  const carriedIn = readCarried(pick(body.turn, 'record'));
+  const openingLines = carriedIn ? openingFacts({ agent: agent.name === 'Calvin' ? 'calvin' : 'violet', record: carriedIn, ...readOpening(pick(body.turn, 'record')) }) : [];
   const block = agent.block(body.turn, {
     openTab: body.openTab,
     opened: opened && clean.length === 1,
@@ -203,6 +208,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     leftForNow,
     refused: [...new Set([...lines(body.refused), ...refusedNow])],
     talkedBefore: body.talkedBefore === true,
+    ...(openingLines.length > 0 ? { opening: openingLines } : {}),
   }, facts);
   if (block === null) return problem(400, 'That request could not be read.');
 
@@ -302,7 +308,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     const text = response.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
     let parsed: unknown;
     try {
-      parsed = answerWithoutMarkup(JSON.parse(text), name);
+      parsed = answerWithCleanReply(JSON.parse(text), name);
     } catch {
       console.error(`${log}: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${agent.settings.maxOutputTokens} output tokens`);
       return undelivered(problem(502, `${name} answered in a shape this console could not read. Try asking again.`));

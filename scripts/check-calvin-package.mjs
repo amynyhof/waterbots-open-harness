@@ -33,8 +33,17 @@
  * On 1 Dec 2026: core-v0.6.6, calvin-v0.11.2, violet-v0.12.1, phoebe-v0.5.0, bridget-v0.4.2 and wellington-v0.3.1 together:
  * the pathway named "Volumetric water benefits" everywhere (rule 53), Phoebe's eligibility progress for the rail (rules 54
  * and 59), and Calvin's production slider beside what people use. No sum changed.
+ * On 6 Dec 2026, round 2 of "One record, the whole journey": core-v0.8.0, wellington-v0.5.0, phoebe-v0.10.0, calvin-v0.14.0,
+ * violet-v0.13.1 and bridget-v0.5.1 together, installed with scripts/install-release.mjs.
+ * Later on 6 Dec 2026: core-v0.8.1, phoebe-v0.10.1 and calvin-v0.14.1 (the others stay): the seal on core's writeSeal, Phoebe's
+ * tool keys, and core's cleanReplyEnd covering the tag form. No sum changed.
+ * On 7 Dec 2026: core-v0.8.2, wellington-v0.5.1, phoebe-v0.10.2, violet-v0.13.2 and calvin-v0.14.2 (bridget-v0.5.1 stays): the paid
+ * preview's walk. No sum changed.
  *   6. The project the site hands Calvin sets `creditedUnderV1` from the shared record and never otherwise (item A29,
  *      J4, 23 Nov 2026): Phoebe's question settles it. Until then it was left unset (her word of 16 Nov 2026).
+ * On 8 Dec 2026: core-v0.8.3, wellington-v0.5.2, phoebe-v0.10.3, violet-v0.13.3, calvin-v0.14.3 and bridget-v0.5.2.
+ * On 10 Dec 2026: core-v0.8.4, phoebe-v0.10.4 and wellington-v0.5.3 (the others stay): the free preview's walk of 8 Dec. No sum changed.
+ * On 11 Dec 2026: core-v0.8.5, phoebe-v0.10.5 and wellington-v0.5.4 (the others stay): the walks of 10 Dec. No sum changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -58,44 +67,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.13.0';
-const VIOLET_RELEASE = 'violet-v0.13.0';
+const RELEASE = 'calvin-v0.14.3';
+const VIOLET_RELEASE = 'violet-v0.13.3';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.13.0.tgz',
-    version: '0.13.0',
-    sha256: '29c63bd34d0e6665dc64fcbc2d66b2677ead1e21cd8174be6bdaf9a9506ab25f',
-    integrity: 'sha512-z7E1aEBHLr4Py/VMrMRTRzJnUGbiXaW4kfyXaxP92BrsGakP7wduWUsU7A643vIJJkVo1lfVtmrxW1en9RUhlQ==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.3.tgz',
+    version: '0.14.3',
+    sha256: '65b3d224f7cdb557964824dcc8e5fa9838d9973564691f63983d79e459792461',
+    integrity: 'sha512-FbLmKd5H7ymCr0C6yN09vKD+kiHOZCtKXXMdSQaM4yQ2OexovUFn8B8rpVPArpI7oFek3Dw54F+w+h+w79zWqA==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.0.tgz',
-    version: '0.13.0',
-    sha256: '1db14af8c71b2548cd02bcd232d1fac62031bf90c18ffb9c4e9b5145984c928e',
-    integrity: 'sha512-wXYaDPy1XVXUcx/61RGOPuQSyKRB6V70/EtCkMX5XVqcD2/QTg71p2a4oPNNJAYoWglOylsGDU6RFo2tSpElZg==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.3.tgz',
+    version: '0.13.3',
+    sha256: '617b7d491f2ed8dadb1f47e363fe4f8d8577b35d96f9fb782efa59ec9457c70f',
+    integrity: 'sha512-+lWaohp4ZbLYmdZGf4VbPjCLdGV1cHAv6at/KUgqzUZ5Rj/1IL9Lhcbw1MuTq7SPEwDwaDx6Rk+c03exzsswdQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.7.5.tgz',
-    version: '0.7.5',
-    sha256: 'bd9b4a47e8501354b41d97b30300ea948b2ffc51a3fd0199dcd5cbb7491b4d2d',
-    integrity: 'sha512-0Ulrw9igk28WQkDYnL35bsE5jTM0tvBJyIviVTiYuo9gmQd/OTWnB/eHXUXG1y9ySV83TRxzh284DqtRLxACTQ==',
+    file: 'vendor/waterbots/waterbots-core-0.8.5.tgz',
+    version: '0.8.5',
+    sha256: 'b678d91a56ba12ecf7e086fef8c0ca85672a4ae8e6af20becd32a299420238ef',
+    integrity: 'sha512-b7UjD2C7pCj3C6Edu8qW856TX7UBjPBZaLqQ1DUfeB1r8lTpNz/U9PKcICDO4nAlmTHtcqrJQwtrWMbk0vpWNA==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.9.0.tgz',
-    version: '0.9.0',
-    sha256: 'e9f31715846f3eb1869b1fcc8405495c9ffb71ec93f04afd48e2dfc28264fbfa',
-    integrity: 'sha512-1chgJjnLqPY0ZAWfiLesFGqX0/u0uhOLyv0vDt6i7/TnbgZwaaq60fN+WMa6qJq+dMvYQhm4piKIxFtD6+herQ==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.5.tgz',
+    version: '0.10.5',
+    sha256: '9c5ca3061a1d326566ac20975c30e4fb2ee1fc4739bd8106f8a0745c2c444dcb',
+    integrity: 'sha512-CNcHvlXsQo71WUDoirrLqkwQcRUhyhlNXhh/d4UFauPF7G955k7JrYFxNtzqDmXa9UClnvVsWihmqp9uy4LgZA==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.4.0.tgz',
-    version: '0.4.0',
-    sha256: '18c8d02a241a6ee0718b8aa234a41cc209ad546795bf4dc14f5b8fcb0883c900',
-    integrity: 'sha512-yAVYdNRIS451grYRb9m1wTT8M/c3fm53+gEIX3nsEzQUZs4UnSTL03I7/4lIFUu9YuJVEGfSkMVcdHNaAxY2yw==',
+    file: 'vendor/waterbots/waterbots-wellington-0.5.4.tgz',
+    version: '0.5.4',
+    sha256: '6639fc47d694f87b89e87923aeceeb0e6099d948cce09335f78036414c5cc24f',
+    integrity: 'sha512-X33Txp9Gs5IuopewinYOFpf4yajEK22KC0eh0G7iZ6hKWlhytLVng5d4RxwOGv6HUw3E7ETFyl1motPWWt48ZQ==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.5.0.tgz',
-    version: '0.5.0',
-    sha256: '15553198858c62c0b6dad54ae552f8f0b84e27779e8143e60df7c1ade5e79639',
-    integrity: 'sha512-BOsDxl/L2npYGhH7Vis8nv7goOx2nKq+hfrCSQI2r+zNJchsFh8ZH6KAYFsHCG0RsqrE7vhWCe5pHK4K29PBKw==',
+    file: 'vendor/waterbots/waterbots-bridget-0.5.2.tgz',
+    version: '0.5.2',
+    sha256: '9cae558e36b93966de3794ca9bc74fbc7d9e1720adcefde4aed7f56262ab88b4',
+    integrity: 'sha512-rc6mr0VUcv9CkrZ8vc6TTKcnmTyb3L22U8QdoNJ6TGb1b2gsHWMv5o8RxF0nRiST5HE2MNJRthXpWTigUk0Nlg==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -741,7 +750,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 4 and B3 to B5, new look: the rail is core\'s rail (the back link, the name, "Project record", the journey), and in its foot Export, the three menu links, Register your interest, the scope sentence, then "Sign up to manage projects"; the record itself is never drawn in the rail',
     order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
-      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS \}\}/.test(rail) &&
+      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS, changes: journey\.changes \}\}/.test(rail) &&
       /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && /foot=\{foot\}/.test(rail) &&
       /* From core 0.7.3 the rail is fixed at the shell's width: no fold under 1440 pixels, no toggle, no strip, no width of its own. */
       !/wb-rail-toggle|wb-rail-strip|AUTO_COLLAPSE|COLLAPSED|railOpen/.test(rail) && !/--wb-left-rail/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
@@ -771,7 +780,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       seats.includes('const words = FACT_LABEL[fact];') && seats.includes('knownKindFacts(factsWithKind(given))[0]') &&
       !/The water system|A new water source a community collects from|Water made safe in the home/.test(seats) &&
       FACT_LABEL.waterSource === 'the source: new, restored or in use' &&
-      knownKindFacts(factsWithKind({ treatment: 'central' }))[0] === 'Treatment: at one central point',
+      knownKindFacts(factsWithKind({ treatment: 'central' }))[0] === 'Treatment: in the community, at one central point or where people collect the water',
     'a Commons seat types its own words, or core\'s labels have changed'
   );
   const interest = readFileSync(join('src', 'components', 'InterestPage.tsx'), 'utf8');
@@ -808,7 +817,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 37 to 39, and B5: the record is the centre while Wellington gathers, with "Type a name"; a new line marked; the shared titles, "Planning", and the pinned basin in Location',
     projectRecord.includes("const NAME_PLACEHOLDER = 'Type a name';") && projectRecord.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") && projectRecord.includes('className="wb-record-facts"') &&
       /* From 3 Dec 2026 (rule 8) the record opens in the team lead's place, in core's centre frame, with a way back to him. */
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} onTyped={onTyped} pin={pin} />') &&
+      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} record={record} onTyped={onTyped} pin={pin} />') &&
       readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<CenterFrame title="Project record"') &&
       readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('Back to {WELLINGTON.name}') &&
       /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */

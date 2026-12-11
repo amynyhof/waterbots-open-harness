@@ -82,12 +82,17 @@ import Desk from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
 import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
 import { calvinProjectFrom, countryIsoFor } from './lib/calvinProject';
-import { carriedRecord } from './lib/phoebeClient';
+import { carry } from './lib/carry';
+import { makeHandoff } from '@waterbots/core/handoff';
+import type { AgentId } from '@waterbots/core/record';
+import { changeWords } from '@waterbots/core/changes';
+import { rulingAgain } from '@waterbots/core/agentMap';
+import { useKeptRecord, WRITERS } from './lib/keptRecord';
 import { NO_CALCULATOR_YET, callOf, closedBy, counted as countedBy, mapForWellington, metFrom, nextStep, noCalculatorFor, projectRecord, siteMap, waterHasNoCalculator, type MapNote, type NextStep } from './lib/projectRecord';
-import { toldVisit, turnFacts } from './lib/told';
+import { toldVisit } from './lib/told';
 import type { GivenFacts } from '@waterbots/core/record';
 import { onward, type Ending } from './lib/steps';
-import type { CarbonFigure, VisitContext } from './lib/visit';
+import type { CarbonFigure } from './lib/visit';
 import { exportSaid as saidFor, printScreeningReport } from './lib/exportReport';
 import { leaveWarning } from '@waterbots/core/consoleWords';
 import type { AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
@@ -120,7 +125,7 @@ import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { CREW } from './lib/crew';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { WELLINGTON, wellingtonAsk } from './lib/wellington';
-import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import { EMPTY_SHEET, HER_PACKS, applyUpdates as applySheetUpdates, recordEligibilityLine, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM } from '@waterbots/core/journey';
 import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
 import { phoebeDone } from './lib/visit';
@@ -129,6 +134,7 @@ import {
   applyEligibilityProgress,
   applyWellingtonRoute,
   handedOver,
+  heardByHer,
   inviteFor,
   learnedContext,
   openedEligibility,
@@ -259,21 +265,35 @@ export default function App() {
      the same ask that seeds his first bubble. */
   const visitRef = useRef(visit);
   visitRef.current = visit;
+  /* THE RECORD'S REVISION, ITS CHANGE LIST AND HER HELD RULING (src/lib/keptRecord.ts). Each writer says who it is before it writes. */
+  const kept = useKeptRecord(visit, sheet);
+  const keptRef = useRef(kept);
+  keptRef.current = kept;
+
+  /* What the visitor told Phoebe (Phoebe 0.10.3). The ref moves with it, so Wellington, who joins right after, reads it. */
+  const onHeard = useCallback((learned: PhoebeLearned) => {
+    kept.writer(WRITERS.phoebe);
+    visitRef.current = heardByHer(visitRef.current, learned);
+    setVisit((v) => heardByHer(v, learned));
+  }, [kept.writer]);
 
   /* Three writers into one context, each under its own rule in
      src/lib/visit.ts: the visitor's typing, Wellington's hearing, the pin. */
   const onTyped = useCallback((field: 'name' | 'place', value: string) => {
+    kept.writer(WRITERS.form);
     setVisit((v) => ({ ...v, context: typedContext(v.context, field, value) }));
   }, []);
 
   const onLearned = useCallback((learned: Learned) => {
     /* The ref moves with it, so the buttons under this same answer are the map's after it (25 Nov 2026). */
+    kept.writer(WRITERS.wellington);
     visitRef.current = { ...visitRef.current, context: learnedContext(visitRef.current.context, learned) };
     setVisit((v) => ({ ...v, context: learnedContext(v.context, learned) }));
   }, []);
 
   /* What the visitor tells Calvin or Violet joins the visit, and so the shared record (src/lib/told.ts). */
   const onTold = useCallback((agent: Teller, given: GivenFacts): string[] => {
+    kept.writer(agent === 'calvin' ? WRITERS.calvin : WRITERS.violet);
     const tell = (v: Visit) => toldVisit(v, agent, given);
     const { visit: next, refused } = tell(visitRef.current);
     visitRef.current = next;
@@ -282,8 +302,6 @@ export default function App() {
   }, []);
   const calvinTold = useCallback((given: GivenFacts) => onTold('calvin', given), [onTold]);
   const violetTold = useCallback((given: GivenFacts) => onTold('violet', given), [onTold]);
-  /* The project's facts, which the relay works out what each calculator does from (core 0.4.0), read as a turn is sent. */
-  const kindIs = useCallback(() => turnFacts(visitRef.current), []);
   /* Their part of Step 3 is ended, by a figure that came from the visitor's answers (25 Nov 2026). */
   const calvinEnded = useCallback(() => {
     if (visitRef.current.calvinDone) return;
@@ -305,6 +323,7 @@ export default function App() {
      Unpinning clears only a place the pin wrote. WHO THE MAP CALLS decides what a pin finishes, from 23 Nov 2026 (J4):
      Quantify is next where Calvin or Violet is called (pinnedVisit, in src/lib/visit.ts). */
   const setPin = useCallback((pin: MapPin | null) => {
+    kept.writer(WRITERS.pin);
     setVisit((v) => {
       /* Asked with the pin in place: a calculator is called once Bridget has finished (core 0.3.0). */
       const now = siteMap(projectRecord({ visit: { ...v, pin }, sheet: sheetRef.current }));
@@ -320,6 +339,7 @@ export default function App() {
      about work nobody began. */
   const setWater = useCallback((water: WaterEstimate) => {
     if (!seenWaterRef.current) return;
+    kept.writer(WRITERS.violetTool);
     setVisit((v) => ({ ...v, water }));
   }, []);
 
@@ -345,6 +365,9 @@ export default function App() {
     const record = projectRecord({ visit: visitRef.current, sheet: sheetRef.current, carbon: carbonRef.current });
     return waterHasNoCalculator(siteMap(record)) ? NO_CALCULATOR_YET : '';
   });
+  const carryNow = useRef<(to?: AgentId) => ReturnType<typeof carry>>(() => null);
+  /* The revision each agent last saw, so its next turn is told what changed since (core's `openingFacts`). */
+  const seenBy = useRef<Partial<Record<AgentId, number>>>({});
   const endingRef = useRef<Ending>({ open: setSurface, report: () => undefined, save: () => undefined });
   const ask = useMemo(
     () =>
@@ -359,7 +382,8 @@ export default function App() {
         (text) => sayToHim.current(text),
         () => nextNow.current(),
         { open: (to) => setSurface(to), report: () => endingRef.current.report(), save: () => endingRef.current.save() },
-        () => noticeNow.current()
+        () => noticeNow.current(),
+        () => carryNow.current('wellington')
       ),
     [onLearned, onRouted]
   );
@@ -407,6 +431,7 @@ export default function App() {
     }
     if (carriedFacts.current) {
       const learned = carriedFacts.current;
+      kept.writer(WRITERS.intake);
       /* Write the ref NOW, before the deferred send. setVisit has not
          re-rendered yet; without this the first ask would still be blank. */
       visitRef.current = {
@@ -504,18 +529,31 @@ export default function App() {
   /* THE SHARED PROJECT RECORD AND THE AGENT MAP (J3 and J4, 23 Nov 2026; src/lib/projectRecord.ts), worked out
      again from the facts as they stand whenever one changes. Calvin's figure is added after his desk reads the
      record, so a closed desk's figure never shows anywhere. */
-  const facts = useMemo(() => projectRecord({ visit, sheet }), [visit, sheet]);
+  const facts = kept.facts;
   const closed = useMemo(() => {
     const m = siteMap(facts);
-    return { calvin: closedBy(m, 'calvin'), violet: closedBy(m, 'violet') };
+    return { calvin: closedBy(m, 'calvin'), violet: closedBy(m, 'violet'), map: m };
   }, [facts]);
   /* What core works out from the project's facts decides whether a figure shows (core 0.4.0, 26 Nov 2026). */
   const counts = useMemo(() => ({ calvin: countedBy(facts, 'calvin'), violet: countedBy(facts, 'violet') }), [facts]);
   const carbon: CarbonFigure | null = closed.calvin || !counts.calvin ? null : carbonSeen;
   const carbonRef = useRef<CarbonFigure | null>(null);
   carbonRef.current = carbon;
-  const record = useMemo(() => projectRecord({ visit, sheet, carbon }), [visit, sheet, carbon]);
-  const map = useMemo(() => siteMap(record, metFrom(reached)), [record, reached]);
+  const record = useMemo(() => projectRecord({ visit, sheet, carbon, revision: kept.revision, ruling: kept.held }), [visit, sheet, carbon, kept.revision, kept.held]);
+  const map = useMemo(() => siteMap(record, metFrom(reached), kept.log), [record, reached, kept.log]);
+  /* THE ONE RECORD, as it goes to every relay with each turn (src/lib/carry.ts). While she is due to rule again, one line says what
+     changed since her ruling (core's `changeWords`), and nothing is sent otherwise. */
+  carryNow.current = (to) => {
+    const again = rulingAgain(record, kept.log);
+    /* THE AGENT'S WAY IN: a pointer to the record from whoever handed it the project, and what others changed since it last looked. */
+    const lastSeen = to ? seenBy.current[to] : undefined;
+    const changes = lastSeen === undefined ? [] : kept.log.entries.filter((e) => e.revision > lastSeen && e.agent !== to);
+    const around = to
+      ? { ...(to !== 'wellington' ? { handoff: makeHandoff(record, map, 'wellington', to) } : {}), ...(lastSeen !== undefined && changes.length > 0 ? { changes, lastSeen } : {}) }
+      : undefined;
+    if (to) seenBy.current[to] = record.revision ?? 0;
+    return carry(record, again ? changeWords(again.changes) : null, around);
+  };
   const project = useMemo(() => calvinProjectFrom(facts), [facts]);
   /* What was worked out at a closed desk is not part of the screening: not on the crew's lines, the report or the save. */
   const counted = useMemo<Visit>(() => ((closed.violet || !counts.violet) && visit.water ? { ...visit, water: null } : visit), [visit, closed.violet, counts.violet]);
@@ -536,12 +574,12 @@ export default function App() {
     [askHim]
   );
 
-  /* HE ASKS WHERE HE IS (25 Nov 2026). The map has him ask one thing more, home use, at the end of a step, in that agent's
+  /* HE ASKS WHERE HE IS (25 Nov 2026). The map has him ask one thing more, home use or whether the source water is safe, at the end of a step, in that agent's
      chat. The visitor's next words there are his, so they go to his one conversation and his answer comes back with his
      face. Read at the moment they are sent. */
   const heAsks = useCallback((): boolean => {
     const n = nextNow.current();
-    return n.kind === 'gather' && n.homeUse === true;
+    return n.kind === 'gather' && n.deciding === true;
   }, []);
   const sendHim = chat.sendText;
   const replyToHim = useCallback(
@@ -585,7 +623,7 @@ export default function App() {
   const onSeal = useCallback(async () => {
     setSealing({ kind: 'sealing' });
     try {
-      const seal = buildSeal(counted, sheet, projectRecord({ visit: counted, sheet }), showPerson ? person : NO_PERSON);
+      const seal = buildSeal(projectRecord({ visit: counted, sheet }), counted.water, showPerson ? person : NO_PERSON);
       const { ticketId } = await sealVisit(seal, seal.wantsHuman ? teamRows(sheet) : undefined);
       setSealing({ kind: 'sealed' });
       window.location.assign(handoffAddress(ticketId));
@@ -684,6 +722,7 @@ export default function App() {
     current: PHASE_OF_SURFACE[surface],
     openItem,
     name: visit.context.name,
+    changes: kept.log,
     /* This site has no list of projects to go back to: "‹ Main site" opens the front page, in a new tab, so the visit and its unsaved
        work stay where they are. */
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
@@ -815,7 +854,7 @@ export default function App() {
                   <div className="wb-centre-stack">
                     {/* THE TEAM LEAD'S HERO CHAT is drawn only while he is in view: core sizes the centre to one screen while a hero is in
                         it, so a hidden one would size every other page. His conversation is the shell's, so nothing is lost. */}
-                    {onConsole && onDesk && <Desk chat={chat} context={visit.context} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />}
+                    {onConsole && onDesk && <Desk chat={chat} context={visit.context} record={record} onTyped={onTyped} pin={visit.pin} view={heroView} onView={setHeroView} />}
 
                     {/* EVERY OTHER DESK STAYS MOUNTED, hidden when off-surface (src/components/Pane.tsx), because each holds its own conversation. */}
                     <Pane shown={onConsole && onMap} keepSized>
@@ -841,14 +880,16 @@ export default function App() {
                         onReplyToHim={replyToHim}
                         onMeet={onBridgetMeet}
                         onMapTab={setMapTabOpen}
-                        record={carriedRecord(visit.context)}
+                        carried={() => carryNow.current('bridget')}
                       />
                     </Pane>
 
                     <Pane shown={onConsole && onEligibility}>
                       <PhoebeScreen
                         onVerdicts={onVerdicts}
+                        onHeard={onHeard}
                         record={visit.context}
+                        carried={() => carryNow.current('phoebe')}
                         sheet={sheet}
                         onNavigate={setSurface}
                         visible={onConsole && onEligibility}
@@ -860,9 +901,8 @@ export default function App() {
                           setVisit((v) => ({ ...v, eligibilityHanded: true }));
                         }}
                         onWorkedAgain={() => {
-                          const worked = (c: VisitContext): VisitContext => ({ ...c, readingsOff: false });
-                          visitRef.current = { ...visitRef.current, context: worked(visitRef.current.context) };
-                          setVisit((v) => ({ ...v, context: worked(v.context) }));
+                          /* Her turn has ruled again on the facts as they stand: that ruling is the one held now. */
+                          kept.ruled();
                         }}
                         waiting={waitsForHim('eligibility')}
                         onWellington={wellingtonComes}
@@ -877,7 +917,7 @@ export default function App() {
                       <CalvinScreen
                         project={project}
                         counts={counts.calvin}
-                        kindIs={kindIs}
+                        carried={() => carryNow.current('calvin')}
                         onSummary={setCalvinSummary}
                         invite={visit.quantifyInvite}
                         wayOn={wayOn('quantification')}
@@ -889,7 +929,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
-                        closed={closed.calvin ? <NotCalled pathway="carbon" reading={facts.pathways.carbon} onCommons={() => goTo('commons')} /> : null}
+                        closed={closed.calvin ? <NotCalled pathway="carbon" map={closed.map} onCommons={() => goTo('commons')} /> : null}
                       />
                     </Pane>
 
@@ -897,7 +937,7 @@ export default function App() {
                       <VioletScreen
                         record={facts}
                         counts={counts.violet}
-                        kindIs={kindIs}
+                        carried={() => carryNow.current('violet')}
                         onWater={setWater}
                         invite={visit.waterInvite}
                         wayOn={wayOn('water')}
@@ -909,7 +949,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
-                        closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
+                        closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" map={closed.map} onCommons={() => goTo('commons')} /> : null}
                       />
                     </Pane>
 

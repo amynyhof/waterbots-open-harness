@@ -39,7 +39,10 @@
  */
 
 import { crewMember } from '../lib/crew';
-import { useContext, useEffect, useRef, type ReactNode } from 'react';
+import { readKindFacts } from '@waterbots/core/projectKinds';
+import type { PhoebeLearned } from '@waterbots/phoebe';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ToolFocusFrame, type ToolFocus } from '@waterbots/core/toolFocus';
 import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { newTurnId } from '../chat/turnId';
@@ -75,7 +78,8 @@ import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import '../styles/phoebe.css';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
-import { askPhoebe, carriedRecord, carriedSheet } from '../lib/phoebeClient';
+import { askPhoebe, carriedSheet } from '../lib/phoebeClient';
+import type { CarriedRecord } from '../lib/carry';
 import type { Surface } from '../lib/surfaces';
 import { herClass, nothingLeftToAsk, onePathDone, type VisitContext } from '../lib/visit';
 import AgentScreen from '../screen/AgentScreen';
@@ -137,7 +141,9 @@ export function phoebeButtons(
 
 export default function PhoebeScreen({
   onVerdicts,
+  onHeard,
   record,
+  carried,
   sheet,
   visible,
   eligibilityDone,
@@ -153,8 +159,12 @@ export default function PhoebeScreen({
   onReplyToHim,
 }: {
   onVerdicts: (verdicts: Verdicts) => void;
+  /** What the visitor told her about the project, for the one record (Phoebe 0.10.3). */
+  onHeard: (learned: PhoebeLearned) => void;
   /** The visit's project record, carried to Phoebe with every ask. */
   record: VisitContext;
+  /** The one record as it travels, read as each turn is sent (src/lib/carry.ts). */
+  carried: () => CarriedRecord | null;
   /** The worksheet as the shell holds it, per pack and per row. */
   sheet: Sheet;
   onNavigate: (surface: Surface) => void;
@@ -186,7 +196,6 @@ export default function PhoebeScreen({
   /** Tells the shell she has worked her readings out again, after a fact they rest on changed (core 0.5.0). */
   onWorkedAgain?: () => void;
 }) {
-  const carried = carriedRecord(record);
 
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When her
      answer sets handBack (her part done, or a question not hers) he joins this
@@ -206,6 +215,10 @@ export default function PhoebeScreen({
      sends it with the next ask. It is visit state, not memory: a reload clears
      it with everything else. */
   const loaded = useRef<string[]>([]);
+  /* The one fact her last reply asked for, so the visitor's next words are read as its answer (Phoebe 0.10.3). */
+  const asked = useRef<string | undefined>(undefined);
+  /* THE TOOL FOLLOWS HER (core 0.8.0): the row she names in her answer is scrolled into view and marked. Visit state, never kept. */
+  const [focus, setFocus] = useState<ToolFocus | null>(null);
 
   async function ask(
     history: { role: 'user' | 'agent'; text: string }[],
@@ -218,12 +231,13 @@ export default function PhoebeScreen({
       const his = await onReplyToHim?.(last.text, 'eligibility', 'wb-phoebe-composer');
       if (his) return hisTurn(his, heAsks, (text) => void chatRef.current.sendText(text));
     }
+    const sent = carried();
     const answer = await askPhoebe(
       history.map(({ role, text }) => ({
         role: role === 'agent' ? ('assistant' as const) : ('user' as const),
         content: text,
       })),
-      carried,
+      sent,
       signal,
       /* The rows go with every ask — contract line 3, 21 Sep 2026 — so she
          sees what is filled in and what is still missing. */
@@ -232,7 +246,9 @@ export default function PhoebeScreen({
         introduced: meta?.opened === true && meta.introduced === true,
         eligibilityDone,
         sheet: carriedSheet(sheet, HER_PACKS),
+        read: { sheet, gsClass: herClass({ context: record }) },
         loaded: loaded.current,
+        asked: asked.current,
         door: 'free-site',
         /* Her reply shows as it is written (13 Nov 2026). */
         onLive,
@@ -240,9 +256,14 @@ export default function PhoebeScreen({
     );
 
     if (answer.loaded) loaded.current = answer.loaded;
+    asked.current = answer.asking;
+    /* WHAT THE VISITOR TOLD HER goes into the one record, before anything reads it. */
+    if (answer.context) onHeard(answer.context);
+    const kindNow = answer.context ? { kindFacts: { ...record.kindFacts, ...readKindFacts(answer.context) } } : record;
+    if (meta?.opened !== true) setFocus(answer.focus);
     /* She was told a fact changed, and this turn worked every reading out again: her results go on the record, and the
        mark comes off (`addPhoebeResults`, phoebe 0.2.0). Her first hello sets nothing, so it clears nothing. */
-    if (carried?.factsChanged && meta?.opened !== true) onWorkedAgain?.();
+    if (sent?.again && meta?.opened !== true) onWorkedAgain?.();
 
     /* Her side effect, fired before the turn is returned so a failed request
        never half-moves the worksheet. */
@@ -254,17 +275,17 @@ export default function PhoebeScreen({
     /* He joins once her answer has landed, from the field alone. */
     /* HE COMES AT THE END OF HER STEP, EVERY TIME (24 Nov 2026). It hung on her remembering the field. Where nothing
        is left for her to ask, and she was told so on this ask, he comes whether or not she set it, once. */
-    const done = eligibilityDone && nothingLeftToAsk(sheet, herClass({ context: record })) && meta?.opened !== true && !joined.current;
+    const done = eligibilityDone && nothingLeftToAsk(sheet, herClass({ context: kindNow })) && meta?.opened !== true && !joined.current;
     const joins = answer.handBack === 'wellington' || done;
     const after = applyUpdates(sheet, {
       rows: answer.rows,
       pathways: answer.pathways,
       sorts: answer.sorts,
     });
-    if (answer.handBack === 'wellington' && !answer.abstained && onePathDone(after, herClass({ context: record }))) onHandedOn?.();
+    if (answer.handBack === 'wellington' && !answer.abstained && onePathDone(after, herClass({ context: kindNow }))) onHandedOn?.();
     if (joins) {
       /* Coming for a question that is not hers, part-way, is not the end of her step. */
-      if (nothingLeftToAsk(after, herClass({ context: record }))) joined.current = true;
+      if (nothingLeftToAsk(after, herClass({ context: kindNow }))) joined.current = true;
       window.setTimeout(() => void wellingtonJoins(), 0);
     }
 
@@ -293,7 +314,7 @@ export default function PhoebeScreen({
                 (text) => void chatRef.current.sendText(text),
                 null
               ),
-              nothingLeftToAsk(after, herClass({ context: record })) ? onward?.() : undefined
+              nothingLeftToAsk(after, herClass({ context: kindNow })) ? onward?.() : undefined
             ),
           }),
     };
@@ -331,16 +352,20 @@ export default function PhoebeScreen({
         tool: (
           <div className="wb-phoebe-tool">
             {/* CORE'S CENTRE FRAME (the new look, rule 3): a title, one quiet line, and one white card. The worksheet draws no Save
-                or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. */}
-            <CenterFrame title="Eligibility check" line="Phoebe checks your project against each criterion as you talk. The criteria are listed by name." cardTitle="The criteria">
+                or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. No quiet
+                line of this site's about the check filling in as you talk (core 0.8.4, Phoebe 0.10.4): her worksheet says it. */}
+            <CenterFrame title="Eligibility check" cardTitle="The criteria">
             {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
-            <EligibilityWorksheet
-              sheet={sheet}
-              gsClass={herClass({ context: record })}
-              herPacks={HER_PACKS}
-              portrait={phoebePortrait}
-              resetsOnReload
-            />
+            <ToolFocusFrame focus={focus}>
+              <EligibilityWorksheet
+                sheet={sheet}
+                gsClass={herClass({ context: record })}
+                herPacks={HER_PACKS}
+                portrait={phoebePortrait}
+                resetsOnReload
+                focusKey={focus?.key ?? null}
+              />
+            </ToolFocusFrame>
             </CenterFrame>
           </div>
         ),

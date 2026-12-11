@@ -9,7 +9,7 @@ Rulings live in two places only: this page, for how the whole site behaves; and 
 In force from 22 Nov 2026.
 
 ## 1. Private things stay private
-- Never put a real person, partner or project name, or a project ID, in code, comments, commits, pull requests or anything public, unless the maintainer says so. The name scan is the check.
+- Never put a real person, partner or project name, or a project ID, in code, comments, commits, pull requests or anything public, unless the maintainer says so. The name scan is the check. GitHub runs it on every pull request; sessions do not run it by hand or mention it in reports unless it fails.
 - Real filings never enter any repo.
 - No secrets, keys or passwords anywhere. No usernames or personal folder paths.
 - For all three lines above: titles and messages never name what is being removed.
@@ -59,4 +59,13 @@ In force from 22 Nov 2026.
 - Keep it light: short pull requests; log only carries, releases and one line for each finished item; delete dead rules and dead code without making an archive copy, because GitHub's history already keeps them.
 - Aim for one pull request per session per family, and one release per family. Avoid a pull request or a release for a single small change. Use judgement when that does not fit.
 - Sessions do every step they can themselves. The maintainer only gives the word.
-- Every family starts and ends the way the "Opening and closing a family" page says. At the close, every session lists the rules that slowed it down and proposes which to retire.
+- Every family starts and ends the way the "Opening and closing a family" page says. That page is the only close-out list.
+
+## 8. Hygiene, as we go
+The attention goes on the build: sound code, no security holes, no debt.
+- **Simpler wins.** If it can be written more simply or shorter, write it that way. One way of doing a thing, in one place; no copies.
+- **Dead goes.** Dead code, dead tests and dead wording are deleted when found, in the change at hand.
+- **Checks earn their place.** A check or rule that guards something now working and proven is removed. A temporary check names when it goes.
+- **Same style across the repos.** Code that does the same job looks the same on both sites and in core: same names, same shape, core's way first.
+- **Debt is written down.** Every report ends with "Debt left behind": each workaround, copy, temporary check or loose end, with when it goes, or "none". Each repo keeps one running debt list in its build plan; nothing lives only in a report.
+- **Reports are about the build.** What changed, what it risks, what it left behind. Routine passing checks are not listed.

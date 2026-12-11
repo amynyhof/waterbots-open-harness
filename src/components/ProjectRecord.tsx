@@ -27,6 +27,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { typeWords as projectType } from '@waterbots/core/projectWords';
+import { FACT_NAMES } from '@waterbots/core/factNames';
+import { knownKindFacts } from '@waterbots/core/projectKinds';
+import { WORKED_TYPE_NOTE, type ProjectRecord as CoreRecord } from '@waterbots/core/record';
 import { WATER_SUPPLY_TYPES, servedWords, type MapPin, type Provenance, type VisitContext } from '../lib/visit';
 import { RECORD_TITLES, locationWords, stageHint, stageWords } from '../lib/recordTitles';
 
@@ -51,21 +54,52 @@ const PROVENANCE_LABEL: Record<Provenance, string> = {
 /** A fact the record needs that nobody has given yet (rule 56): a light line, so the person sees what is still to come. */
 const NOT_GIVEN = 'not given yet';
 
+/** A fact's title, in core's own words for the fact (core 0.8.3 and 0.8.4). */
+const titleOf = (key: keyof typeof FACT_NAMES): string => FACT_NAMES[key].charAt(0).toUpperCase() + FACT_NAMES[key].slice(1);
+
+/**
+ * THE WATER FACTS, FROM THE ONE RECORD (core 0.8.4): the source, where it is treated, whether the source's water is safe and whether
+ * people use the water. Each value is core's own line for it (`knownKindFacts`, the part after its colon); home use is core's word.
+ * The site works out nothing: a blank fact reads "not given yet".
+ */
+function waterRows(record: CoreRecord): { label: string; value: string; provenance: Provenance }[] {
+  const lines = knownKindFacts(record.facts);
+  const said = (start: string) => {
+    const line = lines.find((l) => l.startsWith(start));
+    return line === undefined ? '' : line.slice(line.indexOf(': ') + 2);
+  };
+  return [
+    { label: titleOf('waterSource'), value: said('The source:'), provenance: '' },
+    { label: titleOf('treatment'), value: said('Treatment:'), provenance: '' },
+    { label: titleOf('sourceSafe'), value: said('The water at the source is safe to drink:'), provenance: '' },
+    { label: titleOf('homeUse'), value: record.facts.homeUse?.value ?? '', provenance: '' },
+  ];
+}
+
 export default function ProjectRecord({
   context,
+  record,
   onTyped,
   pin = null,
 }: {
   context: VisitContext;
+  /** The one record (core's), for the type and the water facts: core works the type out, the site works out nothing (core 0.8.4). */
+  record: CoreRecord;
   onTyped: (field: 'name' | 'place', value: string) => void;
   /** The basin pinned with Bridget, for the record's Location (rule 39). */
   pin?: MapPin | null;
 }) {
-  const rows: { label: string; value: string; hint?: string; provenance: Provenance }[] = [
+  const typeId = record.facts.type?.value ?? '';
+  const worked = record.facts.type?.source.note === WORKED_TYPE_NOTE;
+  const rows: { label: string; value: string; hint?: string; provenance: Provenance; mark?: string }[] = [
     { label: RECORD_TITLES.does, value: context.does, provenance: context.provenance.does },
-    { label: RECORD_TITLES.type, value: typeWords(context), hint: typeHint(context), provenance: context.provenance.type },
+    { label: RECORD_TITLES.type, value: typeWords(typeId), hint: typeHint(typeId), provenance: context.provenance.type, ...(worked ? { mark: WORKED_TYPE_NOTE } : {}) },
+    ...waterRows(record),
     { label: RECORD_TITLES.stage, value: stageWords(context.stage), hint: stageHint(context.stage), provenance: context.provenance.stage },
-    ...(WATER_SUPPLY_TYPES.includes(context.type) || context.served
+    ...(context.startDate || context.stage === 'running'
+      ? [{ label: titleOf('startDate'), value: context.startDate?.value ?? '', provenance: context.provenance.stage }]
+      : []),
+    ...(WATER_SUPPLY_TYPES.includes(typeId) || context.served
       ? [{ label: RECORD_TITLES.served, value: context.served ? servedWords(context.served) : '', provenance: context.provenance.served }]
       : []),
     { label: RECORD_TITLES.location, value: locationWords(context, pin), provenance: context.provenance.place },
@@ -142,13 +176,13 @@ export default function ProjectRecord({
 }
 
 /** The type row's value: the standard's name, in core's one copy of the words. No class is shown: none is asked. */
-function typeWords(context: VisitContext): string {
-  return (context.type ? projectType(context.type) : undefined)?.name ?? '';
+function typeWords(id: string): string {
+  return (id ? projectType(id) : undefined)?.name ?? '';
 }
 
 /** The one-line definition, behind the value on hover. */
-function typeHint(context: VisitContext): string | undefined {
-  return (context.type ? projectType(context.type) : undefined)?.plain;
+function typeHint(id: string): string | undefined {
+  return (id ? projectType(id) : undefined)?.plain;
 }
 
 /**
@@ -162,12 +196,15 @@ function RecordRow({
   value,
   hint,
   provenance,
+  mark,
   fresh = false,
 }: {
   label: string;
   value: string;
   hint?: string;
   provenance: Provenance;
+  /** An exception the line carries, in core's words: a type core worked out (`WORKED_TYPE_NOTE`). */
+  mark?: string;
   /** An agent has just added or changed this fact: the line is marked for a moment (rule 38). */
   fresh?: boolean;
 }) {
@@ -185,6 +222,7 @@ function RecordRow({
       </div>
       {asked && hint && <p className="wb-record-hint">{hint}</p>}
       {PROVENANCE_LABEL[provenance] !== '' && <div className="t-caption wb-record-mark">{PROVENANCE_LABEL[provenance]}</div>}
+      {value && mark && <div className="t-caption wb-record-mark">{mark}</div>}
     </div>
   );
 }

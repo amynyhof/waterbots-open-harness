@@ -34,6 +34,7 @@
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { COUNTRIES } from '@waterbots/calvin/engine';
 import { MIN_REPLY_CHARS, READING_GRADE, isHardReply, readingGrade } from '@waterbots/core/reply';
 import { cardWordsIn } from '@waterbots/phoebe';
 import {
@@ -56,8 +57,8 @@ import { CARRIED, WELLINGTON, countOneMessage, timeUntilReset } from './_cap.js'
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
 import { freeSiteDoor } from './_door.js';
-import { foundPathways, readCarried, readSheet } from './_record.js';
-import { answerWithoutMarkup } from './_replyMarkup.js';
+import { foundPathways, readCarried, readOpening, readSheet } from './_record.js';
+import { answerWithCleanReply } from './_cleanReply.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 import { MAX_MODEL_CALLS, OutOfTurn, TURN_BUDGET_MS, turnCalls, wellingtonClient } from './_turnCalls.js';
 
@@ -240,6 +241,8 @@ export async function POST(req: Request): Promise<Response> {
   /* WHAT PHOEBE FOUND — item A17, 26 Sep 2026. Her worksheet as the shell holds it, read into each pathway's read and the
      rows behind it by id and tool-file title. Never her own sentences. */
   const found = foundPathways(readSheet(body.sheet), record);
+  /* WHAT CHANGED since his last turn, by anyone but him, and the revision he last saw (core 0.8.0): he is told it as facts. */
+  const { changes, lastSeen } = readOpening(body.record);
   const turn = (pass: number): TurnInput => ({
     place: 'free-site',
     record,
@@ -248,7 +251,10 @@ export async function POST(req: Request): Promise<Response> {
     ...(opened ? { opened } : {}),
     ...(replyingAt ? { replyingAt } : {}),
     pass,
+    ...(changes ? { changes, lastSeen } : {}),
     messages: said,
+    /* The countries, so a country the person names exactly fills Country and a pin that disagrees is asked about (core 0.8.2). */
+    countries: COUNTRIES,
     ...(asked ? { asked } : {}),
     /* With the tab he has open (rule 42, core 0.6.4). */
     door: freeSiteDoor((body as Record<string, unknown>).openTab),
@@ -403,7 +409,7 @@ export async function POST(req: Request): Promise<Response> {
     .join('');
 
   try {
-    parsed = answerWithoutMarkup(JSON.parse(text), 'Wellington');
+    parsed = answerWithCleanReply(JSON.parse(text), 'Wellington');
   } catch {
     console.error(`wellington: reply was not the JSON shape requested — ${response.usage.output_tokens} of ${MAX_TOKENS} output tokens`);
     return undelivered(

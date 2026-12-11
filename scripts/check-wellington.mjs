@@ -822,11 +822,9 @@ expect(
 );
 const adapterSource = readFileSync('src/lib/wellington.ts', 'utf8');
 expect(
-  'the adapter reads the visit at send time and omits a blank record',
-  /recordFrom\(visit\)/.test(adapterSource) &&
-    /* From 26 Nov 2026 the kind facts the visitor gave count as something said (core 0.4.0). */
-    /return record\.does \|\| record\.type \|\| record\.stage \|\| record\.place \|\| record\.name \|\| record\.served \|\| Object\.keys\(record\.kindFacts\)\.length > 0 \? record : null/.test(adapterSource),
-  'a blank visit would still be posted'
+  'the adapter sends the one record as core makes it (src/lib/carry.ts), read at send time, and omits it when nothing is on it',
+  adapterSource.includes('getCarried?.() ?? null') && !adapterSource.includes('recordFrom') && clientSource.includes('if (record) body.record = record'),
+  'the adapter still builds its own copy of the visit'
 );
 expect(
   'the first carried send reads the visit from a ref written before the send, not the last paint',
@@ -1486,6 +1484,52 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
   );
 }
 
+/* THE HAND-OFF IS FROM HIS ROUTE ONLY (core 0.8.5). While he asks for a fact still blank his route is "none", and no "Meet <name>" is drawn,
+   even where the map's next step calls the next agent; with his route set, the hand-off is drawn. The console's own file, with a stand-in
+   for the relay. Made-up words. */
+{
+  console.log('\n  The hand-off button, from his route only\n');
+  buildSync({
+    entryPoints: [join('src', 'lib', 'wellington.ts')],
+    bundle: true,
+    packages: 'external',
+    outfile: join(libOut, 'wellingtonAsk.cjs'),
+    format: 'cjs',
+    platform: 'node',
+    target: 'es2022',
+    loader: { '.svg': 'text' },
+    logLevel: 'error',
+  });
+  const { wellingtonAsk } = createRequire(import.meta.url)(join(libOut, 'wellingtonAsk.cjs'));
+  const realFetch = globalThis.fetch;
+  const buttonsFor = async (route, reply) => {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ reply, route, answers: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    try {
+      const ask = wellingtonAsk(
+        () => {},
+        () => EMPTY_VISIT,
+        () => {},
+        () => ({ rows: {}, sorts: {} }),
+        () => {},
+        undefined,
+        undefined,
+        undefined,
+        () => ({ kind: 'call', surfaces: ['eligibility'] }),
+        { open: () => {}, report: () => {}, save: () => {} }
+      );
+      const turn = await ask([{ role: 'user', text: 'A borehole for a village.' }], new AbortController().signal, {});
+      return (turn.buttons ?? []).filter((button) => button.handoff !== undefined).map((button) => button.label);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  };
+  const asking = await buttonsFor('none', 'How many people will it serve?');
+  const handing = await buttonsFor('eligibility', 'Thank you. Ready to meet Phoebe?');
+  expect('with his route "none" no hand-off is drawn, though the map calls the next agent', asking.length === 0, JSON.stringify(asking));
+  expect('with his route set the hand-off is drawn, even when his reply ends on a question', handing.length === 1 && /Phoebe/.test(handing[0]), JSON.stringify(handing));
+}
+
 /* ------------------------------------------------------------------------- */
 
 unlinkSync(join(apiOut, 'node_modules'));
@@ -1493,6 +1537,16 @@ rmSync(apiOut, { recursive: true, force: true });
 /* The link first, so nothing behind it is touched. */
 unlinkSync(join(libOut, 'node_modules'));
 rmSync(libOut, { recursive: true, force: true });
+
+/* COUNTRIES TO HIS TURN (core 0.8.2): a country the person names exactly fills Country, and a pin that disagrees is asked about. */
+{
+  const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  const client = readFileSync(join('src', 'lib', 'wellingtonClient.ts'), 'utf8');
+  const visitLib = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
+  expect('his turn is given the country list, so a country named exactly fills Country', relay.includes("import { COUNTRIES } from '@waterbots/calvin/engine';") && relay.includes('countries: COUNTRIES,'), 'the turn carries no countries');
+  expect('the client keeps the country his package matched, and only a three-letter code', client.includes('learned.country = c.country') && client.includes('/^[A-Z]{3}$/.test(c.country)'), 'the client drops or trusts the country');
+  expect('a country the person named is kept on the visit and put on the record as theirs', visitLib.includes('if (learned.country) next = { ...next, country: learned.country };') && readFileSync(join('src', 'lib', 'projectRecord.ts'), 'utf8').includes('context.country ? { country: context.country } : {}'), 'the country is not carried onto the record');
+}
 
 console.log('');
 if (problems.length) {

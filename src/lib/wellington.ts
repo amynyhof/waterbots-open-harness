@@ -22,9 +22,10 @@ import { chipsFor } from './chips';
 import { handoffButton, onward, type Ending } from './steps';
 import type { Surface } from './surfaces';
 import { carriedSheet } from './phoebeClient';
+import type { CarriedRecord } from './carry';
 import type { Learned, Visit } from './visit';
 import type { MapNote, NextStep } from './projectRecord';
-import { askWellington, type FoundSheet, type VisitRecord, type WellingtonRoute } from './wellingtonClient';
+import { askWellington, type FoundSheet, type WellingtonRoute } from './wellingtonClient';
 import { HER_PACKS, type Sheet } from '@waterbots/phoebe';
 
 export const WELLINGTON: AgentHost = {
@@ -104,20 +105,6 @@ function keepChatting(composerId: string): TurnButton {
   return { label: KEEP_CHATTING, go: () => document.getElementById(composerId)?.focus() };
 }
 
-/** The visit as the relay expects it, or nothing when every field is blank. */
-function recordFrom(visit: Visit): VisitRecord | null {
-  const record: VisitRecord = {
-    does: visit.context.does.trim(),
-    type: visit.context.type,
-    kindFacts: visit.context.kindFacts,
-    stage: visit.context.stage,
-    place: visit.context.place.trim(),
-    name: visit.context.name.trim(),
-    ...(visit.context.served ? { served: visit.context.served } : {}),
-  };
-  return record.does || record.type || record.stage || record.place || record.name || record.served || Object.keys(record.kindFacts).length > 0 ? record : null;
-}
-
 /**
  * His adapter: the relay's answer becomes a turn, and what he learned goes to
  * the visit. `getVisit` is read at send time from a ref the shell keeps
@@ -127,7 +114,7 @@ function recordFrom(visit: Visit): VisitRecord | null {
 export function wellingtonAsk(
   onLearned: (learned: Learned) => void,
   getVisit: () => Visit,
-  onRouted: (route: WellingtonRoute, reply: string, isIntroduction?: boolean) => void,
+  onRouted: (route: WellingtonRoute, reply: string) => void,
   getSheet: () => Sheet,
   /** Opens a step, for the "Meet <name>" button at a handoff (W17). */
   onNavigate?: (surface: Surface) => void,
@@ -141,10 +128,13 @@ export function wellingtonAsk(
   getNext?: () => NextStep,
   ending?: Ending,
   /** The maintainer's sentence, where volumetric water benefits stay in play and no calculator covers this kind of project yet. */
-  getNotice?: () => string
+  getNotice?: () => string,
+  /** The one record, as it travels (src/lib/carry.ts), read at send time. */
+  getCarried?: () => CarriedRecord | null
 ): Ask {
-  /* THERE IS ALWAYS A WAY ON (24 Nov 2026). A hand-off, or the report and Save at the end, from the map whatever his
-     field says; before it, the chips that answer what he just asked. */
+  /* THERE IS ALWAYS A WAY ON (24 Nov 2026): the report and Save at the end, from the map; before it, the chips that answer what he just
+     asked. THE HAND-OFF IS FROM HIS ROUTE ONLY (core 0.8.5): his route is "none" only while he asks for a fact still blank, so no
+     "Meet <name>" is drawn then, whatever the map's next step is. */
   function buttonsAfter(route: WellingtonRoute, answers: readonly string[], meta?: AskMeta): TurnButton[] | undefined {
     const next = getNext?.();
     const here = deskOf(meta);
@@ -155,7 +145,7 @@ export function wellingtonAsk(
       return [...routed.slice(0, -1), ...more, ...routed.slice(-1)];
     }
     const ownDesk = !meta?.at || meta.at === 'open';
-    const way = next && ending ? onward(next, ending, here) : [];
+    const way = (next && ending ? onward(next, ending, here) : []).filter((button) => button.handoff === undefined);
     const chips = say && ownDesk ? (chipsFor({ answers, send: say }) ?? []) : [];
     const all = [...chips, ...way, ...(here ? [keepChatting(meta?.composerId ?? 'wb-desk-composer')] : [])];
     return all.length ? all : undefined;
@@ -189,21 +179,20 @@ export function wellingtonAsk(
       /* A question carried in from the production landing says so, so the
          relay can count it under the carried cap (item S13). */
       meta?.carried === true,
-      recordFrom(visit),
+      getCarried?.() ?? null,
       visit.stage,
       /* The desk's one turn when the visitor comes back from Phoebe is sent
          through askOpened, so it arrives here as `opened`. */
       { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(getMap ? { map: getMap() } : {}) }
     );
     if (Object.keys(answer.learned).length > 0) onLearned(answer.learned);
-    /* W24, 14 Nov 2026: on Phoebe's page he speaks to her, so her page gets
-       his introduction; his reply to the visitor stays here. Without one, his
-       reply is shown there as before (W22). */
+    /* His reply is the line a colleague's page opens under. He has no separate introduction from core 0.8.0: the page's header
+       names the colleague, and the colleague reads the record. */
     /* On a hand-off the visitor is on that page already, so nothing is routed: the line is put at its head. */
     if (meta?.at === 'handoff') {
-      if (meta.to && answer.route !== 'none') onHandedOver?.(meta.to, answer.introduction ?? answer.reply);
+      if (meta.to && answer.route !== 'none') onHandedOver?.(meta.to, answer.reply);
     } else {
-    onRouted(answer.route, answer.introduction ?? answer.reply, answer.introduction !== undefined);
+      onRouted(answer.route, answer.reply);
     }
     const caption = answer.refused ? REFUSED_LINE[answer.refused] : notice(meta);
     return {

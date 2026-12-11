@@ -57,3 +57,26 @@ Phoebe's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md); ev
 - **A link is needed:** this site holds no address for the consulting page, so she names the page and
   gives no address.
 - **Partly a gap, for the maintainer.** The repository gives no other reason.
+
+## Core 0.8.5 (11 Dec 2026)
+
+- Her answers are read on the worksheet she was given, with her rows' class (`classFor`). When her own verdicts end her check, core withholds that answer (`askAgain`). The relay keeps its verdicts, asks her once more on the sheet with them applied (`reread`), and shows only that answer. The further call counts toward `MAX_PASSES`; with none left the visitor is told plainly and nothing is recorded.
+- The console reads her answer the same way, and never shows one with `askAgain`.
+- The withheld reply shows for a moment while it streams and is then cleared (on the debt list).
+
+## Core 0.8.4 (10 Dec 2026)
+
+- Core reads the visitor's own messages for a fact. The relay hands her answer only their messages, taken before this site's opening line goes in, so that line is never read as theirs.
+- Her opening starts with her own hi (`openedAnswer`); this site adds no greeting. Her reply streams with `replySoFar` and is then replaced by her answer.
+- A ruling that was waiting for a fact is completed by core when the fact arrives, from anyone: this site sends her nothing.
+- The eligibility check draws no line of this site's about filling in as you talk, and lists no later rows.
+
+## Core 0.8.3 (8 Dec 2026)
+
+- What the visitor tells her (the stage, the start date, the source, the treatment, whether the source water is safe) goes into the one record with `addPhoebeFacts`, only as their own words say it. The relay reads her answer with `{ asked, messages }`, and the console holds it to the same check.
+- Her write never makes the map call her again, and her held ruling is read again with it.
+
+## Core 0.8.2 (7 Dec 2026)
+
+- Her ruling is saved when her check is done, and only a `likely` reading puts a pathway in play. The rail and the crew come from core with the change list, so no calculator shows while she is due to rule again.
+- Her `focus` goes to the eligibility check as `focusKey` inside `ToolFocusFrame`: the row is scrolled into view and marked, and the folded part that holds it opens.

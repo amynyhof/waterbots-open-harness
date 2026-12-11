@@ -12,7 +12,7 @@
  * (J3) the project record goes too, the one Phoebe reads, so she knows what the project is. The relay checks every part again (api/_bridgetPin.ts).
  */
 
-import type { CarriedRecord } from './phoebeClient';
+import type { CarriedRecord } from './carry';
 import { answersFrom } from './chips';
 import type { MapPin } from './visit';
 import { openTabOf } from '../chat/openTab';
