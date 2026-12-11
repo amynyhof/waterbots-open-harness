@@ -1280,9 +1280,10 @@ expect(
 expect(
   'the further call carries the sheet with her verdict applied and the note that says so, and both answers’ verdicts are kept',
   JSON.stringify(reasked[1]?.system ?? '').includes('Your changes are on the worksheet') &&
-    finalAnswer.rows.some((r) => r.id === 'W1') &&
-    finalAnswer.rows.some((r) => r.id === 'W2'),
-  JSON.stringify(finalAnswer?.rows)
+    /* W1 and W2 are "does this apply" rows: since Phoebe 0.10.6 her "Met" on them is kept as "Applies", among the pathway verdicts. */
+    finalAnswer.pathways.some((r) => r.id === 'W1' && r.state === 'applies') &&
+    finalAnswer.pathways.some((r) => r.id === 'W2' && r.state === 'applies'),
+  JSON.stringify({ rows: finalAnswer?.rows, pathways: finalAnswer?.pathways })
 );
 const { readPhoebeAnswer: readHers } = await import('@waterbots/phoebe');
 expect(
@@ -1297,6 +1298,26 @@ if (saved.key === undefined) delete process.env.ANTHROPIC_API_KEY;
 else process.env.ANTHROPIC_API_KEY = saved.key;
 if (saved.base === undefined) delete process.env.ANTHROPIC_BASE_URL;
 else process.env.ANTHROPIC_BASE_URL = saved.base;
+
+/* THE "DOES THIS APPLY" ROWS (Phoebe 0.10.6, the coach's walk of 11 Dec): a "Met" she writes on W1 or W2 is saved as "Applies", so the
+   section's badge reads with its rows and the count of criteria met leaves those rows out. The site draws her worksheet as it comes. */
+{
+  const her = await import('@waterbots/phoebe');
+  const said = readHers(
+    { reply: 'It applies.', answers: [], closes: [], showTool: false, learnMore: [], cited: [], pathways: [], sorts: [], focus: null, asking: null, heard: [], context: [], handBack: false,
+      rows: [['W1', 'met'], ['W2', 'met'], ['1', 'met'], ['2', 'met']].map(([id, state]) => ({ pack: 'vwba-2.0', id, state, because: 'From the visitor.' })) },
+    { asked: 'What does it do?', messages: ['A borehole for a village.'], sheet: { rows: {}, sorts: {} }, gsClass: '' }
+  );
+  const worked = her.applyUpdates({ rows: {}, sorts: {} }, { rows: said.rows, pathways: said.pathways, sorts: said.sorts });
+  const context = her.contextFor(worked, 'vwba-2.0', '');
+  const states = Object.fromEntries(Object.entries(worked.rows['vwba-2.0'] ?? {}).map(([id, row]) => [id, row.state]));
+  expect(
+    'a "Met" on a "does this apply" row is saved as "Applies", so the water badge reads "applies" and the count is of criteria only',
+    states.W1 === 'applies' && states.W2 === 'applies' && her.pathwayState(worked, 'vwba-2.0', context) === 'applies' &&
+      her.eligibilityProgress(worked, [{ pack: 'vwba-2.0', context }])[0].met === 2,
+    JSON.stringify(states)
+  );
+}
 
 /* ------------------------------------------------------------------------- */
 

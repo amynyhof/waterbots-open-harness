@@ -893,6 +893,16 @@ expect(
       walkMap.tellVisitor.some((t) => t.pathway === 'carbon' && t.reason !== ''),
     JSON.stringify([listed, carbon, walkMap.tellVisitor])
   );
+  /* A BLANK FACT DOES NOT KEEP A CALCULATOR OUT (core 0.8.6, the ruling of 10 Dec): the walk's project with the source not yet said. */
+  const noSource = learnedContext(EMPTY_VISIT.context, { does: 'Doses chlorine at hand pumps', type: 'C-11', treatment: 'central', homeUse: 'yes' });
+  const blankRecord = projectRecord({ visit: { ...EMPTY_VISIT, context: noSource, eligibilityHanded: true }, sheet: walked });
+  const blankListed = railView(blankRecord, 'quantify', { door: 'free-site', brings }).rail.find((p) => p.id === 'quantify').listed.items.map((i) => i.id);
+  const blankWater = siteMap(blankRecord).pathways.find((p) => p.pathway === 'vwba');
+  expect(
+    'with the source left blank, water "more to learn" still lists Violet’s calculator under Quantify',
+    blankWater?.reading === 'more to learn' && blankListed.includes('water-benefits-calculator') && !blankListed.includes('carbon-calculator'),
+    JSON.stringify([blankWater, blankListed])
+  );
 }
 /* Told to Wellington instead (core 0.8.4): the ruling that waited for the fact is completed by core, so nobody sends Phoebe anything. */
 const toldHim = projectRecord({ visit: { ...pumpVisit, context: learnedContext(pumps, { sourceSafe: false }) }, sheet: likelyWater });

@@ -44,6 +44,7 @@
  * On 8 Dec 2026: core-v0.8.3, wellington-v0.5.2, phoebe-v0.10.3, violet-v0.13.3, calvin-v0.14.3 and bridget-v0.5.2.
  * On 10 Dec 2026: core-v0.8.4, phoebe-v0.10.4 and wellington-v0.5.3 (the others stay): the free preview's walk of 8 Dec. No sum changed.
  * On 11 Dec 2026: core-v0.8.5, phoebe-v0.10.5 and wellington-v0.5.4 (the others stay): the walks of 10 Dec. No sum changed.
+ * On 11 Dec 2026, later: core-v0.8.6 and phoebe-v0.10.6 (the others stay), from the GitHub release tags: the coach's walk of 11 Dec. No sum changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -83,16 +84,16 @@ const FILES = {
     integrity: 'sha512-+lWaohp4ZbLYmdZGf4VbPjCLdGV1cHAv6at/KUgqzUZ5Rj/1IL9Lhcbw1MuTq7SPEwDwaDx6Rk+c03exzsswdQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.8.5.tgz',
-    version: '0.8.5',
-    sha256: 'b678d91a56ba12ecf7e086fef8c0ca85672a4ae8e6af20becd32a299420238ef',
-    integrity: 'sha512-b7UjD2C7pCj3C6Edu8qW856TX7UBjPBZaLqQ1DUfeB1r8lTpNz/U9PKcICDO4nAlmTHtcqrJQwtrWMbk0vpWNA==',
+    file: 'vendor/waterbots/waterbots-core-0.8.6.tgz',
+    version: '0.8.6',
+    sha256: '056d087fff4b665a9fe7c56b979e3b933947365cb68e341127b0c651558b8740',
+    integrity: 'sha512-IKy0Dh2HCDXkpE6y0RKnwEDEMLXYBM8wEEuQ26GE6dv+1351Tnkfdm7EFgDLke/oXAzsxizO8Goic4fh+IeDgQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.5.tgz',
-    version: '0.10.5',
-    sha256: '9c5ca3061a1d326566ac20975c30e4fb2ee1fc4739bd8106f8a0745c2c444dcb',
-    integrity: 'sha512-CNcHvlXsQo71WUDoirrLqkwQcRUhyhlNXhh/d4UFauPF7G955k7JrYFxNtzqDmXa9UClnvVsWihmqp9uy4LgZA==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.6.tgz',
+    version: '0.10.6',
+    sha256: '6451fbb8e52decbf36d8a02fa874aec4ffd56d0033a6efbc5fe29795954bb145',
+    integrity: 'sha512-a4JSD4uTRJ1ABVQjzNk1YODNxztspnVrRDGa8lkayNmIXSWF+DRobMinax3QXzciwEQEQ/W5OrpL//ZIof5FDw==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.5.4.tgz',
