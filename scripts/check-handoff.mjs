@@ -867,6 +867,33 @@ expect(
   unsurePath?.reading === 'more to learn' && unsurePath.inPlay === true && unsurePath.agent === 'violet' && callOf(unsureMap, 'violet').because !== 'pathway unlikely',
   JSON.stringify([unsurePath, callOf(unsureMap, 'violet')])
 );
+/* THE COACH'S WALK OF 11 DEC, STEP 4: water "more to learn", carbon "unlikely". Quantify lists Violet's calculator and no carbon one, and
+   the closed carbon page reads the same ruling (its heading is "Calvin: unlikely for this project", from `map.pathways`, with core's reason). */
+{
+  const { railView, gatherBrings } = await import('@waterbots/core/journey');
+  const brings = gatherBrings(
+    { phoebe: (await import('@waterbots/phoebe')).PHOEBE_BRINGS, bridget: (await import('@waterbots/bridget')).BRIDGET_BRINGS, calvin: (await import('@waterbots/calvin')).CALVIN_BRINGS, violet: (await import('@waterbots/violet')).VIOLET_BRINGS },
+    { expect: ['phoebe', 'bridget', 'calvin', 'violet'] }
+  );
+  const walked = {
+    rows: {
+      'vwba-2.0': { W1: { state: 'applies' }, W2: { state: 'applies' }, ...Object.fromEntries(['1', '2', '3', '4', '5', '6'].map((id) => [id, id === '4' ? { state: 'unknown', because: 'not said yet' } : { state: 'met', because: 'recorded' }])) },
+      'gs-paa-v2.0': { T1: { state: 'does-not-apply', because: 'no carbon' } },
+    },
+    sorts: {},
+  };
+  const walkRecord = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: walked });
+  const walkMap = siteMap(walkRecord);
+  const quantify = railView(walkRecord, 'quantify', { door: 'free-site', brings }).rail.find((p) => p.id === 'quantify');
+  const carbon = walkMap.pathways.find((p) => p.pathway === 'carbon');
+  const listed = quantify.listed.items.map((i) => i.id);
+  expect(
+    'on the walk’s project the rail lists Violet’s calculator and no carbon one, and the closed carbon page reads "unlikely" with core’s reason',
+    listed.includes('water-benefits-calculator') && !listed.includes('carbon-calculator') && carbon?.reading === 'unlikely' && carbon.inPlay === false &&
+      walkMap.tellVisitor.some((t) => t.pathway === 'carbon' && t.reason !== ''),
+    JSON.stringify([listed, carbon, walkMap.tellVisitor])
+  );
+}
 /* Told to Wellington instead (core 0.8.4): the ruling that waited for the fact is completed by core, so nobody sends Phoebe anything. */
 const toldHim = projectRecord({ visit: { ...pumpVisit, context: learnedContext(pumps, { sourceSafe: false }) }, sheet: likelyWater });
 expect(
