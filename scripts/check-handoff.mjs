@@ -857,6 +857,16 @@ expect(
   unsafe.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(unsafe, siteMap(unsafe)).kind === 'call' && callOf(siteMap(unsafe), 'violet').because === 'waiting for the agent before',
   JSON.stringify([unsafe.ruling?.pathways.vwba, callOf(siteMap(unsafe), 'violet')])
 );
+/* WHO JOINS (core 0.8.5, the maintainer, 10 Dec): "more to learn" brings the calculator in as "likely" does; only "unlikely" keeps it out. */
+const unsure = { rows: { 'vwba-2.0': Object.fromEntries(['W1', 'W2', '1', '2', '3', '4', '5', '6'].map((id) => [id, id === '4' ? { state: 'unknown', because: 'not said yet' } : { state: 'met', because: 'recorded' }])) }, sorts: {} };
+const unsureRecord = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: unsure });
+const unsureMap = siteMap(unsureRecord);
+const unsurePath = unsureMap.pathways.find((p) => p.pathway === 'vwba');
+expect(
+  'a water pathway that reads "more to learn" is in play, and Violet joins it',
+  unsurePath?.reading === 'more to learn' && unsurePath.inPlay === true && unsurePath.agent === 'violet' && callOf(unsureMap, 'violet').because !== 'pathway unlikely',
+  JSON.stringify([unsurePath, callOf(unsureMap, 'violet')])
+);
 /* Told to Wellington instead (core 0.8.4): the ruling that waited for the fact is completed by core, so nobody sends Phoebe anything. */
 const toldHim = projectRecord({ visit: { ...pumpVisit, context: learnedContext(pumps, { sourceSafe: false }) }, sheet: likelyWater });
 expect(

@@ -532,7 +532,7 @@ export default function App() {
   const facts = kept.facts;
   const closed = useMemo(() => {
     const m = siteMap(facts);
-    return { calvin: closedBy(m, 'calvin'), violet: closedBy(m, 'violet') };
+    return { calvin: closedBy(m, 'calvin'), violet: closedBy(m, 'violet'), map: m };
   }, [facts]);
   /* What core works out from the project's facts decides whether a figure shows (core 0.4.0, 26 Nov 2026). */
   const counts = useMemo(() => ({ calvin: countedBy(facts, 'calvin'), violet: countedBy(facts, 'violet') }), [facts]);
@@ -929,7 +929,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
-                        closed={closed.calvin ? <NotCalled pathway="carbon" reading={facts.pathways.carbon} onCommons={() => goTo('commons')} /> : null}
+                        closed={closed.calvin ? <NotCalled pathway="carbon" map={closed.map} onCommons={() => goTo('commons')} /> : null}
                       />
                     </Pane>
 
@@ -949,7 +949,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
-                        closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" reading={facts.pathways.vwba} onCommons={() => goTo('commons')} /> : null}
+                        closed={noCalculatorFor(map, 'violet') ? <NoCalculatorYet /> : closed.violet ? <NotCalled pathway="vwba" map={closed.map} onCommons={() => goTo('commons')} /> : null}
                       />
                     </Pane>
 

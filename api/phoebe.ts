@@ -38,6 +38,7 @@ import {
   PHOEBE_REPLY_LIMIT,
   OPENED_TURN,
   cardWordsIn,
+  classFor,
   isLongPhoebeReply,
   needCardsSoFar,
   needsOf,
@@ -51,6 +52,7 @@ import {
   type CardSet,
   type PhoebeAnswer as Answer,
   type PhoebeDoor,
+  type Sheet,
 } from '@waterbots/phoebe';
 import { recordAbstention } from './_abstentions.js';
 import { AGENT_RULES_MD } from './_agentRules.generated.js';
@@ -374,8 +376,23 @@ ${changedLine}` : null;
   const loaded = Array.isArray(body.loaded)
     ? body.loaded.filter((set): set is string => typeof set === 'string')
     : [];
-  const turnFor = (again: boolean, sets?: readonly CardSet[]) =>
-    phoebeTurn({ door, record, ...(door === 'free-site' ? { doorFacts: freeSiteDoor((body as Record<string, unknown>).openTab) } : {}), sheet, loaded, opened, introduced, eligibilityDone, again, ...(sets ? { sets } : {}) });
+  /* HER ROWS' CLASS, for core to tell a closing written on a stale read (Phoebe 0.10.5). */
+  const gsClass = record ? classFor(record) : '';
+  /* The further call (core 0.8.5): with `reread`, the worksheet with her own changes applied, her check over, and the note that says so. */
+  const turnFor = (again: boolean, sets?: readonly CardSet[], reread?: Sheet) =>
+    phoebeTurn({
+      door,
+      record,
+      ...(door === 'free-site' ? { doorFacts: freeSiteDoor((body as Record<string, unknown>).openTab) } : {}),
+      sheet: reread ?? sheet,
+      loaded,
+      opened,
+      introduced,
+      eligibilityDone: reread ? true : eligibilityDone,
+      again,
+      ...(reread ? { reread: true } : {}),
+      ...(sets ? { sets } : {}),
+    });
   const { sets, pathways } = turnFor(false);
 
   /* The configuration check sits AFTER the request is validated, on purpose.
@@ -450,6 +467,12 @@ ${changedLine}` : null;
   let response: Anthropic.Message;
   const calledAt = Date.now();
   let firstWordAt: number | null = null;
+  /* HER CLOSING, ON THE READ AS IT STANDS (core 0.8.5, Phoebe 0.10.5). When her own verdicts end her check, core withholds her answer and gives
+     the worksheet with them applied (`askAgain`). Her verdicts are kept, and she is asked once more for the same message with that sheet: that
+     answer is the one shown, and core never asks for another. Null until then. */
+  let rereadSheet: Sheet | null = null;
+  let withheld: Answer | null = null;
+  let withheldHeard: unknown;
 
   /**
    * One pass's streamed reply. A pass that asks for a card set is never shown,
@@ -492,7 +515,7 @@ ${changedLine}` : null;
      returned), and while it is written the reply's text is read out of it for
      the visitor. */
   const callModel = (withSets: readonly CardSet[], writer: ReturnType<typeof passWriter>, pass: number): Promise<Anthropic.Message> => {
-    const [cards, ...rest] = turnFor(pass > 1, withSets).blocks;
+    const [cards, ...rest] = turnFor(pass > 1, withSets, rereadSheet ?? undefined).blocks;
     const stream = client.messages.stream(
       {
         model: MODEL,
@@ -612,7 +635,7 @@ ${changedLine}` : null;
        wrong direction. Item A4. Do not paper over it by accepting an empty
        reply: showing a blank turn would be the dishonest fix. */
     /* Her facts are kept only as the visitor's own words say them (Phoebe 0.10.3): their messages, never hers. */
-    const answer = readPhoebeAnswer(parsed, { asked, messages: said });
+    const answer = readPhoebeAnswer(parsed, { asked, messages: said, sheet: rereadSheet ?? sheet, gsClass, reread: rereadSheet !== null, opened });
     if (!answer) {
       console.error(
         `phoebe: returned an empty answer — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens, most of it hidden thinking`
@@ -631,7 +654,8 @@ ${changedLine}` : null;
        it and reached callers. Refused here for the same reason and with the same
        honest message — see @waterbots/core/reply for where the number comes from and
        why this is not the schema minimum item A4 refused. */
-    if (isDegenerateReply(answer.reply)) {
+    /* A withheld answer has no reply on purpose (`askAgain`): it is never shown, so it is not an empty one. */
+    if (!answer.askAgain && isDegenerateReply(answer.reply)) {
       console.error(
         `phoebe: returned an answer too short to be one — ${answer.reply.trim().length} characters against a floor of ${MIN_REPLY_CHARS}, ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`
       );
@@ -690,6 +714,21 @@ ${changedLine}` : null;
       answer = outcome.answer;
       focus = outcome.focus;
       heard = outcome.heard;
+      if (answer.askAgain) {
+        /* Nothing of it is shown; it counts toward MAX_PASSES, so with no call left there is no answer to give. */
+        console.log(`phoebe: her own changes ended her check, so she is asked once more on the sheet as it stands, call ${calls} of ${MAX_PASSES}`);
+        if (last) {
+          return undelivered(
+            problem(
+              502,
+              'Phoebe changed her worksheet while answering and had no turn left to answer on it as it now stands. Nothing has been recorded. This is a fault on our side rather than something you did, and asking again usually works.'
+            )
+          );
+        }
+        withheld = answer;
+        withheldHeard = heard;
+        rereadSheet = answer.askAgain;
+      } else {
       /* A reply that ends by promising a look-up is not an answer, unless Wellington is joining with the next step. */
       if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) break;
       console.log(`phoebe: the reply promised a look-up and did not answer, call ${calls} of ${MAX_PASSES}`);
@@ -701,6 +740,7 @@ ${changedLine}` : null;
           )
         );
       }
+      }
     }
     usedSets = nextSets({ used: usedSets, asked, pathways, last: calls + 1 === MAX_PASSES });
     /* Anything this pass showed is thrown away before the next speaks. */
@@ -708,6 +748,17 @@ ${changedLine}` : null;
       onReset?.();
       firstWordAt = null;
     }
+  }
+  /* The withheld answer's verdicts and what the visitor told her are kept, under the further answer's own: the site saves both, as core asks. */
+  if (withheld) {
+    answer = {
+      ...answer,
+      rows: [...withheld.rows, ...answer.rows],
+      pathways: [...withheld.pathways, ...answer.pathways],
+      sorts: [...withheld.sorts, ...answer.sorts],
+      ...(withheld.context || answer.context ? { context: { ...withheld.context, ...answer.context } } : {}),
+    };
+    if (Array.isArray(withheldHeard)) heard = [...withheldHeard, ...(Array.isArray(heard) ? heard : [])];
   }
   /* MESSAGE 1 SETS NOTHING (P14, 14 Nov 2026): on the opened turn any row, test
      or sort she returns is dropped, so the worksheet waits for message 2. */
@@ -762,6 +813,8 @@ ${changedLine}` : null;
     /* Which card sets this answer was given, so the console can send them back
        with the next ask and a set she has used does not disappear. */
     loaded: usedSets,
+    /* This answer came from the further call, so the console reads it as final (`reread`). */
+    ...(withheld ? { reread: true } : {}),
     usage: {
       /* Surfaced so the cache can be confirmed working rather than assumed. */
       cacheRead: response.usage.cache_read_input_tokens ?? 0,

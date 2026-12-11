@@ -111,6 +111,8 @@ export async function askPhoebe(
     /** The fact her last reply asked for: its `asking`. */
     asked?: string;
     sheet?: CarriedSheet[];
+    /** The worksheet as it stood for this ask, and her rows' class (`classFor`): core reads her answer against them (Phoebe 0.10.5). */
+    read?: { sheet: Sheet; gsClass: string };
     /** Where she is working (J2): the Free site, or alone in the Agent Commons. */
     door?: 'free-site' | 'agent-commons';
     /** Card sets already loaded earlier this visit, so a stage does not unload. */
@@ -195,9 +197,23 @@ export async function askPhoebe(
   /* Her answer is held to her tool files again here, by her package's own check (`readPhoebeAnswer`): a row, a state, a
      route or a card that is not on its list is dropped rather than shown. */
   const messages = history.filter((m) => m.role === 'user').map((m) => m.content);
-  const checked = typeof data.reply === 'string' ? readPhoebeAnswer(data, { asked: opts?.asked, messages }) : null;
+  /* Read on the sheet she was given (core 0.8.5): an answer the relay got from its further call says so (`reread`), and is final. */
+  const checked =
+    typeof data.reply === 'string'
+      ? readPhoebeAnswer(data, {
+          asked: opts?.asked,
+          messages,
+          ...(opts?.read ? { sheet: opts.read.sheet, gsClass: opts.read.gsClass } : {}),
+          reread: data.reread === true,
+          opened: opts?.opened === true,
+        })
+      : null;
   if (!checked) {
     throw new PhoebeError('Phoebe answered in a shape this console could not read.');
+  }
+  /* AN ANSWER WITH `askAgain` IS NEVER SHOWN (core 0.8.5). The relay asks her again before it answers, so this is only a fault: said, not shown. */
+  if (checked.askAgain) {
+    throw new PhoebeError('Phoebe’s answer was written on her worksheet as it stood before her own changes, so it is not shown. Nothing has been recorded. Asking again usually works.');
   }
 
   return {

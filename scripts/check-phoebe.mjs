@@ -1251,6 +1251,46 @@ expect(
   JSON.stringify(empty.lines.at(-1))
 );
 
+/* HER CLOSING ON THE READ AS IT STANDS (core 0.8.5, Phoebe 0.10.5): a verdict she sets in the answer that hands back changes the read under
+   her closing. The relay shows nothing of that answer, asks her once more on the sheet with it applied, and that answer is the one shown,
+   with both answers' verdicts kept. Made-up words. */
+const STALE_ROW = { pack: 'vwba-2.0', id: 'W1', state: 'met', because: 'The visitor said so.' };
+const LATER_ROW = { pack: 'vwba-2.0', id: 'W2', state: 'met', because: 'The visitor said so too.' };
+const STALE_REPLY = 'Written on the old read, and never shown. Ready for Wellington?';
+script = [answerOf({ reply: STALE_REPLY, handBack: 'wellington', rows: [STALE_ROW] }), answerOf({ handBack: 'wellington', rows: [LATER_ROW] })];
+const before = seen.length;
+const asked = await streamedAsk();
+const reasked = seen.slice(before);
+/* What stands on the screen: the text after the last reset. Anything the withheld answer wrote while it streamed is reset before the further call speaks. */
+const lastReset = asked.lines.map((l) => l.type).lastIndexOf('reset');
+const shown = asked.lines.slice(lastReset + 1).filter((l) => l.type === 'text').map((l) => l.text).join('');
+const flashed = asked.lines.slice(0, Math.max(lastReset, 0)).some((l) => l.type === 'text');
+const finalAnswer = asked.lines.at(-1)?.answer;
+expect(
+  'an answer whose own verdicts end her check is not shown: she is asked once more, and that answer is the one shown, marked final',
+  reasked.length === 2 &&
+    shown === STAND_IN_REPLY &&
+    (!flashed || lastReset > 0) &&
+    asked.lines.at(-1)?.type === 'done' &&
+    finalAnswer.reply === STAND_IN_REPLY &&
+    finalAnswer.reread === true &&
+    finalAnswer.usage.calls === 2,
+  JSON.stringify({ calls: reasked.length, last: asked.lines.at(-1) })
+);
+expect(
+  'the further call carries the sheet with her verdict applied and the note that says so, and both answers’ verdicts are kept',
+  JSON.stringify(reasked[1]?.system ?? '').includes('Your changes are on the worksheet') &&
+    finalAnswer.rows.some((r) => r.id === 'W1') &&
+    finalAnswer.rows.some((r) => r.id === 'W2'),
+  JSON.stringify(finalAnswer?.rows)
+);
+const { readPhoebeAnswer: readHers } = await import('@waterbots/phoebe');
+expect(
+  'read on the console as the relay marked it, the shown answer is final and never asks again',
+  readHers(finalAnswer, { sheet: { rows: {}, sorts: {} }, gsClass: '', reread: finalAnswer.reread === true, messages: ['A borehole for a village.'] })?.askAgain === undefined,
+  'the console would ask again'
+);
+
 server.close();
 unlinkSync(join(apiOut, 'node_modules'));
 if (saved.key === undefined) delete process.env.ANTHROPIC_API_KEY;

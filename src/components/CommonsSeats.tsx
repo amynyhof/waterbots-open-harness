@@ -100,6 +100,8 @@ export function PhoebeCommonsSeat({ onBack }: { onBack: () => void }) {
       signal,
       {
         sheet: carriedSheet(sheet, HER_PACKS),
+        /* The Commons carries no record, so her rows' class is none, as the relay reads it. */
+        read: { sheet, gsClass: '' },
         loaded: loaded.current,
         onLive,
         door: 'agent-commons',

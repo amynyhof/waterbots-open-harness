@@ -246,6 +246,7 @@ export default function PhoebeScreen({
         introduced: meta?.opened === true && meta.introduced === true,
         eligibilityDone,
         sheet: carriedSheet(sheet, HER_PACKS),
+        read: { sheet, gsClass: herClass({ context: record }) },
         loaded: loaded.current,
         asked: asked.current,
         door: 'free-site',

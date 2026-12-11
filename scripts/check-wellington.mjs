@@ -1484,6 +1484,52 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
   );
 }
 
+/* THE HAND-OFF IS FROM HIS ROUTE ONLY (core 0.8.5). While he asks for a fact still blank his route is "none", and no "Meet <name>" is drawn,
+   even where the map's next step calls the next agent; with his route set, the hand-off is drawn. The console's own file, with a stand-in
+   for the relay. Made-up words. */
+{
+  console.log('\n  The hand-off button, from his route only\n');
+  buildSync({
+    entryPoints: [join('src', 'lib', 'wellington.ts')],
+    bundle: true,
+    packages: 'external',
+    outfile: join(libOut, 'wellingtonAsk.cjs'),
+    format: 'cjs',
+    platform: 'node',
+    target: 'es2022',
+    loader: { '.svg': 'text' },
+    logLevel: 'error',
+  });
+  const { wellingtonAsk } = createRequire(import.meta.url)(join(libOut, 'wellingtonAsk.cjs'));
+  const realFetch = globalThis.fetch;
+  const buttonsFor = async (route, reply) => {
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ reply, route, answers: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    try {
+      const ask = wellingtonAsk(
+        () => {},
+        () => EMPTY_VISIT,
+        () => {},
+        () => ({ rows: {}, sorts: {} }),
+        () => {},
+        undefined,
+        undefined,
+        undefined,
+        () => ({ kind: 'call', surfaces: ['eligibility'] }),
+        { open: () => {}, report: () => {}, save: () => {} }
+      );
+      const turn = await ask([{ role: 'user', text: 'A borehole for a village.' }], new AbortController().signal, {});
+      return (turn.buttons ?? []).filter((button) => button.handoff !== undefined).map((button) => button.label);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  };
+  const asking = await buttonsFor('none', 'How many people will it serve?');
+  const handing = await buttonsFor('eligibility', 'Thank you. Ready to meet Phoebe?');
+  expect('with his route "none" no hand-off is drawn, though the map calls the next agent', asking.length === 0, JSON.stringify(asking));
+  expect('with his route set the hand-off is drawn, even when his reply ends on a question', handing.length === 1 && /Phoebe/.test(handing[0]), JSON.stringify(handing));
+}
+
 /* ------------------------------------------------------------------------- */
 
 unlinkSync(join(apiOut, 'node_modules'));

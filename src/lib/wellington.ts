@@ -132,8 +132,9 @@ export function wellingtonAsk(
   /** The one record, as it travels (src/lib/carry.ts), read at send time. */
   getCarried?: () => CarriedRecord | null
 ): Ask {
-  /* THERE IS ALWAYS A WAY ON (24 Nov 2026). A hand-off, or the report and Save at the end, from the map whatever his
-     field says; before it, the chips that answer what he just asked. */
+  /* THERE IS ALWAYS A WAY ON (24 Nov 2026): the report and Save at the end, from the map; before it, the chips that answer what he just
+     asked. THE HAND-OFF IS FROM HIS ROUTE ONLY (core 0.8.5): his route is "none" only while he asks for a fact still blank, so no
+     "Meet <name>" is drawn then, whatever the map's next step is. */
   function buttonsAfter(route: WellingtonRoute, answers: readonly string[], meta?: AskMeta): TurnButton[] | undefined {
     const next = getNext?.();
     const here = deskOf(meta);
@@ -144,7 +145,7 @@ export function wellingtonAsk(
       return [...routed.slice(0, -1), ...more, ...routed.slice(-1)];
     }
     const ownDesk = !meta?.at || meta.at === 'open';
-    const way = next && ending ? onward(next, ending, here) : [];
+    const way = (next && ending ? onward(next, ending, here) : []).filter((button) => button.handoff === undefined);
     const chips = say && ownDesk ? (chipsFor({ answers, send: say }) ?? []) : [];
     const all = [...chips, ...way, ...(here ? [keepChatting(meta?.composerId ?? 'wb-desk-composer')] : [])];
     return all.length ? all : undefined;

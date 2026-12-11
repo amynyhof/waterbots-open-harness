@@ -58,6 +58,12 @@ Phoebe's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md); ev
   gives no address.
 - **Partly a gap, for the maintainer.** The repository gives no other reason.
 
+## Core 0.8.5 (11 Dec 2026)
+
+- Her answers are read on the worksheet she was given, with her rows' class (`classFor`). When her own verdicts end her check, core withholds that answer (`askAgain`). The relay keeps its verdicts, asks her once more on the sheet with them applied (`reread`), and shows only that answer. The further call counts toward `MAX_PASSES`; with none left the visitor is told plainly and nothing is recorded.
+- The console reads her answer the same way, and never shows one with `askAgain`.
+- The withheld reply shows for a moment while it streams and is then cleared (on the debt list).
+
 ## Core 0.8.4 (10 Dec 2026)
 
 - Core reads the visitor's own messages for a fact. The relay hands her answer only their messages, taken before this site's opening line goes in, so that line is never read as theirs.

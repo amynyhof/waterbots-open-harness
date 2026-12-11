@@ -80,6 +80,11 @@ Wellington's own rulings. The whole site's are in [RULINGS.md](../../RULINGS.md)
 - He says in a few words that he saw a change, and never introduces himself under his own header. The words are his package's. This site has no lobby chat, so the lobby buttons are not here.
 - The home-use fact is core's wording: whether people use the water for drinking, cooking or other household needs, wherever they collect it. This site types none of its own.
 
+## Core 0.8.5 (11 Dec 2026)
+
+- The hand-off button ("Meet <name>") is drawn from his route only. While he asks for a fact still blank his route is "none" and no hand-off shows, whatever the map's next step is. Save and the report at the end still come from the map.
+- A calculator joins on "likely" or "more to learn"; only "unlikely" keeps it out. The site reads the crew and the steps from the map, and a closed calculator desk shows the map's reading and its words.
+
 ## Core 0.8.4 (10 Dec 2026)
 
 - The project record shows the source, where the water is treated, whether the source water is safe and home use, read from the one record in core's words. A fact nobody has given says so.
