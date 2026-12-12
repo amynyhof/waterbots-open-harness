@@ -65,7 +65,7 @@ import { askBridget } from '../lib/bridgetClient';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
 import { basinAt, readGps } from '../lib/gps';
-import type { CarriedRecord } from '../lib/phoebeClient';
+import type { CarriedRecord } from '../lib/carry';
 import {
   AQUEDUCT_CITATION,
   AQUEDUCT_HREF,
@@ -120,7 +120,7 @@ export default function BridgetScreen({
   onWellington,
   onMeet,
   onMapTab,
-  record = null,
+  carried,
   heAsks,
   onReplyToHim,
 }: {
@@ -156,7 +156,7 @@ export default function BridgetScreen({
   /** Tells the shell whether her Map tab is the one in view, so the map's line in the menu shows only with the map (21 Nov 2026). */
   onMapTab?: (open: boolean) => void;
   /** The project record, the one Phoebe reads (J3, 23 Nov 2026). */
-  record?: CarriedRecord | null;
+  carried?: () => CarriedRecord | null;
 }) {
   /* WELLINGTON COMES TO YOU — the maintainer's ruling of 14 Nov 2026. When her
      part is done (a basin reported, or a question not hers) he joins this chat
@@ -192,7 +192,7 @@ export default function BridgetScreen({
         role: role === 'agent' ? ('assistant' as const) : ('user' as const),
         content: text,
       })),
-      { place, phone, pin: found?.kind === 'found' ? found.pin : pin, record },
+      { place, phone, pin: found?.kind === 'found' ? found.pin : pin, record: carried?.() ?? null },
       signal,
       {
         opened: meta?.opened === true,

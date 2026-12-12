@@ -1251,12 +1251,73 @@ expect(
   JSON.stringify(empty.lines.at(-1))
 );
 
+/* HER CLOSING ON THE READ AS IT STANDS (core 0.8.5, Phoebe 0.10.5): a verdict she sets in the answer that hands back changes the read under
+   her closing. The relay shows nothing of that answer, asks her once more on the sheet with it applied, and that answer is the one shown,
+   with both answers' verdicts kept. Made-up words. */
+const STALE_ROW = { pack: 'vwba-2.0', id: 'W1', state: 'met', because: 'The visitor said so.' };
+const LATER_ROW = { pack: 'vwba-2.0', id: 'W2', state: 'met', because: 'The visitor said so too.' };
+const STALE_REPLY = 'Written on the old read, and never shown. Ready for Wellington?';
+script = [answerOf({ reply: STALE_REPLY, handBack: 'wellington', rows: [STALE_ROW] }), answerOf({ handBack: 'wellington', rows: [LATER_ROW] })];
+const before = seen.length;
+const asked = await streamedAsk();
+const reasked = seen.slice(before);
+/* What stands on the screen: the text after the last reset. Anything the withheld answer wrote while it streamed is reset before the further call speaks. */
+const lastReset = asked.lines.map((l) => l.type).lastIndexOf('reset');
+const shown = asked.lines.slice(lastReset + 1).filter((l) => l.type === 'text').map((l) => l.text).join('');
+const flashed = asked.lines.slice(0, Math.max(lastReset, 0)).some((l) => l.type === 'text');
+const finalAnswer = asked.lines.at(-1)?.answer;
+expect(
+  'an answer whose own verdicts end her check is not shown: she is asked once more, and that answer is the one shown, marked final',
+  reasked.length === 2 &&
+    shown === STAND_IN_REPLY &&
+    (!flashed || lastReset > 0) &&
+    asked.lines.at(-1)?.type === 'done' &&
+    finalAnswer.reply === STAND_IN_REPLY &&
+    finalAnswer.reread === true &&
+    finalAnswer.usage.calls === 2,
+  JSON.stringify({ calls: reasked.length, last: asked.lines.at(-1) })
+);
+expect(
+  'the further call carries the sheet with her verdict applied and the note that says so, and both answers’ verdicts are kept',
+  JSON.stringify(reasked[1]?.system ?? '').includes('Your changes are on the worksheet') &&
+    /* W1 and W2 are "does this apply" rows: since Phoebe 0.10.6 her "Met" on them is kept as "Applies", among the pathway verdicts. */
+    finalAnswer.pathways.some((r) => r.id === 'W1' && r.state === 'applies') &&
+    finalAnswer.pathways.some((r) => r.id === 'W2' && r.state === 'applies'),
+  JSON.stringify({ rows: finalAnswer?.rows, pathways: finalAnswer?.pathways })
+);
+const { readPhoebeAnswer: readHers } = await import('@waterbots/phoebe');
+expect(
+  'read on the console as the relay marked it, the shown answer is final and never asks again',
+  readHers(finalAnswer, { sheet: { rows: {}, sorts: {} }, gsClass: '', reread: finalAnswer.reread === true, messages: ['A borehole for a village.'] })?.askAgain === undefined,
+  'the console would ask again'
+);
+
 server.close();
 unlinkSync(join(apiOut, 'node_modules'));
 if (saved.key === undefined) delete process.env.ANTHROPIC_API_KEY;
 else process.env.ANTHROPIC_API_KEY = saved.key;
 if (saved.base === undefined) delete process.env.ANTHROPIC_BASE_URL;
 else process.env.ANTHROPIC_BASE_URL = saved.base;
+
+/* THE "DOES THIS APPLY" ROWS (Phoebe 0.10.6, the coach's walk of 11 Dec): a "Met" she writes on W1 or W2 is saved as "Applies", so the
+   section's badge reads with its rows and the count of criteria met leaves those rows out. The site draws her worksheet as it comes. */
+{
+  const her = await import('@waterbots/phoebe');
+  const said = readHers(
+    { reply: 'It applies.', answers: [], closes: [], showTool: false, learnMore: [], cited: [], pathways: [], sorts: [], focus: null, asking: null, heard: [], context: [], handBack: false,
+      rows: [['W1', 'met'], ['W2', 'met'], ['1', 'met'], ['2', 'met']].map(([id, state]) => ({ pack: 'vwba-2.0', id, state, because: 'From the visitor.' })) },
+    { asked: 'What does it do?', messages: ['A borehole for a village.'], sheet: { rows: {}, sorts: {} }, gsClass: '' }
+  );
+  const worked = her.applyUpdates({ rows: {}, sorts: {} }, { rows: said.rows, pathways: said.pathways, sorts: said.sorts });
+  const context = her.contextFor(worked, 'vwba-2.0', '');
+  const states = Object.fromEntries(Object.entries(worked.rows['vwba-2.0'] ?? {}).map(([id, row]) => [id, row.state]));
+  expect(
+    'a "Met" on a "does this apply" row is saved as "Applies", so the water badge reads "applies" and the count is of criteria only',
+    states.W1 === 'applies' && states.W2 === 'applies' && her.pathwayState(worked, 'vwba-2.0', context) === 'applies' &&
+      her.eligibilityProgress(worked, [{ pack: 'vwba-2.0', context }])[0].met === 2,
+    JSON.stringify(states)
+  );
+}
 
 /* ------------------------------------------------------------------------- */
 

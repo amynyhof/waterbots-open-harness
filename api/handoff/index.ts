@@ -96,7 +96,7 @@ export async function POST(req: Request): Promise<Response> {
   if ('problem' in reading) {
     return problem(400, `That could not be saved: ${reading.problem}. Nothing was kept.`);
   }
-  const wantsPerson = reading.seal.wantsHuman === true;
+  const wantsPerson = reading.wantsHuman;
 
   /* The store. On a laptop there is none, and the honest answer is that the
      door does not work here. On the platform its absence is a fault. */
@@ -175,7 +175,7 @@ export async function POST(req: Request): Promise<Response> {
     }
     if (landed && wantsPerson && mailKey) {
       try {
-        await sendTeamMail(mailKey, composeTeamMail(reading.seal, forTeam ?? []));
+        await sendTeamMail(mailKey, composeTeamMail(reading, forTeam ?? []));
       } catch (error) {
         const why = error instanceof TeamMailError ? error.message : String(error);
         console.error(`handoff: the email to the team did not go, so the seal is taken back — ${why}`);

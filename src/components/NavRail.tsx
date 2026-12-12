@@ -28,6 +28,7 @@ import type { ProjectRecord } from '@waterbots/core/record';
 import { MENU_LINKS, MENU_SIGN_UP, linkTo, type MenuLink } from '../lib/site';
 import { pathForInterest, type Page } from '../lib/pages';
 import { BRINGS } from '../lib/journey';
+import type { ChangeLog } from '@waterbots/core/changes';
 import { EXPORT_BUTTON, siteExportMode } from '../lib/exportReport';
 import { useExportMode } from '@waterbots/core/report';
 import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';
@@ -61,6 +62,8 @@ export interface JourneyInputs {
   openItem: string | undefined;
   /** The project's name, as the record holds it. */
   name: string;
+  /** The change list (core 0.8.2): while her check is due again the rail shows no calculator and says the eligibility check comes first. */
+  changes: ChangeLog;
   /** "‹ Main site": this site has no list of projects, so it opens the front page, in a new tab so the visit stays (B4). */
   onHome: () => void;
   /** "Project record": opens the record in the centre (B5). */
@@ -154,7 +157,7 @@ export default function NavRail({
     if (!(fold instanceof HTMLDetailsElement) || fold.open) return;
     const phase = fold.dataset.phase as PhaseId | undefined;
     if (phase === undefined) return;
-    const item = firstItem(railView(journey.record, journey.current, { door: 'free-site', brings: BRINGS }), { phase });
+    const item = firstItem(railView(journey.record, journey.current, { door: 'free-site', brings: BRINGS, changes: journey.changes }), { phase });
     if (item !== null) journey.onOpen(item.id, item.shelf);
   };
 
@@ -165,7 +168,7 @@ export default function NavRail({
         record={journey.record}
         current={journey.current}
         openItem={journey.openItem}
-        options={{ door: 'free-site', brings: BRINGS }}
+        options={{ door: 'free-site', brings: BRINGS, changes: journey.changes }}
         projectName={name}
         homeLabel={MAIN_SITE}
         onHome={journey.onHome}

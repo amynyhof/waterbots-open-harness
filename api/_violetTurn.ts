@@ -65,6 +65,7 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       /* This door's facts, and whether the visitor has talked with her before (violet 0.9.0). */
       door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
+      ...(parts.opening ? { opening: parts.opening } : {}),
     });
   } catch {
     /* An input her engine cannot take is a request this site never sends. */

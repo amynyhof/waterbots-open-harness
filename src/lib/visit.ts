@@ -67,7 +67,7 @@ export type ProjectStage = '' | ProjectStageId;
 export type KindFacts = GivenKindFacts;
 
 /** The agents a visitor may tell a kind fact to. */
-export type KindTeller = 'wellington' | 'calvin' | 'violet';
+export type KindTeller = 'wellington' | 'phoebe' | 'calvin' | 'violet';
 
 /**
  * Where a context field came from. Provenance stays honest on the card:
@@ -99,11 +99,11 @@ export function servedWords(served: Served): string {
 }
 
 /**
- * WHETHER PEOPLE USE THE WATER AT HOME — the agent map's one more fact for a new or alternative supply (C-11), asked once
- * the water path is in play (core 0.3.0, 25 Nov 2026). "not sure" is an answer. The words are core's.
+ * WHETHER PEOPLE USE THE WATER for drinking, cooking or other household needs, at home or at a community point (core 0.8.2).
+ * Kept whenever the person says it; core works the type out from it with the source and the treatment (core 0.8.4). "not sure"
+ * is an answer. The words are core's.
  */
 export type HomeUse = 'yes' | 'no' | 'not sure';
-export const HOME_USE_TYPE = 'C-11';
 
 /**
  * PROJECT FACTS THE VISITOR TOLD CALVIN OR VIOLET that Wellington's fields do not hold, for the shared record (agent rule
@@ -133,16 +133,16 @@ export interface VisitContext {
   /** Who each kind fact was said to, for the record's source. Left out: Wellington. */
   kindFactsBy?: Partial<Record<keyof KindFacts, KindTeller>>;
   stage: ProjectStage;
+  /** Set when the stage was heard by Phoebe, for the record's source. Left out: Wellington. */
+  stageBy?: 'phoebe';
+  /** When it started running, a year or a year and month, and who heard it (core 0.8.3). Absent until said. */
+  startDate?: { value: string; by: 'wellington' | 'phoebe' };
   /** People served, as the visitor said it. Null until they say. */
   served: Served | null;
   /** A new or alternative supply only: whether people use the water at home. Absent until they say. */
   homeUse?: HomeUse;
-  /**
-   * A fact Phoebe's readings rest on changed after the visitor first gave it (core 0.5.0, 26 Nov 2026): the source, the
-   * treatment, another kind fact, or home use. Her readings are off the record until her next turn, which works every row
-   * and pathway out again; then it clears. As core's `changeFacts` does on a record.
-   */
-  readingsOff?: boolean;
+  /** A country the person named exactly to Wellington, as its three-letter code (core 0.8.2): never from a city or a region. */
+  country?: string;
   provenance: {
     does: Provenance;
     name: Provenance;
@@ -186,8 +186,10 @@ export interface Learned extends KindFacts {
   place?: string;
   type?: ProjectTypeId;
   stage?: ProjectStageId;
+  startDate?: string;
   served?: Served;
   homeUse?: HomeUse;
+  country?: string;
 }
 
 /**
@@ -228,17 +230,40 @@ export function learnedContext(context: VisitContext, learned: Learned): VisitCo
   const held = next.provenance.place === 'chat' ? next.place.trim().toLowerCase() : '';
   if (learned.place && !(held !== heard && held.includes(heard))) take('place', learned.place);
   if (learned.type) take('type', learned.type);
-  if (learned.stage) take('stage', learned.stage);
+  if (learned.stage) {
+    take('stage', learned.stage);
+    if (next.stageBy) {
+      const { stageBy: _was, ...rest } = next;
+      next = rest;
+    }
+  }
+  /* A start date says the project is running: a blank stage is filled with it, as core's record does (core 0.8.3). */
+  if (learned.startDate) {
+    next = { ...next, startDate: { value: learned.startDate, by: 'wellington' } };
+    if (next.stage === '') take('stage', 'running');
+  }
   if (learned.served) {
     next = { ...next, served: learned.served, provenance: { ...next.provenance, served: 'chat' } };
   }
-  /* A fact about a new or alternative supply and nothing else. */
-  if (learned.homeUse && next.type === HOME_USE_TYPE) next = { ...next, homeUse: learned.homeUse, ...(next.homeUse && next.homeUse !== learned.homeUse ? { readingsOff: true } : {}) };
-  else if (next.homeUse && next.type !== HOME_USE_TYPE) {
-    const { homeUse: _gone, ...rest } = next;
-    next = rest;
-  }
+  /* A country the person named exactly (core 0.8.2): their own words, so it stands until they say another. */
+  if (learned.country) next = { ...next, country: learned.country };
+  /* Home use is kept whenever the person says it (core 0.8.2), whatever the type: core works the type out from it (core 0.8.4). */
+  if (learned.homeUse) next = { ...next, homeUse: learned.homeUse };
   return next;
+}
+
+/**
+ * WHAT THE VISITOR TOLD PHOEBE (Phoebe 0.10.3, core 0.8.3): her package has already held it to their own words. A kind fact they
+ * change is changed; the stage and the start date fill only a blank. `heardByPhoebe` counts the writes, so her held ruling is read
+ * again with them. The visit comes back as it was when nothing is new.
+ */
+export function heardByHer(visit: Visit, learned: KindFacts & { stage?: ProjectStageId; startDate?: string }): Visit {
+  let context = withKind(visit.context, learned, 'phoebe');
+  const date = learned.startDate && !context.startDate ? learned.startDate : undefined;
+  if (date) context = { ...context, startDate: { value: date, by: 'phoebe' } };
+  const stage = learned.stage ?? (date ? 'running' : undefined);
+  if (stage && context.stage === '') context = { ...context, stage, stageBy: 'phoebe', provenance: { ...context.provenance, stage: 'chat' } };
+  return context === visit.context ? visit : { ...visit, context, heardByPhoebe: (visit.heardByPhoebe ?? 0) + 1 };
 }
 
 /** The kind facts a turn gave, in place of what the visit held: the last word the visitor said stands. */
@@ -254,10 +279,10 @@ export function withKind(context: VisitContext, given: KindFacts, by: KindTeller
     if (by === 'wellington') delete kindFactsBy[key];
     else kindFactsBy[key] = by;
   }
-  /* A FACT THAT CHANGES, as core's `changeFacts` rules (core 0.5.0): one the visitor had given, now said otherwise. Every
-     reading is worked out again, and what the project does was said about the old source and treatment, so it comes off. */
+  /* A FACT THAT CHANGES, as core's `changeFacts` rules (core 0.5.0): one the visitor had given, now said otherwise. What the project
+     does was said about the old source and treatment, so it comes off. Her ruling is read again by the map (core 0.8.0). */
   const changed = (Object.keys(said) as (keyof KindFacts)[]).filter((key) => context.kindFacts[key] !== undefined && context.kindFacts[key] !== said[key]);
-  const next: VisitContext = { ...context, kindFacts: { ...context.kindFacts, ...said }, kindFactsBy, ...(changed.length > 0 ? { readingsOff: true } : {}) };
+  const next: VisitContext = { ...context, kindFacts: { ...context.kindFacts, ...said }, kindFactsBy };
   if (changed.includes('waterSource') || changed.includes('treatment')) return { ...next, does: '', provenance: { ...next.provenance, does: '' } };
   return next;
 }
@@ -311,6 +336,8 @@ export interface MapPin {
   stressLabel: string;
   /** Sub-basin area in km², as published. */
   subAreaKm2: number;
+  /** Where the visitor pinned it, in degrees. Core works the country out from it (core 0.8.0). */
+  point?: { lat: number; lng: number };
 }
 
 /** One line naming the basin the way the map's tooltip does. */
@@ -384,6 +411,8 @@ export interface Visit {
   waterInvite: string;
   /** Bridget has handed the visitor on without a basin: her step does not hold them (24 Nov 2026). */
   partnersDone?: boolean;
+  /** How many times Phoebe has written a fact the visitor told her (core 0.8.3). */
+  heardByPhoebe?: number;
   /** Phoebe has handed the visitor on with a path done or closed: what she has not read is "more to learn" (24 Nov 2026). */
   eligibilityHanded?: boolean;
   /** What the visitor told Calvin and Violet about the project, for the shared record (25 Nov 2026). */
@@ -534,10 +563,10 @@ export function applyEligibilityProgress(visit: Visit, sheet: Sheet): Visit {
  * unlikely (RULINGS.md, section 3; the screens' older words went on 23 Nov 2026).
  * A path that does not apply and a path with a Blocked row are both unlikely.
  */
-export function pathStatus(visit: Visit, sheet: Sheet, pack: string): 'likely' | 'unlikely' | 'more to learn' | 'not started' {
+export function pathStatus(visit: Visit, sheet: Sheet, pack: string, rulingDue = false): 'likely' | 'unlikely' | 'more to learn' | 'not started' {
   const context = contextFor(sheet, pack, herClass(visit));
-  /* A fact her readings rest on changed: no old reading stands until she has worked it out again (core 0.5.0). */
-  if (visit.context.readingsOff) {
+  /* A fact her ruling reads was changed by someone else: no old reading stands until she has ruled again (core 0.8.0). */
+  if (rulingDue) {
     const looked = verdictRows(pack, context).some((row) => stateOf(sheet, pack, row.id).state !== 'unchecked');
     return looked || pathwayState(sheet, pack, context) !== 'unchecked' ? 'more to learn' : 'not started';
   }

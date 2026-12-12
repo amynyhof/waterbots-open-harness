@@ -23,7 +23,6 @@
  * so; an unticked save never touches this file.
  */
 
-import { factsWithKind, readKindFacts } from '@waterbots/core/projectKinds';
 import { STAGE_WORDS as PROJECT_STAGES, typeWords as projectType } from '@waterbots/core/projectWords';
 import {
   HER_PACKS,
@@ -41,7 +40,7 @@ import {
   type RowContext,
   type RowStateId,
 } from '@waterbots/phoebe';
-import type { SealBody } from './_handoff.js';
+import type { ProjectRecord } from '@waterbots/core/record';
 
 /** Where the email goes. The maintainer's word; not a setting. */
 export const TEAM_ADDRESS = 'hello@waterbots.ai';
@@ -148,25 +147,26 @@ export interface TeamMail {
  * its Blocked rows with the card's reason; the note. Nothing else — no other
  * field of the record, no pin id, no conversation, no ticket.
  */
-export function composeTeamMail(seal: SealBody, forTeam: TeamPathway[]): TeamMail {
-  const { record } = seal;
-  const name = oneLine(record.name.value) || 'Unnamed project';
-  const type = projectType(record.type.value);
+export function composeTeamMail(read: { record: ProjectRecord; humanNote: string }, forTeam: TeamPathway[]): TeamMail {
+  const { record } = read;
+  const name = oneLine(record.facts.name ?? '') || 'Unnamed project';
+  const typeId = record.facts.type?.value ?? '';
+  const type = projectType(typeId);
   const typeWords =
-    record.type.value === 'NONE'
+    typeId === 'NONE'
       ? 'none of the listed types'
       : type
         ? `${type.id}, ${type.name}`
         : 'not known yet';
-  const stage = PROJECT_STAGES.find((s) => s.id === record.stage.value)?.words ?? 'not known yet';
+  const stage = PROJECT_STAGES.find((s) => s.id === record.facts.stage?.value)?.words ?? 'not known yet';
   /* The class her rows are sorted by, worked out by core from the kind facts the visitor gave (core 0.4.0). */
-  const gsClass = classFor({ facts: factsWithKind(readKindFacts(seal.kindTicket)) });
+  const gsClass = classFor(record);
 
   const lines: string[] = [
     'A visitor to open.waterbots.ai saved their project and asked for a person at WaterBots to look at it.',
     '',
     `Project: ${name}`,
-    `Where: ${oneLine(record.place.value) || 'not known yet'}`,
+    `Where: ${oneLine(record.place.words?.value ?? '') || 'not known yet'}`,
     `Type: ${typeWords}`,
     `Stage: ${stage}`,
     '',
@@ -192,7 +192,7 @@ export function composeTeamMail(seal: SealBody, forTeam: TeamPathway[]): TeamMai
     }
   }
 
-  lines.push('', 'Their note:', seal.humanNote ? seal.humanNote : '(none)');
+  lines.push('', 'Their note:', read.humanNote ? read.humanNote : '(none)');
   /* The maintainer's ruling of 26 Sep 2026: no visitor contact in the email.
      The project reaches the paid site with the sign-up, and the team replies
      from there. */

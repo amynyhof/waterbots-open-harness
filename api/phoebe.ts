@@ -29,6 +29,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { leavesWaiting, showable } from '@waterbots/core/lookUp';
+import { FOCUS_FIELD, readFocus } from '@waterbots/core/toolFocus';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, readingGrade, replyLength } from '@waterbots/core/reply';
 import {
   CARD_SETS,
@@ -37,6 +38,7 @@ import {
   PHOEBE_REPLY_LIMIT,
   OPENED_TURN,
   cardWordsIn,
+  classFor,
   isLongPhoebeReply,
   needCardsSoFar,
   needsOf,
@@ -46,9 +48,11 @@ import {
   phoebeTurn,
   readPhoebeAnswer,
   replySoFar,
+  worksheetToolKeys,
   type CardSet,
   type PhoebeAnswer as Answer,
   type PhoebeDoor,
+  type Sheet,
 } from '@waterbots/phoebe';
 import { recordAbstention } from './_abstentions.js';
 import { AGENT_RULES_MD } from './_agentRules.generated.js';
@@ -56,8 +60,8 @@ import { PHOEBE, countOneMessage, timeUntilReset } from './_cap.js';
 import { freeSiteDoor, readDoor } from './_door.js';
 import { BEFORE_AFTER_MD, PLAIN_WORDS_MD } from './_plainWords.generated.js';
 import { AGENT_PRIMER_MD } from './_primer.generated.js';
-import { readCarried, readSheet } from './_record.js';
-import { answerWithoutMarkup } from './_replyMarkup.js';
+import { carriedAgain, readCarried, readSheet } from './_record.js';
+import { answerWithCleanReply } from './_cleanReply.js';
 import { BUILD_STATUS_SHEET_MD } from './_statusSheet.generated.js';
 
 /**
@@ -72,6 +76,8 @@ const SITE_LINES: readonly string[] = [
   '**A transitioning project hears one more fact, once**, on the card that finds it: a transition-assistance module, overseen by trusted consultants, is coming to the paid site, and the visitor can save the project and sign up for access. Said there and nowhere else.',
   '**You never say a phase runs here.** Say the phase name as written — Eligibility, Partners, Quantify, Plan, Monitor, Communicate — point at the step, never at a tab, and never at a "seat", a "console", a "dispatch" or a "surface". You never name a tab at all: when you say where the worksheet can be followed, call it the eligibility check in the middle of the screen.',
   "Rule 8's (ref) marker is the worksheet's on this site.",
+  /* THE TOOL FOLLOWS HER (core 0.8.0, Phoebe 0.10.1). The keys are her package's own list of the rows the worksheet can show. */
+  `When your question is about one row of the eligibility check, put that row's key in "focus" and the check scrolls to it and marks it. Use only these keys, exactly as written, and leave "focus" empty when the question is about no row: ${worksheetToolKeys().join(', ')}.`,
 ];
 
 /** The lines that fit one door of this site only. */
@@ -104,7 +110,10 @@ const SYSTEM_PROMPTS: Record<'free-site' | 'agent-commons', string> = Object.fro
 ) as Record<'free-site' | 'agent-commons', string>;
 
 /** Her answer's shape, as her package gives it. */
-export const RESPONSE_SCHEMA = PHOEBE_ANSWER_SCHEMA;
+export const RESPONSE_SCHEMA = { ...PHOEBE_ANSWER_SCHEMA, properties: { ...PHOEBE_ANSWER_SCHEMA.properties, ...FOCUS_FIELD } };
+
+/** The name of her tool, as an answer's `focus` says it (core's `readFocus`). */
+export const WORKSHEET_TOOL = 'eligibility';
 
 /** The instructions at the Free site door, for the checks that measure them. */
 export const SYSTEM_PROMPT = SYSTEM_PROMPTS['free-site'];
@@ -303,6 +312,8 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const opened = body.opened === true;
+  const named = (body as Record<string, unknown>).asked;
+  const asked = typeof named === 'string' && /^[\w.]{1,40}$/.test(named) ? named : undefined;
   /* Rule 17, 22 Nov 2026: Wellington's line shows above her first answer, so he has introduced her. */
   const introduced = opened && body.introduced === true;
   const eligibilityDone = body.eligibilityDone === true;
@@ -336,6 +347,9 @@ export async function POST(req: Request): Promise<Response> {
     clean.push({ role: m.role, content: m.content });
     if (m.role === 'user') lastQuestion = m.content;
   }
+  /* THE VISITOR'S OWN MESSAGES, whole, taken before the opened turn's line goes in: that line is this site's, never theirs, and core
+     reads only the person's words for a fact (core 0.8.4). */
+  const said = clean.flatMap((m) => (m.role === 'user' && typeof m.content === 'string' ? [m.content] : []));
   if (opened && (clean.length === 0 || clean[clean.length - 1].role !== 'user')) {
     /* Display-only on the thread: Wellington's copied invite. The model still
        needs a user turn. This sentence is never shown as a visitor bubble. */
@@ -351,6 +365,10 @@ export async function POST(req: Request): Promise<Response> {
      builds the blocks for the turn after her instructions (`phoebeTurn`): the cards it reaches, the door, the record, the
      worksheet (never on her first turn) and the visit's notes. Every verdict in them is her own. */
   const record = readCarried(body.record);
+  /* WHAT CHANGED SINCE HER RULING (core 0.8.0): a fact her ruling reads was changed by the person or by another agent. The facts, never a line to say. */
+  const changedLine = carriedAgain(body.record);
+  const changedSince = changedLine ? `# What changed since you last ruled
+${changedLine}` : null;
   const door: 'free-site' | 'agent-commons' = readDoor(body.door) === 'agent-commons' ? 'agent-commons' : 'free-site';
   const sheet = readSheet(body.sheet) ?? { rows: {}, sorts: {} };
   /* A set the visit has already been given rides along in `loaded`, because a set she has used must not disappear from
@@ -358,8 +376,23 @@ export async function POST(req: Request): Promise<Response> {
   const loaded = Array.isArray(body.loaded)
     ? body.loaded.filter((set): set is string => typeof set === 'string')
     : [];
-  const turnFor = (again: boolean, sets?: readonly CardSet[]) =>
-    phoebeTurn({ door, record, ...(door === 'free-site' ? { doorFacts: freeSiteDoor((body as Record<string, unknown>).openTab) } : {}), sheet, loaded, opened, introduced, eligibilityDone, again, ...(sets ? { sets } : {}) });
+  /* HER ROWS' CLASS, for core to tell a closing written on a stale read (Phoebe 0.10.5). */
+  const gsClass = record ? classFor(record) : '';
+  /* The further call (core 0.8.5): with `reread`, the worksheet with her own changes applied, her check over, and the note that says so. */
+  const turnFor = (again: boolean, sets?: readonly CardSet[], reread?: Sheet) =>
+    phoebeTurn({
+      door,
+      record,
+      ...(door === 'free-site' ? { doorFacts: freeSiteDoor((body as Record<string, unknown>).openTab) } : {}),
+      sheet: reread ?? sheet,
+      loaded,
+      opened,
+      introduced,
+      eligibilityDone: reread ? true : eligibilityDone,
+      again,
+      ...(reread ? { reread: true } : {}),
+      ...(sets ? { sets } : {}),
+    });
   const { sets, pathways } = turnFor(false);
 
   /* The configuration check sits AFTER the request is validated, on purpose.
@@ -434,6 +467,12 @@ export async function POST(req: Request): Promise<Response> {
   let response: Anthropic.Message;
   const calledAt = Date.now();
   let firstWordAt: number | null = null;
+  /* HER CLOSING, ON THE READ AS IT STANDS (core 0.8.5, Phoebe 0.10.5). When her own verdicts end her check, core withholds her answer and gives
+     the worksheet with them applied (`askAgain`). Her verdicts are kept, and she is asked once more for the same message with that sheet: that
+     answer is the one shown, and core never asks for another. Null until then. */
+  let rereadSheet: Sheet | null = null;
+  let withheld: Answer | null = null;
+  let withheldHeard: unknown;
 
   /**
    * One pass's streamed reply. A pass that asks for a card set is never shown,
@@ -476,7 +515,7 @@ export async function POST(req: Request): Promise<Response> {
      returned), and while it is written the reply's text is read out of it for
      the visitor. */
   const callModel = (withSets: readonly CardSet[], writer: ReturnType<typeof passWriter>, pass: number): Promise<Anthropic.Message> => {
-    const [cards, ...rest] = turnFor(pass > 1, withSets).blocks;
+    const [cards, ...rest] = turnFor(pass > 1, withSets, rereadSheet ?? undefined).blocks;
     const stream = client.messages.stream(
       {
         model: MODEL,
@@ -490,6 +529,7 @@ export async function POST(req: Request): Promise<Response> {
           { type: 'text', text: cards, cache_control: { type: 'ephemeral' } },
           /* The door, the record, the worksheet, the notes, and on a further call the note that it has to end now. */
           ...rest.map((text) => ({ type: 'text' as const, text })),
+          ...(changedSince ? [{ type: 'text' as const, text: changedSince }] : []),
         ],
         messages: clean,
         /* Stated rather than inherited. This model thinks adaptively whether
@@ -561,7 +601,7 @@ export async function POST(req: Request): Promise<Response> {
    * loop below — so every failure message is written once rather than in two
    * places that could drift apart.
    */
-  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer } | { needs: CardSet } | { problem: Response } => {
+  const readTurn = (message: Anthropic.Message, last: boolean): { answer: Answer; focus: string | null; heard: unknown } | { needs: CardSet } | { problem: Response } => {
     const text = message.content
       .filter((b): b is Anthropic.TextBlock => b.type === 'text')
       .map((b) => b.text)
@@ -569,7 +609,7 @@ export async function POST(req: Request): Promise<Response> {
 
     let parsed: unknown;
     try {
-      parsed = answerWithoutMarkup(JSON.parse(text), 'Phoebe');
+      parsed = answerWithCleanReply(JSON.parse(text), 'Phoebe');
     } catch {
       console.error(
         `phoebe: reply was not the JSON shape requested — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`
@@ -594,7 +634,8 @@ export async function POST(req: Request): Promise<Response> {
        which described a different fault and sent two days of hunting in the
        wrong direction. Item A4. Do not paper over it by accepting an empty
        reply: showing a blank turn would be the dishonest fix. */
-    const answer = readPhoebeAnswer(parsed);
+    /* Her facts are kept only as the visitor's own words say them (Phoebe 0.10.3): their messages, never hers. */
+    const answer = readPhoebeAnswer(parsed, { asked, messages: said, sheet: rereadSheet ?? sheet, gsClass, reread: rereadSheet !== null, opened });
     if (!answer) {
       console.error(
         `phoebe: returned an empty answer — ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens, most of it hidden thinking`
@@ -613,7 +654,8 @@ export async function POST(req: Request): Promise<Response> {
        it and reached callers. Refused here for the same reason and with the same
        honest message — see @waterbots/core/reply for where the number comes from and
        why this is not the schema minimum item A4 refused. */
-    if (isDegenerateReply(answer.reply)) {
+    /* A withheld answer has no reply on purpose (`askAgain`): it is never shown, so it is not an empty one. */
+    if (!answer.askAgain && isDegenerateReply(answer.reply)) {
       console.error(
         `phoebe: returned an answer too short to be one — ${answer.reply.trim().length} characters against a floor of ${MIN_REPLY_CHARS}, ${message.usage.output_tokens} of ${MAX_TOKENS} output tokens`
       );
@@ -625,7 +667,10 @@ export async function POST(req: Request): Promise<Response> {
       };
     }
 
-    return { answer };
+    /* The row she names, kept only when it is one the worksheet really has: a made-up name moves nothing (core's `readFocus`). */
+    const named = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>).focus : undefined;
+    const heard = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>).heard : undefined;
+    return { answer, focus: readFocus(named, WORKSHEET_TOOL, worksheetToolKeys())?.key ?? null, heard };
   };
 
   /* UNTIL SHE ANSWERS — 24 Nov 2026, the maintainer's ruling (api/_lookUp.ts).
@@ -641,6 +686,8 @@ export async function POST(req: Request): Promise<Response> {
      answers delivered to a visitor, and this is one answer. */
   let usedSets: CardSet[] = [...sets];
   let answer: Answer;
+  let focus: string | null = null;
+  let heard: unknown;
   let calls = 0;
   let inputTokens = 0;
   let outputTokens = 0;
@@ -665,6 +712,23 @@ export async function POST(req: Request): Promise<Response> {
       console.log(`phoebe: asked for ${asked}, so the same question goes again with it`);
     } else {
       answer = outcome.answer;
+      focus = outcome.focus;
+      heard = outcome.heard;
+      if (answer.askAgain) {
+        /* Nothing of it is shown; it counts toward MAX_PASSES, so with no call left there is no answer to give. */
+        console.log(`phoebe: her own changes ended her check, so she is asked once more on the sheet as it stands, call ${calls} of ${MAX_PASSES}`);
+        if (last) {
+          return undelivered(
+            problem(
+              502,
+              'Phoebe changed her worksheet while answering and had no turn left to answer on it as it now stands. Nothing has been recorded. This is a fault on our side rather than something you did, and asking again usually works.'
+            )
+          );
+        }
+        withheld = answer;
+        withheldHeard = heard;
+        rereadSheet = answer.askAgain;
+      } else {
       /* A reply that ends by promising a look-up is not an answer, unless Wellington is joining with the next step. */
       if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) break;
       console.log(`phoebe: the reply promised a look-up and did not answer, call ${calls} of ${MAX_PASSES}`);
@@ -676,6 +740,7 @@ export async function POST(req: Request): Promise<Response> {
           )
         );
       }
+      }
     }
     usedSets = nextSets({ used: usedSets, asked, pathways, last: calls + 1 === MAX_PASSES });
     /* Anything this pass showed is thrown away before the next speaks. */
@@ -684,9 +749,23 @@ export async function POST(req: Request): Promise<Response> {
       firstWordAt = null;
     }
   }
+  /* The withheld answer's verdicts and what the visitor told her are kept, under the further answer's own: the site saves both, as core asks. */
+  if (withheld) {
+    answer = {
+      ...answer,
+      rows: [...withheld.rows, ...answer.rows],
+      pathways: [...withheld.pathways, ...answer.pathways],
+      sorts: [...withheld.sorts, ...answer.sorts],
+      ...(withheld.context || answer.context ? { context: { ...withheld.context, ...answer.context } } : {}),
+    };
+    if (Array.isArray(withheldHeard)) heard = [...withheldHeard, ...(Array.isArray(heard) ? heard : [])];
+  }
   /* MESSAGE 1 SETS NOTHING (P14, 14 Nov 2026): on the opened turn any row, test
      or sort she returns is dropped, so the worksheet waits for message 2. */
-  if (opened) answer = openedAnswer(answer);
+  if (opened) {
+    answer = openedAnswer(answer);
+    focus = null;
+  }
 
   /* Recorded before the answer goes out, and awaited rather than left running:
      once a Response is returned the platform may stop this function where it
@@ -727,9 +806,15 @@ export async function POST(req: Request): Promise<Response> {
   );
   return json(200, {
     ...answer,
+    /* The row of the eligibility check her question is about, or null: the check scrolls to it and marks it. */
+    focus,
+    /* The visitor's words behind each fact, so the console can hold them to the same check. */
+    heard,
     /* Which card sets this answer was given, so the console can send them back
        with the next ask and a set she has used does not disappear. */
     loaded: usedSets,
+    /* This answer came from the further call, so the console reads it as final (`reread`). */
+    ...(withheld ? { reread: true } : {}),
     usage: {
       /* Surfaced so the cache can be confirmed working rather than assumed. */
       cacheRead: response.usage.cache_read_input_tokens ?? 0,

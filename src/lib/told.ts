@@ -15,21 +15,7 @@
 import { readKindFacts } from '@waterbots/core/projectKinds';
 import { checkEntry, entryMessage, type GivenFacts } from '@waterbots/core/record';
 import { COUNTRIES } from '@waterbots/calvin/engine';
-import { learnedContext, withKind, type KindFacts, type ServedUnit, type Teller, type Told, type Visit } from './visit';
-
-/**
- * WHAT A CALCULATOR CHAT'S TURN CARRIES ABOUT THE PROJECT, for the relay to work out what the agent does (core 0.4.0): the
- * source, the treatment and whether the water is safe, the type and home use. Plain values; the relay checks each again.
- */
-export interface TurnFacts {
-  kindFacts: KindFacts;
-  type?: string;
-  homeUse?: string;
-}
-
-export function turnFacts(visit: Visit): TurnFacts {
-  return { kindFacts: visit.context.kindFacts, ...(visit.context.type ? { type: visit.context.type } : {}), ...(visit.context.homeUse ? { homeUse: visit.context.homeUse } : {}) };
-}
+import { learnedContext, withKind, type ServedUnit, type Teller, type Told, type Visit } from './visit';
 
 const PUMPS = ['hand', 'gravity', 'solar', 'diesel', 'grid'] as const;
 const UNITS: readonly ServedUnit[] = ['people', 'households'];

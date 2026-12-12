@@ -45,6 +45,7 @@ export async function basinAt(point: Point): Promise<Found> {
         level: DETAIL_LAYER.level,
         stressLabel: styleFor(stress.levels?.[String(DETAIL_LAYER.level)]?.stress?.[String(p.PFAF_ID)]).label,
         subAreaKm2: p.SUB_AREA,
+        point: { lat: point.lat, lng: point.lon },
       },
       box: featureBbox((hit.geometry as { coordinates: unknown }).coordinates),
     };

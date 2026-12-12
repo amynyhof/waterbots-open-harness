@@ -21,7 +21,7 @@ import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/v
 import { leavePart } from '../lib/reportParts';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
-import type { TurnFacts } from '../lib/told';
+import type { CarriedRecord } from '../lib/carry';
 import { FACT_LABEL } from '@waterbots/core/projectKinds';
 import { waterAnswer } from '@waterbots/core/record';
 import type { Surface } from '../lib/surfaces';
@@ -58,7 +58,7 @@ export const VIOLET_NOT_LIVE_LINE = 'Violet is not answering here yet. The calcu
 export default function VioletScreen({
   record,
   counts,
-  kindIs,
+  carried,
   onWater,
   closed = null,
   invite = '',
@@ -77,7 +77,7 @@ export default function VioletScreen({
   /** Whether the kind of project gives a figure: core's answer, from the record (25 Nov 2026). */
   counts: boolean;
   /** The project's facts as the record holds them, which the relay works out what the agent does from (core 0.4.0). */
-  kindIs: () => TurnFacts;
+  carried: () => CarriedRecord | null;
   /** What her screen gives back after every change, handed to the shell for the crew line, the report and the save. */
   onWater: (water: WaterEstimate) => void;
   /** What her desk shows in place of the calculator when the agent map closes it (J4). */
@@ -130,7 +130,7 @@ export default function VioletScreen({
     seat: {
       turn: () => {
         return {
-          ...kindIs(),
+          record: carried(),
           input: seat.current.input,
           projectName: seat.current.project?.name ?? '',
           chosen: seat.current.chosen,

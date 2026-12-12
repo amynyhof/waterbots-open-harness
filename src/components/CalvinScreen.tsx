@@ -40,7 +40,7 @@ import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
 import calvinPortrait from '../../brand/assets/bots/calvin.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
-import type { TurnFacts } from '../lib/told';
+import type { CarriedRecord } from '../lib/carry';
 import type { Surface } from '../lib/surfaces';
 import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
@@ -103,7 +103,7 @@ export function CalvinTool({
 export default function CalvinScreen({
   project,
   counts,
-  kindIs,
+  carried,
   onSummary,
   closed = null,
   invite = '',
@@ -121,7 +121,7 @@ export default function CalvinScreen({
   /** Whether the kind of project gives a figure: core's answer, from the record (25 Nov 2026). */
   counts: boolean;
   /** The project's facts as the record holds them, which the relay works out what the agent does from (core 0.4.0). */
-  kindIs: () => TurnFacts;
+  carried: () => CarriedRecord | null;
   /** The figure and the facts still needed, handed to the shell so the crew panel and the report read them. */
   onSummary: (summary: CalvinSummary) => void;
   /** What his desk shows in place of the calculator when the agent map closes it (J4). */
@@ -163,7 +163,7 @@ export default function CalvinScreen({
         const figure = countsNow.current ? calc.paaResult : null;
         const fnrb = figure?.provenance.find((p) => p.field === 'fNRB');
         return {
-          ...kindIs(),
+          record: carried(),
           state: calc.state,
           screen: calc.pageContext(),
           /* Opening his chat ends nothing while he still has something to ask, so he is told his figure shows once the

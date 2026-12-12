@@ -19,9 +19,10 @@
  */
 
 import { answersFrom } from './chips';
-import { evidenceFor, readPhoebeAnswer, section, type PathwayUpdate, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
+import { evidenceFor, readPhoebeAnswer, section, worksheetToolKeys, type PathwayUpdate, type PhoebeLearned, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '@waterbots/core/heroChat/evidence';
-import type { KindFacts } from './visit';
+import { readFocus, type ToolFocus } from '@waterbots/core/toolFocus';
+import type { CarriedRecord } from './carry';
 import { openTabOf } from '../chat/openTab';
 
 /**
@@ -34,6 +35,9 @@ import { openTabOf } from '../chat/openTab';
 export type HandBack = 'none' | 'wellington';
 
 const HAND_BACKS: readonly HandBack[] = ['none', 'wellington'];
+
+/** The name of her tool, as her answer's `focus` says it. */
+export const WORKSHEET_TOOL = 'eligibility';
 
 export interface PhoebeAnswer {
   reply: string;
@@ -50,6 +54,12 @@ export interface PhoebeAnswer {
   showTool: boolean;
   /** P21, 14 Nov 2026: one idea for a "Learn more about …" button, or "". */
   learnMore: string;
+  /** The row of her worksheet her question is about, if she named one it has: the check scrolls to it and marks it. */
+  focus: ToolFocus | null;
+  /** What the visitor told her about the project, held to their own words (Phoebe 0.10.3). */
+  context?: PhoebeLearned;
+  /** The one fact her reply asks for, sent back as `asked` on the next turn. */
+  asking?: string;
   abstained: boolean;
   abstentionTopic?: string;
   /** Which card sets the relay had loaded for this answer, so later asks keep them. */
@@ -59,42 +69,6 @@ export interface PhoebeAnswer {
 
 /** Thrown with a message that is already fit to show a reader. */
 export class PhoebeError extends Error {}
-
-/**
- * The project record as the desk holds it, carried to Phoebe with every ask —
- * slice 3, 7 Sep 2026. The visitor's own words, never a verdict or a figure.
- * The relay checks it again (api/_record.ts); this side only sends what
- * is there, and sends nothing when nothing is.
- */
-export interface CarriedRecord {
-  does: string;
-  type: string;
-  /** The source, the treatment and whether the water is safe, as the visitor said them (core 0.4.0). */
-  kindFacts: KindFacts;
-  stage: string;
-  place: string;
-  name: string;
-  /** People served, as the visitor said it — ruling R5, 27 Sep 2026, so she need not ask again. */
-  served?: { count: number; unit: string } | null;
-  /** A fact her readings rest on changed since she worked them out (core 0.5.0): her turn works them all out again. */
-  factsChanged?: true;
-}
-
-export function carriedRecord(context: Omit<CarriedRecord, 'factsChanged'> & { readingsOff?: boolean }): CarriedRecord | null {
-  const record: CarriedRecord = {
-    does: context.does.trim(),
-    type: context.type,
-    kindFacts: context.kindFacts,
-    stage: context.stage,
-    place: context.place.trim(),
-    name: context.name.trim(),
-    ...(context.served ? { served: context.served } : {}),
-    ...(context.readingsOff ? { factsChanged: true as const } : {}),
-  };
-  return record.does || record.type || record.stage || record.place || record.name || record.served || Object.keys(record.kindFacts).length > 0
-    ? record
-    : null;
-}
 
 /**
  * The worksheet as it travels — contract line 3, item A15, step 3. One entry
@@ -134,7 +108,11 @@ export async function askPhoebe(
     /** On the opened turn: Wellington's line shows above hers, so he has introduced her (rule 17). */
     introduced?: boolean;
     eligibilityDone?: boolean;
+    /** The fact her last reply asked for: its `asking`. */
+    asked?: string;
     sheet?: CarriedSheet[];
+    /** The worksheet as it stood for this ask, and her rows' class (`classFor`): core reads her answer against them (Phoebe 0.10.5). */
+    read?: { sheet: Sheet; gsClass: string };
     /** Where she is working (J2): the Free site, or alone in the Agent Commons. */
     door?: 'free-site' | 'agent-commons';
     /** Card sets already loaded earlier this visit, so a stage does not unload. */
@@ -160,7 +138,9 @@ export async function askPhoebe(
       door?: 'free-site' | 'agent-commons';
       stream?: true;
       openTab?: string;
+      asked?: string;
     } = { messages: history };
+    if (opts?.asked) body.asked = opts.asked;
     /* Rule 42: which of her tabs is open, one fact in the door's facts (core 0.6.4). */
     const tab = openTabOf('Phoebe');
     if (tab) body.openTab = tab;
@@ -216,9 +196,24 @@ export async function askPhoebe(
 
   /* Her answer is held to her tool files again here, by her package's own check (`readPhoebeAnswer`): a row, a state, a
      route or a card that is not on its list is dropped rather than shown. */
-  const checked = typeof data.reply === 'string' ? readPhoebeAnswer(data) : null;
+  const messages = history.filter((m) => m.role === 'user').map((m) => m.content);
+  /* Read on the sheet she was given (core 0.8.5): an answer the relay got from its further call says so (`reread`), and is final. */
+  const checked =
+    typeof data.reply === 'string'
+      ? readPhoebeAnswer(data, {
+          asked: opts?.asked,
+          messages,
+          ...(opts?.read ? { sheet: opts.read.sheet, gsClass: opts.read.gsClass } : {}),
+          reread: data.reread === true,
+          opened: opts?.opened === true,
+        })
+      : null;
   if (!checked) {
     throw new PhoebeError('Phoebe answered in a shape this console could not read.');
+  }
+  /* AN ANSWER WITH `askAgain` IS NEVER SHOWN (core 0.8.5). The relay asks her again before it answers, so this is only a fault: said, not shown. */
+  if (checked.askAgain) {
+    throw new PhoebeError('Phoebe’s answer was written on her worksheet as it stood before her own changes, so it is not shown. Nothing has been recorded. Asking again usually works.');
   }
 
   return {
@@ -231,6 +226,9 @@ export async function askPhoebe(
     handBack: HAND_BACKS.find((h) => h === checked.handBack) ?? 'none',
     showTool: checked.showTool,
     learnMore: checked.learnMore,
+    focus: readFocus(data.focus, WORKSHEET_TOOL, worksheetToolKeys()),
+    ...(checked.context ? { context: checked.context } : {}),
+    ...(checked.asking ? { asking: checked.asking } : {}),
     abstained: checked.abstained,
     abstentionTopic: checked.abstentionTopic,
     loaded: Array.isArray(data.loaded) ? data.loaded.filter((s): s is string => typeof s === 'string') : undefined,
