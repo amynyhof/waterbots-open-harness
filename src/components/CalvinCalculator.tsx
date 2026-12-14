@@ -115,8 +115,11 @@ export function CalvinCarbon({
   screening = false,
   place,
   seat,
+  onInputs,
 }: {
   project: CalvinProject;
+  /** The boxes as they stand, for the save (`calvinPack`). */
+  onInputs?: (inputs: CalcState) => void;
   /** Where Calvin is working: the Free site or the Agent Commons (J2, 23 Nov 2026). */
   place: Place;
   /** The calculator as it stands, for his chat to read and fill (25 Nov 2026). */
@@ -128,7 +131,7 @@ export function CalvinCarbon({
   screening?: boolean;
 }) {
   return (
-    <CalvinCarbonState key={project.technology ?? 'none'} project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} />
+    <CalvinCarbonState key={project.technology ?? 'none'} project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} />
   );
 }
 
@@ -157,9 +160,16 @@ function CalvinCarbonState({
     place,
     /* Rule 22 (calvin 0.10.1): his Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
     exportMode: siteExportMode(),
-    ...(onInputs ? { onInputsChange: onInputs } : {}),
   });
   if (seat) seat.current = calc;
+  /* HIS BOXES REACH THE SAVE (the walk of 14 Dec 2026): the save sealed no carbon pack, because `onInputs` stopped at the outer
+     component, and his package's `onInputsChange` skips the first state, so boxes he filled from the record and the chat, with
+     nobody typing in them, never came up. The live state is handed up every time it changes, the first time included. */
+  const inputsTo = useRef(onInputs);
+  inputsTo.current = onInputs;
+  useEffect(() => {
+    inputsTo.current?.(calc.state);
+  }, [calc.state]);
   /* THE COUNT FOLLOWS THE RECORD. The core reads the number served only when
      it opens, so a count said afterwards is handed on, the way a record save
      reaches a seat already open. Found on the first look, 14 Nov 2026. */
