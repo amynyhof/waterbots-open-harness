@@ -33,7 +33,7 @@ import type { WaterEstimate } from '../lib/visit';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ToolPage } from '@waterbots/core/ConsoleFrame';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
@@ -80,13 +80,13 @@ export default function VioletScreen({
   carried: () => CarriedRecord | null;
   /** What her screen gives back after every change, handed to the shell for the crew line, the report and the save. */
   onWater: (water: WaterEstimate) => void;
-  /** What her desk shows in place of the calculator when the agent map closes it (J4). */
+  /** What her desk shows in place of the calculator when core closes it (`calculatorsShown`). */
   closed?: ReactNode;
   /** Wellington's hand-off line, at the head of her desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
   waiting?: boolean;
-  /** The buttons to what comes next (24 Nov 2026, src/lib/steps.ts). */
+  /** The buttons to what comes next (core's `turnButtons`, src/lib/turnButtons.ts). */
   wayOn?: TurnButton[];
   /** True while her desk is the step in view: she speaks first then, not on mount. */
   visible: boolean;
@@ -188,8 +188,9 @@ export default function VioletScreen({
           ) : (
             <AgentPanel host={VIOLET} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
           ),
+        /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <>
+          <ToolPage tool="water-benefits-calculator">
             {closed ?? <HandOff line="" wayOn={wayOn} framed />}
             {/* A fact core needs to work out how the water is counted is blank, so there is no figure to show: the same line as
                 Calvin's, in core's words for the fact. */}
@@ -202,7 +203,7 @@ export default function VioletScreen({
             <div style={{ display: closed || unsaid !== null ? 'none' : 'contents' }}>
               <VioletWater record={record} place="free-site" state={state} hideExportButton />
             </div>
-          </>
+          </ToolPage>
         ),
         pack: <KnowledgePackTab view={VIOLET_PACK} />,
         credentials: <CredentialsTab host={VIOLET} />,

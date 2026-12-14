@@ -21,6 +21,9 @@
  * WHAT IT LEAVES TO YOU: the dated history in the head of check-calvin-package.mjs, any test case the release
  * adds, and the BUILD_LOG line. Nothing is committed and nothing is pushed.
  *
+ * EVERY FILE IS CHECKED TWICE: against the folder's own SHA256SUMS.txt, and against the number the release published on GitHub
+ * (or, with --seeds <file>, the table in the core repository's SEEDS.md), so a folder that only agrees with itself is refused.
+ *
  * Fingerprints are never taken from the folder's own text file by the check: the numbers written into
  * check-calvin-package.mjs are the ones the release published, which this script reads from its SHA256SUMS.txt.
  */
@@ -35,13 +38,34 @@ const handoff = process.env.WB_HANDOFF ?? join(process.env.USERPROFILE ?? homedi
 const VENDOR = 'vendor/waterbots';
 const CHECK = 'scripts/check-calvin-package.mjs';
 const CONSTANTS = 'src/lib/calvinProject.ts';
-const releases = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const releases = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--seeds');
 
 function stop(message) {
   console.error(`install-release: ${message}`);
   process.exit(1);
 }
 if (releases.length === 0) stop('name a release folder, for example core-v0.7.6');
+
+/** The core repository, where every release is published. */
+const RELEASE_REPO = 'amynyhof/waterbots-open-core-modules';
+const seedsAt = process.argv.indexOf('--seeds');
+const SEEDS = seedsAt > 0 ? process.argv[seedsAt + 1] : undefined;
+const GH = process.platform === 'win32' ? 'C:\\Program Files\\GitHub CLI\\gh.exe' : 'gh';
+
+/** The SHA-256 the release published for its file: from GitHub, or from SEEDS.md when one is named. Stops if neither says. */
+function publishedElsewhere(tag, file) {
+  const lineFor = (text) => {
+    const line = text.split(/\r?\n/).find((l) => l.includes(file));
+    return line?.match(/\b([0-9a-f]{64})\b/i)?.[1].toLowerCase() ?? '';
+  };
+  if (SEEDS) {
+    if (!existsSync(SEEDS)) stop(`--seeds names ${SEEDS}, which is not there`);
+    return { sha256: lineFor(readFileSync(SEEDS, 'utf8')), from: `the table in ${SEEDS}` };
+  }
+  const got = spawnSync(GH, ['release', 'download', tag, '-R', RELEASE_REPO, '-p', 'SHA256SUMS.txt', '-O', '-'], { encoding: 'utf8' });
+  if (got.status !== 0) stop(`GitHub's SHA256SUMS.txt for ${tag} could not be read (${(got.stderr || got.error?.message || '').trim()}); name the core repository's SEEDS.md with --seeds <file>`);
+  return { sha256: lineFor(got.stdout), from: `the release ${tag} on GitHub` };
+}
 
 /** `core-v0.7.6` → the package, its version and the file's name. */
 function parse(name) {
@@ -67,7 +91,13 @@ const plans = releases.map((name) => {
   const bytes = readFileSync(source);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   if (sha256 !== published) stop(`${plan.file} does not match the release's SHA-256 (${name}); nothing was changed`);
-  console.log(`  ok    ${plan.file}: SHA-256 matches the release's own line`);
+  console.log(`  ok    ${plan.file}: SHA-256 matches the folder's own line`);
+  /* A FOLDER'S OWN SUMS PROVE ONLY THAT THE FOLDER AGREES WITH ITSELF (Grok on #220, 12 Dec 2026). The same number must also be the
+     one the release published: its SHA256SUMS.txt on GitHub, or, where GitHub cannot be reached, the table in the core repository's
+     SEEDS.md, named with --seeds <file>. */
+  const elsewhere = publishedElsewhere(name, plan.file);
+  if (elsewhere.sha256 !== sha256) stop(`${plan.file} does not match ${elsewhere.from} (${elsewhere.sha256 || 'no line'}); nothing was changed`);
+  console.log(`  ok    ${plan.file}: SHA-256 matches ${elsewhere.from}`);
   return { ...plan, source, sha256, integrity: `sha512-${createHash('sha512').update(bytes).digest('base64')}` };
 });
 
@@ -107,6 +137,11 @@ for (const plan of plans) {
   const entry = new RegExp(`('${plan.scoped}': \\{\\s*file: ')[^']*(',\\s*version: ')[^']*(',\\s*sha256: ')[^']*(',\\s*integrity: ')[^']*(')`);
   if (!entry.test(check)) stop(`${CHECK} has no entry for ${plan.scoped}`);
   check = check.replace(entry, `$1${VENDOR}/${plan.file}$2${plan.version}$3${plan.sha256}$4${plan.integrity}$5`);
+}
+/* The check's own names for the Calvin and Violet releases, which it holds the site's constants to. */
+for (const plan of plans) {
+  if (plan.pkg === 'calvin') check = check.replace(/^const RELEASE = '[^']*';/m, `const RELEASE = '${plan.name}';`);
+  if (plan.pkg === 'violet') check = check.replace(/^const VIOLET_RELEASE = '[^']*';/m, `const VIOLET_RELEASE = '${plan.name}';`);
 }
 writeFileSync(CHECK, check);
 let constants = readFileSync(CONSTANTS, 'utf8');

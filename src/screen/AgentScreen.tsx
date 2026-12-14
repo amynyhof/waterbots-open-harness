@@ -37,6 +37,7 @@ import { HandOffButton } from '@waterbots/core/heroChat/Transcript';
 import { AgentAbout, RailChat } from '../chat/railChat';
 import { noteOpenTab } from '../chat/openTab';
 import { CREW } from '../lib/crew';
+import { AboutAgentPage } from '@waterbots/core/consoleParts';
 
 export type ScreenTab = 'chat' | 'tool' | 'pack' | 'credentials';
 
@@ -107,22 +108,21 @@ export default function AgentScreen({
   const place = railed ? rail[surface] ?? null : null;
   const about = useContext(AgentAbout);
   const aboutShown = railed && about.shown[surface] === true;
-  const [aboutTab, setAboutTab] = useState<'pack' | 'credentials'>('pack');
-  /* EVERY PANEL STAYS MOUNTED (above): the panels are all of them; the row holds only the tabs a person can click. */
+  /* EVERY PANEL STAYS MOUNTED (above): the panels are all of them; the row holds only the tabs a person can click. ON THE CONSOLE
+     (one console, round 2) the tool is the one panel, and "About [name]" is core's About page in its place (`AboutAgentPage`), with
+     the Knowledge pack and the Credentials as its tabs. The Agent Commons keeps its own tab row this round. */
   const order: ScreenTab[] = railed
-    ? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']
+    ? tabs.tool !== undefined ? ['tool'] : []
     : tabs.tool !== undefined ? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials'];
-  const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;
-  const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;
+  const rowTabs: ScreenTab[] = railed ? [] : order;
+  const wanted = railed ? 'tool' : heldActive ?? ownActive;
   const active = order.includes(wanted) ? wanted : order[0];
   const setActive = (tab: ScreenTab) => {
-    if (railed) {
-      if (tab === 'pack' || tab === 'credentials') setAboutTab(tab);
-      return;
-    }
+    if (railed) return;
     setOwnActive(tab);
     onActiveChange?.(tab);
   };
+  const agentId = CREW.find((member) => member.name === host.name)?.id;
   /* THE NEXT STEP LIVES IN THE CHAT, AND THE CHAT SHOWS IT (the close walk, 5 Dec 2026). When this agent's part ends, the chip to the
      next agent appears at the foot of its panel with no new turn, and core's chat scrolls only when a turn changes. So the panel is
      scrolled to its foot when the hand-off appears; the person who finished her check sees the chip without hunting for it. */
@@ -139,8 +139,8 @@ export default function AgentScreen({
   }, [place, rowLabels]);
   /* Rule 42: the agent is told which tab is open on each turn (src/chat/openTab.ts). */
   useEffect(() => {
-    noteOpenTab(host.name, active);
-  }, [host.name, active]);
+    noteOpenTab(host.name, aboutShown ? 'pack' : active ?? 'tool');
+  }, [host.name, active, aboutShown]);
 
   /* The accent reaches the stylesheet as one custom property, set here from the host's token. The tab row, the active tab and the
      underline all read it; nothing below this line names a colour. */
@@ -157,15 +157,10 @@ export default function AgentScreen({
   return (
     <RowHandOffs.Provider value={inRow}>
       <div className="wb-screen" style={railed ? undefined : { height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-        {/* The row holds the tabs, and under 1280 pixels the hand-off (rules 28 and 29). On the console the tabs show only while
-            About is open, with the way back to the tool in front of them; from 1280 a row with neither is not drawn (base.css). */}
+        {/* The row holds the tabs, on the Agent Commons alone: the console's agent screen has one panel, and core's About page. */}
+        {!railed && (
         <div className="wb-tabs" style={accent}>
           <div className="wb-tabs-list">
-            {aboutShown && surface !== undefined && (
-              <button type="button" className="wb-tabs-back" onClick={() => about.set(surface, false)}>
-                <span aria-hidden>‹ </span>Back to {toolLabel ?? 'the tool'}
-              </button>
-            )}
             <div role="tablist" aria-label={`${host.name}'s screen`} className="wb-tabs-tablist">
               {rowTabs.map((tab) => (
                 <button
@@ -193,6 +188,19 @@ export default function AgentScreen({
             </div>
           )}
         </div>
+        )}
+        {aboutShown && agentId !== undefined && surface !== undefined && (
+          <AboutAgentPage
+            agent={agentId}
+            knowledgePack={tabs.pack}
+            credentials={tabs.credentials}
+            action={
+              <button type="button" className="wb-row-action" onClick={() => about.set(surface, false)}>
+                <span aria-hidden>‹ </span>Back to {toolLabel ?? 'the tool'}
+              </button>
+            }
+          />
+        )}
 
         {/* THE PANELS, and the one you are not on is hidden, not unmounted — slice 4, 9 Sep 2026, when the map became a Tool tab.
             A hidden panel is also out of the tab order, so nobody can type into a composer they cannot see. */}
@@ -207,7 +215,7 @@ export default function AgentScreen({
               {...(rowTabs.includes(tab) ? { 'aria-labelledby': `wb-tab-${slug}-${tab}` } : { 'aria-label': tab === 'tool' && toolLabel ? toolLabel : LABELS[tab] })}
               aria-hidden={tab !== active}
               style={
-                tab === active
+                tab === active && !aboutShown
                   ? railed
                     ? undefined
                     : { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' }

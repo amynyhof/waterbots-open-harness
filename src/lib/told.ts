@@ -1,71 +1,53 @@
 /**
- * What the visitor tells Calvin or Violet, written to the visit — 25 Nov 2026, the shared console behaviours, item 9
- * (agent rule 10). The shared record is worked out from the visit (src/lib/projectRecord.ts), so this is where a fact
- * they give a calculator agent joins it, and every agent reads it.
+ * WHAT THE VISITOR TELLS CALVIN OR VIOLET BY A CHIP OR A BOX IN THEIR TOOL — 25 Nov 2026, the shared console behaviours, item 9; through
+ * the form from 14 Dec 2026 (the form ruling of 12 Dec 2026, point 7).
  *
- * EACH NUMBER IS CHECKED where it enters, by core's one fact check. A refused one changes nothing, and its message comes
- * back for the agent's reply. The visitor's newest words win, as they do with Wellington. A typed entry is never
- * overwritten.
+ * A FACT THE FORM HOLDS GOES THROUGH THE FORM'S OWN FIELD, as the person's write (core's `writeRecordRow`): the record shows it, and the
+ * person can change it on the form. The country, the people served and their unit, the source, the treatment, whether people use the
+ * water and the yes-or-no facts are all form fields. A fact the form does not hold (what powers the pump, a household size) is a
+ * calculator's own input, and is written as that agent's, by core's `addGivenFacts`.
  *
- * THE SOURCE, THE TREATMENT AND WHETHER THE WATER IS SAFE (core 0.4.0, 26 Nov 2026) go on the visit's one list of kind
- * facts, the newest word standing, whoever the visitor told: a fact that changes takes off a figure that no longer fits,
- * because the record is worked out again from it. Nobody files a kind or a class.
+ * EACH VALUE IS CHECKED where it enters, by core. A value core cannot take changes nothing, and its message comes back for the agent's
+ * reply. Nothing is read out of a sentence here: these come from the tool's own chips and boxes, as values.
  */
 
+import { addGivenFacts, checkEntry, entryMessage, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { readKindFacts } from '@waterbots/core/projectKinds';
-import { checkEntry, entryMessage, type GivenFacts } from '@waterbots/core/record';
-import { COUNTRIES } from '@waterbots/calvin/engine';
-import { learnedContext, withKind, type ServedUnit, type Teller, type Told, type Visit } from './visit';
+import { droppedLine, rowOf, writeRecordRow, type RowChange } from '@waterbots/core/recordRows';
+import type { FactKey } from '@waterbots/core/record';
 
-const PUMPS = ['hand', 'gravity', 'solar', 'diesel', 'grid'] as const;
-const UNITS: readonly ServedUnit[] = ['people', 'households'];
+export type Teller = 'calvin' | 'violet';
 
-/** The visit with what they said, and a message for each number that was refused. */
-export function toldVisit(visit: Visit, agent: Teller, given: GivenFacts): { visit: Visit; refused: string[] } {
+/** The record with what they set, and a message for each value core could not keep. */
+export function toldRecord(record: ProjectRecord, agent: Teller, given: GivenFacts): { record: ProjectRecord; refused: string[] } {
   const refused: string[] = [];
-  let context = visit.context;
-  const told: Told = { ...visit.told?.[agent] };
-  const others = agent === 'calvin' ? 'violet' : 'calvin';
-  const other: Told = { ...visit.told?.[others] };
+  let next = record;
+  const write = (change: RowChange) => {
+    const wrote = writeRecordRow(next, change);
+    if (wrote.dropped) refused.push(droppedLine(wrote.dropped));
+    else next = wrote.record;
+  };
 
-  /* THE KIND FACTS, the newest word standing. Only a word on core's list, or a yes or no, is kept. */
-  context = withKind(context, readKindFacts(given), agent);
-  if (given.homeUse) context = learnedContext(context, { homeUse: given.homeUse });
-
-  if (given.country && COUNTRIES.some((c) => c.iso === given.country)) {
-    told.country = given.country;
-    delete other.country;
+  /* The kind facts, each through its own field. Only a word on core's list, or a yes or no, is read. */
+  for (const [key, value] of Object.entries({ ...readKindFacts(given), ...(given.homeUse ? { homeUse: given.homeUse } : {}) })) {
+    const row = rowOf(key as FactKey);
+    if (row && value !== undefined) write({ key: row, value: typeof value === 'boolean' ? (value ? 'yes' : 'no') : String(value) });
   }
-  const pump = PUMPS.find((p) => p === given.pumpPower);
-  if (pump) {
-    told.pumpPower = pump;
-    delete other.pumpPower;
-  }
+  if (given.country) write({ key: 'country', value: given.country });
 
+  /* The people served and their unit are one field. A count core refuses gives its message; a count with no unit waits for one. */
+  const own: GivenFacts = {};
   if (given.population) {
-    const mode = UNITS.find((u) => u === given.population?.mode);
-    const unit = mode ?? told.population?.mode ?? other.population?.mode ?? context.served?.unit;
-    const population = { ...other.population, ...told.population };
-    delete other.population;
-    const take = (key: 'served' | 'householdSize', value: number | undefined) => {
-      if (value === undefined) return;
-      const fact = key === 'served' ? ('population.served' as const) : ('population.householdSize' as const);
-      if (checkEntry(fact, value).ok) population[key] = value;
-      else refused.push(entryMessage(fact, unit));
-    };
-    take('served', given.population.served);
-    take('householdSize', given.population.householdSize);
-    if (mode) population.mode = mode;
-    /* A count and its unit together are Wellington's field, on the left rail and in the save; a count with no unit waits. */
-    const count = population.served ?? context.served?.count;
-    if (count !== undefined && unit && (given.population.served !== undefined || mode) && checkEntry('population.served', count).ok) {
-      context = learnedContext(context, { served: { count, unit } });
-      delete population.served;
-      delete population.mode;
+    const { served, mode, householdSize } = given.population;
+    if (served !== undefined && !checkEntry('population.served', served).ok) refused.push(entryMessage('population.served', mode));
+    else if (served !== undefined || mode !== undefined) write({ key: 'population', value: served === undefined ? '' : String(served), ...(mode ? { unit: mode } : {}) });
+    if (householdSize !== undefined) {
+      if (checkEntry('population.householdSize', householdSize).ok) own.population = { householdSize };
+      else refused.push(entryMessage('population.householdSize', mode));
     }
-    told.population = population;
-    if (Object.keys(population).length === 0) delete told.population;
   }
-
-  return { visit: { ...visit, context, told: { [agent]: told, [others]: other } }, refused };
+  /* What powers the pump is the carbon calculator's own input, not a form field. */
+  if (given.pumpPower) own.pumpPower = given.pumpPower;
+  if (Object.keys(own).length > 0) next = addGivenFacts(next, agent, own).record;
+  return { record: next, refused };
 }

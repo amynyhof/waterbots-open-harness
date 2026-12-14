@@ -16,3 +16,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** The site's release, as the save names it: "open-site@" and the commit, short (vite.config.ts). */
+declare const __SITE_RELEASE__: string;

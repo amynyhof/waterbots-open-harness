@@ -6,7 +6,7 @@
  * agent asked for ("Go to map"). Last, at most one helper ("Learn more about …").
  *
  * All from fields the relay has checked (api/_chips.ts), never from prose. An answer chip sends a real message the
- * visitor can see in their own bubble. Quiet chips, never blue: the one blue button is "Meet <name>" (src/lib/blue.ts).
+ * visitor can see in their own bubble. Quiet chips, never blue: the blue one is core's hand-off (src/lib/turnButtons.ts).
  */
 
 import type { TurnButton } from '@waterbots/core/heroChat/evidence';

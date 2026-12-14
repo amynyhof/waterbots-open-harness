@@ -5,35 +5,28 @@
  * Everything goes through /api/wellington, which is the only place the key
  * exists — the same arrangement as Phoebe's.
  *
- * HE ROUTES AND HE LEARNS; THE CONSOLE ACTS. His answer carries a route and
- * what he learned about the project as fields, checked here against closed
- * lists a second time. The desk turns the route into one action under his
- * turn and writes what he learned into the visit under its own rules
- * (src/lib/visit.ts). Nothing is read out of his prose.
+ * HE ROUTES AND POINTS; THE CONSOLE ACTS. His answer carries a route and the
+ * one field of core's record form he is asking the person to fill in
+ * (`asking`, Wellington 0.6.0), each checked here against a closed list a
+ * second time. HE WRITES NO FACT (the form ruling of 12 Dec 2026): his answer
+ * holds no project facts, and the person fills the field he points to.
+ * Nothing is read out of his prose.
  *
  * THE VISIT GOES WITH EVERY ASK from 16 Sep 2026, when anything is filled,
  * so he treats what is there as known rather than asking again. An empty
  * visit sends no record.
- *
- * TYPE, CLASS AND STAGE from 24 Sep 2026 (item A16), each an id from the
- * closed lists in the generated project-type module, each logged only on
- * the visitor's yes. "What kind" retired the same day.
  */
 
-import { readKindFacts } from '@waterbots/core/projectKinds';
-import { HOME_USES, PROJECT_STAGES, PROJECT_TYPE_IDS, START_DATE } from '@waterbots/core/record';
-import { readServed } from '@waterbots/wellington';
+import { RECORD_ROW_KEYS, type RecordRowKey } from '@waterbots/core/recordRows';
 import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
 import type { CarriedRecord } from './carry';
 import type { MapNote } from './projectRecord';
 import type { Surface } from './surfaces';
-import type { Learned, Served } from './visit';
 import { openTabOf } from '../chat/openTab';
 
 export type WellingtonRoute = 'none' | 'eligibility' | 'quantification' | 'water' | 'map' | 'paid';
 
-export type { Learned };
 export type { CarriedRecord };
 
 export interface WellingtonAnswer {
@@ -41,11 +34,10 @@ export interface WellingtonAnswer {
   route: WellingtonRoute;
   /** Chips that answer the question just asked (24 Nov 2026). */
   answers: string[];
-  learned: Learned;
+  /** The one field of the record form this reply asks the person to fill in: the form outlines it. */
+  asking: RecordRowKey | null;
   abstained: boolean;
   abstentionTopic?: string;
-  /** A count core's fact check refused, and why (J3). It is not on the record. */
-  refused?: 'below zero' | 'zero' | 'not a whole number' | 'not a number';
 }
 
 /** Thrown with a message that is already fit to show a reader. */
@@ -59,15 +51,6 @@ export interface FoundSheet {
 }
 
 const ROUTES: WellingtonRoute[] = ['none', 'eligibility', 'quantification', 'water', 'map', 'paid'];
-
-const REFUSED = ['below zero', 'zero', 'not a whole number', 'not a number'] as const;
-
-/**
- * THE QUESTION HIS LAST REPLY ASKED (core 0.5.0, 26 Nov 2026): its `asking`, wherever he said it this visit, sent back as
- * `asked` on his next turn. His package takes a yes or no only as the answer to it. It lives as long as the page does,
- * as the visit does.
- */
-let lastAsking: string | undefined;
 
 /**
  * THE CONSOLE NEVER WAITS FOREVER (the maintainer's walk of 30 Nov 2026). His relay gives a turn 100 seconds
@@ -129,7 +112,6 @@ export async function askWellington(
       to?: Surface;
       map?: MapNote;
       door?: 'free-site';
-      asked?: string;
       openTab?: string;
     } = {
       messages: history,
@@ -140,7 +122,6 @@ export async function askWellington(
     if (tab) body.openTab = tab;
     /* The agent map (J4, 23 Nov 2026), worked out by core from the shared record. He leads from it. */
     if (found.map) body.map = found.map;
-    if (lastAsking) body.asked = lastAsking;
     if (carried) body.carried = true;
     if (record) body.record = record;
     if (stage !== 'learn') body.stage = stage;
@@ -190,38 +171,16 @@ export async function askWellington(
     throw new WellingtonError('Wellington answered in a shape this console could not read.');
   }
 
-  lastAsking = typeof data.asking === 'string' && /^[\w.-]{1,60}$/.test(data.asking) ? data.asking : undefined;
-
   const route = ROUTES.includes(data.route as WellingtonRoute) ? (data.route as WellingtonRoute) : 'none';
-
-  const learned: Learned = {};
-  if (typeof data.context === 'object' && data.context !== null) {
-    const c = data.context as Record<string, unknown>;
-    if (typeof c.does === 'string' && c.does.trim()) learned.does = c.does.trim();
-    if (typeof c.name === 'string' && c.name.trim()) learned.name = c.name.trim();
-    if (typeof c.place === 'string' && c.place.trim()) learned.place = c.place.trim();
-    const type = PROJECT_TYPE_IDS.find((id) => id === c.type);
-    if (type) learned.type = type;
-    Object.assign(learned, readKindFacts(c));
-    const projectStage = PROJECT_STAGES.find((id) => id === c.stage);
-    if (projectStage) learned.stage = projectStage;
-    if (typeof c.startDate === 'string' && START_DATE.test(c.startDate)) learned.startDate = c.startDate;
-    const served: Served | undefined = readServed(c.served);
-    if (served) learned.served = served;
-    const homeUse = HOME_USES.find((h) => h === c.homeUse);
-    if (homeUse) learned.homeUse = homeUse;
-    /* A country the person named exactly: his package matched it to core's list and sent its code. */
-    if (typeof c.country === 'string' && /^[A-Z]{3}$/.test(c.country)) learned.country = c.country;
-  }
+  const asking = RECORD_ROW_KEYS.find((key) => key === data.asking) ?? null;
 
   return {
     reply: data.reply,
     answers: answersFrom(data.answers),
     route,
-    learned,
+    asking,
     abstained: data.abstained === true,
     abstentionTopic: typeof data.abstentionTopic === 'string' ? data.abstentionTopic : undefined,
-    refused: REFUSED.find((r) => r === data.refused),
   };
   }
 }

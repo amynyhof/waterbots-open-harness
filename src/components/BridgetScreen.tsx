@@ -59,8 +59,6 @@ import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { newTurnId } from '../chat/turnId';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
-import { meetShowing } from '../lib/blue';
-import { Reached } from '@waterbots/core/heroChat/reached';
 import { askBridget } from '../lib/bridgetClient';
 import { chipsFor, withWayOn } from '../lib/chips';
 import { answersHim, hisTurn } from '../screen/useCalculatorChat';
@@ -87,7 +85,8 @@ import AgentScreen from '../screen/AgentScreen';
 import { AgentAbout, useSpoke } from '../chat/railChat';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackRow, type PackView } from '../screen/KnowledgePackTab';
-import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ToolPage } from '@waterbots/core/ConsoleFrame';
+import type { ReactNode } from 'react';
 import BasinMap, { type MapStatus } from './BasinMap';
 
 export const BRIDGET: AgentHost = {
@@ -118,12 +117,14 @@ export default function BridgetScreen({
   onPlace,
   onHandedOn,
   onWellington,
-  onMeet,
   onMapTab,
   carried,
   heAsks,
   onReplyToHim,
+  readout,
 }: {
+  /** The map's readout above the card: the pin, the basin, its water stress and the country, in core's words (`MAP_READOUT_WORDS`). */
+  readout?: ReactNode;
   onStatus: (status: MapStatus) => void;
   pin: MapPin | null;
   onPin: (pin: MapPin | null) => void;
@@ -140,7 +141,7 @@ export default function BridgetScreen({
   invite?: string;
   /** True while he is writing that line: she waits for it, so it heads her page whatever way the visitor came (24 Nov 2026). */
   waiting?: boolean;
-  /** The buttons to what comes next, under her replies once her step is done (24 Nov 2026, src/lib/steps.ts). */
+  /** The buttons to what comes next, under her replies once her step is done (core's `turnButtons`, src/lib/turnButtons.ts). */
   onward?: () => TurnButton[];
   /** The more exact place the visitor typed, in their own words, for the record (24 Nov 2026). */
   onPlace?: (place: string) => void;
@@ -151,8 +152,6 @@ export default function BridgetScreen({
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
   heAsks?: () => boolean;
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
-  /** Tells the shell whether "Meet <name>" is under her chat's latest turn (one blue button, 16 Nov 2026). */
-  onMeet?: (showing: boolean) => void;
   /** Tells the shell whether her Map tab is the one in view, so the map's line in the menu shows only with the map (21 Nov 2026). */
   onMapTab?: (open: boolean) => void;
   /** The project record, the one Phoebe reads (J3, 23 Nov 2026). */
@@ -230,13 +229,6 @@ export default function BridgetScreen({
 
   const chat = useConversation(ask, BRIDGET.name);
   useSpoke('map', chat.turns);
-  /* ONE BLUE BUTTON (16 Nov 2026): the shell decides which button is blue, so
-     it is told whether Wellington's "Meet <name>" is the latest thing here. */
-  const reached = useContext(Reached);
-  const meet = meetShowing(chat.turns, reached);
-  useEffect(() => {
-    onMeet?.(meet);
-  }, [meet, onMeet]);
   const chatRef = useRef(chat);
   chatRef.current = chat;
 
@@ -298,10 +290,13 @@ export default function BridgetScreen({
       toolLabel={MAP_TAB}
       tabs={{
         chat: (onAbout) => <AgentPanel host={BRIDGET} chat={chat} composerId="wb-bridget-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
+        /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title and the line, and the map's card fills the height left. */
         tool: (
-          <div style={{ height: 'clamp(520px, 72vh, 860px)', position: 'relative' }}>
-            <BasinMap onStatus={onStatus} pinnedHybas={pin?.hybasId ?? null} onPin={onPin} focus={focus} />
-          </div>
+          <ToolPage tool="basin-map" {...(readout ? { notice: readout } : {})}>
+            <div style={{ height: '100%', position: 'relative' }}>
+              <BasinMap onStatus={onStatus} pinnedHybas={pin?.hybasId ?? null} onPin={onPin} focus={focus} />
+            </div>
+          </ToolPage>
         ),
         pack: <KnowledgePackTab view={BRIDGET_PACK} />,
         credentials: <CredentialsTab host={BRIDGET} />,

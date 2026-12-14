@@ -1,19 +1,9 @@
 /**
- * THE SAVE DOOR — the maintainer's word of 21 Nov 2026. The top bar has
- * Sign in and ONE button beside it, on a laptop and on a phone. It says
- * "Sign up" until something is on the record; then it becomes "Save and sign
- * up", which saves the visit and takes the visitor to waterbots.ai to sign up.
- * There is no other Save button: the one that sat under the crew in the right
- * panel, and the phone's bar above the chat box before it, are gone.
- *
- * THE BOX THAT SENDS THE PROJECT TO THE TEAM goes with Save, so it sits in the
- * menu too, on a line under the button, whenever a path is unlikely. Nothing
- * is sent until Save is pressed, and then only with it.
- *
- * ONE BLUE BUTTON AT A TIME (src/lib/blue.ts, 16 Nov 2026): the menu's button
- * is solid blue when it is the one next step, as Sign up or as Save; when a
- * "Meet …" button or a form's Send comes first, it keeps its place and words,
- * drawn quiet.
+ * THE SAVE DOOR — the maintainer's word of 21 Nov 2026; on core's top bar from 14 Dec 2026 (one console, round 2). The bar has Sign in and
+ * ONE button beside it, core's: "Sign up" until something is on the record, then "Save and sign up", which seals the record the shell holds
+ * and moves the page to the paid site to sign up (src/lib/handoff.ts). There is no other Save button, and no "Your project is saved" card
+ * here: that card is the paid site's alone (Q5 of 12 Dec). This file is what the button's states need: what went wrong if saving failed,
+ * and the box that sends the project to the team, whenever a path is unlikely. Nothing is sent until Save is pressed, and then only with it.
  */
 
 import { SAVE_WORDS } from '@waterbots/core/consoleWords';
@@ -31,39 +21,29 @@ export interface SaveDoor {
 }
 
 /**
- * The menu's one button once something is on the record. Its waiting words are short, so the row never wraps. While it
- * saves and once it has saved, its words are core's, the paid site's (SAVE_WORDS, core 0.6.2), so both sites say the same.
+ * UNDER CORE'S BUTTON (one console, round 2): while the save runs, core's words for it; if it failed, what went wrong; and, while a path
+ * reads unlikely, the box that sends the project to the team (Q6 of 12 Dec: the team box stays, under the Save button). The button
+ * itself is core's, in its top bar, and waits while the save runs. Nothing shows while there is nothing to say.
  */
-export function MenuSave({ save, blue }: { save: SaveDoor; blue: boolean }) {
+export function SaveUnder({ save }: { save: SaveDoor }) {
   const { sealing } = save;
-  const busy = sealing.kind === 'sealing' || sealing.kind === 'sealed';
+  const saying = sealing.kind === 'sealing' ? SAVE_WORDS.saving : sealing.kind === 'sealed' ? SAVE_WORDS.saved : null;
+  if (saying === null && sealing.kind !== 'failed' && !save.showPerson) return null;
   return (
-    <button
-      type="button"
-      className={`wb-bar-signup wb-bar-save${blue ? '' : ' is-quiet'}`}
-      onClick={save.onSeal}
-      disabled={busy}
-      aria-busy={sealing.kind === 'sealing' || undefined}
-    >
-      {sealing.kind === 'sealing' && SAVE_WORDS.saving}
-      {sealing.kind === 'sealed' && SAVE_WORDS.saved}
-      {(sealing.kind === 'idle' || sealing.kind === 'failed') && 'Save and sign up'}
-    </button>
-  );
-}
-
-/** Under the menu's top row: what went wrong if saving failed, and the box to send the project to the team. */
-export function MenuSaveUnder({ save }: { save: SaveDoor }) {
-  const failed = save.sealing.kind === 'failed';
-  if (!failed && !save.showPerson) return null;
-  return (
-    <div className="wb-bar-under">
-      {save.showPerson && <TeamBox save={save} />}
-      {save.sealing.kind === 'failed' && (
-        <p role="alert" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--state-pending)' }}>
-          {save.sealing.message}
-        </p>
-      )}
+    <div className="wb-bar-end">
+      <div className="wb-bar-under">
+        {saying !== null && (
+          <p role="status" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>
+            {saying}
+          </p>
+        )}
+        {save.showPerson && <TeamBox save={save} />}
+        {sealing.kind === 'failed' && (
+          <p role="alert" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--state-pending)' }}>
+            {sealing.message}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

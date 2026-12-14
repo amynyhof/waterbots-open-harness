@@ -28,6 +28,7 @@ import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import violetPortrait from '../../brand/assets/bots/violet.svg';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
 import type { AgentId } from '@waterbots/core/record';
+import { agentLook } from '@waterbots/core/ConsoleFrame';
 import { nameInColour } from './agentColours';
 import type { Surface } from './surfaces';
 
@@ -38,7 +39,16 @@ function nameInCore(id: AgentId): boolean {
   return inColour;
 }
 
+/** The seat word, from core's crew list (the roster): never typed here (one console, round 2, 14 Dec 2026). */
+function roleOf(id: AgentId): string {
+  const look = agentLook(id);
+  if (!look) throw new Error(`Core's crew list has no seat for ${id}.`);
+  return look.role;
+}
+
 export interface CrewMember {
+  /** The agent's id in core's crew list. */
+  id: AgentId;
   name: string;
   role: string;
   /** The agent's real portrait (rule 31: no placeholder letters, from 29 Nov 2026). */
@@ -55,27 +65,30 @@ export interface CrewMember {
 
 export const CREW: CrewMember[] = [
   {
+    id: 'wellington',
     name: 'Wellington',
+    role: roleOf('wellington'),
     /* "Team Lead" — maintainer's naming ruling, 2 Sep 2026. */
-    role: 'Team Lead',
     portrait: wellingtonPortrait,
     token: '--bot-wellington',
     nameInAccent: nameInCore('wellington'),
     surface: 'desk',
   },
   {
+    id: 'phoebe',
     name: 'Phoebe',
-    role: 'Eligibility',
+    role: roleOf('phoebe'),
     portrait: phoebePortrait,
     token: '--bot-phoebe',
     nameInAccent: nameInCore('phoebe'),
     surface: 'eligibility',
   },
   {
+    id: 'bridget',
     name: 'Bridget',
+    role: roleOf('bridget'),
     /* "Partners" — the roster's seat label. It read "Map" until 18 Sep 2026,
        when the roster check tripped on it; maintainer's ruling the same day. */
-    role: 'Partners',
     portrait: bridgetPortrait,
     token: '--bot-bridget',
     /* Surf is 2.04:1 on white and never carries text: core's list sets her name in ink. */
@@ -83,9 +96,10 @@ export const CREW: CrewMember[] = [
     surface: 'map',
   },
   {
+    id: 'calvin',
     name: 'Calvin',
+    role: roleOf('calvin'),
     /* The roster's seat word, 23 Nov 2026; it read "Calculator" until then. */
-    role: 'Carbon credits calculator',
     portrait: calvinPortrait,
     token: '--bot-calvin',
     /* Reef is 4.13:1 on white and never carries text; his name is set in Deep
@@ -97,8 +111,9 @@ export const CREW: CrewMember[] = [
   {
     /* HER OWN CREW MEMBER FROM 23 NOV 2026 (J5), the maintainer's word. Until then her D-3 screen sat
        under Calvin's old water chip. The seat word is the roster's. */
+    id: 'violet',
     name: 'Violet',
-    role: 'Volumetric water benefits calculator',
+    role: roleOf('violet'),
     /* HER PORTRAIT FROM 29 NOV 2026 (the shared console page, rule 31): the crew sheet's (V antennas, V-point chin), drawn
        in the house form, 120 by 120, and recoloured from Iris to Orchid #A457D4, her colour in core's list. Until then her
        initial was drawn. */
@@ -119,4 +134,9 @@ export function crewMember(name: string): CrewMember {
   const member = CREW.find((m) => m.name === name);
   if (!member) throw new Error(`No crew member is named "${name}". The roster is src/lib/crew.ts.`);
   return member;
+}
+
+/** The agent whose screen this is: which screen opens for which agent is the one thing this site decides. */
+export function crewOn(surface: Surface): CrewMember | undefined {
+  return CREW.find((member) => member.surface === surface);
 }

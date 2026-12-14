@@ -21,7 +21,6 @@ import { SEAL_LIMITS, writeSeal, type Seal, type SealPack } from '@waterbots/cor
 import type { ProjectRecord } from '@waterbots/core/record';
 import { HER_PACKS, type Sheet } from '@waterbots/phoebe';
 import { HANDOFF_LANDING } from './site';
-import { WATER_METHOD_ID, WATER_METHOD_NAME, type WaterEstimate } from './visit';
 
 /** What the client sends: core's seal, exactly. */
 export type SealBody = Seal;
@@ -41,50 +40,19 @@ export const NO_PERSON: PersonAsk = { wanted: false, note: '' };
 export const MAX_HUMAN_NOTE_CHARS = SEAL_LIMITS.humanNote;
 
 /**
- * VIOLET'S D-3 ANSWERS IN THE SAVE — what the visitor set on her screen, each answer a short text, never a figure. People served are
- * not here: they are the record's, and travel there. Her screen computes; nothing here does.
+ * THE SEAL, from the record the shell already holds (one console, round 2, 14 Dec 2026). The record is the one on the screen: the facts the
+ * person gave, the pin, and her saved ruling as saved, so it crosses as it is (the bug the prep of 12 Dec found: the save built the record
+ * again without her ruling). Each calculator's own part comes from its package (`calvinPack`, `violetPack`), from the boxes the person
+ * filled; a part whose calculator core closed is left off by the shell. The site's own list of Violet's fields is gone. The release names
+ * this site's build.
  */
-function waterAnswers(water: WaterEstimate): Record<string, string> {
-  const { input } = water;
-  const answers: Record<string, string> = {};
-  const put = (key: string, value: number | string | undefined) => {
-    if (value !== undefined && value !== '') answers[key] = String(value);
-  };
-  put('view', input.view);
-  put('option', input.option);
-  put('withoutProjectM3PerYear', input.withoutProjectM3PerYear);
-  put('accessLevel', input.accessLevel);
-  put('meteredM3PerYear', input.meteredM3PerYear);
-  put('flowM3PerHour', input.flowM3PerHour);
-  put('operatingHoursPerYear', input.operatingHoursPerYear);
-  put('litresPerPersonPerDay', input.litresPerPersonPerDay?.value);
-  put('litresPerPersonPerDaySource', input.litresPerPersonPerDay?.source);
-  put('daysOfAccessPerYear', input.daysOfAccessPerYear);
-  return answers;
-}
-
-/**
- * The project record as a seal. `record` is the record after her check (`addPhoebeResults`); the seal's facts, ticket, pin and her
- * rows are all read from it by core. `water` is Violet's screen, kept only while her pathway counts the project.
- */
-export function buildSeal(record: ProjectRecord, water: WaterEstimate | null, person: PersonAsk = NO_PERSON, sealedAt: Date = new Date()): SealBody {
-  const packs: SealPack[] = water
-    ? [
-        {
-          key: WATER_METHOD_ID,
-          name: WATER_METHOD_NAME,
-          /* A classification, never a figure: whole once her engine has every value it needs. */
-          status: water.result.vwbM3PerYear !== null ? 'complete' : 'incomplete',
-          workedExample: false,
-          answers: waterAnswers(water),
-        },
-      ]
-    : [];
+export function buildSeal(record: ProjectRecord, packs: readonly SealPack[], person: PersonAsk = NO_PERSON, sealedAt: Date = new Date()): SealBody {
   /* Only a ticked box sends anything. The note is the visitor's own, trimmed of blank space at its ends and nothing else. */
   return writeSeal({
     record,
     sealedAt: sealedAt.toISOString(),
     packs,
+    release: __SITE_RELEASE__,
     ...(person.wanted ? { wantsHuman: true, ...(person.note.trim() ? { humanNote: person.note.trim() } : {}) } : {}),
   });
 }

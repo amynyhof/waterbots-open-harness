@@ -20,6 +20,7 @@ import { CALVIN_BRINGS } from '@waterbots/calvin';
 import { PHOEBE_BRINGS } from '@waterbots/phoebe';
 import { VIOLET_BRINGS } from '@waterbots/violet';
 import type { Surface } from './surfaces';
+import { CREW } from './crew';
 
 /**
  * What the installed packages bring, gathered once. `expect` names the packages this site installed, so one left out is an
@@ -30,24 +31,17 @@ export const BRINGS = gatherBrings(
   { expect: ['phoebe', 'bridget', 'calvin', 'violet'] }
 );
 
-/**
- * The screen each thing a package brings opens: the screen of the agent that brought it. Since core 0.7.2 every phase lists tools and
- * documents, so Calvin's carbon checklist and carbon report (documents, on a carbon project) are in the rail too; they open his screen,
- * where the checklist and the checked report are drawn. The team lead's screen has no item.
- */
-const SCREEN_OF_AGENT: Readonly<Record<string, Surface>> = { phoebe: 'eligibility', bridget: 'map', calvin: 'quantification', violet: 'water' };
-const SURFACE_OF_ITEM: Readonly<Record<string, Surface>> = Object.fromEntries(
-  BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.map((thing) => [thing.id, SCREEN_OF_AGENT[agent]] as const)))
-);
+/** The screen each agent's tools open on: which screen opens for which agent is this site's (src/lib/crew.ts). */
+const SCREEN_OF_AGENT: Readonly<Record<string, Surface>> = Object.fromEntries(CREW.filter((m) => m.id !== 'wellington').map((m) => [m.id, m.surface]));
 
 /** The item each screen has open: its tool's id. The team lead's screen has none. */
 export const ITEM_OF_SURFACE: Readonly<Partial<Record<Surface, string>>> = Object.fromEntries(
   BRINGS.flatMap(({ agent, brings }) => (SCREEN_OF_AGENT[agent] === undefined ? [] : brings.filter((thing) => thing.kind === 'tool').map((thing) => [SCREEN_OF_AGENT[agent], thing.id] as const)))
 );
 
-/** The screen an item opens, or null for an item this site has no screen for. */
-export function surfaceOfItem(item: string): Surface | null {
-  return SURFACE_OF_ITEM[item] ?? null;
+/** The screen an item opens, from the agent core says brought it (`onOpen`'s third argument, B C5), or null for none here. */
+export function surfaceOfItem(item: { agent: string }): Surface | null {
+  return SCREEN_OF_AGENT[item.agent] ?? null;
 }
 
 /**

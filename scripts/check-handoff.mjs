@@ -636,6 +636,8 @@ const compileLib = (() => {
       platform: 'node',
       target: 'es2022',
       logLevel: 'error',
+      /* The site's release, as Vite writes it into the build (vite.config.ts); the seal carries it from core 0.9.0. */
+      define: { __SITE_RELEASE__: JSON.stringify('open-site@check') },
     });
     return { status: 0, stdout: '', stderr: '' };
   } catch (error) {
@@ -656,8 +658,23 @@ rmSync(libOut, { recursive: true, force: true });
 writeFileSync(join(libOut, 'package.json'), '{"type":"commonjs"}');
 const requireLib = createRequire(import.meta.url);
 const { buildSeal, handoffAddress, teamRows } = requireLib(join(libOut, 'handoff.js'));
-const { EMPTY_VISIT, typedContext, learnedContext, pinnedContext, heardByHer } = requireLib(join(libOut, 'visit.js'));
-const { projectRecord, siteMap, nextStep, callOf } = requireLib(join(libOut, 'projectRecord.js'));
+const { EMPTY_VISIT } = requireLib(join(libOut, 'visit.js'));
+const { projectRecord, siteMap } = requireLib(join(libOut, 'projectRecord.js'));
+const { emptyRecord } = await import('@waterbots/core/record');
+const { writeRecordRow } = await import('@waterbots/core/recordRows');
+const { addPhoebeFacts } = await import('@waterbots/phoebe');
+const { calculatorsShown, turnButtons } = await import('@waterbots/core/consoleCalls');
+const { violetPack } = await import('@waterbots/violet/screen');
+/* ONE CONSOLE, ROUND 2 (14 Dec 2026): the record is the one the shell holds, written by core's form and by core's own writers; the visit
+   keeps only the pin, Violet's screen and the walk. These build it the same ways. */
+/** The record as the person wrote it on core's form, each row through core's own write. */
+const written = (rows, from = emptyRecord()) => Object.entries(rows).reduce((record, [key, value]) => writeRecordRow(record, { key, value }).record, from);
+/** What she heard, put on the record by her package's own writer. */
+const toldPhoebe = (record, learned) => addPhoebeFacts(record, learned).record;
+/** The water estimate as the save door seals it: Violet's own pack. */
+const waterPack = (water) => (water ? [violetPack(water.input)] : []);
+/** Violet's calculator, as core shows it. */
+const violetShown = (map) => calculatorsShown(map).find((c) => c.agent === 'violet');
 const { readPhoebeAnswer } = await import('@waterbots/phoebe');
 const { readRuling } = await import('@waterbots/core/agentMap');
 
@@ -677,10 +694,9 @@ const madeUpWater = {
 };
 /* The pin carries its point from 6 Dec 2026: the country is worked out from it (core's `addPinCountry`), never guessed from place words. */
 const pin = { hybasId: 1040041430, pfafId: 1, level: 4, stressLabel: 'Arid and Low Water Use', subAreaKm2: 87466, point: { lat: -1, lng: 36 } };
-let context = typedContext(EMPTY_VISIT.context, 'name', 'Test spring');
-context = learnedContext(context, { does: 'Protects a spring and pipes it to a village', type: 'C-11', stage: 'running' });
-context = pinnedContext(context, pin);
-const visit = { ...EMPTY_VISIT, context, pin, water: madeUpWater, eligibilityHanded: true };
+/* The type is never typed: core works it out from the source, the treatment and the home use (core 0.8.4). */
+const held = written({ name: 'Test spring', does: 'Protects a spring and pipes it to a village', stage: 'running', waterSource: 'new', treatment: 'central', homeUse: 'yes' });
+const visit = { ...EMPTY_VISIT, pin, water: madeUpWater, eligibilityHanded: true };
 /* Her worksheet as the shell holds it: rows keyed by pack and by the row's own id. */
 const sheet = {
   rows: {
@@ -693,19 +709,20 @@ const sheet = {
   sorts: {},
 };
 /* The record after her check, as the desk makes it from the visit and her worksheet. */
-const afterHerCheck = projectRecord({ visit, sheet });
-const built = buildSeal(afterHerCheck, visit.water);
+const afterHerCheck = projectRecord({ held, visit, sheet });
+const built = buildSeal(afterHerCheck, waterPack(visit.water));
 const reading = readSeal(built);
 
 expect('the seal the desk builds is core’s seal: core’s shape, and the server accepts it', built.shape === SEAL_SHAPE && 'seal' in reading, JSON.stringify(reading));
 expect(
   'the seal is written by core alone: no retired word, no field list of this site, no three-state worksheet',
-  Object.keys(built).sort().join(',') === 'eligibility,facts,packs,pin,sealedAt,shape,ticket' && !('kind' in built.facts) && !('worksheet' in built) && !('record' in built),
+  /* From core 0.9.0 the seal names the site's release that ran the screening. */
+  Object.keys(built).sort().join(',') === 'eligibility,facts,packs,pin,release,sealedAt,shape,ticket' && built.release === 'open-site@check' && !('kind' in built.facts) && !('worksheet' in built) && !('record' in built),
   Object.keys(built).join(', ')
 );
 expect(
   'the seal carries her saved ruling as saved, and one made before her check ended says none',
-  afterHerCheck.ruling !== undefined && readRuling(built.ticket.ruling) !== null && buildSeal(projectRecord({ visit: { ...visit, eligibilityHanded: false }, sheet }), null).ticket.ruling === null,
+  afterHerCheck.ruling !== undefined && readRuling(built.ticket.ruling) !== null && buildSeal(projectRecord({ held, visit: { ...visit, eligibilityHanded: false }, sheet }), []).ticket.ruling === null,
   JSON.stringify(built.ticket)
 );
 expect(
@@ -742,21 +759,21 @@ expect(
     built.eligibility['vwba-2.0']?.rows['4']?.state === 'blocked',
   JSON.stringify(built.eligibility)
 );
-const D3_ID = 'vwba-2.0-d3-volume-provided';
+/* FROM 14 DEC 2026 the water pack is Violet's own (`violetPack`, her package): this site writes none of its answers. */
 expect(
-  'the water estimate crosses as one pack, whole, never a worked example',
-  built.packs.length === 1 && built.packs[0].key === D3_ID && built.packs[0].status === 'complete' && built.packs[0].workedExample === false,
+  'the water estimate crosses as one pack, Violet’s own, whole, never a worked example',
+  built.packs.length === 1 && built.packs[0].key === 'violet' && built.packs[0].status === 'complete' && built.packs[0].workedExample === false,
   JSON.stringify(built.packs)
 );
 expect(
-  'the water answers carry what the visitor set and not people served, which travel on the record',
+  'the water answers are what the visitor set, as her package writes them',
   built.packs[0]?.answers.daysOfAccessPerYear === '300' &&
     built.packs[0]?.answers.withoutProjectM3PerYear === '0' &&
-    !Object.keys(built.packs[0]?.answers ?? {}).some((k) => /population|served/i.test(k)),
+    JSON.stringify(built.packs[0]?.answers) === JSON.stringify(violetPack(madeUpWater.input).answers),
   JSON.stringify(built.packs[0]?.answers)
 );
 {
-  const partWay = buildSeal(afterHerCheck, { ...madeUpWater, result: { ...madeUpWater.result, vwbM3PerYear: null } });
+  const partWay = buildSeal(afterHerCheck, [violetPack({ ...madeUpWater.input, population: undefined })]);
   expect('a water estimate still waiting on a value crosses as incomplete', partWay.packs[0]?.status === 'incomplete', JSON.stringify(partWay.packs));
 }
 expect(
@@ -774,13 +791,13 @@ expect(
   !('wantsHuman' in built) && !('humanNote' in built),
   Object.keys(built).join(', ')
 );
-const ticked = buildSeal(afterHerCheck, visit.water, { wanted: true, note: '  Please look at criterion 4.  ' });
+const ticked = buildSeal(afterHerCheck, waterPack(visit.water), { wanted: true, note: '  Please look at criterion 4.  ' });
 expect(
   'a ticked box sends the ask and the note, trimmed at its ends, and the server accepts it',
   ticked.wantsHuman === true && ticked.humanNote === 'Please look at criterion 4.' && 'seal' in readSeal(ticked),
   JSON.stringify({ wantsHuman: ticked.wantsHuman, humanNote: ticked.humanNote })
 );
-const tickedBlank = buildSeal(afterHerCheck, visit.water, { wanted: true, note: '   ' });
+const tickedBlank = buildSeal(afterHerCheck, waterPack(visit.water), { wanted: true, note: '   ' });
 expect(
   'a ticked box with an empty note sends the ask alone',
   tickedBlank.wantsHuman === true && (tickedBlank.humanNote ?? '') === '' && 'seal' in readSeal(tickedBlank),
@@ -800,9 +817,9 @@ expect(
   tickedThrough.status === 200 && mails.length === 1 && /Volumetric water benefits: Unlikely\./.test(mails[0].text),
   `got ${tickedThrough.status}: ${mails[0]?.text}`
 );
-const noteUnticked = buildSeal(afterHerCheck, visit.water, { wanted: false, note: 'typed, then unticked' });
+const noteUnticked = buildSeal(afterHerCheck, waterPack(visit.water), { wanted: false, note: 'typed, then unticked' });
 expect('a note typed and then unticked is not sent', !('wantsHuman' in noteUnticked) && !('humanNote' in noteUnticked), Object.keys(noteUnticked).join(', '));
-const untouched = buildSeal(projectRecord({ visit: EMPTY_VISIT, sheet: { rows: {}, sorts: {} } }), null);
+const untouched = buildSeal(projectRecord({ held: emptyRecord(), visit: EMPTY_VISIT, sheet: { rows: {}, sorts: {} } }), []);
 expect(
   'an empty visit seals as no facts, a null pin, no rows met and no packs — never invented',
   'seal' in readSeal(untouched) &&
@@ -822,50 +839,51 @@ const said = {
 const herWords = ["they started running in early 2023, and the water isn't safe at the source"];
 const heardAnswer = readPhoebeAnswer(said, { messages: herWords });
 expect('with the visitor’s own words her facts are kept, and with none, nothing is', heardAnswer?.context?.startDate === '2023' && heardAnswer.context.sourceSafe === false && readPhoebeAnswer(said)?.context === undefined, JSON.stringify(heardAnswer?.context));
-const pumps = learnedContext(EMPTY_VISIT.context, { does: 'Doses chlorine at hand pumps', type: 'C-11', waterSource: 'existing', treatment: 'central', homeUse: 'yes' });
-const pumpVisit = { ...EMPTY_VISIT, context: pumps, eligibilityHanded: true };
+const pumps = written({ does: 'Doses chlorine at hand pumps', waterSource: 'existing', treatment: 'central', homeUse: 'yes' });
+const pumpVisit = { ...EMPTY_VISIT, eligibilityHanded: true };
 const waterSheet = { rows: {}, sorts: {}, pathways: { 'vwba-2.0': { applies: { state: 'applies', because: 'recorded' } } } };
-const toldHer = heardByHer(pumpVisit, heardAnswer.context);
-const told = projectRecord({ visit: toldHer, sheet: waterSheet });
+const toldHer = toldPhoebe(pumps, heardAnswer.context);
+const told = projectRecord({ held: toldHer, visit: pumpVisit, sheet: waterSheet });
 expect(
   'what she heard is on the record as given to her: the start date, the stage it fills, and the unsafe source',
   told.facts.startDate?.value === '2023' && told.facts.stage?.value === 'running' && told.facts.sourceSafe?.value === false && /phoebe/i.test(JSON.stringify([told.facts.startDate.source, told.facts.sourceSafe.source])),
   JSON.stringify({ stage: told.facts.stage, startDate: told.facts.startDate, sourceSafe: told.facts.sourceSafe })
 );
-expect('her write is counted, so her held ruling is read again with it, and hearing nothing new changes nothing', toldHer.heardByPhoebe === 1 && heardByHer(toldHer, { startDate: '2020' }) === toldHer, String(toldHer.heardByPhoebe));
-expect('a stage the visitor already gave is not replaced by what she heard', heardByHer({ ...pumpVisit, context: learnedContext(pumps, { stage: 'paper' }) }, { stage: 'running' }).context.stage === 'paper', 'the stage moved');
+expect('a start date already on the record is not replaced by another she heard', toldPhoebe(toldHer, { startDate: '2020' }).facts.startDate?.value === '2023', JSON.stringify(toldPhoebe(toldHer, { startDate: '2020' }).facts.startDate));
+expect('a stage the visitor already gave is not replaced by what she heard', toldPhoebe(written({ stage: 'paper' }, pumps), { stage: 'running' }).facts.stage?.value === 'paper', 'the stage moved');
 /* THE TYPE, WORKED OUT BY CORE (core 0.8.4): home use is kept whatever the type, so with the source and the treatment core names the
    type and marks it; the site works out nothing. Made-up words. */
-const untyped = learnedContext(EMPTY_VISIT.context, { does: 'A new borehole with chlorine at the tap', waterSource: 'new', treatment: 'central', homeUse: 'yes' });
-const workedRecord = projectRecord({ visit: { ...EMPTY_VISIT, context: untyped }, sheet: waterSheet });
+const untyped = written({ does: 'A new borehole with chlorine at the tap', waterSource: 'new', treatment: 'central', homeUse: 'yes' });
+const workedRecord = projectRecord({ held: untyped, visit: EMPTY_VISIT, sheet: waterSheet });
 expect(
   'with no type said, the source, the treatment and home use give core’s worked-out type, with its note',
-  untyped.homeUse === 'yes' && workedRecord.facts.type?.value === 'C-11' && workedRecord.facts.type.source.note === WORKED_TYPE_NOTE,
-  JSON.stringify({ homeUse: untyped.homeUse, type: workedRecord.facts.type })
+  untyped.facts.homeUse?.value === 'yes' && workedRecord.facts.type?.value === 'C-11' && workedRecord.facts.type.source.note === WORKED_TYPE_NOTE,
+  JSON.stringify({ homeUse: untyped.facts.homeUse, type: workedRecord.facts.type })
 );
-const dated = buildSeal(told, null);
+const dated = buildSeal(told, []);
 expect('the start date crosses in the seal, and the server accepts it', dated.facts.startDate === '2023' && 'seal' in readSeal(dated), JSON.stringify(dated.facts));
 
 /* THE FACT THAT DECIDES THE WATER METHOD (core 0.8.3): after her check, a blank safety of the source is Wellington's to ask from
    core's one list, with no way on until it is answered; heard by her, it gives the method and the way on is to the next step. */
 const likelyWater = { rows: { 'vwba-2.0': Object.fromEntries(['W1', 'W2', '1', '2', '3', '4', '5', '6'].map((id) => [id, { state: 'met', because: 'recorded' }])) }, sorts: {} };
-const blank = projectRecord({ visit: pumpVisit, sheet: likelyWater });
-const unsafe = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: likelyWater });
-expect('left blank, the safety of the source is asked before anyone is sent on', nextStep(blank, siteMap(blank)).kind === 'gather' && nextStep(blank, siteMap(blank)).deciding === true, JSON.stringify(nextStep(blank, siteMap(blank))));
+const blank = projectRecord({ held: pumps, visit: pumpVisit, sheet: likelyWater });
+const unsafe = projectRecord({ held: toldPhoebe(pumps, { sourceSafe: false }), visit: pumpVisit, sheet: likelyWater });
+/* From core 0.9.0 the way on is core's `turnButtons`: nothing while a needed fact is blank. */
+expect('left blank, the safety of the source is asked before anyone is sent on', turnButtons(blank, siteMap(blank)) === null && siteMap(blank).ask !== null, JSON.stringify([turnButtons(blank, siteMap(blank)), siteMap(blank).ask]));
 expect(
   'said unsafe to her, the water method is worked out and Violet waits only for her turn in the journey',
-  unsafe.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(unsafe, siteMap(unsafe)).kind === 'call' && callOf(siteMap(unsafe), 'violet').because === 'waiting for the agent before',
-  JSON.stringify([unsafe.ruling?.pathways.vwba, callOf(siteMap(unsafe), 'violet')])
+  unsafe.ruling?.pathways.vwba.methods.includes('vwba-d3') && turnButtons(unsafe, siteMap(unsafe))?.kind === 'next' && violetShown(siteMap(unsafe))?.state !== 'closed',
+  JSON.stringify([unsafe.ruling?.pathways.vwba, turnButtons(unsafe, siteMap(unsafe)), violetShown(siteMap(unsafe))])
 );
 /* WHO JOINS (core 0.8.5, the maintainer, 10 Dec): "more to learn" brings the calculator in as "likely" does; only "unlikely" keeps it out. */
 const unsure = { rows: { 'vwba-2.0': Object.fromEntries(['W1', 'W2', '1', '2', '3', '4', '5', '6'].map((id) => [id, id === '4' ? { state: 'unknown', because: 'not said yet' } : { state: 'met', because: 'recorded' }])) }, sorts: {} };
-const unsureRecord = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: unsure });
+const unsureRecord = projectRecord({ held: toldPhoebe(pumps, { sourceSafe: false }), visit: pumpVisit, sheet: unsure });
 const unsureMap = siteMap(unsureRecord);
 const unsurePath = unsureMap.pathways.find((p) => p.pathway === 'vwba');
 expect(
   'a water pathway that reads "more to learn" is in play, and Violet joins it',
-  unsurePath?.reading === 'more to learn' && unsurePath.inPlay === true && unsurePath.agent === 'violet' && callOf(unsureMap, 'violet').because !== 'pathway unlikely',
-  JSON.stringify([unsurePath, callOf(unsureMap, 'violet')])
+  unsurePath?.reading === 'more to learn' && unsurePath.inPlay === true && unsurePath.agent === 'violet' && violetShown(unsureMap)?.state !== 'closed',
+  JSON.stringify([unsurePath, violetShown(unsureMap)])
 );
 /* THE COACH'S WALK OF 11 DEC, STEP 4: water "more to learn", carbon "unlikely". Quantify lists Violet's calculator and no carbon one, and
    the closed carbon page reads the same ruling (its heading is "Calvin: unlikely for this project", from `map.pathways`, with core's reason). */
@@ -882,7 +900,7 @@ expect(
     },
     sorts: {},
   };
-  const walkRecord = projectRecord({ visit: heardByHer(pumpVisit, { sourceSafe: false }), sheet: walked });
+  const walkRecord = projectRecord({ held: toldPhoebe(pumps, { sourceSafe: false }), visit: pumpVisit, sheet: walked });
   const walkMap = siteMap(walkRecord);
   const quantify = railView(walkRecord, 'quantify', { door: 'free-site', brings }).rail.find((p) => p.id === 'quantify');
   const carbon = walkMap.pathways.find((p) => p.pathway === 'carbon');
@@ -894,8 +912,8 @@ expect(
     JSON.stringify([listed, carbon, walkMap.tellVisitor])
   );
   /* A BLANK FACT DOES NOT KEEP A CALCULATOR OUT (core 0.8.6, the ruling of 10 Dec): the walk's project with the source not yet said. */
-  const noSource = learnedContext(EMPTY_VISIT.context, { does: 'Doses chlorine at hand pumps', type: 'C-11', treatment: 'central', homeUse: 'yes' });
-  const blankRecord = projectRecord({ visit: { ...EMPTY_VISIT, context: noSource, eligibilityHanded: true }, sheet: walked });
+  const noSource = written({ does: 'Doses chlorine at hand pumps', treatment: 'central', homeUse: 'yes' });
+  const blankRecord = projectRecord({ held: noSource, visit: pumpVisit, sheet: walked });
   const blankListed = railView(blankRecord, 'quantify', { door: 'free-site', brings }).rail.find((p) => p.id === 'quantify').listed.items.map((i) => i.id);
   const blankWater = siteMap(blankRecord).pathways.find((p) => p.pathway === 'vwba');
   expect(
@@ -904,13 +922,34 @@ expect(
     JSON.stringify([blankWater, blankListed])
   );
 }
-/* Told to Wellington instead (core 0.8.4): the ruling that waited for the fact is completed by core, so nobody sends Phoebe anything. */
-const toldHim = projectRecord({ visit: { ...pumpVisit, context: learnedContext(pumps, { sourceSafe: false }) }, sheet: likelyWater });
+/* Written on the form instead (core 0.8.4; from 14 Dec 2026 Wellington writes no fact): the ruling that waited for the fact is completed by
+   core, so nobody sends Phoebe anything. */
+const toldHim = projectRecord({ held: written({ sourceSafe: 'no' }, pumps), visit: pumpVisit, sheet: likelyWater });
 expect(
-  'said unsafe to Wellington after her check, the method is worked out with no message to her, and Violet waits only for her turn',
-  toldHim.ruling?.pathways.vwba.methods.includes('vwba-d3') && nextStep(toldHim, siteMap(toldHim)).kind === 'call' && callOf(siteMap(toldHim), 'violet').because === 'waiting for the agent before',
-  JSON.stringify([toldHim.ruling?.pathways.vwba, nextStep(toldHim, siteMap(toldHim)), callOf(siteMap(toldHim), 'violet')])
+  'written unsafe on the form after her check, the method is worked out with no message to her, and Violet waits only for her turn',
+  toldHim.ruling?.pathways.vwba.methods.includes('vwba-d3') && turnButtons(toldHim, siteMap(toldHim))?.kind === 'next' && violetShown(siteMap(toldHim))?.state !== 'closed',
+  JSON.stringify([toldHim.ruling?.pathways.vwba, turnButtons(toldHim, siteMap(toldHim)), violetShown(siteMap(toldHim))])
 );
+
+/* THE SAME NUMBERS (one console, round 2, 14 Dec 2026; core's V14): each of core's made-up projects, filled in on the form, is sealed by this
+   site's own save and read back by core as the paid site reads it. Calvin and Violet must read the same numbers from the record on both sides. */
+{
+  const { SAME_NUMBERS_PROJECTS, sameNumbersRecord } = await import('@waterbots/core/sameNumbers');
+  const { calvinProjectFromRecord } = await import('@waterbots/calvin/agent');
+  const { d3InputFromRecord, d3Run } = await import('@waterbots/violet');
+  const waterNumbers = (record) => JSON.stringify(d3Run({ ...d3InputFromRecord(record), view: 'ex-ante' }).result ?? null);
+  const differ = SAME_NUMBERS_PROJECTS.flatMap((project) => {
+    const before = sameNumbersRecord(project);
+    const arrived = readCoreSeal(buildSeal(before, []));
+    if (!arrived.ok) return [`${project.name}: the seal was refused`];
+    const after = arrived.record;
+    return [
+      ...(JSON.stringify(calvinProjectFromRecord(before)) === JSON.stringify(calvinProjectFromRecord(after)) ? [] : [`${project.name}: Calvin's numbers`]),
+      ...(waterNumbers(before) === waterNumbers(after) ? [] : [`${project.name}: Violet's numbers`]),
+    ];
+  });
+  expect(`the same numbers: core's ${SAME_NUMBERS_PROJECTS.length} made-up projects, sealed by this site and read back, give Calvin and Violet the same numbers`, SAME_NUMBERS_PROJECTS.length > 0 && differ.length === 0, differ.join('; '));
+}
 
 expect(
   'the address carries only the ticket, on production’s welcome page',

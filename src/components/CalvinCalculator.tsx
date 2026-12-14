@@ -47,6 +47,7 @@ import {
   CalculatorWork,
   calvinReportPart,
   useCalculatorState,
+  type CalcState,
   type CalculatorState,
   type CalvinProject,
 } from '@waterbots/calvin/screen';
@@ -138,10 +139,13 @@ function CalvinCarbonState({
   screening,
   place,
   seat,
+  onInputs,
 }: {
   project: CalvinProject;
   place: Place;
   seat?: MutableRefObject<CalculatorState | null>;
+  /** The boxes as the person left them, after every change: the save seals his part from them (`calvinPack`). */
+  onInputs?: (inputs: CalcState) => void;
   header?: (missing: string[]) => ReactNode;
   onSummary?: (summary: CalvinSummary) => void;
   screening: boolean;
@@ -153,6 +157,7 @@ function CalvinCarbonState({
     place,
     /* Rule 22 (calvin 0.10.1): his Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
     exportMode: siteExportMode(),
+    ...(onInputs ? { onInputsChange: onInputs } : {}),
   });
   if (seat) seat.current = calc;
   /* THE COUNT FOLLOWS THE RECORD. The core reads the number served only when

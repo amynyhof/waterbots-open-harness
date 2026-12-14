@@ -185,8 +185,15 @@ function serveRelay(server: ViteDevServer, relay: Relay): void {
 // Port is pinned deliberately. Port 3000 belongs to a different project and is
 // never used by this repo; strictPort makes Vite fail loudly rather than drift
 // onto another port if 5173 is busy.
+/**
+ * THE SITE'S RELEASE, as the save names it (core's `writeSeal`, `release`; one console, round 2): the commit Vercel built, short, or
+ * "local" for a build on this machine. Baked in at build time; it is not a secret.
+ */
+const SITE_RELEASE = `open-site@${(process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)}`;
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), phoebeDevRelay()],
+  define: { __SITE_RELEASE__: JSON.stringify(SITE_RELEASE) },
   server: {
     port: 5173,
     strictPort: true,

@@ -181,25 +181,24 @@ expect('the box starts unticked', /consent: false/.test(form), 'the form does no
 expect('the form shows the keeping line', /\{KEEPING_LINE\}/.test(form), 'KEEPING_LINE is not drawn');
 
 console.log('\n  The ways in, and the counting');
-const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
 const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
 {
-  /* Her word of 16 Nov 2026 on #175: at the foot of the rail. */
-  const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
-  /* The new look (3 Dec 2026): the foot of the left rail is core's foot slot, and the link is one of the plain links in it, after the three
-     menu links and above the scope sentence and "Sign up to manage projects". A plain link, never a solid blue fill. */
-  const at = (what) => rail.indexOf(what);
-  const link = at('>\n            Register your interest');
+  /* ONE CONSOLE, ROUND 2 (Q3 of 12 Dec 2026): "Register your interest" is the top bar's fourth link, in core's words, and the rail has no
+     foot. Core's free bar draws it as a plain link, like the three beside it. */
+  const bar = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
+  const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
+  const links = [...bar.matchAll(/\{ id: '([a-z]+)', label: words\.([a-zA-Z]+)/g)].map((m) => m[2]);
   expect(
-    'the left rail has the link in its foot, among the menu links, above the scope sentence and "Sign up to manage projects"',
-    link > 0 && /foot=\{foot\}/.test(rail) && link > at('MENU_LINKS.map') && link < at('{SCOPE_NOTE}') && at('{SCOPE_NOTE}') < at('>\n        Sign up to manage projects'),
-    'the link is missing, or not in the foot between the menu links and the scope sentence'
+    'the top bar has the link as its fourth, in core’s words, and the rail has no foot of its own',
+    links.length === 4 && links[3] === 'registerInterest' && /FREE_BAR_WORDS\.links/.test(bar) && !/foot=/.test(rail) && !/>\s*Register your interest/.test(rail),
+    JSON.stringify(links)
   );
-  const plain = (css.match(/\.wb-rail-menu-link \{([^}]*)\}/) ?? [])[1] ?? '';
+  /* The free bar only: the Commons keeps its public bar this round (filed in family 4). */
+  const freeBar = bar.slice(bar.indexOf('kind="free"'), bar.indexOf('kind="public"'));
   expect(
-    'it is a plain link like the menu links beside it, never a solid blue fill',
-    /wb-rail-menu-link/.test(rail) && plain !== '' && !/background/.test(plain) && !/btn-primary|wb-site-menu-signup|wb-bar-signup/.test(rail),
-    plain.replace(/\s+/g, ' ')
+    'it is one of core’s plain bar links, never a solid blue fill of the site’s own',
+    /nav=\{nav\}/.test(freeBar) && !/btn-primary|wb-bar-signup|wb-site-menu-signup|<button|<a /.test(freeBar),
+    'the bar draws a button of its own'
   );
 }
 expect('no Commons row says "Coming soon" of an agent that is installed (the close walk, 5 Dec 2026): a module not built says "Not built"', !/Coming soon/.test(shelf) && /Not built/.test(shelf), 'a row still says Coming soon, or none says Not built');

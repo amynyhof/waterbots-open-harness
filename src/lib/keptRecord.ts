@@ -1,9 +1,8 @@
 /**
  * THE RECORD'S REVISION, ITS CHANGE LIST AND HER HELD RULING, KEPT FOR THIS VISIT (core 0.8.0, 6 Dec 2026).
  *
- * The record is still worked out from what the visit holds (src/lib/projectRecord.ts): the visit is the one place the visitor's
- * words live, with where each came from. What this adds is what core's two writes meeting and her ruling again need, and a rebuilt
- * record cannot hold by itself:
+ * The facts are held by the shell, written on core's record form (src/lib/projectRecord.ts); the pin, her results and the
+ * calculators' parts are laid on top each time it is read. What this adds is what her ruling again needs:
  *
  *   - a REVISION, a whole number that goes up by one with every write that changes a fact;
  *   - the CHANGE LIST (core's `ChangeLog`): for each change the fact, the value before and after, who wrote it and where
@@ -24,22 +23,18 @@ import type { Visit } from './visit';
 
 /** Where each kind of write comes from, as the change list says it. */
 export const WRITERS = {
-  /** What the visitor said to Wellington, wherever his chat is. */
-  wellington: { via: 'chat', agent: 'wellington' },
   /** What the visitor told Phoebe: her own write, so it never makes the map call her again (core). */
   phoebe: { via: 'her check', agent: 'phoebe' },
-  /** What the visitor said to Bridget. */
-  bridget: { via: 'chat', agent: 'bridget' },
   /** The pin on the map: the visitor's own click in her tool. */
   pin: { via: 'tool', agent: 'bridget' },
-  /** What the visitor told Calvin, or Violet. */
-  calvin: { via: 'chat', agent: 'calvin' },
-  violet: { via: 'chat', agent: 'violet' },
+  /** A chip or a box in Calvin's or Violet's tool that sets a fact the form does not hold (a calculator's own input). */
+  calvin: { via: 'tool', agent: 'calvin' },
+  violet: { via: 'tool', agent: 'violet' },
   /** Violet's screen, which the visitor sets. */
   violetTool: { via: 'tool', agent: 'violet' },
-  /** The name and the place typed on the left rail, the Project Record's own form. */
+  /** Core's record form: every fact the person gives, and a chip that sets one of its fields (the form ruling of 12 Dec 2026). */
   form: { via: 'record page' },
-  /** A fact carried in with the visitor from the paid site's landing. */
+  /** The name and the description carried in with the visitor from the main site's box. */
   intake: { via: 'site intake' },
 } as const satisfies Record<string, Writer>;
 
@@ -66,34 +61,36 @@ export interface Kept {
 }
 
 /** Keeps the revision, the change list and her held ruling beside the visit and her worksheet. */
-export function useKeptRecord(visit: Visit, sheet: Sheet): Kept {
+export function useKeptRecord(held: ProjectRecord, visit: Visit, sheet: Sheet): Kept {
   const [log, setLog] = useState<ChangeLog>(emptyChangeLog);
-  const [held, setHeld] = useState<ProjectRecord['ruling']>(undefined);
+  const [heldRuling, setHeld] = useState<ProjectRecord['ruling']>(undefined);
   const revision = revisionOf(log);
 
   /* The record as the visit and her worksheet say it now, with her ruling worked out afresh. */
-  const fresh = useMemo(() => projectRecord({ visit, sheet, revision }), [visit, sheet, revision]);
-  const facts = useMemo(() => projectRecord({ visit, sheet, revision, ruling: held }), [visit, sheet, revision, held]);
+  const fresh = useMemo(() => projectRecord({ held, visit, sheet, revision }), [held, visit, sheet, revision]);
+  const facts = useMemo(() => projectRecord({ held, visit, sheet, revision, ruling: heldRuling }), [held, visit, sheet, revision, heldRuling]);
 
   const freshRef = useRef(fresh);
   freshRef.current = fresh;
   const logRef = useRef(log);
   logRef.current = log;
-  const writerRef = useRef<Writer>(WRITERS.wellington);
+  const writerRef = useRef<Writer>(WRITERS.form);
 
   /* THE CHANGE LIST. Each time the record changes, the difference is written into the list under whoever wrote it: the writer the
      shell named when the visit moved, or her check when only her worksheet did. */
   const before = useRef<ProjectRecord | null>(null);
   const visitWas = useRef(visit);
+  const factsWas = useRef(held);
   useEffect(() => {
     const earlier = before.current;
     before.current = facts;
-    const moved = visitWas.current !== visit;
+    const moved = visitWas.current !== visit || factsWas.current !== held;
     visitWas.current = visit;
+    factsWas.current = held;
     if (earlier === null) return;
     const tracked = trackChanges(earlier, facts, moved ? writerRef.current : HER_CHECK, logRef.current);
     if (tracked.entries.length > 0) setLog(tracked.log);
-  }, [facts, visit]);
+  }, [facts, visit, held]);
 
   /* HER RULING IS HELD, and replaced when her worksheet moves or she writes a fact the visitor told her: her turn is what ends her check. */
   const hold = useCallback(() => {
@@ -108,5 +105,5 @@ export function useKeptRecord(visit: Visit, sheet: Sheet): Kept {
     writerRef.current = next;
   }, []);
 
-  return { facts, log, revision, held, writer, ruled: hold };
+  return { facts, log, revision, held: heldRuling, writer, ruled: hold };
 }

@@ -451,8 +451,9 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
   );
   expect('the Register your interest box is gone from the page, and the form is in its place', !/wb-interest-cta|Register your interest/.test(bare(page)) && /<SupportForm /.test(page), 'the box is still there');
   expect(
-    'the form sits with the heading, before the cards, so it is seen without scrolling',
-    /className="wb-supporters-top"[\s\S]*?<h1[\s\S]*?<SupportForm [\s\S]*?className="wb-supporter-grid"/.test(bare(page)),
+    /* From 14 Dec 2026 the heading is core's (`CenterFrame`, Q3 of 12 Dec), and the form is at the top of its card. */
+    'the form sits under the heading, before the cards, so it is seen without scrolling',
+    /<CenterFrame title="Supporters"[\s\S]*?className="wb-supporters-top"[\s\S]*?<SupportForm [\s\S]*?className="wb-supporter-grid"/.test(bare(page)),
     'the form is not beside the heading'
   );
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
@@ -542,7 +543,8 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
     'the line is missing'
   );
   expect('the list is cached for thirty seconds, so others see a new card soon', /s-maxage=30'/.test(readFileSync(join('api', 'supporters.ts'), 'utf8')), 'the cache is longer');
-  expect('the form\'s Post is the page\'s one blue button, and the menu\'s Sign up goes quiet', /btn-primary wb-form-send/.test(page) && /form: onInterest \|\| onSupporters/.test(app), 'the blue rule is not kept');
+  /* The site's blue-button rule went with its own bar (14 Dec 2026): the top bar and its button are core's, and core decides how they look. */
+  expect('the form\'s Post is the page\'s own blue button (a pop-up\'s own yes is the blue one there)', /btn-primary wb-form-send/.test(page) && app.length > 0, 'the form\'s Post is not blue');
 }
 expect('/supporters is served by the page', /"source": "\/supporters"/.test(readFileSync('vercel.json', 'utf8')), 'no rewrite');
 expect(
