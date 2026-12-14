@@ -605,9 +605,9 @@ expect(
 );
 const bridgetSource = readFileSync('src/components/BridgetScreen.tsx', 'utf8');
 expect(
-  'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
+  'her screen opens on the map, her first tab, named in core’s words for the map page ("Map and basin", 14 Dec 2026), at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
   /chat: \(onAbout\) => <AgentPanel host=\{BRIDGET\}/.test(bridgetSource) &&
-    /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
+    /const MAP_TAB = TOOL_PAGE_WORDS\['basin-map'\]\.title;/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
     /const mapShown = !aboutShown;/.test(bridgetSource) && !/useState<ScreenTab>/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
     !/wb-hello|wb-bridget-split/.test(readFileSync('src/styles/base.css', 'utf8')),

@@ -72,7 +72,7 @@ import {
   type Verdicts,
 } from '@waterbots/phoebe';
 import { EligibilityWorksheet } from '@waterbots/phoebe/screen';
-import { ToolPage } from '@waterbots/core/ConsoleFrame';
+import { ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
 import { addGivenFacts, emptyRecord, type ProjectFacts } from '@waterbots/core/record';
 import '../styles/phoebe.css';
 import { chipsFor, withWayOn } from '../lib/chips';
@@ -336,6 +336,7 @@ export default function PhoebeScreen({
   return (
     <AgentScreen
       host={PHOEBE}
+      toolLabel={TOOL_PAGE_WORDS['eligibility-check'].title}
       tabs={{
         chat: (onAbout) => <AgentPanel host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
         tool: (

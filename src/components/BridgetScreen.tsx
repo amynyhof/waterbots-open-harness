@@ -85,7 +85,7 @@ import AgentScreen from '../screen/AgentScreen';
 import { AgentAbout, useSpoke } from '../chat/railChat';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackRow, type PackView } from '../screen/KnowledgePackTab';
-import { AgentPanel, ToolPage } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
 import type { ReactNode } from 'react';
 import BasinMap, { type MapStatus } from './BasinMap';
 
@@ -102,7 +102,8 @@ export const BRIDGET: AgentHost = {
 };
 
 /** Her Tool tab's name on screen. */
-const MAP_TAB = 'Map';
+/* The way back from About names the page it returns to, in core's words for that page (the walk of 14 Dec). */
+const MAP_TAB = TOOL_PAGE_WORDS['basin-map'].title;
 
 export default function BridgetScreen({
   onStatus,
@@ -293,8 +294,12 @@ export default function BridgetScreen({
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title and the line, and the map's card fills the height left. */
         tool: (
           <ToolPage tool="basin-map" {...(readout ? { notice: readout } : {})}>
-            <div style={{ height: '100%', position: 'relative' }}>
-              <BasinMap onStatus={onStatus} pinnedHybas={pin?.hybasId ?? null} onPin={onPin} focus={focus} />
+            {/* Core's card body grows to fill the page but has no fixed height, so "height: 100%" inside it comes to nothing and the map
+                draws 0 pixels tall (the walk of 14 Dec). The map takes the card's space by growing with it, and sits in it from edge to edge. */}
+            <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: 0 }}>
+                <BasinMap onStatus={onStatus} pinnedHybas={pin?.hybasId ?? null} onPin={onPin} focus={focus} />
+              </div>
             </div>
           </ToolPage>
         ),

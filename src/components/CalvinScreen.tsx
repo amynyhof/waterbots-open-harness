@@ -46,7 +46,7 @@ import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import { AgentPanel, ToolPage } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import HandOff from './HandOff';
@@ -217,6 +217,7 @@ export default function CalvinScreen({
   return (
     <AgentScreen
       host={CALVIN}
+      toolLabel={TOOL_PAGE_WORDS['carbon-calculator'].title}
       tabs={{
         /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
         chat: (onAbout) =>
