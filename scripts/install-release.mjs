@@ -46,8 +46,11 @@ function stop(message) {
 }
 if (releases.length === 0) stop('name a release folder, for example core-v0.7.6');
 
-/** The core repository, where every release is published. */
-const RELEASE_REPO = 'amynyhof/waterbots-open-core-modules';
+/** The core repository, where every release is published: beside this one, under the same GitHub owner (read from this checkout's
+    own remote, so no account name is written here). */
+const ORIGIN = spawnSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).stdout?.trim() ?? '';
+const OWNER = /github\.com[:/]([^/]+)\//.exec(ORIGIN)?.[1];
+const RELEASE_REPO = OWNER === undefined ? undefined : `${OWNER}/waterbots-open-core-modules`;
 const seedsAt = process.argv.indexOf('--seeds');
 const SEEDS = seedsAt > 0 ? process.argv[seedsAt + 1] : undefined;
 const GH = process.platform === 'win32' ? 'C:\\Program Files\\GitHub CLI\\gh.exe' : 'gh';
@@ -62,6 +65,7 @@ function publishedElsewhere(tag, file) {
     if (!existsSync(SEEDS)) stop(`--seeds names ${SEEDS}, which is not there`);
     return { sha256: lineFor(readFileSync(SEEDS, 'utf8')), from: `the table in ${SEEDS}` };
   }
+  if (RELEASE_REPO === undefined) stop('this checkout has no GitHub remote named origin, so the core repository is not known; name its SEEDS.md with --seeds <file>');
   const got = spawnSync(GH, ['release', 'download', tag, '-R', RELEASE_REPO, '-p', 'SHA256SUMS.txt', '-O', '-'], { encoding: 'utf8' });
   if (got.status !== 0) stop(`GitHub's SHA256SUMS.txt for ${tag} could not be read (${(got.stderr || got.error?.message || '').trim()}); name the core repository's SEEDS.md with --seeds <file>`);
   return { sha256: lineFor(got.stdout), from: `the release ${tag} on GitHub` };
