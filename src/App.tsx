@@ -576,10 +576,15 @@ export default function App() {
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
   /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record, where core's `landingFor` says: the
-     form until the person presses Done, core's saved page after it. Edit shows the form again, until Done is pressed again. The free site
-     keeps one record for the visit, so the "done" flag lasts the visit. */
+     form until the person presses Done, core's saved page after it. The free site keeps one record for the visit, so the "done" flag lasts
+     the visit. The saved page's Edit shows the form again (core's `RecordPage`: "The site's Edit: it shows the form again"), until Done is
+     pressed or the person leaves the record. */
   const [done, setDone] = useState(false);
-  const face: DeskFace = !started ? 'hero' : landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    setEditing(false);
+  }, [surface]);
+  const face: DeskFace = !started ? 'hero' : editing || landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
@@ -712,8 +717,14 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={() => setDone(true)}
-                        onEdit={() => setDone(false)}
+                        onDone={() => {
+                          setDone(true);
+                          setEditing(false);
+                        }}
+                        onEdit={() => {
+                          setDone(false);
+                          setEditing(true);
+                        }}
                       />
                     )}
 
