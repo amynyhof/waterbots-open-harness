@@ -45,7 +45,7 @@ import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
-import { calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff, type ReadyLine } from '@waterbots/core/consoleCalls';
+import { calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -55,7 +55,8 @@ import type { SealPack } from '@waterbots/core/seal';
 import { useKeptRecord, WRITERS } from './lib/keptRecord';
 import { mapForWellington, metFrom, projectRecord, siteMap, type MapNote } from './lib/projectRecord';
 import { toldRecord, type Teller } from './lib/told';
-import { askOf, buttonsUnder, handOffButton, type Ending } from './lib/turnButtons';
+import { askOf, buttonsUnder, type Ending } from './lib/turnButtons';
+import { newTurnId } from './chat/turnId';
 import type { CarbonFigure } from './lib/visit';
 import { siteExportMode } from './lib/exportReport';
 import type { AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
@@ -581,17 +582,18 @@ export default function App() {
   const face: DeskFace = !started ? 'hero' : landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
-     no model call. Shown under the form until the person's next write: one write draws more than once (the facts, then the change list),
-     so the line is kept with the facts it came with. */
-  const [ready, setReady] = useState<(ReadyLine & { held: ProjectRecord }) | null>(null);
+     no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
+     (core styles that button only inside a chat). Core gives the line once, when a hand-off appears or names another agent. */
   const shownHandOff = useRef<HandOff | null>(null);
+  const appendToHim = asked.append;
   useEffect(() => {
     const line = readyLine(record, map, { before: shownHandOff.current });
     shownHandOff.current = handOffFor(record, map, null);
-    if (line !== null) setReady({ ...line, held });
-    else setReady((r) => (r !== null && r.held !== held ? null : r));
-  }, [record, map, held]);
-  const readyButton = ready === null ? null : handOffButton(ready.handOff, ending, 'desk');
+    if (line === null) return;
+    const id = newTurnId();
+    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: line.line, evidence: [] }]);
+  }, [record, map, appendToHim]);
 
   const openRecord = useCallback(() => {
     setAbout('desk', false);
@@ -712,7 +714,6 @@ export default function App() {
                         onChange={onRecordChange}
                         onDone={() => setDone(true)}
                         onEdit={() => setDone(false)}
-                        ready={ready === null ? null : { line: ready.line, button: readyButton }}
                       />
                     )}
 
