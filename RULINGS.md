@@ -9,7 +9,7 @@ Rulings live in two places only: this page, for how the whole site behaves; and 
 In force from 22 Nov 2026.
 
 ## 1. Private things stay private
-- Never put a real person, partner or project name, or a project ID, in code, comments, commits, pull requests or anything public, unless the maintainer says so. The name scan is the check. GitHub runs it on every pull request; sessions do not run it by hand or mention it in reports unless it fails.
+- Never put a real person, partner or project name, or a project ID, in code, comments, commits, pull requests or anything public, unless the maintainer says so. The name scan is the check. GitHub runs it on every pull request; run it by hand when it makes sense, and mention it only if it finds something.
 - Real filings never enter any repo.
 - No secrets, keys or passwords anywhere. No usernames or personal folder paths.
 - For all three lines above: titles and messages never name what is being removed.
@@ -35,7 +35,7 @@ In force from 22 Nov 2026.
 - How agents behave is set in the agent rules, which every agent reads.
 
 ## 5. Saving and records
-- A project saves only when the user chooses, and only to their own account. The site warns a user before unsaved work is lost.
+- A project is saved to an account only when the user chooses, and only to their own account. After that, each change to the project record saves as the user makes it. The site warns a user before unsaved work is lost.
 - Every save reports what the database really did.
 - The evidence log is locked. Nothing deletes on its own.
 - Every published report pins its exact inputs and versions.

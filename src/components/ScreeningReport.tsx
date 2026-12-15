@@ -2,8 +2,8 @@
  * The screening report — item S21, the maintainer's word of 14 Nov 2026; from 30 Nov 2026 on core's one report frame
  * (core 0.6.4, `ScreeningReport`; the shared console page, rules 45 to 52).
  *
- * PRINT-ONLY. Hidden on screen; "Export report (PDF)" in the left rail prints it through core's print part, or opens it
- * in its own tab (src/lib/exportReport.ts).
+ * IN CORE'S REPORT READER (one console, round 2, 14 Dec 2026): Export in the top bar opens it as a letter page over the console, and the
+ * reader's own Export prints only the page, with core's print rules and core's words when no print window opens.
  *
  * THE FRAME IS CORE'S, AND EACH SECTION IS ITS AGENT'S. This site draws none of its own: no masthead, title, project
  * details, "how produced", "use of figures" or footer, and no calculator's report inside it. It hands core's frame five
@@ -20,8 +20,7 @@
  * any short form in them is spelled out at first use. Bridget's part reads the pin the site holds (bridget 0.4.1).
  */
 
-import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useState } from 'react';
 import { Plain } from '@waterbots/core/shortForms';
 import type { MapPin } from '../lib/visit';
 import {
@@ -36,7 +35,6 @@ import { phoebeReportPart } from '@waterbots/phoebe/screen';
 import { bridgetReportPart } from '@waterbots/bridget/screen';
 import { COUNTRIES } from '@waterbots/calvin/engine';
 import { VERSION as WELLINGTON_VERSION } from '@waterbots/wellington';
-import { REPORT_STAMP_EVENT, SCREENING_REPORT_ID } from '../lib/exportReport';
 import { partNow } from '../lib/reportParts';
 
 /** The country's name for its code, from Calvin's country list, which the record's country codes come from. */
@@ -57,14 +55,9 @@ export default function ScreeningReport({
   /** Violet's figure counts in this screening. */
   water: boolean;
 }) {
-  /* THE DAY IT IS EXPORTED (rule 45): set just before core's print part copies the report, so the copy carries the day the
-     person pressed Export. Only the day is printed. Redrawing then also asks each calculator for its part as it stands. */
-  const [prepared, setPrepared] = useState(() => new Date());
-  useEffect(() => {
-    const before = () => flushSync(() => setPrepared(new Date()));
-    window.addEventListener(REPORT_STAMP_EVENT, before);
-    return () => window.removeEventListener(REPORT_STAMP_EVENT, before);
-  }, []);
+  /* THE DAY IT IS MADE (rule 45): the report is drawn when the reader opens (core's `ReportReader`, one console, round 2), so the day
+     it shows is the day the person opened and exported it, and each calculator's part is asked for as it stands then. */
+  const [prepared] = useState(() => new Date());
 
   const rows = recordRows(record, { countryName });
   const recordPart: ReportPart = {
@@ -81,9 +74,7 @@ export default function ScreeningReport({
 
   return (
     <CoreScreeningReport
-      id={SCREENING_REPORT_ID}
       className="wb-screening-report"
-      hidden
       prepared={prepared}
       record={recordPart}
       {...(funding ? { funding } : {})}

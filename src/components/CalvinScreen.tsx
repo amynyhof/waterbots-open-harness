@@ -33,7 +33,7 @@
 import { crewMember } from '../lib/crew';
 import { useRef, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import type { CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
+import type { CalcState, CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
 import type { GivenFacts } from '@waterbots/core/record';
 import { GS4GG_CALCULATOR_VERSION } from '@waterbots/calvin/engine';
@@ -46,10 +46,11 @@ import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
-import { AgentPanel } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
-import HandOff from './HandOff';
+import { RailNotCalled } from './NotCalled';
+import type { NotCalled as Because } from '@waterbots/core/agentMap';
 import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
 import { CALVIN_PACKAGE_VERSION, CALVIN_RELEASE } from '../lib/calvinProject';
 import { GS_SDWS_LEGACY_V1, GS_SDWS_PAA_V2 } from '../lib/gsSdws';
@@ -82,8 +83,11 @@ export function CalvinTool({
   place,
   screening = false,
   seat,
+  onInputs,
 }: {
   project: CalvinProject;
+  /** The boxes as the person left them, for the save (`calvinPack`). */
+  onInputs?: (inputs: CalcState) => void;
   /** Where Calvin is working: the Free site or the Agent Commons (J2). */
   place: Place;
   header?: (missing: string[]) => ReactNode;
@@ -95,7 +99,7 @@ export function CalvinTool({
 }) {
   return (
     <div>
-      <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} />
+      <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} />
     </div>
   );
 }
@@ -106,6 +110,7 @@ export default function CalvinScreen({
   carried,
   onSummary,
   closed = null,
+  notCalled = null,
   invite = '',
   waiting = false,
   wayOn = [],
@@ -116,21 +121,26 @@ export default function CalvinScreen({
   onWellington,
   heAsks,
   onReplyToHim,
+  onInputs,
 }: {
   project: CalvinProject;
+  /** The boxes as the person left them, handed to the shell for the save (`calvinPack`). */
+  onInputs: (inputs: CalcState) => void;
   /** Whether the kind of project gives a figure: core's answer, from the record (25 Nov 2026). */
   counts: boolean;
   /** The project's facts as the record holds them, which the relay works out what the agent does from (core 0.4.0). */
   carried: () => CarriedRecord | null;
   /** The figure and the facts still needed, handed to the shell so the crew panel and the report read them. */
   onSummary: (summary: CalvinSummary) => void;
-  /** What his desk shows in place of the calculator when the agent map closes it (J4). */
+  /** What his desk shows in place of the calculator when core closes it (`calculatorsShown`). */
   closed?: ReactNode;
+  /** Why the map does not call Calvin, when it does not: its reason goes under core's line in the rail. */
+  notCalled?: Because | null;
   /** Wellington's hand-off line, at the head of his desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
   waiting?: boolean;
-  /** The buttons to what comes next (24 Nov 2026, src/lib/steps.ts). */
+  /** The buttons to what comes next (core's `turnButtons`, src/lib/turnButtons.ts). */
   wayOn?: TurnButton[];
   /** True while Quantify, on his desk, is the step in view: he speaks first then, not on mount. */
   visible: boolean;
@@ -211,17 +221,20 @@ export default function CalvinScreen({
   return (
     <AgentScreen
       host={CALVIN}
+      toolLabel={TOOL_PAGE_WORDS['carbon-calculator'].title}
       tabs={{
-        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
+        /* A closed desk has no chat to hold: the rail says so in core's words, with the map's reason and the way on (core 0.10.0). */
         chat: (onAbout) =>
           closed ? (
-            <HandOff line="" wayOn={wayOn} framed />
+            <RailNotCalled name={CALVIN.name} because={notCalled} wayOn={wayOn} />
           ) : (
             <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
           ),
+        /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <>
-            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
+          <ToolPage tool="carbon-calculator">
+            {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
+            {closed}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
                 visitor types here is their answer too, so a figure it gives ends his part. */}
             <div style={{ display: closed ? 'none' : 'contents' }} onInput={() => window.setTimeout(() => void settled().then(() => shows() && onDone()), 0)}>
@@ -234,9 +247,10 @@ export default function CalvinScreen({
                 onSummary={onSummary}
                 screening
                 seat={seat}
+                onInputs={onInputs}
               />
             </div>
-          </>
+          </ToolPage>
         ),
         pack: <KnowledgePackTab view={CALVIN_PACK} />,
         credentials: <CredentialsTab host={CALVIN} />,

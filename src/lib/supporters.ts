@@ -33,9 +33,6 @@ const EARLIER_ROLES: Record<string, string> = { 'standard-body': 'Standard body'
 
 export const SUPPORT_LIMITS = { name: 80, title: 80, organisation: 120, comment: 280 } as const;
 
-/** The page's intro line, the maintainer's words of 16 Nov 2026. */
-export const SUPPORTERS_INTRO = 'People who want water impact to be faster and fairer to prove.';
-
 /** The quiet link to the page, on the Commons and the interest form. */
 export const SUPPORTERS_LINK = 'See who supports this work';
 

@@ -341,19 +341,20 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
 {
   const wellingtonLib = readFileSync(join('src', 'lib', 'wellington.ts'), 'utf8');
   expect(
-    /* From 24 Nov 2026, the shared console behaviours, item 8: every hand-off has one format, in the next agent's colour
-       and naming the step (src/lib/steps.ts), so Meet is no longer blue and never goes quiet. */
-    'W17, P24, item 8: a route to a colleague draws the hand-off that names the step and "Keep chatting" (a quiet chip) under his message, from the field and the map alone',
-    /* From core 0.6.0 (family 4) the hand-off's words and "Keep chatting" are core's own (consoleWords.ts); from core 0.6.2
-       the verb follows this site's door facts (agent rule 17); from core 0.6.3 there is no "of 3" (rule 30). */
-    /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\)/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) &&
-      /handoffButton\(surface/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) && /buttonsAfter\(answer\.route/.test(wellingtonLib) &&
+    /* From 24 Nov 2026, the shared console behaviours, item 8: every hand-off has one format. FROM 14 DEC 2026 (one console, round 2)
+       what goes under his turn is core's (`turnButtons`, src/lib/turnButtons.ts): the next agent's hand-off in core's words, or Save and
+       Export at the end of the walk; "Keep chatting" is core's word. This site works none of it out. */
+    'W17, P24, item 8: the buttons under his turn are core\'s hand-off and core\'s "Keep chatting", never a step list of the site\'s own',
+    /turnButtons\(record, map, ask \?\? null\)/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) &&
+      /label: handOff\.label/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) &&
+      !existsSync(join('src', 'lib', 'steps.ts')) &&
+      /* From core 0.10.0 the shell draws them from the record now (`seat.draw`), his chips through core's `turnChips`. */
+      /seat\.draw\(his\)/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) &&
       /* The hand-off button's look, the quiet chip and "Keep chatting" with a blue outline are core's one chat's now (core 0.7.3, heroChat);
          this site draws none of them. */
       !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /const blue = button\.primary && !\(button\.reaches && reached\.has\(button\.reaches\)\)/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')) &&
       /wb-chip wb-chip-keep/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')),
-    'the two buttons are not built from the route field'
+    'the buttons are not core\'s'
   );
 }
 // // His gate: 35,772 from 25 Nov 2026 (family 1, second pull request): the status sheet's new part, rule 6's fourth pair and
@@ -501,11 +502,7 @@ if (compileLib.status !== 0) {
 }
 writeFileSync(join(libOut, 'package.json'), '{"type":"commonjs"}');
 const {
-  EMPTY_CONTEXT,
   EMPTY_VISIT,
-  typedContext,
-  learnedContext,
-  pinnedContext,
   applyWellingtonRoute,
   applyEligibilityProgress,
   openedEligibility,
@@ -513,30 +510,19 @@ const {
   eligibilityDone,
 } = createRequire(import.meta.url)(join(libOut, 'visit.js'));
 
-const typed = typedContext(EMPTY_CONTEXT, 'name', 'Walk Borehole');
-expect('a typed name carries typed provenance', typed.name === 'Walk Borehole' && typed.provenance.name === 'typed', JSON.stringify(typed));
-const heard = learnedContext(typed, { name: 'The borehole project', place: 'Turkana', type: 'C-11', stage: 'paper' });
-expect('a typed name is never overwritten by what he heard', heard.name === 'Walk Borehole' && heard.provenance.name === 'typed', JSON.stringify(heard));
-expect('a blank place takes his hearing, marked as from the conversation', heard.place === 'Turkana' && heard.provenance.place === 'chat', JSON.stringify(heard));
-expect('the type and the stage land with their provenance', heard.type === 'C-11' && heard.provenance.type === 'chat' && heard.stage === 'paper' && heard.provenance.stage === 'chat', JSON.stringify(heard));
-// expect('a class lands only beside a drinking-water type, and a change of type clears it', learnedContext(EMPTY_CONTEXT, { type: 'C-11', gsClass: 'HWT' }).gsClass === '' && learnedContext(EMPTY_CONTEXT, { type: 'C-19', gsClass: 'HWT' }).gsClass === 'HWT' && learnedContext(learnedContext(EMPTY_CONTEXT, { type: 'C-19', gsClass: 'HWT' }), { type: 'C-11' }).gsClass === '', 'the class rode where it should not');
-const retyped = typedContext(heard, 'place', 'Turkana County, Kenya');
-expect('the visitor can still overtype a heard place, and it becomes typed', retyped.place === 'Turkana County, Kenya' && retyped.provenance.place === 'typed', JSON.stringify(retyped));
-const heardAgain = learnedContext(retyped, { place: 'somewhere else' });
-expect('and once typed, his later hearing does not move it', heardAgain.place === 'Turkana County, Kenya', JSON.stringify(heardAgain));
-const cleared = typedContext(retyped, 'place', '');
-expect('clearing a field clears its provenance', cleared.place === '' && cleared.provenance.place === '', JSON.stringify(cleared));
-
-const pin = { hybasId: 1040041430, pfafId: 1, level: 4, stressLabel: 'Arid and Low Water Use', subAreaKm2: 87466 };
-const pinned = pinnedContext(EMPTY_CONTEXT, pin);
-expect('a pin fills a blank place, marked as from the pin', /HYBAS 1040041430/.test(pinned.place) && pinned.provenance.place === 'pin', JSON.stringify(pinned));
-expect('a pin never overwrites a typed place', pinnedContext(typedContext(EMPTY_CONTEXT, 'place', 'Nairobi'), pin).place === 'Nairobi', 'the pin overwrote a typed place');
-expect('a pin never overwrites a place told to Wellington', pinnedContext(learnedContext(EMPTY_CONTEXT, { place: 'Turkana' }), pin).place === 'Turkana', 'the pin overwrote a heard place');
-expect("the visitor's words to Wellington replace a pin-filled place", learnedContext(pinned, { place: 'Turkana' }).place === 'Turkana', 'the pin outranked the visitor');
-expect('unpinning clears only a place the pin wrote', pinnedContext(pinned, null).place === '' && pinnedContext(learnedContext(EMPTY_CONTEXT, { place: 'Turkana' }), null).place === 'Turkana', 'unpinning touched the wrong place');
-expect('"none of these" is a type the visit keeps', learnedContext(EMPTY_CONTEXT, { type: 'NONE' }).type === 'NONE', 'NONE was dropped');
-expect('the empty context has no kind field — retired 24 Sep 2026', !('kind' in EMPTY_CONTEXT) && !('kind' in EMPTY_CONTEXT.provenance), 'kind survived');
-expect('the empty context has no standard-of-interest field', !('standard' in EMPTY_CONTEXT), 'the chips concept survived');
+/* ONE CONSOLE, ROUND 2 (14 Dec 2026): the project's facts are the record the shell holds, written on core's form (`writeRecordRow`), and
+   Wellington writes none. What these lines held of the visit's own "typed, heard, pinned" place went with it: the place is not a fact, and
+   the pin gives only the country, where the person left it blank (core's `addPinCountry`, src/lib/projectRecord.ts; check-handoff.mjs). */
+{
+  const { emptyRecord } = await import('@waterbots/core/record');
+  const { writeRecordRow } = await import('@waterbots/core/recordRows');
+  const typed = writeRecordRow(emptyRecord(), { key: 'name', value: 'Walk Borehole' }).record;
+  expect('a name typed on the form is on the record', typed.facts.name === 'Walk Borehole', JSON.stringify(typed.facts.name));
+  const cleared = writeRecordRow(typed, { key: 'name', value: '' }).record;
+  expect('clearing a row on the form clears the fact', cleared.facts.name === undefined, JSON.stringify(cleared.facts.name));
+  const visitKeys = Object.keys(EMPTY_VISIT);
+  expect('the visit holds no project fact of its own: no context, no told list', !visitKeys.includes('context') && !visitKeys.includes('told'), visitKeys.join(', '));
+}
 
 console.log('\n  The screening loop — place does not skip\n');
 /* The worksheet the shell holds, per pack and per row from 25 Sep 2026. An
@@ -544,7 +530,7 @@ console.log('\n  The screening loop — place does not skip\n');
    say about the loop without knowing anything about Phoebe's rows. */
 const NO_SHEET = { rows: {}, sorts: {} };
 expect('a new visit starts at learn', EMPTY_VISIT.stage === 'learn' && EMPTY_VISIT.eligibilityInvite === '', JSON.stringify(EMPTY_VISIT.stage));
-const placed = { ...EMPTY_VISIT, context: learnedContext(EMPTY_CONTEXT, { place: 'Turkana, Kenya', does: 'wells' }) };
+const placed = { ...EMPTY_VISIT };
 expect(
   'a filled place does not move the stage to Partners',
   placed.stage === 'learn',
@@ -574,10 +560,10 @@ const doneSheet = {
 };
 expect(
   'eligibility is done when every row she asks has a verdict',
-  eligibilityDone(invited, doneSheet) === true && eligibilityDone(invited, NO_SHEET) === false,
+  eligibilityDone({}, doneSheet) === true && eligibilityDone({}, NO_SHEET) === false,
   'the done test failed'
 );
-const handed = applyEligibilityProgress(invited, doneSheet);
+const handed = applyEligibilityProgress(invited, {}, doneSheet);
 expect(
   'finishing Eligibility hands back to Wellington, not to the map yet',
   handed.stage === 'partners' &&
@@ -606,24 +592,23 @@ expect(
   'the pin skipped past a pathway that cannot be screened'
 );
 expect(
-  'a pin before Partners, or an unpin, moves no stage; the pin still fills a blank place',
+  'a pin before Partners, or an unpin, moves no stage',
   pinVisit(invited, pinHere, true).stage === 'eligibility' &&
     pinVisit(pinnedOn, null, true).stage === 'quantify' &&
-    pinVisit(pinnedOn, null, true).pin === null &&
-    /HYBAS 2/.test(pinVisit({ ...EMPTY_VISIT, stage: 'partners' }, pinHere, true).context.place),
+    pinVisit(pinnedOn, null, true).pin === null,
   'a pin moved a stage it should not'
 );
 expect(
-  'the shell writes a pin through pinnedVisit, with who the agent map calls, and his greeting back also runs at Quantify',
-  /pinnedVisit\(v, pin, callOf\(now, 'calvin'\)\.called \|\| callOf\(now, 'violet'\)\.called\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
+  'the shell writes a pin through pinnedVisit, with whether core shows a calculator, and his greeting back also runs at Quantify',
+  /pinnedVisit\(v, pin, calculatorsShown\(after, crewBefore\.current\)\.some\(\(c\) => c\.state === 'shown'\)\)/.test(readFileSync('src/App.tsx', 'utf8')) &&
     /visit\.stage !== 'partners' && visit\.stage !== 'quantify'/.test(readFileSync('src/App.tsx', 'utf8')),
   'the shell does not use the map for the pin'
 );
 const bridgetSource = readFileSync('src/components/BridgetScreen.tsx', 'utf8');
 expect(
-  'her screen opens on the map, her first tab, "Map", at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
+  'her screen opens on the map, her first tab, named in core’s words for the map page ("Map and basin", 14 Dec 2026), at full width, with her chat in the right rail; the strip and the side-by-side split are gone (31 Oct 2026; the chat in the rail from 2 Dec 2026)',
   /chat: \(onAbout\) => <AgentPanel host=\{BRIDGET\}/.test(bridgetSource) &&
-    /const MAP_TAB = 'Map';/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
+    /const MAP_TAB = TOOL_PAGE_WORDS\['basin-map'\]\.title;/.test(bridgetSource) && /toolLabel=\{MAP_TAB\}/.test(bridgetSource) && /tool: \(/.test(bridgetSource) && /<BasinMap /.test(bridgetSource) &&
     /const mapShown = !aboutShown;/.test(bridgetSource) && !/useState<ScreenTab>/.test(bridgetSource) &&
     !/NotLiveChat|BridgetHello|wb-hello|opensOn="tool"|wb-bridget-split/.test(bridgetSource) &&
     !/wb-hello|wb-bridget-split/.test(readFileSync('src/styles/base.css', 'utf8')),
@@ -730,27 +715,23 @@ expect(
   /scrollHeight/.test(chatComposerSource) && /line \* 3/.test(chatComposerSource) && /overflowY/.test(chatComposerSource),
   'the composer does not grow'
 );
+/* ONE CONSOLE, ROUND 2 (Q1, Q4 and Q6 of 12 Dec 2026): Export is in core's top bar once something is on the record, and opens the report in
+   core's reader; the bar's one button is core's ("Sign up", then "Save and sign up"); the team box stays under it while a path reads
+   unlikely. The rail has no foot. */
 expect(
-  "S21, and Save from 21 Nov 2026: the report in the left rail; one Save, the top bar's one button, with the team box in the panel under it",
+  "S21, and Save from 14 Dec 2026: Export in the top bar once something is on the record, the report in core's reader, one Save, the team box under it",
   (() => {
-    const left = readFileSync('src/components/NavRail.tsx', 'utf8');
     const door = readFileSync('src/components/SaveDoor.tsx', 'utf8');
-    const chatBox = readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'ScreenChat.js'), 'utf8');
-    const menu = readFileSync('src/components/SiteBar.tsx', 'utf8');
+    const bar = readFileSync('src/components/SiteBar.tsx', 'utf8');
     return (
-      /\{EXPORT_BUTTON\}/.test(left) && !/wb-save-button|Save and sign up|Send my project to the WaterBots team/.test(left) &&
-      !/SaveDoor|Save and sign up/.test(railSource) &&
-      /Send my project to the WaterBots team/.test(door) && (door.match(/'Save and sign up'/g) ?? []).length === 1 &&
-      !/SaveBarSlot|PhoneSaveBar/.test(chatBox + door + appSource) &&
-      /<MenuSave save=\{save\} blue=\{buttonBlue\} \/>/.test(menu) && /<MenuSaveUnder save=\{save\} \/>/.test(menu) &&
-      /save=\{onConsole \? saveDoor : undefined\}/.test(appSource)
+      /exportIt: \{ onClick: onExport/.test(bar) && /onExport && onRecord/.test(bar) && /onRecord=\{onRecord\}/.test(bar) &&
+      /save=\{\{/.test(bar) && /right: <SaveUnder save=\{save\} \/>/.test(bar) &&
+      /Send my project to the WaterBots team/.test(door) && !/'Save and sign up'/.test(door + bar) &&
+      !/foot=\{|EXPORT|<SaveDoor|<SaveUnder/.test(railSource) &&
+      /<ReportReader onClose=/.test(appSource) && /<ScreeningReport /.test(appSource)
     );
-  })() &&
-    /* Family 4: the export runs on core's print part (src/lib/exportReport.ts), and the site says what really happened. */
-    /onExport: exportReport/.test(appSource) && /printScreeningReport\(\)\.then\(\(outcome\) => setExportSaid\(saidFor\(outcome\)\)\)/.test(appSource) &&
-    /return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(readFileSync('src/lib/exportReport.ts', 'utf8')) &&
-    !/Next steps|TOOLS_LINE/.test(railSource),
-  "the report is not in the left rail, or Save is not the bar's one button, or the team box is not with it"
+  })(),
+  "Export is not in the top bar, or the report is not in core's reader, or the bar draws a Save of its own"
 );
 // expect(
   // 'his prompt names the screening loop and forbids a fake live chat',
@@ -823,14 +804,13 @@ expect(
 const adapterSource = readFileSync('src/lib/wellington.ts', 'utf8');
 expect(
   'the adapter sends the one record as core makes it (src/lib/carry.ts), read at send time, and omits it when nothing is on it',
-  adapterSource.includes('getCarried?.() ?? null') && !adapterSource.includes('recordFrom') && clientSource.includes('if (record) body.record = record'),
+  adapterSource.includes('seat.getCarried()') && !adapterSource.includes('recordFrom') && clientSource.includes('if (record) body.record = record'),
   'the adapter still builds its own copy of the visit'
 );
 expect(
-  'the first carried send reads the visit from a ref written before the send, not the last paint',
-  /visitRef\.current/.test(appSource) &&
-    /learnedContext\(visitRef\.current\.context, learned\)/.test(appSource) &&
-    /wellingtonAsk\(\s*onLearned,\s*\(\) => visitRef\.current,\s*onRouted,\s*\(\) => sheetRef\.current,\s*setSurface,\s*\(\) => mapNow\.current\(\),/.test(appSource) &&
+  'the first carried send reads the record from a ref written before the send, not the last paint',
+  /heldRef\.current = next/.test(appSource) &&
+    /getCarried: \(\) => carryNow\.current\('wellington'\)/.test(appSource) &&
     /void sendCarried\(question, \{ carried: true \}\)/.test(appSource),
   'the first ask can still see a blank visit'
 );
@@ -902,27 +882,19 @@ expect(
   withoutCarried('https://open.waterbots.ai/?does=wells&name=Walk')
 );
 
-const stamped = learnedContext(EMPTY_CONTEXT, readCarriedFacts('?does=wells&name=Walk&place=Turkana'));
+/* Q2 OF 12 DEC 2026: a question carried from the main site fills the name and the description as the person's own; the place is dropped,
+   because the country comes from the form's list. */
+{
+  const facts = readCarriedFacts('?does=wells&name=Walk&place=Turkana');
+  expect('the carried facts are read: what it does, its name, its place', facts.does === 'wells' && facts.name === 'Walk' && facts.place === 'Turkana', JSON.stringify(facts));
+}
 expect(
-  'carried facts stamp chat provenance on the visit',
-  stamped.does === 'wells' &&
-    stamped.provenance.does === 'chat' &&
-    stamped.name === 'Walk' &&
-    stamped.provenance.name === 'chat' &&
-    stamped.place === 'Turkana' &&
-    stamped.provenance.place === 'chat' &&
-    stamped.type === '' &&
-    stamped.provenance.type === '' &&
-    stamped.stage === '' &&
-    stamped.provenance.stage === '',
-  JSON.stringify(stamped)
-);
-expect(
-  'the shell writes carried facts into the visit through learnedContext',
+  'the shell writes the carried name and description on the form as the person’s own, and drops the place',
   /readCarriedFacts\(window\.location\.search\)/.test(appSource) &&
-    /carriedFacts\.current/.test(appSource) &&
-    /learnedContext\(v\.context, learned\)/.test(appSource),
-  'facts are not written through learnedContext'
+    /for \(const key of \['name', 'does'\] as const\)/.test(appSource) &&
+    /writeRecordRow\(next, \{ key, value \}\)/.test(appSource) &&
+    !/facts\.place/.test(appSource),
+  'the carried facts are not written through the form, or the place is kept'
 );
 expect('the shell does not toast a bad carry', !/toast/i.test(appSource), 'a toast was added for a bad carry');
 expect('the contract comment names the four keys and forbids type, class and stage', /question=<≤500>\[&does=<≤300>\]\[&name=<≤80>\]\[&place=<≤80>\]/.test(readFileSync('src/lib/carried.ts', 'utf8')) && /No type, class or stage/.test(readFileSync('src/lib/carried.ts', 'utf8')), 'the contract comment does not match Shell A');
@@ -1488,7 +1460,9 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
    even where the map's next step calls the next agent; with his route set, the hand-off is drawn. The console's own file, with a stand-in
    for the relay. Made-up words. */
 {
-  console.log('\n  The hand-off button, from his route only\n');
+  /* FROM 14 DEC 2026 the buttons under his turn are core's (`turnButtons`), which holds the hand-off back while a turn asks about a blank
+     fact. The adapter asks the shell for them with the field his answer asks about. */
+  console.log('\n  The buttons under his turn, from core with the field he asks about\n');
   buildSync({
     entryPoints: [join('src', 'lib', 'wellington.ts')],
     bundle: true,
@@ -1502,32 +1476,35 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
   });
   const { wellingtonAsk } = createRequire(import.meta.url)(join(libOut, 'wellingtonAsk.cjs'));
   const realFetch = globalThis.fetch;
-  const buttonsFor = async (route, reply) => {
+  const askedWith = async (asking) => {
     globalThis.fetch = async () =>
-      new Response(JSON.stringify({ reply, route, answers: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      new Response(JSON.stringify({ reply: 'Where does the water come from?', route: 'none', answers: [], ...(asking ? { asking } : {}) }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const seen = [];
     try {
-      const ask = wellingtonAsk(
-        () => {},
-        () => EMPTY_VISIT,
-        () => {},
-        () => ({ rows: {}, sorts: {} }),
-        () => {},
-        undefined,
-        undefined,
-        undefined,
-        () => ({ kind: 'call', surfaces: ['eligibility'] }),
-        { open: () => {}, report: () => {}, save: () => {} }
-      );
+      const ask = wellingtonAsk({
+        getStage: () => 'learn',
+        getSheet: () => ({ rows: {}, sorts: {} }),
+        getMap: () => undefined,
+        getCarried: () => null,
+        onAnswer: () => {},
+        onHandedOver: () => {},
+        /* From core 0.10.0 the shell draws his buttons from what the turn said (`draw`), and keeps it to draw again (`remember`). */
+        draw: (his) => {
+          seen.push(his.asking);
+          return his.asking ? [] : [{ label: 'Meet Phoebe', handoff: { agent: 'phoebe' }, go: () => {} }];
+        },
+        remember: () => {},
+      });
       const turn = await ask([{ role: 'user', text: 'A borehole for a village.' }], new AbortController().signal, {});
-      return (turn.buttons ?? []).filter((button) => button.handoff !== undefined).map((button) => button.label);
+      return { seen, handoffs: (turn.buttons ?? []).filter((button) => button.handoff !== undefined).map((button) => button.label) };
     } finally {
       globalThis.fetch = realFetch;
     }
   };
-  const asking = await buttonsFor('none', 'How many people will it serve?');
-  const handing = await buttonsFor('eligibility', 'Thank you. Ready to meet Phoebe?');
-  expect('with his route "none" no hand-off is drawn, though the map calls the next agent', asking.length === 0, JSON.stringify(asking));
-  expect('with his route set the hand-off is drawn, even when his reply ends on a question', handing.length === 1 && /Phoebe/.test(handing[0]), JSON.stringify(handing));
+  const asking = await askedWith('waterSource');
+  const free = await askedWith(null);
+  expect('the adapter asks for core’s buttons with the field his answer asks about', asking.seen.includes('waterSource') && free.seen.includes(null), JSON.stringify([asking.seen, free.seen]));
+  expect('the turn carries the buttons core gave, and none of its own', asking.handoffs.length === 0 && free.handoffs.length === 1, JSON.stringify([asking.handoffs, free.handoffs]));
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1544,8 +1521,8 @@ rmSync(libOut, { recursive: true, force: true });
   const client = readFileSync(join('src', 'lib', 'wellingtonClient.ts'), 'utf8');
   const visitLib = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
   expect('his turn is given the country list, so a country named exactly fills Country', relay.includes("import { COUNTRIES } from '@waterbots/calvin/engine';") && relay.includes('countries: COUNTRIES,'), 'the turn carries no countries');
-  expect('the client keeps the country his package matched, and only a three-letter code', client.includes('learned.country = c.country') && client.includes('/^[A-Z]{3}$/.test(c.country)'), 'the client drops or trusts the country');
-  expect('a country the person named is kept on the visit and put on the record as theirs', visitLib.includes('if (learned.country) next = { ...next, country: learned.country };') && readFileSync(join('src', 'lib', 'projectRecord.ts'), 'utf8').includes('context.country ? { country: context.country } : {}'), 'the country is not carried onto the record');
+  /* From 14 Dec 2026 he writes no fact: the person puts the country on the form, from its list. */
+  expect('he writes no fact: the client keeps nothing he learned, and the visit holds no country', !/learned/.test(client) && !/\bcountry\??:/.test(visitLib), 'a fact he heard is still written');
 }
 
 console.log('');

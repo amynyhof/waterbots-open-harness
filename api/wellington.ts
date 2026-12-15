@@ -13,7 +13,7 @@
  * that fails on our side is put back.
  *
  * HE ROUTES; HE DOES NOT ANSWER IN A COLLEAGUE'S PLACE. His replies carry a
- * route and what he learned about the project as fields, and the console acts
+ * route and the one form field he asks about as fields, and the console acts
  * on the fields, never on the prose. Only a question outside every lane is an
  * abstention, and only those are written to the shared log, marked as his —
  * maintainer's ruling C, 2 Sep 2026.
@@ -43,7 +43,6 @@ import {
   checkWellingtonTurn,
   openedLine,
   readMap,
-  refusedCount,
   wellingtonBlocks,
   wellingtonInstructions,
   type Joined,
@@ -145,7 +144,6 @@ export async function POST(req: Request): Promise<Response> {
     at?: unknown;
     to?: unknown;
     map?: unknown;
-    asked?: unknown;
   };
   try {
     body = (await req.json()) as {
@@ -158,7 +156,6 @@ export async function POST(req: Request): Promise<Response> {
       at?: unknown;
       to?: unknown;
       map?: unknown;
-      asked?: unknown;
     };
   } catch {
     return problem(400, 'That request could not be read.');
@@ -217,10 +214,9 @@ export async function POST(req: Request): Promise<Response> {
     clean.push({ role: m.role, content: m.content });
     if (m.role === 'user') lastQuestion = m.content;
   }
-  /* THE VISITOR'S OWN WORDS in this chat, and nobody else's (core 0.5.0): his package fills a fact about the kind only
-     from them, and a yes or no only as the answer to the question his last reply asked (`asked`, its `asking`). */
+  /* THE VISITOR'S OWN WORDS in this chat, and nobody else's: his package reads them only to tell whether he has spoken in this visit.
+     No fact is read from them (Wellington 0.6.0: he writes no fact; the person fills the form). */
   const said = clean.flatMap((m) => (m.role === 'user' && typeof m.content === 'string' ? [m.content] : []));
-  const asked = typeof body.asked === 'string' && /^[\w.-]{1,60}$/.test(body.asked) ? body.asked : undefined;
   if (returned && (clean.length === 0 || clean[clean.length - 1].role !== 'user')) {
     /* The model needs a user turn. This line is never shown as a bubble. */
     clean.push({ role: 'user', content: openedLine(opened ?? { returned: true }) });
@@ -253,9 +249,8 @@ export async function POST(req: Request): Promise<Response> {
     pass,
     ...(changes ? { changes, lastSeen } : {}),
     messages: said,
-    /* The countries, so a country the person names exactly fills Country and a pin that disagrees is asked about (core 0.8.2). */
+    /* The countries the site lists, so the record's country is named from it. */
     countries: COUNTRIES,
-    ...(asked ? { asked } : {}),
     /* With the tab he has open (rule 42, core 0.6.4). */
     door: freeSiteDoor((body as Record<string, unknown>).openTab),
   });
@@ -477,7 +472,6 @@ export async function POST(req: Request): Promise<Response> {
 
   return json(200, {
     ...answer,
-    ...(refusedCount(parsed) ? { refused: refusedCount(parsed) } : {}),
     usage: {
       cacheRead: response.usage.cache_read_input_tokens ?? 0,
       cacheWrite: response.usage.cache_creation_input_tokens ?? 0,

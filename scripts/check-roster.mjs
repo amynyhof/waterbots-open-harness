@@ -34,6 +34,10 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { LineCounter, parseDocument, isMap, isSeq, isScalar } from 'yaml';
 
+/** The seat word core's crew list gives an agent (`agentLook`), for a crew row that takes it from there. */
+const { agentLook } = await import('@waterbots/core/ConsoleFrame');
+const coreRole = (id) => agentLook(id)?.role;
+
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
@@ -198,6 +202,16 @@ function walkArray(file, variableName, onObject) {
         for (const prop of element.properties) {
           if (ts.isPropertyAssignment(prop) && ts.isStringLiteral(prop.initializer)) {
             fields[prop.name.getText(source)] = { value: prop.initializer.text, line: lineOf(prop) };
+          }
+          /* A seat word the site takes from core's crew list (`roleOf('<id>')`, 14 Dec 2026) is read from core, so the roster still holds it. */
+          if (
+            ts.isPropertyAssignment(prop) &&
+            ts.isCallExpression(prop.initializer) &&
+            prop.initializer.expression.getText(source) === 'roleOf' &&
+            prop.initializer.arguments.length === 1 &&
+            ts.isStringLiteral(prop.initializer.arguments[0])
+          ) {
+            fields[prop.name.getText(source)] = { value: coreRole(prop.initializer.arguments[0].text), line: lineOf(prop) };
           }
         }
         onObject(fields, lineOf(element));

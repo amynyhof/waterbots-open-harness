@@ -128,7 +128,14 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.4**
+**Next number: F1.5**
+
+**F1.4 · Wellington leads from the rail and writes no fact; the site stops working things out beside core.** v1 · BONES. Filed 14 Dec 2026, built
+in the round's one pull request (the paste of 14 Dec). He starts in the hero chat; once a project starts, core's `teamLeadMode` puts the form in the
+middle and him in the right rail, one conversation in both seats. His answer's `asking` points the form at the field he asks for; the person fills
+it. The chips write through the form's field as the person's write. What comes next, the buttons under a turn, which calculators show and the crew
+are core's calls (`handOffFor`, `turnButtons`, `calculatorsShown`, `crewShown`, `journeySteps`); the site's own step list and its counting
+rules come out.
 
 
 What belongs here: how agents plug into both sites; the one shared project record; what each agent reads and writes; which pathway and method a project is on and which are unlikely; hand-offs between agents; installing core releases.
@@ -294,7 +301,19 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.1**
+**Next number: F4.4**
+
+**F4.1 · One console, round 2: the free site's screens on core 0.9.0.** v1 · BONES. Filed 14 Dec 2026, built in the round's one pull request (the
+paste of 14 Dec; the target of 12 Dec). Core's white free top bar with its four links, Sign up turning into Save and sign up once something is on the
+record, and Export there; the rail is the journey only, with no foot; the record has two faces, core's form while it is being set up and core's saved
+page (with Edit, no saved date) after; every screen sits in core's frame (the map, Calvin and Violet in core's tool page, the About pages, the report
+reader, Register your interest and Supporters); every empty line is core's words. The site's own console grounds and its record, rail, bar and tab
+rules come out for core's stylesheet.
+
+**F4.2 · The narrow-window menus.** Not this round (the paste of 14 Dec 2026): they go with the mobile sprint (S24). Desktop only until then.
+
+**F4.3 · The Agent Commons pages stay as they are this round.** Not this round (the paste of 14 Dec 2026). They move to core's frame in their own
+round, with the Commons slices (S18, S19, S20, S27).
 
 What belongs here: what a visitor sees and clicks, the same on both sites: layout, navigation, header, Save, words, phone, design, report.
 
@@ -656,7 +675,12 @@ review itself is her hand's work, outside this repository (rule zero); only its 
 
 ### 10 · Project data and evidence
 
-**Next number: F10.1**
+**Next number: F10.2**
+
+**F10.1 · The Save door seals the record the shell holds.** v1 · BONES. Filed 14 Dec 2026, built in the round's one pull request (the paste of 14
+Dec). The save seals the record already on the screen, so her ruling crosses as saved, with the release and each calculator's own part
+(`calvinPack`, `violetPack`) from the boxes the person filled. Violet's part comes off where she is closed. The site's own list of her fields goes.
+Then the page moves to the paid site; the "Your project is saved" card is the paid site's alone.
 
 What belongs here: saving, the save's shape, versions, and the report's pinned inputs. Added by the maintainer on 25 Nov 2026.
 

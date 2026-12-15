@@ -26,7 +26,7 @@
  *     the role among them, and passes the same filter.
  *   - "Questions? hello@waterbots.ai" at the foot of the page.
  *
- * ONE BLUE BUTTON (src/lib/blue.ts): the form's Post is the page's next step; in a pop-up, the pop-up's
+ * ONE BLUE BUTTON: the form's Post is the page's next step; in a pop-up, the pop-up's
  * own yes is the blue one.
  */
 
@@ -39,7 +39,6 @@ import {
   QUESTIONS_ADDRESS,
   QUESTIONS_WORDS,
   ROLES,
-  SUPPORTERS_INTRO,
   SUPPORT_LIMITS,
   THANKS_EDIT_LINE,
   THANKS_HEAD,
@@ -61,7 +60,8 @@ import {
   type ShownSupporter,
   type SupportersReading,
 } from '../lib/supporters';
-import { SAVE_WORDS } from '@waterbots/core/consoleWords';
+import { PAGE_WORDS, SAVE_WORDS } from '@waterbots/core/consoleWords';
+import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import { Portrait } from './CommonsShelf';
 import WellingtonLeaning from './WellingtonLeaning';
 import { crewMember } from '../lib/crew';
@@ -140,15 +140,12 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
 
   return (
     <div className="wb-supporters">
-      <div style={{ maxWidth: 880, margin: '0 auto', padding: '28px var(--gutter) 32px' }}>
-        {/* The heading and the form side by side on a laptop, the form right under the heading on a
-            phone, so the form is seen without scrolling. The cards come below. */}
+      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, both core's words (`PAGE_WORDS`, core 0.10.0), then the one white card. */}
+      <CenterFrame title={PAGE_WORDS.supporters.title} line={PAGE_WORDS.supporters.line} cardTitle={null}>
+        {/* Wellington beside the form on a laptop, the form right at the top on a phone, so the form is seen without scrolling.
+            The cards come below. */}
         <div className="wb-supporters-top">
           <div className="wb-supporters-head" style={{ minWidth: 0 }}>
-            <h1 style={{ fontSize: 24, margin: '0 0 6px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>Supporters</h1>
-            <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-              {SUPPORTERS_INTRO}
-            </p>
             {/* Wellington, reclining — the figure from her concept note, as on the Commons
                 (WellingtonLeaning.tsx). Decoration only; hidden on a phone, where the form needs the room. */}
             <WellingtonLeaning className="wb-supporters-wellington" style={{ marginTop: 18, width: 128, height: 144, opacity: 0.35 }} />
@@ -207,7 +204,7 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
         <p className="wb-supporters-foot">
           {QUESTIONS_WORDS} <a href={`mailto:${QUESTIONS_ADDRESS}`}>{QUESTIONS_ADDRESS}</a>
         </p>
-      </div>
+      </CenterFrame>
     </div>
   );
 }

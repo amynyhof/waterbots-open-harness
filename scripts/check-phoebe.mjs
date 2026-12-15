@@ -1124,7 +1124,9 @@ const loadApi = (name) => import(pathToFileURL(join(apiOut, name)).href);
    answers the relay's one request the way the real service streams, with a
    fixed answer that never reaches a person. The maintainer's ruling of
    25 Aug 2026 allows it. What it proves is the relay's half — that her reply
-   goes out in pieces as it is written, that the pieces add up to the checked
+   is held until her answer is cleared and then goes out whole (14 Dec 2026: a
+   withheld reply had flashed and been taken back), that the further call goes
+   out in pieces as it is written, that what goes out adds up to the checked
    reply, and that a pass asking for a card set is never shown. Whether the real
    service writes needCards first is what only a measured run can say.
 --------------------------------------------------------------------------- */
@@ -1203,9 +1205,9 @@ const plain = await streamedAsk();
 const pieces = plain.lines.filter((l) => l.type === 'text');
 const done = plain.lines.at(-1);
 expect(
-  'the reply goes out in pieces as it is written, and the pieces add up to the checked reply',
+  'the reply is held until her answer is cleared, then goes out, and what goes out is the checked reply',
   /application\/x-ndjson/.test(plain.type ?? '') &&
-    pieces.length > 3 &&
+    pieces.length >= 1 &&
     pieces.map((l) => l.text).join('') === STAND_IN_REPLY &&
     done?.type === 'done' &&
     done.answer.reply === STAND_IN_REPLY &&
@@ -1236,9 +1238,9 @@ script = [
 const outOfOrder = await streamedAsk();
 const resetAt = outOfOrder.lines.findIndex((l) => l.type === 'reset');
 expect(
-  'if needCards comes after the reply anyway, what was shown is reset before the second pass speaks',
-  resetAt > 0 &&
-    outOfOrder.lines.slice(resetAt + 1).filter((l) => l.type === 'text').map((l) => l.text).join('') === STAND_IN_REPLY &&
+  'if needCards comes after the reply anyway, nothing of the first pass is shown: it was held, so nothing is taken back',
+  resetAt === -1 &&
+    outOfOrder.lines.filter((l) => l.type === 'text').map((l) => l.text).join('') === STAND_IN_REPLY &&
     outOfOrder.lines.at(-1)?.answer?.reply === STAND_IN_REPLY,
   JSON.stringify(outOfOrder.lines.filter((l) => l.type !== 'text'))
 );
@@ -1261,16 +1263,17 @@ script = [answerOf({ reply: STALE_REPLY, handBack: 'wellington', rows: [STALE_RO
 const before = seen.length;
 const asked = await streamedAsk();
 const reasked = seen.slice(before);
-/* What stands on the screen: the text after the last reset. Anything the withheld answer wrote while it streamed is reset before the further call speaks. */
+/* What stands on the screen: the text after the last reset. The withheld answer's words are held and never sent, so nothing is reset (14 Dec 2026). */
 const lastReset = asked.lines.map((l) => l.type).lastIndexOf('reset');
 const shown = asked.lines.slice(lastReset + 1).filter((l) => l.type === 'text').map((l) => l.text).join('');
 const flashed = asked.lines.slice(0, Math.max(lastReset, 0)).some((l) => l.type === 'text');
 const finalAnswer = asked.lines.at(-1)?.answer;
 expect(
-  'an answer whose own verdicts end her check is not shown: she is asked once more, and that answer is the one shown, marked final',
+  'an answer whose own verdicts end her check is never shown, not even for a moment: she is asked once more, and that answer is the one shown, marked final',
   reasked.length === 2 &&
     shown === STAND_IN_REPLY &&
-    (!flashed || lastReset > 0) &&
+    !flashed &&
+    lastReset === -1 &&
     asked.lines.at(-1)?.type === 'done' &&
     finalAnswer.reply === STAND_IN_REPLY &&
     finalAnswer.reread === true &&

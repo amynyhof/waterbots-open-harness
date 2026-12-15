@@ -1,67 +1,72 @@
 /**
- * What a calculator's desk shows when the agent map closes it — J4, 23 Nov 2026 (RULINGS.md, section 4): an
- * unlikely pathway's agent is not called in the screening. The visitor is told why, what would change it, and
- * that they may browse it in the Agent Commons. Its row there does not open yet (the maintainer's word of 28 Oct
- * 2026), and the line says so. ONE RULING (core 0.8.5): the reading and its words are the agent map's (`map.pathways`,
- * `map.tellVisitor`), the same map that closed the desk, never a reading worked out here or read from `record.pathways`.
- *
- * NO CALCULATOR YET (25 Nov 2026): where the pathway stays in play and no calculator covers this kind of project, the desk
- * shows the maintainer's one sentence and nothing else.
+ * A CALCULATOR THAT IS CLOSED, OR HAS NO CALCULATOR YET, in core's words (one console, round 2, 14 Dec 2026). Which state a calculator is in
+ * is core's call (`calculatorsShown`); why, and what would change it, are the map's (`tellVisitor`); the labels and the sentences are core's
+ * (`CLOSED_CALCULATOR_WORDS`, `EMPTY_WORDS`). This file only lays them out. It writes no sentence of its own.
  */
 
-import type { AgentMap } from '@waterbots/core/agentMap';
-import type { StandardId } from '@waterbots/core/standards';
-import { NO_CALCULATOR_YET, PATHWAY_NAME } from '../lib/projectRecord';
-import { COMMONS_LABEL } from '../lib/pages';
+import type { AgentMap, NotCalled as Because } from '@waterbots/core/agentMap';
+import type { CalculatorState } from '@waterbots/core/consoleCalls';
+import { CLOSED_CALCULATOR_WORDS, EMPTY_WORDS, notCalledLine } from '@waterbots/core/consoleWords';
+import type { TurnButton } from '@waterbots/core/heroChat/evidence';
+import HandOff from './HandOff';
 
-export default function NotCalled({
-  pathway,
-  map,
-  onCommons,
-}: {
-  pathway: StandardId;
-  /** The agent map that closed this desk: its reading for the pathway, and what the visitor is told. */
-  map: AgentMap;
-  onCommons: () => void;
-}) {
-  const reading = map.pathways.find((p) => p.pathway === pathway)?.reading ?? null;
-  const told = map.tellVisitor.find((t) => t.pathway === pathway);
+/** Why the map does not call this agent (`map.agents`, `called: false`), or null when it calls them. */
+export function notCalledBecause(map: AgentMap, agent: 'calvin' | 'violet'): Because | null {
+  const call = map.agents.find((a) => a.agent === agent);
+  return call !== undefined && !call.called ? call.because : null;
+}
+
+/**
+ * THE RIGHT RAIL BESIDE A CALCULATOR NOBODY HAS CALLED (core 0.10.0): never blank. Core's line (`EMPTY_WORDS.railNotCalled`) in place of
+ * the agent's chat, the map's reason under it in core's words (`notCalledLine`), and the way on, so the rail is never a dead end.
+ */
+export function RailNotCalled({ name, because, wayOn }: { name: string; because: Because | null; wayOn: TurnButton[] }) {
   return (
-    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div data-not-called={pathway} style={{ padding: '24px 0' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 12px', lineHeight: 1.3 }}>
-          {PATHWAY_NAME[pathway] ?? pathway}
-          {reading ? `: ${reading} for this project` : ''}
-        </h2>
-        {told?.reason && <Line label="Why" text={told.reason} />}
-        {told?.wouldChange && <Line label="What would change it" text={told.wouldChange} />}
-        <p className="t-body" style={{ margin: '14px 0 0', fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-          If one of those answers changes, tell Wellington or Phoebe and it is read again. You can read about this
-          calculator in the{' '}
-          <button type="button" className="wb-row-action" onClick={onCommons}>
-            {COMMONS_LABEL}
-          </button>
-          ; it does not open there yet.
+    <div data-rail-not-called style={{ padding: '12px 18px' }}>
+      <p className="t-body" style={{ margin: '0 0 8px' }}>
+        {EMPTY_WORDS.railNotCalled(name)}
+      </p>
+      {because !== null && (
+        <p className="t-body" style={{ margin: '0 0 12px', color: 'var(--ink-2)' }}>
+          {notCalledLine(because, name)}
         </p>
-      </div>
+      )}
+      <HandOff line="" wayOn={wayOn} />
     </div>
   );
 }
 
-export function NoCalculatorYet() {
+const PATHWAY_OF = { calvin: 'carbon', violet: 'vwba' } as const;
+
+export default function NotCalled({ state, map }: { state: CalculatorState | undefined; map: AgentMap }) {
+  if (state?.state === 'no calculator yet') {
+    return (
+      <p data-no-calculator className="t-body">
+        {state.words}
+      </p>
+    );
+  }
+  if (state === undefined || state.state === 'shown') {
+    return (
+      <p data-not-called className="t-body">
+        {EMPTY_WORDS.noCalculators}
+      </p>
+    );
+  }
+  const told = map.tellVisitor.find((t) => t.pathway === PATHWAY_OF[state.agent]);
   return (
-    <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-      <div data-no-calculator style={{ padding: '24px 0' }}>
-        <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>{NO_CALCULATOR_YET}</p>
-      </div>
+    <div data-not-called={state.agent}>
+      <Line label={CLOSED_CALCULATOR_WORDS.why} text={CLOSED_CALCULATOR_WORDS.because(state.why)} />
+      {told?.wouldChange && <Line label={CLOSED_CALCULATOR_WORDS.wouldChange} text={told.wouldChange} />}
+      <p className="t-body">{CLOSED_CALCULATOR_WORDS.reopen}</p>
     </div>
   );
 }
 
 function Line({ label, text }: { label: string; text: string }) {
   return (
-    <p className="t-body" style={{ margin: '0 0 10px', fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-      <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{label}.</strong> {text}
+    <p className="t-body">
+      <strong>{label}.</strong> {text}
     </p>
   );
 }

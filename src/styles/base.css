@@ -22,7 +22,6 @@ body {
   line-height: 1.6;
   letter-spacing: var(--track-body);
   color: var(--ink);
-  background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,18 +49,6 @@ body {
   font-weight: 600;
   line-height: 1.2;
 }
-.t-h3 {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.t-body {
-  font-size: var(--fs-body);
-}
-.t-caption {
-  font-size: var(--fs-caption);
-  color: var(--ink-3);
-}
 
 /* Mono is for values: IDs, units, counts, currency, timestamps, citations. */
 .t-mono {
@@ -69,26 +56,6 @@ body {
   font-weight: 400;
 }
 
-/* The eyebrow is the signature type element — SECTION HEADERS ONLY.
-   A repeated label (a table column head) is .label, never an eyebrow. */
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: var(--track-eyebrow);
-  color: var(--ink-3);
-}
-.eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 1px;
-  background: currentColor;
-  flex: none;
-}
 .eyebrow.admin {
   color: var(--role-admin);
 }
@@ -421,70 +388,6 @@ body {
   text-underline-offset: 2px;
 }
 
-/* The project's name, typed in the card itself — look pass, 8 Sep 2026. The
-   rail input's quiet look at the card's title size. */
-.wb-rail-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-  min-width: 0;
-  flex: 1;
-}
-.wb-rail-name::placeholder {
-  color: var(--ink-3);
-  font-weight: 600;
-}
-.wb-rail-name-box {
-  display: block;
-  width: 100%;
-  margin-top: 7px;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.4;
-  padding: 7px 9px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  outline: none;
-  transition: border-color var(--dur) var(--ease);
-}
-.wb-rail-name-box:focus {
-  border-color: var(--tide-ui);
-}
-.wb-rail-name-box::placeholder {
-  color: var(--ink-3);
-  font-weight: 400;
-}
-/* Rule 37 (30 Nov 2026): the project's name is the card's heading, at the body size in the heading weight, on one line
-   with its fold control and the (i). Tokens only. */
-.wb-rail-name-box.wb-rail-name-heading {
-  margin-top: 0;
-  font-size: var(--fs-body);
-  font-weight: 600;
-}
-/* Rule 55 (1 Dec 2026): a given name is plain text at the heading's size, with a small pencil to fix it. Tokens only. */
-.wb-rail-name-text {
-  font-size: var(--fs-body);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.wb-rail-pencil {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  min-width: 32px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: var(--r-sm);
-  color: var(--ink-3);
-  cursor: pointer;
-}
-.wb-rail-pencil:hover,
-.wb-rail-pencil:focus-visible {
-  color: var(--ink);
-}
-
 /* The (i) beside the record's eyebrow. Its explainer is the title, on hover
    and on focus, and the accessible label carries the same words. */
 .wb-info {
@@ -564,24 +467,10 @@ body {
   align-items: center;
   min-width: 0;
 }
-/* THE WAY BACK FROM "ABOUT [NAME]" to the tool (3 Dec 2026), in front of the Knowledge pack and Credentials tabs. */
-.wb-tabs-back {
-  flex: none;
-  min-height: 44px;
-  margin-right: 14px;
-  padding: 0 4px;
-  background: transparent;
-  border: 0;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: var(--tide-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
+
 /* From 1280 pixels a row with no tab and no way back holds nothing (the console's tool has no tabs), so it is not drawn. */
 @media (min-width: 1280px) {
-  .wb-tabs:not(:has(.wb-tab, .wb-tabs-back)) {
+  .wb-tabs:not(:has(.wb-tab)) {
     display: none;
   }
 }
@@ -1016,8 +905,6 @@ button.wb-info {
     height: auto;
   }
 
-
-
   /* WHILE A BOX IS TYPED IN, the menu and the Commons' way back step aside,
      and the chat takes the whole screen above the keyboard. */
   html.wb-typing .wb-crumb {
@@ -1104,17 +991,6 @@ button.wb-info {
     padding: 0 7px;
     margin-right: 0;
   }
-
-
-
-
-
-
-
-
-
-
-
 
   /* Credentials: room on the right, clear of the edge. */
   .wb-credentials {
@@ -1240,27 +1116,6 @@ button.wb-info {
   }
 }
 
-/* THE REPORT BUTTON in the left rail, under the project (S21): quiet, because
-   blue is for the one main next step. */
-/* Family 4 (the shared console page of 26 Nov 2026): the Export button's words
-   (rule 13), what the site says when no print window opened, and Phoebe's
-   progress in the rail (rule 2). Tokens only. */
-.wb-report-how {
-  margin: 6px 2px 0;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-.wb-report-said {
-  margin: 8px 0 0;
-  padding: 8px 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--card);
-}
 .wb-link-button {
   padding: 0;
   border: 0;
@@ -1352,50 +1207,10 @@ button.wb-info {
   }
 
 }
-/* Rule 38: a fact an agent has just added or changed is marked for a moment, with the brand's quiet Tide wash. */
-.wb-record-row.is-fresh {
-  background: color-mix(in oklab, var(--tide) 8%, transparent);
-  border-radius: var(--r-sm);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wb-record-row {
-    transition: background-color var(--dur) var(--ease);
-  }
-}
-.wb-report-button {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-.wb-report-button:hover {
-  border-color: var(--ink-4);
-}
-/* Export and its note at the rail's foot, just above Register your interest (30 Nov 2026), on the rail's own 12px sides. */
-.wb-rail-export {
-  flex: none;
-  padding: 0 12px;
-}
 
-/* THE SCREENING REPORT (S21) is print-only: hidden on screen. From 27 Nov 2026 (family 4)
-   core's print part (@waterbots/core/print, with its rules in report.css, which
-   @waterbots/calvin/styles.css carries) copies it into a print area of its own under
-   <body> and prints only that, or opens it in its own tab, so no console panel can clip
-   it and a cancelled print leaves nothing behind. This site keeps only its look. Core's
-   own reports also use the class .wb-report, so the hiding is by this report's own class. */
+/* THE SCREENING REPORT (S21) opens in core's reader (`ReportReader`, one console, round 2, 14 Dec 2026), which prints it through core's
+   print part with Export. This site keeps only its look. */
 .wb-screening-report {
-  display: none;
-}
-.wb-print-root .wb-screening-report,
-body.wb-report-tab .wb-screening-report {
-  display: block;
   max-width: 7.5in;
   margin: 0 auto;
   color: var(--ink);
@@ -1625,7 +1440,6 @@ body.wb-report-tab .wb-screening-report {
     min-height: var(--wb-tap, 44px);
   }
 
-
   /* Small marks inside a line keep their size; an unseen layer around each takes the tap. */
   .wb-info,
   .wb-link-button {
@@ -1763,18 +1577,6 @@ body.wb-report-tab .wb-screening-report {
   margin-bottom: 10px;
 }
 
-/* Inside the menu the rail sits at the menu's width, with no edge of their own. */
-.wb-console-menu .wb-rail-embedded {
-  min-height: 0;
-}
-
-/* Rule 27: the beta note's scope sentence lives in the left rail, above waterbots.ai, out of the typing box (NavRail.tsx). */
-.wb-rail-scope {
-  margin: 8px 12px 4px;
-  line-height: 1.45;
-  color: var(--ink-3);
-}
-
 /* ---------------------------------------------------------------------------
    THE NEW LOOK (the maintainer, 3 Dec 2026; the rules are in the handoff folder's NEW_LOOK_RULES.md). The shared pieces (the top
    bar, the left rail, the agent's head, the centre's frame) are core's and carry their own inline styles from these tokens; what
@@ -1896,65 +1698,6 @@ body.wb-report-tab .wb-screening-report {
   width: auto !important;
   border-right: 0 !important;
 }
-.wb-rail-embedded [data-journey-rail] {
-  width: auto !important;
-  min-height: 0 !important;
-  border-right: 0 !important;
-}
-
-.wb-rail-foot {
-  display: flex;
-  flex-direction: column;
-  margin: -8px -24px;
-}
-/* THE FOOT IS TWO ROWS, not four (the maintainer's walk of 4 Dec 2026: the rail scrolled at 900 pixels high): the three menu links and
-   Register your interest sit in two columns, each still 44 pixels tall. No link was dropped. */
-.wb-rail-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 8px;
-  padding: 0 24px;
-}
-.wb-rail-links .wb-rail-menu-link {
-  line-height: 1.25;
-}
-.wb-rail-menu-link,
-.wb-rail-signup {
-  display: flex;
-  align-items: center;
-  min-height: var(--wb-tap, 44px);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  text-decoration: none;
-}
-.wb-rail-menu-link {
-  color: var(--wb-quiet);
-}
-.wb-rail-menu-link:hover {
-  color: var(--wb-ink);
-}
-.wb-rail-signup {
-  padding: 0 24px;
-  margin-top: 2px;
-  border-top: 1px solid var(--wb-line);
-  color: var(--wb-blue);
-  font-weight: 500;
-}
-.wb-rail-foot .wb-rail-export {
-  padding: 12px 24px 4px;
-}
-.wb-rail-foot .wb-rail-scope {
-  margin: 4px 24px 8px;
-}
-.wb-rail-foot .wb-report-button {
-  width: auto;
-  border-color: var(--wb-blue);
-  color: var(--wb-blue);
-  background: #fff;
-  font-size: 14px;
-  border-radius: 8px;
-  min-height: var(--wb-tap, 44px);
-}
 
 /* THE CENTRE is the shell's: its ground, its one measure and its padding are core's. What is here is only what a page puts inside it. */
 .wb-centre-stack {
@@ -1968,19 +1711,7 @@ body.wb-report-tab .wb-screening-report {
   display: flex;
   flex-direction: column;
 }
-.wb-back-to-him {
-  margin-bottom: 8px;
-}
-.wb-record-name {
-  padding: 4px 0 12px;
-  border-bottom: 1px solid var(--wb-line);
-}
-.wb-record-label {
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
+
 .wb-card-count {
   margin: 0 0 12px;
   font-family: var(--font-mono);
@@ -1988,15 +1719,6 @@ body.wb-report-tab .wb-screening-report {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--wb-quiet);
-}
-.wb-map-readout {
-  margin: 0;
-  padding: 8px 24px;
-  flex: none;
-  background: var(--wb-white);
-  border-bottom: 1px solid var(--wb-line);
-  font-size: 12px;
-  color: var(--ink-3);
 }
 
 /* THE RIGHT RAIL: core's shell draws the column and sizes it (352 pixels at 1280, growing to 450 at 2560); core's agent panel fills it. Each
@@ -2133,67 +1855,6 @@ body.wb-report-tab .wb-screening-report {
 }
 .wb-how-grading {
   margin-top: 26px;
-}
-/* THE PROJECT RECORD (section 12 of the new look's rules, 4 Dec 2026): one line for each fact, in two columns on a wide screen. */
-.wb-record-facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 32px;
-  margin-top: 6px;
-}
-@media (min-width: 1280px) {
-  .wb-record-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.wb-record-row {
-  padding: 4px 4px;
-  border-bottom: 1px solid var(--wb-line);
-}
-.wb-record-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: var(--wb-tap, 44px);
-}
-.wb-record-line .wb-record-label {
-  flex: none;
-  width: 8.5em;
-  align-self: center;
-}
-.wb-record-value {
-  flex: 1;
-  min-width: 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.wb-record-value.wb-record-empty {
-  color: var(--ink-3);
-}
-.wb-record-help {
-  flex: none;
-  align-self: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--wb-line);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--wb-quiet);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.wb-record-hint {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.wb-record-mark {
-  margin: 0 0 6px;
-  color: var(--ink-3);
 }
 
 /* THE "REF" IN THE KNOWLEDGE PACK TAB (src/screen/KnowledgePackTab.tsx) is core's own, with core's one pop-up behind it (core 0.7.5).

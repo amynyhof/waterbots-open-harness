@@ -240,7 +240,9 @@ export async function askPhoebe(
  * Her streamed answer, read line by line (api/phoebe.ts, `streamed`).
  *
  * Text lines are shown as they come; a reset clears them, because the same
- * question is going again; the last line is the checked answer, returned as
+ * question is going again. A reply core withholds never arrives here: the relay
+ * holds each pass's words until the pass is cleared (14 Dec 2026), so nothing
+ * flashes and is taken back; the last line is the checked answer, returned as
  * the one JSON answer would have been, or the relay's own failure message,
  * thrown. A stream that ends with neither is said plainly, never shown as an
  * answer.

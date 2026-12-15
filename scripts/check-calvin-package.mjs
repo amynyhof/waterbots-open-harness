@@ -45,6 +45,10 @@
  * On 10 Dec 2026: core-v0.8.4, phoebe-v0.10.4 and wellington-v0.5.3 (the others stay): the free preview's walk of 8 Dec. No sum changed.
  * On 11 Dec 2026: core-v0.8.5, phoebe-v0.10.5 and wellington-v0.5.4 (the others stay): the walks of 10 Dec. No sum changed.
  * On 11 Dec 2026, later: core-v0.8.6 and phoebe-v0.10.6 (the others stay), from the GitHub release tags: the coach's walk of 11 Dec. No sum changed.
+ * On 14 Dec 2026: core-v0.9.0, wellington-v0.6.0, calvin-v0.14.4, violet-v0.13.4, phoebe-v0.10.7 and bridget-v0.5.3, from the GitHub release
+ * tags: one console, round 2 (core's form and page for the record, core's frame on every screen). No sum changed.
+ * On 14 Dec 2026, later: core-v0.10.0, wellington-v0.7.0, calvin-v0.14.5, violet-v0.13.5, phoebe-v0.10.8 and bridget-v0.5.4, each checked
+ * against the SHA-256 its GitHub release publishes: one console, round 3 (the form until Done, his field chips, core's words). No sum changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -68,44 +72,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.3';
-const VIOLET_RELEASE = 'violet-v0.13.3';
+const RELEASE = 'calvin-v0.14.5';
+const VIOLET_RELEASE = 'violet-v0.13.5';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.3.tgz',
-    version: '0.14.3',
-    sha256: '65b3d224f7cdb557964824dcc8e5fa9838d9973564691f63983d79e459792461',
-    integrity: 'sha512-FbLmKd5H7ymCr0C6yN09vKD+kiHOZCtKXXMdSQaM4yQ2OexovUFn8B8rpVPArpI7oFek3Dw54F+w+h+w79zWqA==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.5.tgz',
+    version: '0.14.5',
+    sha256: 'beffb906103b8fb0c62fc59eccedd25a73d6368380a07def9b71f6cb0587ac89',
+    integrity: 'sha512-bFc2uMBge8oeBQMk4Xk0dKBcE2KV84DoQSsZq2y9Vscps4Hy1ihFWxuRj2JWSiaoSHtKSl+FC8cJyNzQno3E1g==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.3.tgz',
-    version: '0.13.3',
-    sha256: '617b7d491f2ed8dadb1f47e363fe4f8d8577b35d96f9fb782efa59ec9457c70f',
-    integrity: 'sha512-+lWaohp4ZbLYmdZGf4VbPjCLdGV1cHAv6at/KUgqzUZ5Rj/1IL9Lhcbw1MuTq7SPEwDwaDx6Rk+c03exzsswdQ==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.5.tgz',
+    version: '0.13.5',
+    sha256: 'fb8ee6c78241eee2e0b38f368f0f99ed68e29be356dc300b374ae3528109be1d',
+    integrity: 'sha512-yy1Z9Yp2flg9EhAzKiiLo1QgkbxvxeDbu+VL9SFV4AwFItc6bgKtL206XBbnCqn9No8SrxX3ZIPoiuR+IyKe4A==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.8.6.tgz',
-    version: '0.8.6',
-    sha256: '056d087fff4b665a9fe7c56b979e3b933947365cb68e341127b0c651558b8740',
-    integrity: 'sha512-IKy0Dh2HCDXkpE6y0RKnwEDEMLXYBM8wEEuQ26GE6dv+1351Tnkfdm7EFgDLke/oXAzsxizO8Goic4fh+IeDgQ==',
+    file: 'vendor/waterbots/waterbots-core-0.10.0.tgz',
+    version: '0.10.0',
+    sha256: '27896fb7950b371b49ddbf98642b8524568a1694ee6c0278391695f7dcfe87bb',
+    integrity: 'sha512-GDm/Yr4fHSAh4UZFd/AWFJ047e6UwC0chYAovrFWTqrEsZUrcLAy/aColEwkXp9dpC0tYxjaObcKpFmONSAeeQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.6.tgz',
-    version: '0.10.6',
-    sha256: '6451fbb8e52decbf36d8a02fa874aec4ffd56d0033a6efbc5fe29795954bb145',
-    integrity: 'sha512-a4JSD4uTRJ1ABVQjzNk1YODNxztspnVrRDGa8lkayNmIXSWF+DRobMinax3QXzciwEQEQ/W5OrpL//ZIof5FDw==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.8.tgz',
+    version: '0.10.8',
+    sha256: '9a140de1a679440da009e0a834f8c0a13e8a3387c22d7995d8469b023c648ebe',
+    integrity: 'sha512-kK2yzRNOr31AhFAtdQYXAJUaA2AWrQQ3iqEbFUm7FvpfrUp7gquswkuxvp3TdMCbsr57yZ82zvCE0yTjyzzINw==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.5.4.tgz',
-    version: '0.5.4',
-    sha256: '6639fc47d694f87b89e87923aeceeb0e6099d948cce09335f78036414c5cc24f',
-    integrity: 'sha512-X33Txp9Gs5IuopewinYOFpf4yajEK22KC0eh0G7iZ6hKWlhytLVng5d4RxwOGv6HUw3E7ETFyl1motPWWt48ZQ==',
+    file: 'vendor/waterbots/waterbots-wellington-0.7.0.tgz',
+    version: '0.7.0',
+    sha256: 'c5f4a4406228d242b969b065126575622f6dce8730ac188a9f3c2179efb9ebaf',
+    integrity: 'sha512-jhX/IlDVoRoqoJmgOTUD5gdMGJZjyIcVbA8By3QjWfZX0FYvvPzYsy+agc1vJdTuk8pYZuFsxID9BjMRtwDLoA==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.5.2.tgz',
-    version: '0.5.2',
-    sha256: '9cae558e36b93966de3794ca9bc74fbc7d9e1720adcefde4aed7f56262ab88b4',
-    integrity: 'sha512-rc6mr0VUcv9CkrZ8vc6TTKcnmTyb3L22U8QdoNJ6TGb1b2gsHWMv5o8RxF0nRiST5HE2MNJRthXpWTigUk0Nlg==',
+    file: 'vendor/waterbots/waterbots-bridget-0.5.4.tgz',
+    version: '0.5.4',
+    sha256: 'ee684ac04a88faffaa454e012384320336493ee5d6d896bd4963070963aed4eb',
+    integrity: 'sha512-P249ZV1HlfFAW1EWosVDvYuDG+ZEyjIScDYxlI6PSK/H/IDJW24uBrFkgZkiwpjwFFnCVI+LeSbYnKNLjmxtSg==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -464,17 +468,17 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
   expect(
     /* From core 0.6.0 core's print part copies the report into its own print area; from 0.6.4 it also gives the page its
        title. The day of the export is set before the copy. */
-    'the report prints through core\'s print part, with the export\'s day set first',
+    /* From 14 Dec 2026 (one console, round 2) the report opens in core's reader, whose Export prints it through core's print part; the day
+       is set when the report is drawn, before any Export. */
+    'the report opens in core\'s reader, with Export, and is never hidden on screen',
     (() => {
-      const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
-      return /import \{ exportMode, printReport, type ExportMode, type ExportOutcome \} from '@waterbots\/core\/print';/.test(exporter) &&
-        /const mode = exportMode\(siteExportMode\(\)\);/.test(exporter) &&
-        /window\.dispatchEvent\(new Event\(REPORT_STAMP_EVENT\)\);[\s\S]{0,300}return \{ mode, outcome: await printReport\(report, \{ mode \}\) \};/.test(exporter) &&
-        !/document\.title =/.test(exporter) &&
-        /\.wb-print-root \.wb-screening-report,\s*body\.wb-report-tab \.wb-screening-report \{\s*display: block;/.test(base) &&
-        /addEventListener\(REPORT_STAMP_EVENT, before\)/.test(report) && /setPrepared\(new Date\(\)\)/.test(report);
+      const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+      return /<ReportReader onClose=\{\(\) => setReportOpen\(false\)\}/.test(app) && /mode: siteExportMode\(\) \}/.test(app) &&
+        !/printReport|REPORT_STAMP_EVENT/.test(readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8') + report) &&
+        !/\.wb-screening-report \{\s*display: none/.test(base) &&
+        /useState\(\(\) => new Date\(\)\)/.test(report);
     })(),
-    'the report does not go through core\'s print part, or the day is not set before the copy'
+    'the report is not in core\'s reader, or it is still hidden on screen'
   );
   /* Family 4, rule 22, on core 0.6.1 (28 Nov 2026): core's tab mode. Under 600 pixels core opens the tab itself; inside
      a browser built into an app the site says "tab", to its own export and to Calvin's and Violet's Export buttons
@@ -487,8 +491,6 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
     /exportMode: siteExportMode\(\),/.test(holder) &&
       /exportMode=\{siteExportMode\(\)\}/.test(water) &&
       /export function siteExportMode\(\): ExportMode \| undefined \{\s*return [^;]*BUILT_IN\.test\(navigator\.userAgent\) \? 'tab' : undefined;/.test(exporter) &&
-      /return exportOutcomeLine\(done\.mode, done\.outcome\) \?\? '';/.test(exporter) &&
-      /exportHint\(useExportMode\(siteExportMode\(\)\)\)/.test(rail) &&
       !/openReportInTab|TAB_CHOSEN|tab-chosen|innerWidth|SMALL_SCREEN_PX/.test(exporter) &&
       !/EXPORT_HOW/.test(rail),
     'a screen is not told the mode, or the site still holds its own words or its own width for the tab'
@@ -627,7 +629,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       !modules.shelf.some((row) => 'opens' in row),
     `free site: ${liveAgents('free-site').join(', ')}`
   );
-  const steps = readFileSync(join('src', 'lib', 'steps.ts'), 'utf8');
+  /* From 14 Dec 2026 the hand-off under a turn is core's (`turnButtons`), its label core's own (src/lib/turnButtons.ts). */
+  const steps = readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8');
   const door = readFileSync(join('api', '_door.ts'), 'utf8');
   expect(
     'agent rule 17: the hand-off button says "Meet" during a screening and "Open" on a saved project, by this site\'s door facts',
@@ -635,7 +638,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     handoffLabel('Partners', 'Bridget', { savedProject: false }) === 'Step 2: Partners. Meet Bridget' &&
       handoffLabel('Partners', 'Bridget', { savedProject: true }) === 'Step 2: Partners. Open Bridget' &&
       handoffLabel('Eligibility', 'Phoebe') === 'Step 1: Eligibility. Meet Phoebe' &&
-      /label: handoffLabel\(step\.label as ConsoleStep, agent\.name, FREE_SITE_DOOR\),/.test(steps) && !/step\.of/.test(steps) &&
+      /label: handOff\.label,/.test(steps) && !existsSync(join('src', 'lib', 'steps.ts')) &&
       /FREE_SITE_DOOR: DoorFacts = \{ savedProject: false,/.test(door),
     'the button is not given the door\'s facts, or core\'s words have changed'
   );
@@ -668,15 +671,17 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'src/chat/useConversation.ts', 'src/chat/deskHandOff.ts', 'src/chat/reached.ts',
   ];
   expect(
-    'core 0.7.3, the one chat: the team lead\'s chat is core\'s HeroChat and every agent\'s panel is core\'s AgentPanel; this site draws no chat, typing box, bubble or beta line of its own; the beta line under every box is core\'s, and the scope sentence is in the rail',
+    /* From 14 Dec 2026 (one console, round 2) Wellington's one conversation is core's HeroChat before a project starts and core's AgentPanel in
+       the right rail after; the scope sentence is gone with the rail's foot (Q3 of 12 Dec). */
+    'core 0.7.3, the one chat: the team lead\'s chat is core\'s HeroChat, then core\'s AgentPanel, and every agent\'s panel is core\'s AgentPanel; this site draws no chat, typing box, bubble or beta line of its own; the beta line under every box is core\'s, and the rail has no scope sentence',
     BETA_NOTE === 'WaterBots is in beta and can get things wrong.' && SCOPE_NOTE.startsWith('We are currently focused on ') &&
       /<HeroChat host=\{WELLINGTON\} chat=\{chat\} composerId="wb-desk-composer"/.test(deskSource) &&
+      /<AgentPanel host=\{WELLINGTON\} chat=\{chat\} composerId="wb-desk-composer"/.test(readFileSync(join('src', 'App.tsx'), 'utf8')) &&
       hosts.every((text) => /<AgentPanel host=\{|chat: \(\) => <NotLiveChat/.test(text)) &&
       files.every((f) => !existsSync(f)) &&
       /import '@waterbots\/core\/heroChat\.css';/.test(readFileSync(join('src', 'main.tsx'), 'utf8')) &&
       !/BetaNote|BETA_NOTE|composerNote|<textarea/.test([deskSource, ...hosts].join('')) &&
-      rail.includes("import { SCOPE_NOTE, exportHint } from '@waterbots/core/consoleWords';") && rail.includes('{SCOPE_NOTE}') &&
-      !/SCOPE_SENTENCE|BETA_NOTE/.test(rail),
+      !/SCOPE_NOTE|SCOPE_SENTENCE|BETA_NOTE/.test(rail),
     'a chat, a typing box or a beta line of this site\'s own is back, or a screen does not use core\'s'
   );
   const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
@@ -745,28 +750,29 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   /* From 3 Dec 2026 (core 0.7.1, the new look, rules 2, 4, 9 and 10) the rail's top is core's JourneyRail: "‹ Main site" and the PROJECT tag, the
      name, "Project record" and the journey; it fills from the packages, and the foot is the site's: Export, the three menu links,
      Register your interest, the scope sentence and "Sign up to manage projects" in the place of "Manage". */
-  const order = ['{EXPORT_BUTTON}', 'MENU_LINKS.map', '>\n            Register your interest', '{SCOPE_NOTE}', '>\n        Sign up to manage projects', '<JourneyRail'].map((w) => at(rail, w));
+  /* FROM 14 DEC 2026 (one console, round 2) the rail is the journey only: no foot (Q1 and Q3 of 12 Dec), and no click rule of the site's
+     own; an item's click comes back with the agent that brought it. */
   const { JOURNEY_WORDS } = await import('@waterbots/core/consoleWords');
   expect(
-    'rules 4 and B3 to B5, new look: the rail is core\'s rail (the back link, the name, "Project record", the journey), and in its foot Export, the three menu links, Register your interest, the scope sentence, then "Sign up to manage projects"; the record itself is never drawn in the rail',
-    order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])) && !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
+    'rules 4 and B3 to B5, one console: the rail is core\'s rail (the back link, the name, "Project record", the journey) and nothing else; the record itself is never drawn in the rail',
+    !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
       /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS, changes: journey\.changes \}\}/.test(rail) &&
-      /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && /foot=\{foot\}/.test(rail) &&
+      /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && !/foot=/.test(rail) &&
+      /projectName=\{projectName\(journey\.record\.facts\.name\)\}/.test(rail) &&
       /* From core 0.7.3 the rail is fixed at the shell's width: no fold under 1440 pixels, no toggle, no strip, no width of its own. */
       !/wb-rail-toggle|wb-rail-strip|AUTO_COLLAPSE|COLLAPSED|railOpen/.test(rail) && !/--wb-left-rail/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      !/PhaseBarAndRail|lines:|journey\.lines|Manage\b/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
+      !/PhaseBarAndRail|lines:|journey\.lines|Manage\b|MENU_LINKS|EXPORT/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER|wb-rail-record-link/.test(rail) &&
       /* The main site is where "‹ Main site" goes: this site has no list of projects to go back to, so it opens the front page in a new tab. */
       app.includes("onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),") &&
-      app.includes('onRecord: openRecord,') &&
-      /\{MENU_LINKS\.map\(\(link\) => \(\s*<a key=\{link\.label\} className="wb-rail-menu-link" href=\{linkTo\(link\.href\)\}/.test(rail),
-    `places at ${order.join(', ')}`
+      app.includes('onRecord: openRecord,') && /const to = surfaceOfItem\(item\);/.test(app),
+    'the rail draws something beyond core\'s journey, or a click rule of the site\'s own is back'
   );
   const menu = app.slice(at(app, 'id="wb-console-menu"'));
   expect(
-    'rule 18, new look: below 1280 the menu holds the rail from its top, with its foot, and no bar of steps; the crew is gone, and the agent has its own slide-over (O2)',
-    menu.includes('<NavRail {...railProps} embedded />') && !/PhaseBar/.test(menu) && !/CrewRail/.test(app) &&
+    'rule 18, new look: below 1280 the menu holds the rail from its top, and no bar of steps; the crew is gone, and the agent has its own slide-over (O2)',
+    menu.includes('<NavRail journey={journey} />') && !/PhaseBar/.test(menu) && !/CrewRail/.test(app) &&
       app.includes("className={`wb-right-rail wb-drawer wb-drawer-right${drawer === 'agent' ? ' is-open' : ''}`}") &&
       app.includes("agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread }"),
     'the menu holds a bar of steps, the crew, or the agent has lost its slide-over'
@@ -801,31 +807,28 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
   const menu = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
-  const projectRecord = readFileSync(join('src', 'components', 'ProjectRecord.tsx'), 'utf8');
-  const titles = readFileSync(join('src', 'lib', 'recordTitles.ts'), 'utf8');
+  const desk = readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8');
   const visit = readFileSync(join('src', 'lib', 'visit.ts'), 'utf8');
   const screen = readFileSync(join('src', 'screen', 'AgentScreen.tsx'), 'utf8');
-  const steps = readFileSync(join('src', 'lib', 'steps.ts'), 'utf8');
+  const steps = readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8');
   const report = readFileSync(join('src', 'components', 'ScreeningReport.tsx'), 'utf8');
   const exporter = readFileSync(join('src', 'lib', 'exportReport.ts'), 'utf8');
   const screens = ['CalvinScreen', 'VioletScreen', 'BridgetScreen', 'PhoebeScreen'].map((n) => readFileSync(join('src', 'components', `${n}.tsx`), 'utf8'));
   expect(
     'rules 33 to 36, new look: the bar is core\'s and stays in view; no beta sticker (the beta line, the box and the bubbles are core\'s one chat)',
-    menu.includes('<TopBar kind="free"') && /\.wb-top-bar \{[^}]*position: sticky/.test(css) && !/wb-beta-tag/.test(rail + css),
+    /<TopBar\s+kind="free"/.test(menu) && /\.wb-top-bar \{[^}]*position: sticky/.test(css) && !/wb-beta-tag/.test(rail + css),
     'one of rules 33 to 36 has gone'
   );
+  /* FROM 14 DEC 2026 (one console, round 2) the record has core's two faces: core's form while it is set up, core's saved page with Edit
+     after, each in core's frame with core's words; the site's own record, its titles and "Back to Wellington" are gone. */
   expect(
-    'rules 37 to 39, and B5: the record is the centre while Wellington gathers, with "Type a name"; a new line marked; the shared titles, "Planning", and the pinned basin in Location',
-    projectRecord.includes("const NAME_PLACEHOLDER = 'Type a name';") && projectRecord.includes("className={fresh ? 'wb-record-row is-fresh' : 'wb-record-row'}") && projectRecord.includes('className="wb-record-facts"') &&
-      /* From 3 Dec 2026 (rule 8) the record opens in the team lead's place, in core's centre frame, with a way back to him. */
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<ProjectRecord context={context} record={record} onTyped={onTyped} pin={pin} />') &&
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('<CenterFrame title="Project record"') &&
-      readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8').includes('Back to {WELLINGTON.name}') &&
-      /* From core 0.6.4 the titles and "Planning" are core's; this site types neither. */
-      titles.includes("import { RECORD_TITLES, REPORT_STAGE_WORDS } from '@waterbots/core/report';") &&
-      titles.includes('return REPORT_STAGE_WORDS[id as ProjectStage]') && !/'Planning'|'Description'|'People served'/.test(titles) &&
-      titles.includes('describePin(pin)') && projectRecord.includes('RECORD_TITLES.location, value: locationWords(context, pin)'),
-    'the record or its titles have moved, or the site types its own'
+    'rules 37 to 39, and B5, one console: the record is core\'s form while it is set up and core\'s page with Edit after, in core\'s frame; the site draws no record or titles of its own',
+    /* Both faces draw core's one page frame themselves, so the desk adds no frame of its own. */
+    /* From core 0.10.0 the form is given the map and core's Done. */
+    /<RecordForm record=\{record\} map=\{map\} asking=\{asking\}[^>]*onDone=\{onDone\}/.test(desk) && /<RecordPage record=\{record\} onEdit=\{onEdit\}/.test(desk) && !/<ToolPage/.test(desk) &&
+      !/savedOn/.test(desk) && !/Back to \{WELLINGTON\.name\}/.test(desk) &&
+      !existsSync(join('src', 'components', 'ProjectRecord.tsx')) && !existsSync(join('src', 'lib', 'recordTitles.ts')),
+    'the record is not core\'s two faces, or the site draws its own'
   );
   expect(
     'rule 40, and the new look (rule 9): the rail fills from the packages through core\'s one gathering call; the site keeps no progress bar, no state line and no list of its own',
@@ -846,13 +849,13 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules B1, B2, 44 and 8: every specialist desk\'s chat is in the right rail, with no Chat tab and no tab dot on the console; the team lead is the hero in the centre; the Agent Commons keeps its own Chat tab; "Save and sign up" is the end\'s one blue button',
     screens.every((s) => !/dots=|toolDot|showChat/.test(s)) &&
       screen.includes('const railed = rail !== null && surface !== undefined;') &&
-      screen.includes("? tabs.tool !== undefined ? ['tool', 'pack', 'credentials'] : ['pack', 'credentials']") &&
+      screen.includes("? tabs.tool !== undefined ? ['tool'] : []") &&
       screen.includes("? ['chat', 'tool', 'pack', 'credentials'] : ['chat', 'pack', 'credentials']") &&
       screen.includes('createPortal(') && screen.includes('TWO LAYOUTS ON PURPOSE, ONE SCREEN') &&
       /* The team lead has no agent screen (core 0.7.3): he is the hero, in the centre, and his screen has no right rail. */
       !/\bhero\b/.test(screen.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       /\.wb-rail-chat-place\.is-active \{\s*visibility: inherit;/.test(css) && !/\.wb-right-rail:has\(/.test(css) &&
-      steps.includes("{ label: 'Save and sign up', go: ending.save, primary: true },"),
+      steps.includes('{ label: FREE_BAR_WORDS.saveAndSignUp, go: ending.save, primary: true },'),
     'a desk\'s chat is not in the right rail, a Chat tab or a dot is back on the console, or the end has no one blue button'
   );
   const aboutApp = readFileSync(join('src', 'App.tsx'), 'utf8');
@@ -862,18 +865,19 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
        team lead's centre is the project record. The Agent Commons is unchanged: no rail, no link, its tabs. */
     /* From 3 Dec 2026 (the new look, rule 5) the link is core's: the right rail's slim head, AgentHead, with "About" at its right. The team lead has
        no right rail (rule 8), so "About Wellington" stands at the head of his chat in the centre. */
-    'About [name]: the Knowledge pack and Credentials open from "About" in the head of the right rail (the team lead\'s, at the head of his chat) and show in the centre, with a way back; not tabs beside it; the Agent Commons keeps its tabs',
+    /* From 14 Dec 2026 (one console, round 2) the About page is core's (`AboutAgentPage`), Wellington's included. */
+    'About [name]: the Knowledge pack and Credentials open from "About" in the head of the right rail (the team lead\'s, at the head of his chat) and show in the centre as core\'s About page, with a way back; not tabs beside it; the Agent Commons keeps its tabs',
     screen.includes("const aboutShown = railed && about.shown[surface] === true;") &&
-      screen.includes("const rowTabs: ScreenTab[] = railed ? (aboutShown ? ['pack', 'credentials'] : []) : order;") &&
-      screen.includes("const wanted = railed ? (aboutShown ? aboutTab : 'tool') : heldActive ?? ownActive;") &&
-      screen.includes("Back to {toolLabel ?? 'the tool'}") &&
+      screen.includes('const rowTabs: ScreenTab[] = railed ? [] : order;') &&
+      screen.includes('<AboutAgentPage') && desk.includes('<AboutAgentPage') &&
+      /* From core 0.10.0 the way back is core's words, naming the page (`backTo`). */
+      screen.includes('{backTo(toolLabel)}') &&
       /export const AgentAbout = createContext<AboutState>/.test(readFileSync(join('src', 'chat', 'railChat.ts'), 'utf8')) &&
       aboutApp.includes('<AgentAbout.Provider value={about}>') && /{...\(onAbout \? \{ onAbout \} : \{\}\)}/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
       /onAbout=\{\(\) => about\.set\('desk', true\)\}/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8')) &&
       !/AgentHead|wb-agent-rail-head/.test(aboutApp) &&
       /useEffect\(\(\) => \{\s*setAboutShown\(\{\}\);\s*\}, \[surface\]\);/.test(aboutApp) &&
-      /if \(narrow && aboutShown\[surface\] === true\) setDrawer\(null\);/.test(aboutApp) &&
-      /\.wb-tabs-back \{/.test(css) &&
+
       !/AgentAbout/.test(readFileSync(join('src', 'components', 'CommonsSeats.tsx'), 'utf8')) &&
       /* The team lead's screen holds which of his two views shows in the shell (App.tsx); Bridget's holds no tab at all. */
       !/showRecord|active=\{tab\}/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8') + readFileSync(join('src', 'components', 'BridgetScreen.tsx'), 'utf8')) &&
@@ -927,7 +931,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       relays.every((r) => r.includes('freeSiteDoor((body as Record<string, unknown>).openTab)')) &&
       calvinTurn.includes('door: freeSiteDoor(parts.openTab),') && violetTurn.includes('door: freeSiteDoor(parts.openTab),') &&
       relay.includes('openTab: body.openTab,') && clients.every((c) => /if \(tab\) body\.openTab = tab;/.test(c)) &&
-      agentScreen.includes('noteOpenTab(host.name, active);'),
+      agentScreen.includes("noteOpenTab(host.name, aboutShown ? 'pack' : active ?? 'tool');"),
     'an agent is not told which tab is open'
   );
 }
@@ -936,9 +940,9 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
 {
   const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const rail = strip(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8'));
-  const projectRecord = strip(readFileSync(join('src', 'components', 'ProjectRecord.tsx'), 'utf8'));
   const visit = strip(readFileSync(join('src', 'lib', 'visit.ts'), 'utf8'));
-  const steps = strip(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8'));
+  /* From 14 Dec 2026 the way on under a turn is core's (src/lib/turnButtons.ts), and the record is core's two faces (src/components/Desk.tsx). */
+  const steps = strip(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8'));
   const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
   const calvin = strip(readFileSync(join('src', 'components', 'CalvinScreen.tsx'), 'utf8'));
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
@@ -949,7 +953,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rule 53: the pathway is "Volumetric water benefits" in this site\'s words, never "Water benefits" alone',
     named.every((text) => !/'Water benefits'/.test(text)) &&
       named.slice(1, 3).every((text) => text.includes("'Volumetric water benefits'")) &&
-      named[0].includes("PHOEBE_PATHWAY_NAME['vwba-2.0']") && named[3].includes('const name = pathwayName(pack);'),
+      /* From 14 Dec 2026 the record's pathway words are core's (the site's PATHWAY_NAME went with its step words); none may be the loose name. */
+      named[3].includes('const name = pathwayName(pack);'),
     'a loose name for the pathway is back'
   );
   expect(
@@ -964,10 +969,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'the eligibility progress has moved'
   );
   expect(
-    'rules 55 and 56: "Project record"; a given name is text with a pencil; no (i) or count; every fact listed, the empty ones "not given yet"; no count in the crew',
-    /* The record is the centre's from 2 Dec 2026 (ProjectRecord.tsx); the rail's own line for it is core's word, "Project record" (3 Dec 2026). */
-    (await import('@waterbots/core/consoleWords')).JOURNEY_WORDS.projectRecord === 'Project record' && projectRecord.includes('className="wb-rail-pencil"') && projectRecord.includes('named && !editing') &&
-      !/wb-info|RECORD_EXPLAINER|wb-record-count/.test(rail + projectRecord) && projectRecord.includes("const NOT_GIVEN = 'not given yet';") && !/\.filter\(\(row\) => row\.value !== ''\)/.test(projectRecord) &&
+    /* From 14 Dec 2026 the record's rows, their words and the empty ones' words are core's form and page (`RecordForm`, `RecordPage`). */
+    'rules 55 and 56: "Project record"; the record is core\'s form and page, every row in core\'s words; no (i) or count of the site\'s own; no count in the crew',
+    (await import('@waterbots/core/consoleWords')).JOURNEY_WORDS.projectRecord === 'Project record' &&
+      !existsSync(join('src', 'components', 'ProjectRecord.tsx')) &&
+      !/wb-info|RECORD_EXPLAINER|wb-record-count|NOT_GIVEN/.test(rail + strip(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8'))) &&
       !/Knows \$\{known\} of/.test(visit),
     'the project record has moved'
   );
@@ -976,7 +982,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
        "Continue with" is the hand-off button in the chat. "N items outstanding" was a line on the rail's item from 3 Dec 2026 until core 0.7.1 took
        the line away with the new look (rule 10). */
     'rules 60 and 61, and 2 and 3 Dec 2026: no hand-off points back; the band across the desk, the crew card and the lines on the rail\'s items are gone',
-    steps.includes("surface !== here && !behind(surface, here)") && !/cameBack|continueTo|continueButton|Continue with/.test(steps) &&
+    /turnButtons\(record, map, ask \?\? null\)/.test(steps) && !/cameBack|continueTo|continueButton|Continue with/.test(steps) &&
       !/StillOpen|WayOnAbove|HideHandOffs|outstandingWords|railLines/.test(app + visit) && !existsSync(join('src', 'components', 'StillOpen.tsx')) &&
       !/\.wb-still-open/.test(css) && !/items? outstanding/.test(visit + rail + app),
     'the way forward has moved, or the band is back'
@@ -1021,11 +1027,14 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
   const modules = JSON.parse(readFileSync(join('src', 'content', 'commons-modules.json'), 'utf8'));
   expect(
-    'rule 8, and core 0.7.3: every screen is drawn in core\'s ConsoleShell; the team lead is the hero in the centre and his screen has no right rail; the record opens from the rail in his place, with a plain way back; the specialist agents sit in the right rail',
-    /<Desk [^>]*view=\{heroView\} onView=\{setHeroView\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
-      /<ConsoleShell/.test(app) && /\{\.\.\.\(onConsole && !narrow && !onDesk \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
-      /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && <Desk /.test(app) &&
-      /setHeroView\('tool'\);/.test(app),
+    /* From 14 Dec 2026 (one console, round 2): he is the hero until a project starts, then core's form or page is the centre and he is in the
+       right rail, one conversation in both seats (`teamLeadMode`). */
+    'rule 8, and core 0.7.3: every screen is drawn in core\'s ConsoleShell; the team lead is the hero in the centre until a project starts, then the record is the centre and he is in the right rail; the specialist agents sit in the right rail',
+    /<Desk\s+face=\{face\}\s+chat=\{chat\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
+      /<ConsoleShell/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| started\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
+      /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
+      /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done; the site holds the face it was given, 14 Dec 2026). */
+      /landingFor\(heldRef\.current, map, \{ done \}\)\.center === 'record form'/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(
@@ -1034,7 +1043,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       !/options\.list|RailList|list: '(workspace|library)'/.test(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')) &&
       /onOpen=\{journey\.onOpen\}/.test(readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8')) &&
       !/partners-map/.test(readFileSync(join('src', 'lib', 'journey.ts'), 'utf8') + app) &&
-      /reaches: surface/.test(readFileSync(join('src', 'lib', 'steps.ts'), 'utf8')) && /Step 2: Partners\. Meet Bridget/.test(readFileSync(join('scripts', 'check-calvin-package.mjs'), 'utf8')),
+      /reaches: to,/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) && /Step 2: Partners\. Meet Bridget/.test(readFileSync(join('scripts', 'check-calvin-package.mjs'), 'utf8')),
     'the team lead\'s screen is not in Eligibility, the rail is still told a list, or the map has an item of the site\'s own'
   );
   const rows = modules.shelf.length + modules.planned.length + modules.seeking.length;

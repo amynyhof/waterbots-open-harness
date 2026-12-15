@@ -6,7 +6,7 @@
  *
  * WHAT IT HOLDS THIS SITE TO:
  *   - no fact is asked twice, by anyone;
- *   - the team lead asks the type first, and asks the source and the treatment only for a type that needs them;
+ *   - the team lead asks where the water comes from first: from core 0.9.0 nobody is asked the type, which core works out from the facts;
  *   - nobody asks the project's name, and nobody asks the country when the pin gives it;
  *   - with no pin the carbon agent asks the country once;
  *   - what the visitor volunteered up front is never asked for again;
@@ -62,7 +62,8 @@ const pinned = runWalk({ volunteered, answers, readings, pin });
 report('with a pin', pinned);
 expect('the walk reaches its end on the recorded answers', pinned.stuckOn === null, `stuck on ${pinned.stuckOn}`);
 expect('no fact is asked twice', pinned.askedTwice.length === 0, pinned.askedTwice.join(', '));
-expect('the team lead asks the type first', pinned.asked[0]?.agent === 'wellington' && pinned.asked[0]?.fact === 'type');
+/* From core 0.9.0 the type is never asked: core works it out from the source, the treatment and the home use (14 Dec 2026). */
+expect('the team lead asks the source first, and never the type', pinned.asked[0]?.agent === 'wellington' && pinned.asked[0]?.fact === 'waterSource' && !pinned.asked.some((a) => a.fact === 'type'));
 expect('nobody asks the project name', !pinned.asked.some((a) => a.fact === 'name'));
 expect('what the visitor volunteered is never asked', !pinned.asked.some((a) => ['does', 'stage', 'creditedUnderV1'].includes(a.fact)));
 expect('the country comes from the pin, so nobody asks it', !pinned.asked.some((a) => a.fact === 'country') && pinned.record.place.country !== undefined, `country: ${pinned.record.place.country?.value}`);
@@ -75,11 +76,8 @@ expect('the walk reaches its end', unpinned.stuckOn === null, `stuck on ${unpinn
 expect('with no pin the carbon agent asks the country, once', unpinned.asked.filter((a) => a.fact === 'country').length === 1 && unpinned.asked.find((a) => a.fact === 'country')?.agent === 'calvin');
 expect('no fact is asked twice', unpinned.askedTwice.length === 0, unpinned.askedTwice.join(', '));
 
-console.log('\nA project that is not drinking water or a new supply');
-const other = runWalk({ volunteered, answers: { ...answers, type: { type: 'C-5' } }, readings, pin });
-report('another type', other);
-expect('the team lead never assumes drinking water: no source, no treatment asked', !other.asked.some((a) => a.fact === 'waterSource' || a.fact === 'treatment'), other.asked.map((a) => a.fact).join(', '));
-expect('no fact is asked twice', other.askedTwice.length === 0, other.askedTwice.join(', '));
+/* "A project that is not drinking water" was a type answered up front. From core 0.9.0 there is no type to answer: the source and the
+   treatment are what core works the type out from, so they are asked of every project (14 Dec 2026). */
 
 /* THE PROJECT OF THE PAID WALK OF 6 DEC 2026 (core 0.8.2): a source people already use, not safe before treatment, treated with chlorine where
    people collect the water (core's "central": in the community), and used for drinking. Her ruling is saved when her check is done, and a

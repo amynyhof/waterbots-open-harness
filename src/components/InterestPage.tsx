@@ -10,7 +10,7 @@
  * Name, organization, email, what interests you, and a box, unticked, to agree
  * that the details are kept. Opened from a Commons "Coming soon" row, the
  * module is already chosen and named. A hidden field only a robot fills. The
- * Send button is the one blue button on this page (src/lib/blue.ts).
+ * Send button is the one blue button on this page.
  *
  * HONEST STATES. Nothing is said to be kept until the server says it was; a
  * failure says it was not kept and what to do. No pretend progress.
@@ -23,6 +23,8 @@
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { SHELF } from '../lib/commonsShelf';
+import { CenterFrame } from '@waterbots/core/ConsoleFrame';
+import { PAGE_WORDS } from '@waterbots/core/consoleWords';
 import {
   CONSENT_WORDS,
   INTEREST_LIMITS,
@@ -101,14 +103,13 @@ export default function InterestPage({ shown, onSupporters }: { shown: boolean; 
 
   return (
     <div className="wb-interest">
-      <div style={{ maxWidth: 560, margin: '0 auto', padding: '28px var(--gutter) 40px' }}>
-        <h1 style={{ fontSize: 24, margin: '0 0 6px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
-          Register your interest
-        </h1>
-        <p className="t-body" style={{ margin: '0 0 20px', fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-          Tell us who you are and what you would like to hear about. The WaterBots team will be in touch.
-        </p>
-        <p className="t-caption" style={{ margin: '-12px 0 20px', fontSize: 13 }}>
+      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, both core's words (`PAGE_WORDS`, core 0.10.0), then the one white card. */}
+      <CenterFrame
+        title={PAGE_WORDS.registerInterest.title}
+        line={PAGE_WORDS.registerInterest.line}
+        cardTitle={null}
+      >
+        <p className="t-caption" style={{ margin: '0 0 20px' }}>
           <SupportersLink onSupporters={onSupporters} />
         </p>
 
@@ -213,7 +214,7 @@ export default function InterestPage({ shown, onSupporters }: { shown: boolean; 
             </p>
           </form>
         )}
-      </div>
+      </CenterFrame>
     </div>
   );
 }

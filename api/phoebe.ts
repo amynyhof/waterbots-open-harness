@@ -479,9 +479,21 @@ ${changedLine}` : null;
    * because the visitor sees only the answer that follows (ruling R6); if her
    * answer names that set only after its reply, or ends by promising a look-up,
    * what was shown is reset before the next pass.
+   *
+   * HELD UNTIL IT IS CLEARED (one console, round 2, 14 Dec 2026). Her reply is written before her verdicts, so while a pass is
+   * written nobody can tell whether core will withhold it (`askAgain`). Shown as it came, a withheld reply flashed on the screen
+   * and was taken back. So a pass that could be withheld (`hold`) keeps its words here, and they go out only once the pass is read
+   * and is the answer (`release`). The further call is never withheld, so its words go out as they are written.
    */
-  const passWriter = (last: boolean) => {
+  const passWriter = (last: boolean, hold: boolean) => {
     let sent = 0;
+    let held = '';
+    const send = (text: string) => {
+      if (!onText || text.length <= sent) return;
+      if (firstWordAt === null) firstWordAt = Date.now();
+      onText(text.slice(sent));
+      sent = text.length;
+    };
     return {
       snapshot(raw: string): void {
         if (!onText) return;
@@ -492,17 +504,21 @@ ${changedLine}` : null;
         /* A sentence that promises a look-up is held until an answer follows it (api/_lookUp.ts). */
         const written = replySoFar(raw);
         const text = written === null ? null : showable(written);
-        if (text === null || text.length <= sent) return;
-        if (firstWordAt === null) firstWordAt = Date.now();
-        onText(text.slice(sent));
-        sent = text.length;
+        if (text === null) return;
+        if (hold) held = text;
+        else send(text);
+      },
+      release(): void {
+        send(held);
       },
       restart(): void {
         if (sent > 0) onReset?.();
         sent = 0;
+        held = '';
       },
     };
   };
+  const lastWriter: { current: ReturnType<typeof passWriter> | null } = { current: null };
 
   /* One attempt, and a second only for a late 400 — see LATE_400_MS. The
      retry is inside a single visitor message: the cap was charged before this
@@ -549,7 +565,9 @@ ${changedLine}` : null;
 
   /** One call, with one narrow retry for a late 400 — see LATE_400_MS. */
   const callOnce = async (withSets: readonly CardSet[], pass: number): Promise<Anthropic.Message> => {
-    const writer = passWriter(pass === MAX_PASSES);
+    /* Only a pass core could withhold is held: not the further call, and not the opened turn, which is never stale. */
+    const writer = passWriter(pass === MAX_PASSES, rereadSheet === null && !opened);
+    lastWriter.current = writer;
     try {
       return await callModel(withSets, writer, pass);
     } catch (first) {
@@ -714,7 +732,9 @@ ${changedLine}` : null;
       answer = outcome.answer;
       focus = outcome.focus;
       heard = outcome.heard;
-      if (answer.askAgain) {
+      /* AT MOST ONCE A TURN: core never sets `askAgain` on the further call (`reread: true`), and this file asks only while no
+         further call has been made. */
+      if (answer.askAgain && rereadSheet === null) {
         /* Nothing of it is shown; it counts toward MAX_PASSES, so with no call left there is no answer to give. */
         console.log(`phoebe: her own changes ended her check, so she is asked once more on the sheet as it stands, call ${calls} of ${MAX_PASSES}`);
         if (last) {
@@ -730,7 +750,11 @@ ${changedLine}` : null;
         rereadSheet = answer.askAgain;
       } else {
       /* A reply that ends by promising a look-up is not an answer, unless Wellington is joining with the next step. */
-      if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) break;
+      if (answer.handBack === 'wellington' || !leavesWaiting(answer.reply)) {
+        /* Cleared: this pass is the answer, so its held words go out now. */
+        lastWriter.current?.release();
+        break;
+      }
       console.log(`phoebe: the reply promised a look-up and did not answer, call ${calls} of ${MAX_PASSES}`);
       if (last) {
         return undelivered(
