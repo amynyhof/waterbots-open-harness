@@ -7,7 +7,7 @@
  * site's screen for core's place (`DESK_PLACES`), and the face on the button is the site's picture of that agent.
  */
 
-import { turnButtons, type HandOff, type TurnAsk } from '@waterbots/core/consoleCalls';
+import { turnButtons, type TurnAsk } from '@waterbots/core/consoleCalls';
 import { EXPORT_WORDS, FREE_BAR_WORDS } from '@waterbots/core/consoleWords';
 import type { ToolPageId } from '@waterbots/core/ConsoleFrame';
 import type { AgentMap } from '@waterbots/core/agentMap';
@@ -38,20 +38,6 @@ export function askOf(row: RecordRowKey | null | undefined): TurnAsk {
   return { asking: row ?? null };
 }
 
-/** One hand-off as a chat button: the page it opens is this site's screen for core's place, with the site's picture of that agent. */
-export function handOffButton(handOff: HandOff, ending: Ending, here?: Surface): TurnButton | null {
-  const to = SURFACE_OF_PLACE[handOff.place];
-  if (to === here) return null;
-  const agent = crewOn(to);
-  return {
-    label: handOff.label,
-    primary: true,
-    reaches: to,
-    ...(agent ? { handoff: { token: agent.token, portrait: agent.portrait, name: agent.name } } : {}),
-    go: () => ending.open(to),
-  };
-}
-
 /** The buttons under a turn on the screen `here`: core's answer, drawn. Nothing points to the screen already in view. */
 export function buttonsUnder(record: ProjectRecord, map: AgentMap, ending: Ending, here?: Surface, ask?: TurnAsk | null): TurnButton[] {
   const answer = turnButtons(record, map, ask ?? null);
@@ -62,6 +48,18 @@ export function buttonsUnder(record: ProjectRecord, map: AgentMap, ending: Endin
       { label: EXPORT_WORDS.button, go: ending.report },
     ];
   }
-  const button = handOffButton(answer.handOff, ending, here);
-  return button === null ? [] : [button];
+  /* One hand-off as a chat button: the page it opens is this site's screen for core's place, with the site's picture of that agent. */
+  const handOff = answer.handOff;
+  const to = SURFACE_OF_PLACE[handOff.place];
+  if (to === here) return [];
+  const agent = crewOn(to);
+  return [
+    {
+      label: handOff.label,
+      primary: true,
+      reaches: to,
+      ...(agent ? { handoff: { token: agent.token, portrait: agent.portrait, name: agent.name } } : {}),
+      go: () => ending.open(to),
+    },
+  ];
 }

@@ -575,16 +575,20 @@ export default function App() {
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
-  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record, where core's `landingFor` says: the
-     form until the person presses Done, core's saved page after it. The free site keeps one record for the visit, so the "done" flag lasts
-     the visit. The saved page's Edit shows the form again (core's `RecordPage`: "The site's Edit: it shows the form again"), until Done is
-     pressed or the person leaves the record. */
-  const [done, setDone] = useState(false);
-  const [editing, setEditing] = useState(false);
+  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record: the form, or core's saved page. The
+     site holds the face it was given (the coach's call, 14 Dec 2026, as the paid site does), so filling a box never turns the form into the
+     page. Core is asked when the record opens and when Done is pressed; Edit shows the form again. Nothing is kept between visits here, so a
+     record always opens on the form. This one held value comes out when core's `recordFace` takes "opened this visit" as an input: today it
+     answers "page" for any record whose set-up is finished, which cannot tell this visit from a later one. */
+  const [heldFace, setHeldFace] = useState<'form' | 'page' | null>(null);
+  const faceFromCore = useCallback(
+    (done: boolean): 'form' | 'page' => (landingFor(heldRef.current, map, { done }).center === 'record form' ? 'form' : 'page'),
+    [map],
+  );
   useEffect(() => {
-    setEditing(false);
-  }, [surface]);
-  const face: DeskFace = !started ? 'hero' : editing || landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
+    if (started) setHeldFace((held) => held ?? faceFromCore(false));
+  }, [started, faceFromCore]);
+  const face: DeskFace = !started ? 'hero' : (heldFace ?? 'form');
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
@@ -717,14 +721,8 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={() => {
-                          setDone(true);
-                          setEditing(false);
-                        }}
-                        onEdit={() => {
-                          setDone(false);
-                          setEditing(true);
-                        }}
+                        onDone={() => setHeldFace(faceFromCore(true))}
+                        onEdit={() => setHeldFace('form')}
                       />
                     )}
 
