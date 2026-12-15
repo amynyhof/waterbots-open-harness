@@ -581,13 +581,16 @@ export default function App() {
   const face: DeskFace = !started ? 'hero' : landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
-     no model call. Shown under the form until the next change. */
-  const [ready, setReady] = useState<ReadyLine | null>(null);
+     no model call. Shown under the form until the person's next write: one write draws more than once (the facts, then the change list),
+     so the line is kept with the facts it came with. */
+  const [ready, setReady] = useState<(ReadyLine & { held: ProjectRecord }) | null>(null);
   const shownHandOff = useRef<HandOff | null>(null);
   useEffect(() => {
-    setReady(readyLine(record, map, { before: shownHandOff.current }));
+    const line = readyLine(record, map, { before: shownHandOff.current });
     shownHandOff.current = handOffFor(record, map, null);
-  }, [record, map]);
+    if (line !== null) setReady({ ...line, held });
+    else setReady((r) => (r !== null && r.held !== held ? null : r));
+  }, [record, map, held]);
   const readyButton = ready === null ? null : handOffButton(ready.handOff, ending, 'desk');
 
   const openRecord = useCallback(() => {
