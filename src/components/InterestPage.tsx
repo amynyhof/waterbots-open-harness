@@ -24,7 +24,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { SHELF } from '../lib/commonsShelf';
 import { CenterFrame } from '@waterbots/core/ConsoleFrame';
-import { FREE_BAR_WORDS } from '@waterbots/core/consoleWords';
+import { PAGE_WORDS } from '@waterbots/core/consoleWords';
 import {
   CONSENT_WORDS,
   INTEREST_LIMITS,
@@ -103,10 +103,10 @@ export default function InterestPage({ shown, onSupporters }: { shown: boolean; 
 
   return (
     <div className="wb-interest">
-      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, then the one white card. The title is core's link name. */}
+      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, both core's words (`PAGE_WORDS`, core 0.10.0), then the one white card. */}
       <CenterFrame
-        title={FREE_BAR_WORDS.links.registerInterest}
-        line="Tell us who you are and what you would like to hear about. The WaterBots team will be in touch."
+        title={PAGE_WORDS.registerInterest.title}
+        line={PAGE_WORDS.registerInterest.line}
         cardTitle={null}
       >
         <p className="t-caption" style={{ margin: '0 0 20px' }}>

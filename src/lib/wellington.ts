@@ -19,8 +19,7 @@ import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
 import { newTurnId } from '../chat/turnId';
 import type { AgentHost, AgentTurn, Ask, AskMeta, TurnButton } from '@waterbots/core/heroChat/evidence';
-import { chipsFor } from './chips';
-import type { RecordRowKey } from '@waterbots/core/recordRows';
+import type { FieldChip, RecordRowKey } from '@waterbots/core/recordRows';
 import type { Surface } from './surfaces';
 import { carriedSheet } from './phoebeClient';
 import type { CarriedRecord } from './carry';
@@ -62,16 +61,40 @@ export interface WellingtonSeat {
   onAnswer: (answer: WellingtonAnswer) => void;
   /** His hand-off line for a desk the visitor opened by another way than his button (24 Nov 2026). */
   onHandedOver: (to: Surface, line: string) => void;
-  /** Sends a chip's words as the visitor's own message on his desk (24 Nov 2026). */
-  say: (text: string) => void;
-  /** Core's buttons under a turn on the screen `here`, for the field this turn asks about (src/lib/turnButtons.ts). */
-  buttons: (asking: RecordRowKey | null, here?: Surface) => TurnButton[];
+  /**
+   * THE BUTTONS UNDER ONE OF HIS TURNS, drawn from the record as it is now (core 0.10.0): his chips through core's `turnChips`, then core's
+   * `turnButtons`. The shell calls it when the turn lands and again every time his chat draws (src/App.tsx).
+   */
+  draw: (turn: HisTurn) => TurnButton[];
+  /** Keeps what a turn of his needs to be drawn again, by the turn's id. */
+  remember: (id: string, turn: HisTurn) => void;
+}
+
+/** What one turn of his said that its buttons are drawn from. */
+export interface HisTurn {
+  /** The row of the form he asks about. */
+  asking: RecordRowKey | null;
+  /** His own chips, which send their words as chat. Empty whenever he asks about a field. */
+  answers: readonly string[];
+  /** The field's own chips (Wellington 0.7.0): a pick writes the form through core's `chipWrite`, never chat. */
+  fieldChips: readonly FieldChip[];
+  /** The screen whose chat he joined, or undefined on his own. */
+  here?: Surface;
+  /** True on his own chat, where his chips show. */
+  ownDesk: boolean;
+  composerId: string;
+}
+
+/** "Keep chatting", last under a turn of his in another agent's chat: it focuses that chat's box. */
+export function keepChattingButton(composerId: string): TurnButton {
+  return keepChatting(composerId);
 }
 
 /**
  * His adapter: the relay's answer becomes a turn. THE BUTTONS ARE CORE'S (`turnButtons`): the next agent's hand-off, or Save and Export at
- * the end, or nothing while the field he asks about is blank. On his own screen the chips that answer his question come first; in another
- * agent's chat, "Keep chatting" comes last and focuses that chat's box.
+ * the end, or nothing while the field he asks about is blank. On his own screen his chips come first, checked by core's `turnChips`: a
+ * field's own chips write the form, and his other chips send their words. In another agent's chat, "Keep chatting" comes last and focuses
+ * that chat's box. The shell draws them (`seat.draw`), when the turn lands and each time his chat draws again.
  */
 export function wellingtonAsk(seat: WellingtonSeat): Ask {
   return async (history, signal, meta): Promise<AgentTurn> => {
@@ -102,18 +125,24 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       seat.onAnswer(answer);
     }
     const here = deskOf(meta);
-    const core = seat.buttons(answer.asking, here);
-    const ownDesk = !meta?.at || meta.at === 'open';
-    const chips = ownDesk ? (chipsFor({ answers: answer.answers, send: seat.say }) ?? []) : [];
-    const buttons = [...chips, ...core, ...(here ? [keepChatting(meta?.composerId ?? 'wb-desk-composer')] : [])];
-    return {
+    const his: HisTurn = {
+      asking: answer.asking,
+      answers: answer.answers,
+      fieldChips: answer.fieldChips,
+      ...(here ? { here } : {}),
+      ownDesk: !meta?.at || meta.at === 'open',
+      composerId: meta?.composerId ?? 'wb-desk-composer',
+    };
+    const turn: AgentTurn = {
       role: 'agent',
       id: newTurnId(),
       text: answer.reply,
       evidence: [],
       abstained: answer.abstained,
       answers: answer.answers,
-      ...(buttons.length > 0 ? { buttons } : {}),
     };
+    if (turn.id !== undefined) seat.remember(turn.id, his);
+    const buttons = seat.draw(his);
+    return buttons.length > 0 ? { ...turn, buttons } : turn;
   };
 }

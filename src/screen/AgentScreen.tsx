@@ -38,6 +38,7 @@ import { AgentAbout, RailChat } from '../chat/railChat';
 import { noteOpenTab } from '../chat/openTab';
 import { CREW } from '../lib/crew';
 import { AboutAgentPage } from '@waterbots/core/consoleParts';
+import { backTo } from '@waterbots/core/consoleWords';
 
 export type ScreenTab = 'chat' | 'tool' | 'pack' | 'credentials';
 
@@ -196,7 +197,7 @@ export default function AgentScreen({
             credentials={tabs.credentials}
             action={
               <button type="button" className="wb-row-action" onClick={() => about.set(surface, false)}>
-                <span aria-hidden>‹ </span>Back to {toolLabel ?? 'the tool'}
+                <span aria-hidden>‹ </span>{backTo(toolLabel)}
               </button>
             }
           />

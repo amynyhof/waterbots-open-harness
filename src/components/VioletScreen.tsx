@@ -37,7 +37,8 @@ import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFr
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
-import HandOff from './HandOff';
+import { RailNotCalled } from './NotCalled';
+import type { NotCalled as Because } from '@waterbots/core/agentMap';
 import VioletWater from './VioletWater';
 import violetPortrait from '../../brand/assets/bots/violet.svg';
 
@@ -61,6 +62,7 @@ export default function VioletScreen({
   carried,
   onWater,
   closed = null,
+  notCalled = null,
   invite = '',
   waiting = false,
   wayOn = [],
@@ -82,6 +84,8 @@ export default function VioletScreen({
   onWater: (water: WaterEstimate) => void;
   /** What her desk shows in place of the calculator when core closes it (`calculatorsShown`). */
   closed?: ReactNode;
+  /** Why the map does not call Violet, when it does not: its reason goes under core's line in the rail. */
+  notCalled?: Because | null;
   /** Wellington's hand-off line, at the head of her desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
@@ -182,17 +186,18 @@ export default function VioletScreen({
       host={VIOLET}
       toolLabel={TOOL_PAGE_WORDS['water-benefits-calculator'].title}
       tabs={{
-        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
+        /* A closed desk has no chat to hold: the rail says so in core's words, with the map's reason and the way on (core 0.10.0). */
         chat: (onAbout) =>
           closed ? (
-            <HandOff line="" wayOn={wayOn} framed />
+            <RailNotCalled name={VIOLET.name} because={notCalled} wayOn={wayOn} />
           ) : (
             <AgentPanel host={VIOLET} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
           <ToolPage tool="water-benefits-calculator">
-            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
+            {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
+            {closed}
             {/* A fact core needs to work out how the water is counted is blank, so there is no figure to show: the same line as
                 Calvin's, in core's words for the fact. */}
             {!closed && unsaid !== null && (

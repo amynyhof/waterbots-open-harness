@@ -49,7 +49,8 @@ import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
 import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
-import HandOff from './HandOff';
+import { RailNotCalled } from './NotCalled';
+import type { NotCalled as Because } from '@waterbots/core/agentMap';
 import { CalvinCarbon, type CalvinSummary } from './CalvinCalculator';
 import { CALVIN_PACKAGE_VERSION, CALVIN_RELEASE } from '../lib/calvinProject';
 import { GS_SDWS_LEGACY_V1, GS_SDWS_PAA_V2 } from '../lib/gsSdws';
@@ -109,6 +110,7 @@ export default function CalvinScreen({
   carried,
   onSummary,
   closed = null,
+  notCalled = null,
   invite = '',
   waiting = false,
   wayOn = [],
@@ -132,6 +134,8 @@ export default function CalvinScreen({
   onSummary: (summary: CalvinSummary) => void;
   /** What his desk shows in place of the calculator when core closes it (`calculatorsShown`). */
   closed?: ReactNode;
+  /** Why the map does not call Calvin, when it does not: its reason goes under core's line in the rail. */
+  notCalled?: Because | null;
   /** Wellington's hand-off line, at the head of his desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
@@ -219,17 +223,18 @@ export default function CalvinScreen({
       host={CALVIN}
       toolLabel={TOOL_PAGE_WORDS['carbon-calculator'].title}
       tabs={{
-        /* A closed desk has no chat to hold: the rail keeps the way on, and the centre says why (2 Dec 2026). */
+        /* A closed desk has no chat to hold: the rail says so in core's words, with the map's reason and the way on (core 0.10.0). */
         chat: (onAbout) =>
           closed ? (
-            <HandOff line="" wayOn={wayOn} framed />
+            <RailNotCalled name={CALVIN.name} because={notCalled} wayOn={wayOn} />
           ) : (
             <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
           <ToolPage tool="carbon-calculator">
-            {closed ?? <HandOff line="" wayOn={wayOn} framed />}
+            {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
+            {closed}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
                 visitor types here is their answer too, so a figure it gives ends his part. */}
             <div style={{ display: closed ? 'none' : 'contents' }} onInput={() => window.setTimeout(() => void settled().then(() => shows() && onDone()), 0)}>

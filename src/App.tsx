@@ -12,9 +12,9 @@
  * results, her saved ruling and the calculators' parts on top (src/lib/projectRecord.ts). Nothing is written to storage: a reload starts
  * over, and the page warns before it does (the no-memory-across-visits ruling of 21 Aug 2026, unchanged).
  *
- * WELLINGTON STARTS AS THE HERO, in the centre. When a project starts (his answer first points to a field of the form, or a fact is already
- * on the record, or the person opens the record) he moves to the right rail and the centre is the record: core's form while it is being set
- * up (`teamLeadMode(map)`), core's saved page with Edit after. He stays in the rail. It is one conversation, held here, in both seats.
+ * WELLINGTON STARTS AS THE HERO, in the centre. When a project starts (core's `projectStarted`: a fact is on the record, or the person
+ * opens the record) he moves to the right rail and the centre is the record: core's form until the person presses Done, core's saved page
+ * with Edit after (core's `landingFor`). He stays in the rail. It is one conversation, held here, in both seats.
  *
  * WHAT COMES NEXT IS CORE'S: the buttons under a turn (`turnButtons`), which calculators show (`calculatorsShown`) and the crew
  * (`crewShown`, whose list this file keeps and passes back each time). This file works none of them out.
@@ -34,7 +34,7 @@ import NarrowBar from './components/NarrowBar';
 import { AgentPanel, ConsoleShell, Notice } from '@waterbots/core/ConsoleFrame';
 import { ReportReader } from '@waterbots/core/consoleParts';
 import type { RecordChange } from '@waterbots/core/recordForm';
-import { writeRecordRow, type RecordRowKey } from '@waterbots/core/recordRows';
+import { chipWrite, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import Pane from './components/Pane';
 import Desk, { type DeskFace } from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
@@ -45,7 +45,7 @@ import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
-import { calculatorsShown, crewShown, teamLeadMode } from '@waterbots/core/consoleCalls';
+import { calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff, type ReadyLine } from '@waterbots/core/consoleCalls';
 import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -55,7 +55,7 @@ import type { SealPack } from '@waterbots/core/seal';
 import { useKeptRecord, WRITERS } from './lib/keptRecord';
 import { mapForWellington, metFrom, projectRecord, siteMap, type MapNote } from './lib/projectRecord';
 import { toldRecord, type Teller } from './lib/told';
-import { buttonsUnder, type Ending } from './lib/turnButtons';
+import { askOf, buttonsUnder, handOffButton, type Ending } from './lib/turnButtons';
 import type { CarbonFigure } from './lib/visit';
 import { siteExportMode } from './lib/exportReport';
 import type { AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
@@ -66,7 +66,7 @@ import { HandoffError, NO_PERSON, buildSeal, handoffAddress, sealVisit, teamRows
 import BridgetScreen from './components/BridgetScreen';
 import PhoebeScreen from './components/PhoebeScreen';
 import CalvinScreen from './components/CalvinScreen';
-import NotCalled from './components/NotCalled';
+import NotCalled, { notCalledBecause } from './components/NotCalled';
 import VioletScreen from './components/VioletScreen';
 import SiteBar from './components/SiteBar';
 import { useNarrow, usePhone } from './lib/phone';
@@ -77,7 +77,8 @@ import { AgentAbout, AgentSpoke, RailChat } from './chat/railChat';
 import { DEFAULT_SURFACE, SURFACES, type Surface } from './lib/surfaces';
 import { crewOn } from './lib/crew';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
-import { WELLINGTON, wellingtonAsk } from './lib/wellington';
+import { WELLINGTON, keepChattingButton, wellingtonAsk, type HisTurn } from './lib/wellington';
+import { chipsFor } from './lib/chips';
 import type { WellingtonAnswer } from './lib/wellingtonClient';
 import { EMPTY_SHEET, HER_PACKS, addPhoebeFacts, applyUpdates as applySheetUpdates, recordEligibilityLine, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM, type RailItem } from '@waterbots/core/journey';
@@ -316,27 +317,50 @@ export default function App() {
     });
   }, []);
 
-  /* THE FIELD WELLINGTON IS ASKING ABOUT, from his latest answer: the form outlines it. And whether a project has started, which moves
-     him from the centre to the right rail for good. */
+  /* THE FIELD WELLINGTON IS ASKING ABOUT, from his latest answer: the form outlines it. WHETHER A PROJECT HAS STARTED is core's
+     (`projectStarted`, core 0.10.0): the person pressed to start (this site's press is the rail's "Project record"), or the record holds a
+     fact. Never from his chat. It moves him from the centre to the right rail. */
   const [asking, setAsking] = useState<RecordRowKey | null>(null);
-  const [started, setStarted] = useState(false);
-  useEffect(() => {
-    if (!started && somethingOnRecord(held, null)) setStarted(true);
-  }, [held, started]);
+  const [startPressed, setStartPressed] = useState(false);
+  const started = projectStarted(record, { startPressed });
   const onWellingtonAnswer = useCallback((answer: WellingtonAnswer) => {
     setAsking(answer.asking);
-    if (answer.asking !== null) setStarted(true);
     setVisit((v) => applyWellingtonRoute(v, answer.route, answer.reply));
   }, []);
+
+  /* A FIELD CHIP OF HIS, PICKED (Wellington 0.7.0): core's `chipWrite`, the same write the form makes for that value, saved as a form
+     change is. Never sent as chat. */
+  const pickChip = useCallback(
+    (chip: FieldChip) => {
+      const write = chipWrite(heldRef.current, chip);
+      if (write.dropped) return;
+      kept.writer(WRITERS.form);
+      setHeld(write.record);
+    },
+    [kept.writer, setHeld]
+  );
 
   /* WHAT THE CONSOLE DOES AT A HAND-OFF AND AT THE END OF THE WALK, read when a button is pressed. */
   const endingRef = useRef<Ending>({ open: setSurface, report: () => undefined, save: () => undefined });
   const ending: Ending = useMemo(() => ({ open: (to) => endingRef.current.open(to), report: () => endingRef.current.report(), save: () => endingRef.current.save() }), []);
-  /* CORE'S BUTTONS UNDER A TURN on a screen, read when the turn lands, from what the shell holds then. */
+  /* CORE'S BUTTONS UNDER A TURN on a screen, from what the shell holds when they are drawn. */
   const buttonsNow = useCallback(
-    (here?: Surface, asks: RecordRowKey | null = null): TurnButton[] =>
-      buttonsUnder(recordRef.current, mapRef.current, ending, here, { asks: asks === null ? null : asks === 'population' ? 'population.served' : asks }),
+    (here?: Surface, asking: RecordRowKey | null = null): TurnButton[] => buttonsUnder(recordRef.current, mapRef.current, ending, here, askOf(asking)),
     [ending]
+  );
+
+  /* THE BUTTONS UNDER A TURN OF HIS, drawn from the record as it is now: his chips through core's `turnChips` (a field's own chips write
+     the form; his other chips send their words), then core's buttons, then "Keep chatting" in another agent's chat. */
+  const hisTurns = useRef(new Map<string, HisTurn>());
+  const drawHis = useCallback(
+    (turn: HisTurn): TurnButton[] => {
+      const now = recordRef.current;
+      const asked = askOf(turn.asking);
+      const fields = turn.ownDesk ? turnChips(now, asked, turn.fieldChips).map((chip): TurnButton => ({ label: chip.label, go: () => pickChip(chip) })) : [];
+      const said = turn.ownDesk ? (chipsFor({ answers: turnChips(now, asked, turn.answers), send: (text) => sayToHim.current(text) }) ?? []) : [];
+      return [...fields, ...said, ...buttonsNow(turn.here, turn.asking), ...(turn.here ? [keepChattingButton(turn.composerId)] : [])];
+    },
+    [buttonsNow, pickChip]
   );
 
   /* WELLINGTON'S ONE CONVERSATION, held here, so the hero chat and the rail show the same thread: never a second panel. */
@@ -350,13 +374,26 @@ export default function App() {
         getCarried: () => carryNow.current('wellington'),
         onAnswer: onWellingtonAnswer,
         onHandedOver: (to, line) => setVisit((v) => handedOver(v, to, line)),
-        say: (text) => sayToHim.current(text),
-        buttons: (asks, here) => buttonsNow(here, asks),
+        draw: (turn) => drawHis(turn),
+        remember: (id, turn) => void hisTurns.current.set(id, turn),
       }),
-    [onWellingtonAnswer, buttonsNow]
+    [onWellingtonAnswer, drawHis]
   );
-  const chat = useConversation(ask, WELLINGTON.name);
-  sayToHim.current = (text) => void chat.sendText(text);
+  const asked = useConversation(ask, WELLINGTON.name);
+  sayToHim.current = (text) => void asked.sendText(text);
+  /* His one conversation, as both his seats draw it: each turn of his with its buttons drawn from the record now (core's chat shows the
+     latest turn's). */
+  const chat = useMemo(
+    () => ({
+      ...asked,
+      turns: asked.turns.map((t) => {
+        const his = t.role === 'agent' && t.id !== undefined ? hisTurns.current.get(t.id) : undefined;
+        return his === undefined ? t : { ...t, buttons: drawHis(his) };
+      }),
+    }),
+    // The record and the map are read through refs: they are listed so the buttons are drawn again when either changes.
+    [asked, drawHis, record, map]
+  );
 
   /* THE RECEIVER (item S13). A visitor who typed a question into the main site's box arrives with it in the address, and may bring a name
      and a description beside it. Once, on the first paint: the name and the description are written to the form as the person's own
@@ -537,16 +574,25 @@ export default function App() {
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
-  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record: core's form while it is being set up
-     (`teamLeadMode`), core's saved page after, and the form again on Edit until the person leaves the record. */
-  const [editing, setEditing] = useState(false);
+  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record, where core's `landingFor` says: the
+     form until the person presses Done, core's saved page after it. Edit shows the form again, until Done is pressed again. The free site
+     keeps one record for the visit, so the "done" flag lasts the visit. */
+  const [done, setDone] = useState(false);
+  const face: DeskFace = !started ? 'hero' : landingFor(record, map, { done }).center === 'record form' ? 'form' : 'page';
+
+  /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
+     no model call. Shown under the form until the next change. */
+  const [ready, setReady] = useState<ReadyLine | null>(null);
+  const shownHandOff = useRef<HandOff | null>(null);
   useEffect(() => {
-    setEditing(false);
-  }, [surface]);
-  const face: DeskFace = !started ? 'hero' : editing || teamLeadMode(map) === 'project set-up' ? 'form' : 'page';
+    setReady(readyLine(record, map, { before: shownHandOff.current }));
+    shownHandOff.current = handOffFor(record, map, null);
+  }, [record, map]);
+  const readyButton = ready === null ? null : handOffButton(ready.handOff, ending, 'desk');
+
   const openRecord = useCallback(() => {
     setAbout('desk', false);
-    setStarted(true);
+    setStartPressed(true);
     setSurface('desk');
     setDrawer(null);
   }, [setSurface, setAbout]);
@@ -653,7 +699,18 @@ export default function App() {
                     {/* HIS SCREEN is drawn only while it is in view: core sizes the centre to one screen while a hero is in it. His
                         conversation is the shell's, so nothing is lost. */}
                     {onConsole && onDesk && (
-                      <Desk face={face} chat={chat} record={record} asking={asking} log={kept.log} onChange={onRecordChange} onEdit={() => setEditing(true)} />
+                      <Desk
+                        face={face}
+                        chat={chat}
+                        record={record}
+                        map={map}
+                        asking={asking}
+                        log={kept.log}
+                        onChange={onRecordChange}
+                        onDone={() => setDone(true)}
+                        onEdit={() => setDone(false)}
+                        ready={ready === null ? null : { line: ready.line, button: readyButton }}
+                      />
                     )}
 
                     <Pane shown={onConsole && onMap} keepSized>
@@ -725,6 +782,7 @@ export default function App() {
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         closed={calvinShown ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
+                        notCalled={notCalledBecause(factsMap, 'calvin')}
                       />
                     </Pane>
 
@@ -745,6 +803,7 @@ export default function App() {
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         closed={violetShown ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
+                        notCalled={notCalledBecause(factsMap, 'violet')}
                       />
                     </Pane>
 

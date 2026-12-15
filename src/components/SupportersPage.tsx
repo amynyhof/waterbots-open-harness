@@ -39,7 +39,6 @@ import {
   QUESTIONS_ADDRESS,
   QUESTIONS_WORDS,
   ROLES,
-  SUPPORTERS_INTRO,
   SUPPORT_LIMITS,
   THANKS_EDIT_LINE,
   THANKS_HEAD,
@@ -61,7 +60,7 @@ import {
   type ShownSupporter,
   type SupportersReading,
 } from '../lib/supporters';
-import { SAVE_WORDS } from '@waterbots/core/consoleWords';
+import { PAGE_WORDS, SAVE_WORDS } from '@waterbots/core/consoleWords';
 import { CenterFrame } from '@waterbots/core/ConsoleFrame';
 import { Portrait } from './CommonsShelf';
 import WellingtonLeaning from './WellingtonLeaning';
@@ -141,8 +140,8 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
 
   return (
     <div className="wb-supporters">
-      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, then the one white card. */}
-      <CenterFrame title="Supporters" line={SUPPORTERS_INTRO} cardTitle={null}>
+      {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, both core's words (`PAGE_WORDS`, core 0.10.0), then the one white card. */}
+      <CenterFrame title={PAGE_WORDS.supporters.title} line={PAGE_WORDS.supporters.line} cardTitle={null}>
         {/* Wellington beside the form on a laptop, the form right at the top on a phone, so the form is seen without scrolling.
             The cards come below. */}
         <div className="wb-supporters-top">

@@ -47,6 +47,8 @@
  * On 11 Dec 2026, later: core-v0.8.6 and phoebe-v0.10.6 (the others stay), from the GitHub release tags: the coach's walk of 11 Dec. No sum changed.
  * On 14 Dec 2026: core-v0.9.0, wellington-v0.6.0, calvin-v0.14.4, violet-v0.13.4, phoebe-v0.10.7 and bridget-v0.5.3, from the GitHub release
  * tags: one console, round 2 (core's form and page for the record, core's frame on every screen). No sum changed.
+ * On 14 Dec 2026, later: core-v0.10.0, wellington-v0.7.0, calvin-v0.14.5, violet-v0.13.5, phoebe-v0.10.8 and bridget-v0.5.4, each checked
+ * against the SHA-256 its GitHub release publishes: one console, round 3 (the form until Done, his field chips, core's words). No sum changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -70,44 +72,44 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.4';
-const VIOLET_RELEASE = 'violet-v0.13.4';
+const RELEASE = 'calvin-v0.14.5';
+const VIOLET_RELEASE = 'violet-v0.13.5';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.4.tgz',
-    version: '0.14.4',
-    sha256: '30e184bc0319cc9bc117249c153ac628bc0fef6ed6a1bc4e6d30f71258b0681d',
-    integrity: 'sha512-X2wyEgftvTMGqO0VVVmGEnhHsy6o6rWjEG832BNiL3j6WLm8sHsTS+yX6372HiGHXoB5qDRpHq1Cb0XBERMhig==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.5.tgz',
+    version: '0.14.5',
+    sha256: 'beffb906103b8fb0c62fc59eccedd25a73d6368380a07def9b71f6cb0587ac89',
+    integrity: 'sha512-bFc2uMBge8oeBQMk4Xk0dKBcE2KV84DoQSsZq2y9Vscps4Hy1ihFWxuRj2JWSiaoSHtKSl+FC8cJyNzQno3E1g==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.4.tgz',
-    version: '0.13.4',
-    sha256: 'b7495ef37bea6ec4d538774592eb2a6fff73bdef57c0433e27667f3e6f9f9cfc',
-    integrity: 'sha512-TEZ4BYNr8FbG3sk1xpOu/GhQpY4TzdbzfyGzp+VjVKtMa6Z5v49Zn3FhLdgxKpUrJHkjoR2imTa7tCJj1SrKTw==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.5.tgz',
+    version: '0.13.5',
+    sha256: 'fb8ee6c78241eee2e0b38f368f0f99ed68e29be356dc300b374ae3528109be1d',
+    integrity: 'sha512-yy1Z9Yp2flg9EhAzKiiLo1QgkbxvxeDbu+VL9SFV4AwFItc6bgKtL206XBbnCqn9No8SrxX3ZIPoiuR+IyKe4A==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.9.0.tgz',
-    version: '0.9.0',
-    sha256: '7c77cd657d8eda59eed853ab498e8c769d6c0e69d6cb796ff1ae186f29494235',
-    integrity: 'sha512-aVMgX6qJaXzejzkHnFx+SWxvhQwxhuC9KIsrZ6+YBiKN/3N43kgKxsJVMiBh5jK9B7qH2N4GsyOuUdZHZfVM2w==',
+    file: 'vendor/waterbots/waterbots-core-0.10.0.tgz',
+    version: '0.10.0',
+    sha256: '27896fb7950b371b49ddbf98642b8524568a1694ee6c0278391695f7dcfe87bb',
+    integrity: 'sha512-GDm/Yr4fHSAh4UZFd/AWFJ047e6UwC0chYAovrFWTqrEsZUrcLAy/aColEwkXp9dpC0tYxjaObcKpFmONSAeeQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.7.tgz',
-    version: '0.10.7',
-    sha256: 'ac2ae11d8598195ec0637b399321d7e7326ea6f8849123f5ab00ffb97ce39976',
-    integrity: 'sha512-4TwN44IFyR0J2zXeGLo9+92jliIdROio2EQ8AQWrcwOojpjMA4BQAdab7maXYvIwLQwtZ+5Hrcj1PiXCv9YDuQ==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.8.tgz',
+    version: '0.10.8',
+    sha256: '9a140de1a679440da009e0a834f8c0a13e8a3387c22d7995d8469b023c648ebe',
+    integrity: 'sha512-kK2yzRNOr31AhFAtdQYXAJUaA2AWrQQ3iqEbFUm7FvpfrUp7gquswkuxvp3TdMCbsr57yZ82zvCE0yTjyzzINw==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.6.0.tgz',
-    version: '0.6.0',
-    sha256: '43bcb67171fe335dab5c66238717c58f6cf636ac983349b1f8f2add3112abdb5',
-    integrity: 'sha512-YKtF0zHW2FRzOLU2qhaBgNLkrtLQNhZlr03fH0KcI6SHzuaNIr0GzTlW9azgUMaTgainDySZ4J3ao73BPw4y5w==',
+    file: 'vendor/waterbots/waterbots-wellington-0.7.0.tgz',
+    version: '0.7.0',
+    sha256: 'c5f4a4406228d242b969b065126575622f6dce8730ac188a9f3c2179efb9ebaf',
+    integrity: 'sha512-jhX/IlDVoRoqoJmgOTUD5gdMGJZjyIcVbA8By3QjWfZX0FYvvPzYsy+agc1vJdTuk8pYZuFsxID9BjMRtwDLoA==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.5.3.tgz',
-    version: '0.5.3',
-    sha256: 'c30c6ff4abb4dba030020ecbe1a00b3699a25c7b6906fb8806698dfc77cae86b',
-    integrity: 'sha512-Of9adkdfT3W1oGiSykwsYWDNmHFy2M3jEIEFKeEwCFkgROn5GfNbePR5AYe1fBGw9RtEPHZSe4EE+IQG6uYevg==',
+    file: 'vendor/waterbots/waterbots-bridget-0.5.4.tgz',
+    version: '0.5.4',
+    sha256: 'ee684ac04a88faffaa454e012384320336493ee5d6d896bd4963070963aed4eb',
+    integrity: 'sha512-P249ZV1HlfFAW1EWosVDvYuDG+ZEyjIScDYxlI6PSK/H/IDJW24uBrFkgZkiwpjwFFnCVI+LeSbYnKNLjmxtSg==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -636,7 +638,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     handoffLabel('Partners', 'Bridget', { savedProject: false }) === 'Step 2: Partners. Meet Bridget' &&
       handoffLabel('Partners', 'Bridget', { savedProject: true }) === 'Step 2: Partners. Open Bridget' &&
       handoffLabel('Eligibility', 'Phoebe') === 'Step 1: Eligibility. Meet Phoebe' &&
-      /label: answer\.handOff\.label,/.test(steps) && !existsSync(join('src', 'lib', 'steps.ts')) &&
+      /label: handOff\.label,/.test(steps) && !existsSync(join('src', 'lib', 'steps.ts')) &&
       /FREE_SITE_DOOR: DoorFacts = \{ savedProject: false,/.test(door),
     'the button is not given the door\'s facts, or core\'s words have changed'
   );
@@ -822,7 +824,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   expect(
     'rules 37 to 39, and B5, one console: the record is core\'s form while it is set up and core\'s page with Edit after, in core\'s frame; the site draws no record or titles of its own',
     /* Both faces draw core's one page frame themselves, so the desk adds no frame of its own. */
-    /<RecordForm record=\{record\} asking=\{asking\}/.test(desk) && /<RecordPage record=\{record\} onEdit=\{onEdit\}/.test(desk) && !/<ToolPage/.test(desk) &&
+    /* From core 0.10.0 the form is given the map and core's Done. */
+    /<RecordForm record=\{record\} map=\{map\} asking=\{asking\}[^>]*onDone=\{onDone\}/.test(desk) && /<RecordPage record=\{record\} onEdit=\{onEdit\}/.test(desk) && !/<ToolPage/.test(desk) &&
       !/savedOn/.test(desk) && !/Back to \{WELLINGTON\.name\}/.test(desk) &&
       !existsSync(join('src', 'components', 'ProjectRecord.tsx')) && !existsSync(join('src', 'lib', 'recordTitles.ts')),
     'the record is not core\'s two faces, or the site draws its own'
@@ -867,7 +870,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     screen.includes("const aboutShown = railed && about.shown[surface] === true;") &&
       screen.includes('const rowTabs: ScreenTab[] = railed ? [] : order;') &&
       screen.includes('<AboutAgentPage') && desk.includes('<AboutAgentPage') &&
-      screen.includes("Back to {toolLabel ?? 'the tool'}") &&
+      /* From core 0.10.0 the way back is core's words, naming the page (`backTo`). */
+      screen.includes('{backTo(toolLabel)}') &&
       /export const AgentAbout = createContext<AboutState>/.test(readFileSync(join('src', 'chat', 'railChat.ts'), 'utf8')) &&
       aboutApp.includes('<AgentAbout.Provider value={about}>') && /{...\(onAbout \? \{ onAbout \} : \{\}\)}/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
       /onAbout=\{\(\) => about\.set\('desk', true\)\}/.test(readFileSync(join('src', 'components', 'Desk.tsx'), 'utf8')) &&
@@ -1026,10 +1030,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     /* From 14 Dec 2026 (one console, round 2): he is the hero until a project starts, then core's form or page is the centre and he is in the
        right rail, one conversation in both seats (`teamLeadMode`). */
     'rule 8, and core 0.7.3: every screen is drawn in core\'s ConsoleShell; the team lead is the hero in the centre until a project starts, then the record is the centre and he is in the right rail; the specialist agents sit in the right rail',
-    /<Desk face=\{face\} chat=\{chat\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
+    /<Desk\s+face=\{face\}\s+chat=\{chat\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
       /<ConsoleShell/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| started\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
       /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
-      /teamLeadMode\(map\) === 'project set-up'/.test(app) && /setStarted\(true\);/.test(app),
+      /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done). */
+      /landingFor\(record, map, \{ done \}\)\.center === 'record form'/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(

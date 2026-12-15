@@ -17,7 +17,7 @@
  * visit sends no record.
  */
 
-import { RECORD_ROW_KEYS, type RecordRowKey } from '@waterbots/core/recordRows';
+import { RECORD_ROW_KEYS, fieldChips, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
 import type { CarriedRecord } from './carry';
@@ -36,6 +36,8 @@ export interface WellingtonAnswer {
   answers: string[];
   /** The one field of the record form this reply asks the person to fill in: the form outlines it. */
   asking: RecordRowKey | null;
+  /** That field's own options as chips (Wellington 0.7.0), each one of core's own for the field, checked again here. */
+  fieldChips: FieldChip[];
   abstained: boolean;
   abstentionTopic?: string;
 }
@@ -179,8 +181,23 @@ export async function askWellington(
     answers: answersFrom(data.answers),
     route,
     asking,
+    fieldChips: fieldChipsFrom(data.fieldChips, asking),
     abstained: data.abstained === true,
     abstentionTopic: typeof data.abstentionTopic === 'string' ? data.abstentionTopic : undefined,
   };
   }
+}
+
+/**
+ * HIS FIELD CHIPS, CHECKED A SECOND TIME: only chips for the field he asks about, each one of core's own options for that field
+ * (`fieldChips`), with core's words. Anything else is dropped.
+ */
+function fieldChipsFrom(value: unknown, asking: RecordRowKey | null): FieldChip[] {
+  if (asking === null || !Array.isArray(value)) return [];
+  const own = fieldChips(asking);
+  return value.flatMap((chip) => {
+    const c = chip as Partial<FieldChip> | null;
+    const match = own.find((o) => c !== null && typeof c === 'object' && o.field === c.field && o.value === c.value);
+    return match ? [match] : [];
+  });
 }

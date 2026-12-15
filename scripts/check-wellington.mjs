@@ -346,9 +346,10 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
        Export at the end of the walk; "Keep chatting" is core's word. This site works none of it out. */
     'W17, P24, item 8: the buttons under his turn are core\'s hand-off and core\'s "Keep chatting", never a step list of the site\'s own',
     /turnButtons\(record, map, ask \?\? null\)/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) &&
-      /label: answer\.handOff\.label/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) &&
+      /label: handOff\.label/.test(readFileSync(join('src', 'lib', 'turnButtons.ts'), 'utf8')) &&
       !existsSync(join('src', 'lib', 'steps.ts')) &&
-      /seat\.buttons\(answer\.asking, here\)/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) &&
+      /* From core 0.10.0 the shell draws them from the record now (`seat.draw`), his chips through core's `turnChips`. */
+      /seat\.draw\(his\)/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) &&
       /* The hand-off button's look, the quiet chip and "Keep chatting" with a blue outline are core's one chat's now (core 0.7.3, heroChat);
          this site draws none of them. */
       !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
@@ -1487,11 +1488,12 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
         getCarried: () => null,
         onAnswer: () => {},
         onHandedOver: () => {},
-        say: () => {},
-        buttons: (asks) => {
-          seen.push(asks);
-          return asks ? [] : [{ label: 'Meet Phoebe', handoff: { agent: 'phoebe' }, go: () => {} }];
+        /* From core 0.10.0 the shell draws his buttons from what the turn said (`draw`), and keeps it to draw again (`remember`). */
+        draw: (his) => {
+          seen.push(his.asking);
+          return his.asking ? [] : [{ label: 'Meet Phoebe', handoff: { agent: 'phoebe' }, go: () => {} }];
         },
+        remember: () => {},
       });
       const turn = await ask([{ role: 'user', text: 'A borehole for a village.' }], new AbortController().signal, {});
       return { seen, handoffs: (turn.buttons ?? []).filter((button) => button.handoff !== undefined).map((button) => button.label) };

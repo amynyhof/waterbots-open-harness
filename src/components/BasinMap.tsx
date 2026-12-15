@@ -20,6 +20,7 @@ import type { Bbox } from '../lib/basins';
 import type { MapPin } from '../lib/visit';
 import StressLegend from './StressLegend';
 import LicencePanel from './LicencePanel';
+import { MAP_LOAD_WORDS } from '@waterbots/core/consoleWords';
 import { cached, loadBasins } from '../lib/loadBasins';
 import { SHORT_CREDIT } from '../lib/licences';
 import { STRESS_URL, type StressDocument, type StressLookup } from '../lib/stress';
@@ -468,29 +469,19 @@ export default function BasinMap({
         <LicencePanel stressDoc={stressDoc} onClose={() => setLicencesOpen(false)} />
       )}
 
-      {world.status === 'loading' && <Overlay title="Loading" body="The basin layer is loading." />}
+      {/* WHILE THE MAP LOADS, AND WHEN IT COULD NOT: core's words (`MAP_LOAD_WORDS`, core 0.10.0). */}
+      {world.status === 'loading' && <Overlay body={MAP_LOAD_WORDS.loading} />}
 
-      {world.status === 'error' && (
-        <Overlay
-          title="Basin layer failed"
-          body={`The world basin layer could not be loaded — ${world.message}.`}
-          detail="The map is showing the basemap only. No basin data is displayed."
-          onRetry={() => setAttempt((n) => n + 1)}
-        />
-      )}
+      {world.status === 'error' && <Overlay body={MAP_LOAD_WORDS.failed} onRetry={() => setAttempt((n) => n + 1)} />}
     </div>
   );
 }
 
 function Overlay({
-  title,
   body,
-  detail,
   onRetry,
 }: {
-  title: string;
   body: string;
-  detail?: string;
   onRetry?: () => void;
 }) {
   return (
@@ -506,20 +497,12 @@ function Overlay({
       }}
     >
       <div className="card" style={{ maxWidth: 440, pointerEvents: 'auto' }}>
-        <div className="eyebrow" style={{ marginBottom: 10 }}>
-          {title}
-        </div>
         <p className="t-body" style={{ margin: 0, color: 'var(--ink-2)' }}>
           {body}
         </p>
-        {detail && (
-          <p className="t-caption" style={{ marginTop: 10, marginBottom: 0 }}>
-            {detail}
-          </p>
-        )}
         {onRetry && (
           <button className="btn" style={{ marginTop: 14 }} onClick={onRetry}>
-            Try again
+            {MAP_LOAD_WORDS.tryAgain}
           </button>
         )}
       </div>
