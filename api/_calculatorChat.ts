@@ -39,7 +39,7 @@ import { readDoor } from './_door.js';
 import { openingFacts } from '@waterbots/core/opening';
 import { readCarried, readOpening } from './_record.js';
 import { answerWithCleanReply } from './_cleanReply.js';
-import { FINISH_NOTE, leavesWaiting } from '@waterbots/core/lookUp';
+import { FINISH_NOTE, afterReply } from '@waterbots/core/lookUp';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, isLongReply, readingGrade, replyLength } from '@waterbots/core/reply';
 
 /** How long the relay waits for the model before giving up. Phoebe's 120 seconds, same reasoning. */
@@ -254,6 +254,8 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
   const calledAt = Date.now();
   let rounds = 0;
   let pass = 1;
+  /* How many follow-up calls this message has had for a reply that left the person waiting (core's limit is one). */
+  let followUps = 0;
   /* What an agent is told when the same question goes again. */
   let again = '';
 
@@ -331,15 +333,21 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     told = guarded.told;
     const sentBack = guarded.returned !== null;
     if (sentBack) console.log(`${log}: a number or a fact the visitor did not give, call ${pass}`);
-    /* ONE ANSWER, IN THE SAME TURN (24 Nov 2026, item 4). Wellington joins on a hand-back, so nobody waits there. */
-    const waiting = read.handBack !== 'wellington' && leavesWaiting(read.reply);
-    if (!waiting && !sentBack) break;
-    if (waiting) console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
-    if (pass > 1) {
-      if (!waiting) break;
+    /* ONE ANSWER, IN THE SAME TURN (24 Nov 2026, item 4), UNDER CORE'S ONE LIMIT (core 0.11.0 `afterReply`, `FOLLOW_UP_LIMIT`): a reply that
+       leaves the person waiting goes again once; after that, what there is is shown without the promise, or nothing when nothing is left.
+       Wellington joins on a hand-back, so nobody waits there. */
+    const after = read.handBack === 'wellington' ? ({ next: 'send', reply: read.reply } as const) : afterReply(read.reply, followUps);
+    if (after.next === 'nothing to show') {
       return undelivered(problem(502, `${name} went to look something up and did not come back with an answer. This is a fault on our side rather than something you did, and asking again usually works.`));
     }
-    again = [...(waiting ? [FINISH_NOTE] : []), ...(guarded.returned !== null ? [guarded.returned] : [])].join('\n\n');
+    const waiting = after.next === 'again';
+    if (after.next === 'send') answer = { ...answer, reply: after.reply };
+    if (!waiting && (!sentBack || pass > 1)) break;
+    if (waiting) {
+      console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
+      followUps += 1;
+    }
+    again = [...(waiting ? [FINISH_NOTE] : []), ...(guarded.returned !== null && pass === 1 ? [guarded.returned] : [])].join('\n\n');
     pass += 1;
   }
 
