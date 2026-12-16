@@ -33,7 +33,7 @@ import NavRail from './components/NavRail';
 import NarrowBar from './components/NarrowBar';
 import { AgentPanel, ConsoleShell, Notice } from '@waterbots/core/ConsoleFrame';
 import { ReportReader } from '@waterbots/core/consoleParts';
-import type { RecordChange } from '@waterbots/core/recordForm';
+import type { RecordChange } from '@waterbots/core/RecordForm';
 import { chipWrite, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import Pane from './components/Pane';
 import Desk, { type DeskFace } from './components/Desk';

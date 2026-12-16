@@ -18,7 +18,7 @@
 
 import { useContext } from 'react';
 import { HeroChat, TOOL_PAGE_WORDS, type Conversation } from '@waterbots/core/ConsoleFrame';
-import { RecordForm, RecordPage, type RecordChange } from '@waterbots/core/recordForm';
+import { RecordForm, RecordPage, type RecordChange } from '@waterbots/core/RecordForm';
 import { AboutAgentPage } from '@waterbots/core/consoleParts';
 import type { ChangeLog } from '@waterbots/core/changes';
 import type { ProjectRecord } from '@waterbots/core/record';
