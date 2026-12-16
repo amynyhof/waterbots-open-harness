@@ -31,6 +31,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { AgentTool } from '@waterbots/core/agent';
 import type { ChatSettings } from '@waterbots/core/chat';
 import { factsWithKind } from '@waterbots/core/projectKinds';
+import { partState, type PartState } from '@waterbots/core/agentMap';
 import type { ProjectFacts } from '@waterbots/core/record';
 import { fromWire, toWire } from './_answerShape.js';
 import { countOneMessage, timeUntilReset, type CapAgent } from './_cap.js';
@@ -69,6 +70,8 @@ export interface TurnParts {
   refused: string[];
   /** The visitor has talked with this agent before in this visit (core 0.5.0), so a first turn never greets them as known. */
   talkedBefore: boolean;
+  /** Where the agent's part stands, from core's one call (`partState`, core 0.11.0): a part started or finished never opens as new. */
+  part?: PartState;
   /** What the agent opens from (core's `openingFacts`): new or worked on, who handed it the project and the one open question, what changed. */
   opening?: readonly string[];
   /** The tab the person has open, as the browser said it (rule 42): checked against core's list where the door's facts are made. */
@@ -209,6 +212,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     refused: [...new Set([...lines(body.refused), ...refusedNow])],
     talkedBefore: body.talkedBefore === true,
     ...(openingLines.length > 0 ? { opening: openingLines } : {}),
+    ...(carriedIn ? { part: partState(carriedIn, agent.name === 'Calvin' ? 'calvin' : 'violet') } : {}),
   }, facts);
   if (block === null) return problem(400, 'That request could not be read.');
 

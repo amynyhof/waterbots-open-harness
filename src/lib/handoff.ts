@@ -17,7 +17,7 @@
  * NOTHING IS KEPT HERE. The seal leaves; this site holds no copy and no ticket. A reload after the click starts over.
  */
 
-import { SEAL_LIMITS, writeSeal, type Seal, type SealPack } from '@waterbots/core/seal';
+import { SEAL_LIMITS, writeSeal, type Seal, type SealPack, type SealVersions } from '@waterbots/core/seal';
 import type { ProjectRecord } from '@waterbots/core/record';
 import { HER_PACKS, type Sheet } from '@waterbots/phoebe';
 import { HANDOFF_LANDING } from './site';
@@ -53,6 +53,8 @@ export function buildSeal(record: ProjectRecord, packs: readonly SealPack[], per
     sealedAt: sealedAt.toISOString(),
     packs,
     release: __SITE_RELEASE__,
+    /* The exact version of each package this screening ran with (core 0.11.0): the Library entry on the paid site lists them. */
+    versions: __SEAL_VERSIONS__ as SealVersions,
     ...(person.wanted ? { wantsHuman: true, ...(person.note.trim() ? { humanNote: person.note.trim() } : {}) } : {}),
   });
 }

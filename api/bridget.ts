@@ -31,6 +31,7 @@
  * system block after the breakpoint, so only that small block changes.
  */
 
+import { partState } from '@waterbots/core/agentMap';
 import Anthropic from '@anthropic-ai/sdk';
 import { MIN_REPLY_CHARS, READING_GRADE, isHardReply, readingGrade } from '@waterbots/core/reply';
 import {
@@ -236,7 +237,7 @@ export async function POST(req: Request): Promise<Response> {
           { type: 'text', text: BRIDGET_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
           /* Her package's blocks: the visit, the record, this door's facts (core 0.5.0), and on a second call the note
              that it has to end now. */
-          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }).map((text) => ({ type: 'text' as const, text })),
+          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }, { ...(opened ? { opened: true } : {}), ...(introduced ? { introduced: true } : {}), ...(record ? { part: partState(record, 'bridget') } : {}) }).map((text) => ({ type: 'text' as const, text })),
         ],
         messages: clean,
         thinking: { type: 'adaptive' },
