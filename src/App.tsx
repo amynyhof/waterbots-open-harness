@@ -14,7 +14,7 @@
  *
  * WELLINGTON STARTS AS THE HERO, in the centre. When a project starts (core's `projectStarted`: a fact is on the record, or the person
  * opens the record) he moves to the right rail and the centre is the record: core's form until the person presses Done, core's saved page
- * with Edit after (core's `landingFor`). He stays in the rail. It is one conversation, held here, in both seats.
+ * with Edit after (core's `recordFace`). He stays in the rail. It is one conversation, held here, in both seats.
  *
  * WHAT COMES NEXT IS CORE'S: the buttons under a turn (`turnButtons`), which calculators show (`calculatorsShown`) and the crew
  * (`crewShown`, whose list this file keeps and passes back each time). This file works none of them out.
@@ -45,10 +45,10 @@ import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
-import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
 import { dispatchesView, formReaction } from '@waterbots/core/teamLead';
-import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
+import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
 import { violetPack } from '@waterbots/violet/screen';
@@ -584,19 +584,11 @@ export default function App() {
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
-  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record: the form, or core's saved page. The
-     site holds the face it was given (the coach's call, 14 Dec 2026, as the paid site does), so filling a box never turns the form into the
-     page. Core is asked when the record opens and when Done is pressed; Edit shows the form again. Nothing is kept between visits here, so a
-     record always opens on the form. This one held value comes out when core's `recordFace` takes "opened this visit" as an input: today it
-     answers "page" for any record whose set-up is finished, which cannot tell this visit from a later one. */
-  const [heldFace, setHeldFace] = useState<'form' | 'page' | null>(null);
-  const faceFromCore = useCallback(
-    (done: boolean): 'form' | 'page' => (landingFor(heldRef.current, map, { done }).center === 'record form' ? 'form' : 'page'),
-    [map],
-  );
-  useEffect(() => {
-    if (started) setHeldFace((held) => held ?? faceFromCore(false));
-  }, [started, faceFromCore]);
+  /* THE RECORD'S FACE IS CORE'S (`recordFace`, core 0.11.0): the form until the person presses Done, the saved page after it, and the form
+     again on Edit. Nothing is kept between visits here, so a record always opened on the form this visit (`openedAs`), and filling a box never
+     turns the form into the page. The site holds only whether Done was pressed. */
+  const [recordDone, setRecordDone] = useState(false);
+  const recordFaceNow = recordFace(record, { done: recordDone, map, openedAs: 'form' });
   /* DISPATCHES, THE WAY BACK TO HIM (the walk of 15 Dec, finding 6; core 0.11.0): the free bar's link opens his full chat in the centre, with
      the next step's button and core's cards of what is waiting (`dispatchesView`), worked out from the record. Leaving his screen, or opening
      the record, closes it. */
@@ -604,7 +596,7 @@ export default function App() {
   useEffect(() => {
     if (surface !== 'desk') setDispatchesOpen(false);
   }, [surface]);
-  const face: DeskFace = !started || dispatchesOpen ? 'hero' : (heldFace ?? 'form');
+  const face: DeskFace = !started || dispatchesOpen ? 'hero' : recordFaceNow;
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
@@ -732,12 +724,12 @@ export default function App() {
   const mapReadout =
     onConsole && onMap && mapTabOpen ? (
       status?.stressError ? (
-        <Notice tone="fail">Water stress data unavailable — basins are shown unfilled</Notice>
+        <Notice tone="fail">{MAP_LOAD_WORDS.stressFailed}</Notice>
       ) : status?.detailError ? (
-        <Notice tone="fail">Detailed basins unavailable — showing the world view</Notice>
+        <Notice tone="fail">{MAP_LOAD_WORDS.detailFailed}</Notice>
       ) : (
         <Notice tone="quiet">
-          {status?.loadingDetail && <span style={{ marginRight: 18 }}>Loading detailed basins…</span>}
+          {status?.loadingDetail && <span style={{ marginRight: 18 }}>{MAP_LOAD_WORDS.detailLoading}</span>}
           {readoutLine(MAP_READOUT_WORDS.pin.label, visit.pin?.point ? `${visit.pin.point.lat.toFixed(3)}, ${visit.pin.point.lng.toFixed(3)}` : visit.pin ? `HYBAS ${visit.pin.hybasId}` : null, MAP_READOUT_WORDS.pin.empty)}
           {readoutLine(MAP_READOUT_WORDS.basin.label, visit.pin ? `HYBAS ${visit.pin.hybasId} · Level ${visit.pin.level}` : null, MAP_READOUT_WORDS.basin.empty)}
           {readoutLine(MAP_READOUT_WORDS.stress.label, visit.pin?.stressLabel, MAP_READOUT_WORDS.stress.empty)}
@@ -788,8 +780,8 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={() => setHeldFace(faceFromCore(true))}
-                        onEdit={() => setHeldFace('form')}
+                        onDone={() => setRecordDone(true)}
+                        onEdit={() => setRecordDone(false)}
                         {...(dispatchesOpen ? { dispatches: waitingCards, nextStep } : {})}
                       />
                     )}

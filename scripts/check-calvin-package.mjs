@@ -1042,7 +1042,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       /const wellingtonInRail = onDesk && started && !dispatchesOpen;/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| wellingtonInRail\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
       /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
       /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done; the site holds the face it was given, 14 Dec 2026). */
-      /landingFor\(heldRef\.current, map, \{ done \}\)\.center === 'record form'/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
+      /* From core 0.11.0 the face is `recordFace` with the face this visit opened on (`openedAs`), and the site holds only whether Done was pressed. */
+      /recordFace\(record, \{ done: recordDone, map, openedAs: 'form' \}\)/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(
