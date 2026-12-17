@@ -47,7 +47,7 @@ import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
-import { dispatchesView, formReaction } from '@waterbots/core/teamLead';
+import { dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
 import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -677,6 +677,17 @@ export default function App() {
     const to = SURFACE_OF_PLACE[DESK_PLACES[d.agent]];
     return { agent: d.agent, id: d.agent, project: d.project, message: d.message, onOpen: () => setSurface(to) };
   });
+  /* "PICK UP WHERE I LEFT OFF" (the walk of 15 Dec, finding 7): core says where it goes; the record while set-up facts are blank. */
+  const pickUpTo = pickUp(record, map);
+  const pickUpChip = pickUpTo
+    ? {
+        onClick: () => {
+          const to = SURFACE_OF_PLACE[pickUpTo.place];
+          if (to === 'desk') openRecord();
+          else setSurface(to);
+        },
+      }
+    : null;
   const nextTo = dispatchesNow.handOff ? SURFACE_OF_PLACE[dispatchesNow.handOff.place] : null;
   const nextStep =
     dispatchesNow.handOff && nextTo ? (
@@ -771,7 +782,7 @@ export default function App() {
                         onChange={onRecordChange}
                         onDone={() => setRecordDone(true)}
                         onEdit={() => setRecordDone(false)}
-                        {...(dispatchesOpen ? { dispatches: waitingCards, nextStep } : {})}
+                        {...(dispatchesOpen ? { dispatches: waitingCards, nextStep, pickUp: pickUpChip } : {})}
                       />
                     )}
 

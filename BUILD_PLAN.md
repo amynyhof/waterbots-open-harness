@@ -128,7 +128,17 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.5**
+**Next number: F1.7**
+
+**F1.5 · His note on every landing.** v1 · BONES. Filed 16 Dec 2026 (the walk of 15 Dec, finding 7). Core gives the words (`landingNote(place, visits,
+record, map)`): what the place is for and the one thing to do there, and one short line on a second visit. Not built on this site. It needs the
+team lead's route to take the place and the visit count and add core's note to his turn, a visit counter per place in the app, and his message
+going to his own chat while the person is on another agent's page. Dispatches, "Pick up where I left off" and his lines on the form are built.
+
+**F1.6 · Phoebe's route under core's one follow-up limit.** v1 · BONES. Filed 16 Dec 2026. `api/phoebe.ts` still runs its own loop, up to three
+calls, so a reply that leaves the person waiting can go again twice. Core's `phoebeNext` applies the one limit. It is a streaming route and needs a
+live model to test, so it goes with her own page's run. Two smaller things wait with it: the worksheet's `part` (the screen holds the facts, not the
+whole record), and the calculators' part state, which the carried record does not hold on this site.
 
 **F1.4 · Wellington leads from the rail and writes no fact; the site stops working things out beside core.** v1 · BONES. Filed 14 Dec 2026, built
 in the round's one pull request (the paste of 14 Dec). He starts in the hero chat; once a project starts, core's `teamLeadMode` puts the form in the

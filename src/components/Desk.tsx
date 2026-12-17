@@ -43,6 +43,7 @@ export default function Desk({
   onEdit,
   dispatches,
   nextStep,
+  pickUp,
 }: {
   face: DeskFace;
   chat: Conversation;
@@ -61,6 +62,8 @@ export default function Desk({
   dispatches?: readonly DispatchItem[];
   /** The next step's button (core's `HandOffPart`), under the typing box. */
   nextStep?: ReactNode;
+  /** "Pick up where I left off" under his newest message (core's chip and words; core's `pickUp` says where it goes). */
+  pickUp?: { onClick: () => void } | null;
 }) {
   const about = useContext(AgentAbout);
 
@@ -86,6 +89,7 @@ export default function Desk({
     <HeroChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" onAbout={() => about.set('desk', true)}
       {...(dispatches && dispatches.length > 0 ? { dispatches } : {})}
       {...(nextStep ? { underBox: nextStep } : {})}
+      {...(pickUp ? { pickUp } : {})}
     />
   );
 }
