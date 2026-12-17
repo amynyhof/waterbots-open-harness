@@ -617,7 +617,8 @@ export default function App() {
     if (!formSaved.current || was === record) return;
     formSaved.current = false;
     const line = formReaction(was, record, asking, (r) => siteMap(r, metFrom(reachedRef.current), kept.log));
-    if (line === null) return;
+    /* Core's form line is the ready line when the record becomes ready; the effect below says that one, with its button, so it is said once. */
+    if (line === null || line === readyLine(record, map, { before: shownHandOff.current })?.line) return;
     const id = newTurnId();
     hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
     appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
