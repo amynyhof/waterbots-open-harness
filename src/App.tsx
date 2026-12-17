@@ -46,7 +46,7 @@ import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
-import { dispatchesView } from '@waterbots/core/teamLead';
+import { dispatchesView, formReaction } from '@waterbots/core/teamLead';
 import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -200,9 +200,12 @@ export default function App() {
 
   /* THE FORM WRITES THE RECORD (the form ruling of 12 Dec 2026). A value core could not keep leaves the record as it was, and the form says
      so; anything else is written to the held facts by the same core write, so the pin, her results and the calculators stay on top. */
+  /* Set when the form saves a box: his short line for it is read once the record has it (`formReaction`, below). */
+  const formSaved = useRef(false);
   const onRecordChange = useCallback(
     (change: RecordChange) => {
       if (change.dropped) return;
+      formSaved.current = true;
       kept.writer(WRITERS.form);
       setHeld(writeRecordRow(heldRef.current, { key: change.key, value: change.value, ...(change.unit !== undefined ? { unit: change.unit } : {}) }).record);
     },
@@ -603,6 +606,21 @@ export default function App() {
      (core styles that button only inside a chat). Core gives the line once, when a hand-off appears or names another agent. */
   const shownHandOff = useRef<HandOff | null>(null);
   const appendToHim = asked.append;
+  /* HIS SHORT LINE WHEN THE FORM CHANGES (the walk of 15 Dec, finding 7b; core 0.11.0 `formReaction`), in core's words and with no model call:
+     one line for the box he asked about, why when new boxes appear, and nothing for a box he did not ask about. */
+  const recordBefore = useRef(record);
+  useEffect(() => {
+    const was = recordBefore.current;
+    recordBefore.current = record;
+    if (!formSaved.current || was === record) return;
+    formSaved.current = false;
+    const line = formReaction(was, record, asking, (r) => siteMap(r, metFrom(reachedRef.current), kept.log));
+    if (line === null) return;
+    const id = newTurnId();
+    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a saved box is the one trigger; what he asked and the log are read as they stand.
+  }, [record, appendToHim]);
   useEffect(() => {
     const line = readyLine(record, map, { before: shownHandOff.current });
     shownHandOff.current = handOffFor(record, map, null);
