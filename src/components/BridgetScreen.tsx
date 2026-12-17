@@ -239,9 +239,6 @@ export default function BridgetScreen({
     if (!visible || opened.current || waiting) return;
     opened.current = true;
     /* His line to her first, then her opening. */
-    if (invite.trim()) {
-      chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
-    }
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
 

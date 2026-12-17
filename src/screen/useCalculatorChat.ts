@@ -161,7 +161,6 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
     if (!o.visible || spoken.current || o.waiting) return;
     spoken.current = true;
     const line = o.invite.trim();
-    if (line) chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: line, evidence: [], speaker: WELLINGTON }]);
     void chatRef.current.askOpened({ opened: true, introduced: line !== '' });
   }, [o.visible, o.invite, o.waiting]);
 

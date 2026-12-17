@@ -91,7 +91,6 @@ import {
   applyEligibilityProgress,
   applyWellingtonRoute,
   handedOver,
-  inviteFor,
   openedEligibility,
   pathStatus,
   phoebeDone,
@@ -477,7 +476,6 @@ export default function App() {
   }, [surface, visit.stage, askReturned]);
 
   const project = useMemo(() => calvinProjectFrom(kept.facts), [kept.facts]);
-  const closedDesks = useMemo<Surface[]>(() => [...(calvinShown ? [] : (['quantification'] as const)), ...(violetShown ? [] : (['water'] as const))], [calvinShown, violetShown]);
 
   /* WELLINGTON COMES TO YOU — 14 Nov 2026. When an agent's step is done he joins the visitor in that agent's chat with the next step. */
   const askHim = chat.askOpened;
@@ -497,18 +495,9 @@ export default function App() {
     [sendHim]
   );
 
-  /* THE SAME HAND-OFF FOR EVERY AGENT — 24 Nov 2026. The first time a desk shows without his line, and core shows it, he gives the line. */
-  const [linesAsked, setLinesAsked] = useState<ReadonlySet<Surface>>(() => new Set());
-  const [handingTo, setHandingTo] = useState<Surface | null>(null);
-  const needsLine = onConsole && surface !== 'desk' && !linesAsked.has(surface) && !closedDesks.includes(surface) && inviteFor(visit, surface) === '';
-  const hePends = chat.pending;
-  useEffect(() => {
-    if (!needsLine || hePends) return;
-    setLinesAsked((s) => new Set([...s, surface]));
-    setHandingTo(surface);
-    void askHim({ opened: true, at: 'handoff', to: surface }).finally(() => setHandingTo(null));
-  }, [needsLine, hePends, surface, askHim]);
-  const waitsForHim = (desk: Surface): boolean => handingTo === desk || (needsLine && surface === desk);
+  /* THE HAND-OFF IS TWO BRIEF MESSAGES (the maintainer, 16 Dec; rule 17): his close, in his own turn, and then the agent's own opening.
+     Nothing of his is asked for or shown at the top of the next agent's panel. An agent he has handed the person to opens without saying who
+     it is; one the person opened themselves says it once. */
 
   /* THE SAVE (item S7; one console, round 2). The click seals the record already on the screen, with her ruling as saved and each shown
      calculator's own part, and on a ticket coming back moves this window to the paid site's sign-up with only the ticket in the address.
@@ -802,7 +791,6 @@ export default function App() {
                           visitRef.current = { ...visitRef.current, partnersDone: true };
                           setVisit((v) => ({ ...v, partnersDone: true }));
                         }}
-                        waiting={waitsForHim('map')}
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
@@ -829,7 +817,6 @@ export default function App() {
                           setVisit((v) => ({ ...v, eligibilityHanded: true }));
                         }}
                         onWorkedAgain={() => kept.ruled()}
-                        waiting={waitsForHim('eligibility')}
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
@@ -846,7 +833,6 @@ export default function App() {
                         onInputs={onCalvinInputs}
                         invite={visit.quantifyInvite}
                         wayOn={wayOn('quantification')}
-                        waiting={waitsForHim('quantification')}
                         visible={onConsole && onQuantification}
                         onTold={calvinTold}
                         onDone={calvinEnded}
@@ -867,7 +853,6 @@ export default function App() {
                         onWater={setWater}
                         invite={visit.waterInvite}
                         wayOn={wayOn('water')}
-                        waiting={waitsForHim('water')}
                         visible={onConsole && onWater}
                         onTold={violetTold}
                         onDone={violetEnded}

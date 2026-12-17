@@ -325,11 +325,7 @@ export default function PhoebeScreen({
   useEffect(() => {
     if (!visible || opened.current || waiting) return;
     opened.current = true;
-    /* W22: his handoff line first, then her hello. The chat layer never sends
-       a turn with a speaker to her (useConversation's forAsk). */
-    if (invite.trim()) {
-      chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: invite.trim(), evidence: [], speaker: WELLINGTON }]);
-    }
+    /* Her own opening, and nothing of his above it (the maintainer, 16 Dec): when he handed the person to her, she does not say who she is. */
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
   }, [visible, invite, waiting]);
 

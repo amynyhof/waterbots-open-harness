@@ -657,12 +657,13 @@ expect(
   'her hand-back is missing, or she draws a next step'
 );
 expect(
-  "her opening is her own answer when her step first shows, with only Wellington's line before it, and each new basin is reported once",
+  /* From 16 Dec 2026 (the maintainer; core 0.11.0) the hand-off is two brief messages: nothing of his is shown above her opening. */
+  "her opening is her own answer when her step first shows, with nothing of Wellington's above it, and each new basin is reported once",
   /askOpened\(\{ opened: true, introduced: invite\.trim\(\) !== '' \}\)/.test(bridgetSource) &&
     /askOpened\(\{ pinned: true \}\)/.test(bridgetSource) &&
     /reported\.current === pin\.hybasId/.test(bridgetSource) &&
     !/BRIDGET_GREETING|GREETING_TURN/.test(bridgetSource) &&
-    /speaker: WELLINGTON \}\]\);\s*\}\s*void chatRef\.current\.askOpened\(\{ opened: true, introduced: invite\.trim\(\) !== '' \}\)/.test(bridgetSource) &&
+    !/\.seed\(\[/.test(bridgetSource) &&
     /visible=\{onConsole && onMap\}/.test(readFileSync('src/App.tsx', 'utf8')),
   'the opening or the pin report is not wired, or a fixed greeting is still shown'
 );
@@ -680,11 +681,12 @@ expect(
   /* Reversed 14 Nov 2026 (W22), the maintainer's word: his handoff line is at
      the top of her page again, before her hello, display only — it is never
      sent to her as a turn (useConversation's forAsk drops speaker turns). */
-  "W22: Phoebe's first open shows his handoff line first, display only, then asks without a visitor bubble",
-  /askOpened/.test(phoebeSource) && /speaker: WELLINGTON/.test(phoebeSource) && /\.seed\(\[/.test(phoebeSource) &&
+  /* From 16 Dec 2026 (the maintainer; core 0.11.0) his line is no longer shown at the top of her page: she is told he handed the person on. */
+  "W22: Phoebe's first open is her own opening, with nothing of his above it, and asks without a visitor bubble",
+  /askOpened\(\{ opened: true, introduced: invite\.trim\(\) !== '' \}\)/.test(phoebeSource) && !/\.seed\(\[/.test(phoebeSource) &&
     /invite=\{visit\.eligibilityInvite\}/.test(appSourceForInvite) &&
     /turn\.role === ["']agent["'] && !turn\.speaker/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'useConversation.js'), 'utf8')),
-  'his line is not seeded before her hello, or it could be sent to her as her own turn'
+  'his line is shown above her opening again, or it could be sent to her as her own turn'
 );
 const screenSource = readFileSync('src/screen/AgentScreen.tsx', 'utf8');
 /* The left rail. The crew column that this was is gone (2 Dec 2026); the left rail holds neither Save nor next-step rows either. */
