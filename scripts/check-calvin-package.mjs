@@ -72,44 +72,51 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.5';
-const VIOLET_RELEASE = 'violet-v0.13.5';
+const RELEASE = 'calvin-v0.14.6';
+const VIOLET_RELEASE = 'violet-v0.13.6';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.5.tgz',
-    version: '0.14.5',
-    sha256: 'beffb906103b8fb0c62fc59eccedd25a73d6368380a07def9b71f6cb0587ac89',
-    integrity: 'sha512-bFc2uMBge8oeBQMk4Xk0dKBcE2KV84DoQSsZq2y9Vscps4Hy1ihFWxuRj2JWSiaoSHtKSl+FC8cJyNzQno3E1g==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.6.tgz',
+    version: '0.14.6',
+    sha256: 'f085b489529d0495d5930b9b94a3f77c7f6b69a53394cfa97d441c4bb7dc4ef0',
+    integrity: 'sha512-JvmNi5scEAyP6dnbIWvFwdNlh5WeG6FL90lNtvp7VBuUd8d0P2R1Zu/MrlKg9GBdmqw9zz2CrphLeFWGmn07gA==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.5.tgz',
-    version: '0.13.5',
-    sha256: 'fb8ee6c78241eee2e0b38f368f0f99ed68e29be356dc300b374ae3528109be1d',
-    integrity: 'sha512-yy1Z9Yp2flg9EhAzKiiLo1QgkbxvxeDbu+VL9SFV4AwFItc6bgKtL206XBbnCqn9No8SrxX3ZIPoiuR+IyKe4A==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.6.tgz',
+    version: '0.13.6',
+    sha256: 'fc19f33fbe93178189b357abbc22eee1b854f3ddc4e6cf90f11827c477d745e9',
+    integrity: 'sha512-/rOHM7zsIGRHlDKClR+ry/NmFTDXQzeEFgr5xHDVf7rSyb5BrZkJaYc81vHH6bHao6DZpoJeWB9FzFEhWI5iew==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.10.0.tgz',
-    version: '0.10.0',
-    sha256: '27896fb7950b371b49ddbf98642b8524568a1694ee6c0278391695f7dcfe87bb',
-    integrity: 'sha512-GDm/Yr4fHSAh4UZFd/AWFJ047e6UwC0chYAovrFWTqrEsZUrcLAy/aColEwkXp9dpC0tYxjaObcKpFmONSAeeQ==',
+    file: 'vendor/waterbots/waterbots-core-0.11.0.tgz',
+    version: '0.11.0',
+    sha256: '8a7368f6434675c53137686ba73aa38a4c341d1ee3153634444e8faef2063f78',
+    integrity: 'sha512-GbK5s4y8ZZxr7Tn4lxfnZpINr/fl9eOPwAycTf4WgBXeQnrnpD0nQjz6iw+41NMAa0/lezWdGCDBORXibyk3Og==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.10.8.tgz',
-    version: '0.10.8',
-    sha256: '9a140de1a679440da009e0a834f8c0a13e8a3387c22d7995d8469b023c648ebe',
-    integrity: 'sha512-kK2yzRNOr31AhFAtdQYXAJUaA2AWrQQ3iqEbFUm7FvpfrUp7gquswkuxvp3TdMCbsr57yZ82zvCE0yTjyzzINw==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.10.9.tgz',
+    version: '0.10.9',
+    sha256: 'e1d82dbaf94b063954ed34b243fc397081c0baa44cf94afa4d1f4d376b45cba8',
+    integrity: 'sha512-Nf4i/kFYn0G7eqi0S5GO/xr7pzaIIVybjNh95eTfzALc2VYQS5haCvT2+tlE1yWXt1gHldw1JQ/TkDSjNQrhgA==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.7.0.tgz',
-    version: '0.7.0',
-    sha256: 'c5f4a4406228d242b969b065126575622f6dce8730ac188a9f3c2179efb9ebaf',
-    integrity: 'sha512-jhX/IlDVoRoqoJmgOTUD5gdMGJZjyIcVbA8By3QjWfZX0FYvvPzYsy+agc1vJdTuk8pYZuFsxID9BjMRtwDLoA==',
+    file: 'vendor/waterbots/waterbots-wellington-0.8.0.tgz',
+    version: '0.8.0',
+    sha256: '22f47516ff6ef67c949764a93912a26d25d8d8fb4609c8e210197674fbd28f7e',
+    integrity: 'sha512-aER33vMrfaZz2p8c/Zv8QDHA/H8X/KbsOR0/zO4eHqQAfJJGqzVJAM49Ay1OjtnaW8f8ZP/PSOImKtYbVpwSpQ==',
   },
   '@waterbots/bridget': {
-    file: 'vendor/waterbots/waterbots-bridget-0.5.4.tgz',
-    version: '0.5.4',
-    sha256: 'ee684ac04a88faffaa454e012384320336493ee5d6d896bd4963070963aed4eb',
-    integrity: 'sha512-P249ZV1HlfFAW1EWosVDvYuDG+ZEyjIScDYxlI6PSK/H/IDJW24uBrFkgZkiwpjwFFnCVI+LeSbYnKNLjmxtSg==',
+    file: 'vendor/waterbots/waterbots-bridget-0.5.5.tgz',
+    version: '0.5.5',
+    sha256: '3987ec21c0e1dc270f9ed6a0108667e43668bad2fa1210c93ba7a4f52b94d7b5',
+    integrity: 'sha512-8atTu6JyL8MCuQzlGj1j4Rt2dtXXzdpM0+FBio7yL/XMQ/OjVGnxn+VNhw+H2BLDtoOiZTPWj0MHIN/VTJpz3g==',
+  },
+  /* The data-only package (core 0.11.0): the one household-size table core and both calculators read. */
+  '@waterbots/data': {
+    file: 'vendor/waterbots/waterbots-data-0.1.0.tgz',
+    version: '0.1.0',
+    sha256: 'f65e2dff3ac4730bcc36511f3ad6506582c103f191f7ffee8f690e60104deeea',
+    integrity: 'sha512-qAOwwPUcOtGWSWZQnE+7zWYBBbOxNNu/OoTok6a48yolVSD3NZe+bUNqeW9s9a7K+NidY3swe4038XViRiFcBg==',
   },
 };
 const ENGINE_VERSION = '0.19.0';
@@ -1031,10 +1038,12 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
        right rail, one conversation in both seats (`teamLeadMode`). */
     'rule 8, and core 0.7.3: every screen is drawn in core\'s ConsoleShell; the team lead is the hero in the centre until a project starts, then the record is the centre and he is in the right rail; the specialist agents sit in the right rail',
     /<Desk\s+face=\{face\}\s+chat=\{chat\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
-      /<ConsoleShell/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| started\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
+      /<ConsoleShell/.test(app) && /* From core 0.11.0 the free bar's Dispatches link opens his full chat in the centre, so he leaves the rail while it is open. */
+      /const wellingtonInRail = onDesk && started && !dispatchesOpen;/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| wellingtonInRail\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
       /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
       /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done; the site holds the face it was given, 14 Dec 2026). */
-      /landingFor\(heldRef\.current, map, \{ done \}\)\.center === 'record form'/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
+      /* From core 0.11.0 the face is `recordFace` with the face this visit opened on (`openedAs`), and the site holds only whether Done was pressed. */
+      /recordFace\(record, \{ done: recordDone, map, openedAs: 'form' \}\)/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(

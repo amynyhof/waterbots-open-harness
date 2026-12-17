@@ -57,7 +57,8 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       projectName: oneLine(t.projectName, 160),
       refusals: Array.isArray(t.refusals) ? t.refusals.map((r) => oneLine(r, 200)).filter((r) => r !== '').slice(0, 8) : [],
       facts,
-      chosen: t.chosen === true,
+      /* Only a true `chosen` is passed: her screen's starts false, and core's part state decides otherwise. */
+      ...(t.chosen === true ? { chosen: true } : {}),
       opened: parts.opened,
       introduce: parts.introduce,
       leftForNow: parts.leftForNow,
@@ -65,6 +66,7 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       /* This door's facts, and whether the visitor has talked with her before (violet 0.9.0). */
       door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
+      ...(parts.part !== undefined ? { part: parts.part } : {}),
       ...(parts.opening ? { opening: parts.opening } : {}),
     });
   } catch {

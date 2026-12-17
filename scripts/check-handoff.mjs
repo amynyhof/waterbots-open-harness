@@ -637,7 +637,7 @@ const compileLib = (() => {
       target: 'es2022',
       logLevel: 'error',
       /* The site's release, as Vite writes it into the build (vite.config.ts); the seal carries it from core 0.9.0. */
-      define: { __SITE_RELEASE__: JSON.stringify('open-site@check') },
+      define: { __SITE_RELEASE__: JSON.stringify('open-site@check'), __SEAL_VERSIONS__: JSON.stringify({ '@waterbots/core': '0.11.0' }) },
     });
     return { status: 0, stdout: '', stderr: '' };
   } catch (error) {
@@ -716,8 +716,9 @@ const reading = readSeal(built);
 expect('the seal the desk builds is core’s seal: core’s shape, and the server accepts it', built.shape === SEAL_SHAPE && 'seal' in reading, JSON.stringify(reading));
 expect(
   'the seal is written by core alone: no retired word, no field list of this site, no three-state worksheet',
-  /* From core 0.9.0 the seal names the site's release that ran the screening. */
-  Object.keys(built).sort().join(',') === 'eligibility,facts,packs,pin,release,sealedAt,shape,ticket' && built.release === 'open-site@check' && !('kind' in built.facts) && !('worksheet' in built) && !('record' in built),
+  /* From core 0.9.0 the seal names the site's release that ran the screening; from core 0.11.0 it carries the finished screening jobs and the
+     exact version of each package the screening ran with. */
+  Object.keys(built).sort().join(',') === 'eligibility,facts,finished,packs,pin,release,sealedAt,shape,ticket,versions' && built.release === 'open-site@check' && !('kind' in built.facts) && !('worksheet' in built) && !('record' in built),
   Object.keys(built).join(', ')
 );
 expect(

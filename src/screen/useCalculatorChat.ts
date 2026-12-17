@@ -44,7 +44,6 @@ export interface CalculatorChatOptions {
   /** True while the desk is the step in view and open. */
   visible: boolean;
   invite: string;
-  waiting: boolean;
   onward?: () => TurnButton[];
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something in this chat, so the visitor's next words are for him; and what sends them to him. */
@@ -158,12 +157,11 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
 
   const spoken = useRef(false);
   useEffect(() => {
-    if (!o.visible || spoken.current || o.waiting) return;
+    if (!o.visible || spoken.current) return;
     spoken.current = true;
     const line = o.invite.trim();
-    if (line) chatRef.current.seed([{ role: 'agent', id: newTurnId(), text: line, evidence: [], speaker: WELLINGTON }]);
     void chatRef.current.askOpened({ opened: true, introduced: line !== '' });
-  }, [o.visible, o.invite, o.waiting]);
+  }, [o.visible, o.invite]);
 
   return { chat, composerId };
 }

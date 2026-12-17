@@ -27,6 +27,7 @@
  * Nothing volatile may be added above those breakpoints.
  */
 
+import { partState } from '@waterbots/core/agentMap';
 import Anthropic from '@anthropic-ai/sdk';
 import { leavesWaiting, showable } from '@waterbots/core/lookUp';
 import { FOCUS_FIELD, readFocus } from '@waterbots/core/toolFocus';
@@ -388,6 +389,8 @@ ${changedLine}` : null;
       loaded,
       opened,
       introduced,
+      /* Where her part stands, from core's one call (core 0.11.0): a finished check never opens with a first-visit hello. */
+      ...(record ? { part: partState(record, 'phoebe') } : {}),
       eligibilityDone: reread ? true : eligibilityDone,
       again,
       ...(reread ? { reread: true } : {}),

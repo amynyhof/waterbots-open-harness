@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -191,9 +192,20 @@ function serveRelay(server: ViteDevServer, relay: Relay): void {
  */
 const SITE_RELEASE = `open-site@${(process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)}`;
 
+/**
+ * THE EXACT VERSION OF EACH PACKAGE THE SCREENING RUNS WITH, as the save names them (core 0.11.0, `writeSeal`'s `versions`): read from each
+ * installed package's own `package.json` at build time, so the number is the one that was installed and nobody types it.
+ */
+const SEAL_VERSIONS = Object.fromEntries(
+  ['core', 'data', 'wellington', 'phoebe', 'bridget', 'calvin', 'violet'].map((name) => [
+    `@waterbots/${name}`,
+    (JSON.parse(readFileSync(`node_modules/@waterbots/${name}/package.json`, 'utf8')) as { version: string }).version,
+  ]),
+);
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), phoebeDevRelay()],
-  define: { __SITE_RELEASE__: JSON.stringify(SITE_RELEASE) },
+  define: { __SITE_RELEASE__: JSON.stringify(SITE_RELEASE), __SEAL_VERSIONS__: JSON.stringify(SEAL_VERSIONS) },
   server: {
     port: 5173,
     strictPort: true,

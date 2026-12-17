@@ -31,6 +31,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { AgentTool } from '@waterbots/core/agent';
 import type { ChatSettings } from '@waterbots/core/chat';
 import { factsWithKind } from '@waterbots/core/projectKinds';
+import { partState, type PartState } from '@waterbots/core/agentMap';
 import type { ProjectFacts } from '@waterbots/core/record';
 import { fromWire, toWire } from './_answerShape.js';
 import { countOneMessage, timeUntilReset, type CapAgent } from './_cap.js';
@@ -38,7 +39,7 @@ import { readDoor } from './_door.js';
 import { openingFacts } from '@waterbots/core/opening';
 import { readCarried, readOpening } from './_record.js';
 import { answerWithCleanReply } from './_cleanReply.js';
-import { FINISH_NOTE, leavesWaiting } from '@waterbots/core/lookUp';
+import { FINISH_NOTE, afterReply } from '@waterbots/core/lookUp';
 import { MIN_REPLY_CHARS, READING_GRADE, isDegenerateReply, isHardReply, isLongReply, readingGrade, replyLength } from '@waterbots/core/reply';
 
 /** How long the relay waits for the model before giving up. Phoebe's 120 seconds, same reasoning. */
@@ -69,6 +70,8 @@ export interface TurnParts {
   refused: string[];
   /** The visitor has talked with this agent before in this visit (core 0.5.0), so a first turn never greets them as known. */
   talkedBefore: boolean;
+  /** Where the agent's part stands, from core's one call (`partState`, core 0.11.0): a part started or finished never opens as new. */
+  part?: PartState;
   /** What the agent opens from (core's `openingFacts`): new or worked on, who handed it the project and the one open question, what changed. */
   opening?: readonly string[];
   /** The tab the person has open, as the browser said it (rule 42): checked against core's list where the door's facts are made. */
@@ -209,6 +212,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     refused: [...new Set([...lines(body.refused), ...refusedNow])],
     talkedBefore: body.talkedBefore === true,
     ...(openingLines.length > 0 ? { opening: openingLines } : {}),
+    ...(carriedIn ? { part: partState(carriedIn, agent.name === 'Calvin' ? 'calvin' : 'violet') } : {}),
   }, facts);
   if (block === null) return problem(400, 'That request could not be read.');
 
@@ -327,15 +331,18 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     told = guarded.told;
     const sentBack = guarded.returned !== null;
     if (sentBack) console.log(`${log}: a number or a fact the visitor did not give, call ${pass}`);
-    /* ONE ANSWER, IN THE SAME TURN (24 Nov 2026, item 4). Wellington joins on a hand-back, so nobody waits there. */
-    const waiting = read.handBack !== 'wellington' && leavesWaiting(read.reply);
-    if (!waiting && !sentBack) break;
-    if (waiting) console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
-    if (pass > 1) {
-      if (!waiting) break;
+    /* ONE ANSWER, IN THE SAME TURN (24 Nov 2026, item 4), UNDER CORE'S ONE LIMIT (core 0.11.0 `afterReply`, `FOLLOW_UP_LIMIT`): a reply that
+       leaves the person waiting goes again once, and only on the first call, so one message is two answers from the model at most; after that, what there is is shown without the promise, or nothing when nothing is left.
+       Wellington joins on a hand-back, so nobody waits there. */
+    const after = read.handBack === 'wellington' ? ({ next: 'send', reply: read.reply } as const) : afterReply(read.reply, pass - 1);
+    if (after.next === 'nothing to show') {
       return undelivered(problem(502, `${name} went to look something up and did not come back with an answer. This is a fault on our side rather than something you did, and asking again usually works.`));
     }
-    again = [...(waiting ? [FINISH_NOTE] : []), ...(guarded.returned !== null ? [guarded.returned] : [])].join('\n\n');
+    const waiting = after.next === 'again';
+    if (after.next === 'send') answer = { ...answer, reply: after.reply };
+    if (!waiting && (!sentBack || pass > 1)) break;
+    if (waiting) console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
+    again = [...(waiting ? [FINISH_NOTE] : []), ...(guarded.returned !== null && pass === 1 ? [guarded.returned] : [])].join('\n\n');
     pass += 1;
   }
 

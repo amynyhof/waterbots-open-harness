@@ -19,3 +19,5 @@ interface ImportMeta {
 
 /** The site's release, as the save names it: "open-site@" and the commit, short (vite.config.ts). */
 declare const __SITE_RELEASE__: string;
+/** Each installed package's exact version, by its name, for the seal (`vite.config.ts`). */
+declare const __SEAL_VERSIONS__: Record<string, string>;

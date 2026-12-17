@@ -31,6 +31,7 @@
  * system block after the breakpoint, so only that small block changes.
  */
 
+import { partState } from '@waterbots/core/agentMap';
 import Anthropic from '@anthropic-ai/sdk';
 import { MIN_REPLY_CHARS, READING_GRADE, isHardReply, readingGrade } from '@waterbots/core/reply';
 import {
@@ -236,7 +237,7 @@ export async function POST(req: Request): Promise<Response> {
           { type: 'text', text: BRIDGET_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
           /* Her package's blocks: the visit, the record, this door's facts (core 0.5.0), and on a second call the note
              that it has to end now. */
-          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }).map((text) => ({ type: 'text' as const, text })),
+          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }, { ...(opened ? { opened: true } : {}), ...(introduced ? { introduced: true } : {}), ...(record ? { part: partState(record, 'bridget') } : {}) }).map((text) => ({ type: 'text' as const, text })),
         ],
         messages: clean,
         thinking: { type: 'adaptive' },
@@ -250,6 +251,8 @@ export async function POST(req: Request): Promise<Response> {
 
   /* ONE ANSWER, IN THE SAME TURN — 24 Nov 2026 (api/_lookUp.ts). A reply that ends by promising a look-up is never
      sent: the same question goes again once, and if that does not end in an answer the visitor is told so. */
+  /* The call her shown answer came from: on the second, a promise that is still there comes off (`settleBridgetAnswer`'s `call`). */
+  let sentOn = 1;
   for (let pass = 1; ; pass += 1) {
   try {
     try {
@@ -305,6 +308,7 @@ export async function POST(req: Request): Promise<Response> {
   const verdict = replyVerdict(read, { pinned, call: pass });
   if (verdict === 'send' && read) {
     answer = read;
+    sentOn = pass;
     break;
   }
   if (verdict === 'again') {
@@ -352,7 +356,7 @@ export async function POST(req: Request): Promise<Response> {
   return json(200, {
     /* Settled by her package: the more exact place only in the visitor's own words from this turn, the Map tab's chip on
        her first message, and the hand-back after a pin. */
-    ...settleBridgetAnswer(answer, { typed: lastIsUser, lastWords: turn.lastWords, opened, pinned, pin }),
+    ...settleBridgetAnswer(answer, { typed: lastIsUser, lastWords: turn.lastWords, opened, pinned, pin, call: sentOn }),
     usage: {
       cacheRead: response.usage.cache_read_input_tokens ?? 0,
       cacheWrite: response.usage.cache_creation_input_tokens ?? 0,

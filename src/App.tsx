@@ -14,7 +14,7 @@
  *
  * WELLINGTON STARTS AS THE HERO, in the centre. When a project starts (core's `projectStarted`: a fact is on the record, or the person
  * opens the record) he moves to the right rail and the centre is the record: core's form until the person presses Done, core's saved page
- * with Edit after (core's `landingFor`). He stays in the rail. It is one conversation, held here, in both seats.
+ * with Edit after (core's `recordFace`). He stays in the rail. It is one conversation, held here, in both seats.
  *
  * WHAT COMES NEXT IS CORE'S: the buttons under a turn (`turnButtons`), which calculators show (`calculatorsShown`) and the crew
  * (`crewShown`, whose list this file keeps and passes back each time). This file works none of them out.
@@ -31,9 +31,9 @@ import { SITE_URL, linkTo } from './lib/site';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
 import NarrowBar from './components/NarrowBar';
-import { AgentPanel, ConsoleShell, Notice } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ConsoleShell, HandOffPart, Notice, type DispatchItem } from '@waterbots/core/ConsoleFrame';
 import { ReportReader } from '@waterbots/core/consoleParts';
-import type { RecordChange } from '@waterbots/core/recordForm';
+import type { RecordChange } from '@waterbots/core/RecordForm';
 import { chipWrite, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import Pane from './components/Pane';
 import Desk, { type DeskFace } from './components/Desk';
@@ -45,8 +45,10 @@ import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
-import { calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
-import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
+import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
+import { dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
+import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
 import { violetPack } from '@waterbots/violet/screen';
@@ -55,7 +57,7 @@ import type { SealPack } from '@waterbots/core/seal';
 import { useKeptRecord, WRITERS } from './lib/keptRecord';
 import { mapForWellington, metFrom, projectRecord, siteMap, type MapNote } from './lib/projectRecord';
 import { toldRecord, type Teller } from './lib/told';
-import { askOf, buttonsUnder, type Ending } from './lib/turnButtons';
+import { SURFACE_OF_PLACE, askOf, buttonsUnder, type Ending } from './lib/turnButtons';
 import { newTurnId } from './chat/turnId';
 import type { CarbonFigure } from './lib/visit';
 import { siteExportMode } from './lib/exportReport';
@@ -89,7 +91,6 @@ import {
   applyEligibilityProgress,
   applyWellingtonRoute,
   handedOver,
-  inviteFor,
   openedEligibility,
   pathStatus,
   phoebeDone,
@@ -199,9 +200,12 @@ export default function App() {
 
   /* THE FORM WRITES THE RECORD (the form ruling of 12 Dec 2026). A value core could not keep leaves the record as it was, and the form says
      so; anything else is written to the held facts by the same core write, so the pin, her results and the calculators stay on top. */
+  /* Set when the form saves a box: his short line for it is read once the record has it (`formReaction`, below). */
+  const formSaved = useRef(false);
   const onRecordChange = useCallback(
     (change: RecordChange) => {
       if (change.dropped) return;
+      formSaved.current = true;
       kept.writer(WRITERS.form);
       setHeld(writeRecordRow(heldRef.current, { key: change.key, value: change.value, ...(change.unit !== undefined ? { unit: change.unit } : {}) }).record);
     },
@@ -324,8 +328,12 @@ export default function App() {
   const [asking, setAsking] = useState<RecordRowKey | null>(null);
   const [startPressed, setStartPressed] = useState(false);
   const started = projectStarted(record, { startPressed });
+  /* PREFILL (the maintainer, 15 Dec; core 0.11.0): the boxes he heard a value for wait here until the form is open, then core writes
+     them from the person's own words (below). What they typed in the lobby reaches the form the same way. */
+  const [heardFills, setHeardFills] = useState<readonly Fill[]>([]);
   const onWellingtonAnswer = useCallback((answer: WellingtonAnswer) => {
     setAsking(answer.asking);
+    if (answer.fill.length > 0) setHeardFills((fills) => [...fills, ...answer.fill]);
     setVisit((v) => applyWellingtonRoute(v, answer.route, answer.reply));
   }, []);
 
@@ -468,7 +476,6 @@ export default function App() {
   }, [surface, visit.stage, askReturned]);
 
   const project = useMemo(() => calvinProjectFrom(kept.facts), [kept.facts]);
-  const closedDesks = useMemo<Surface[]>(() => [...(calvinShown ? [] : (['quantification'] as const)), ...(violetShown ? [] : (['water'] as const))], [calvinShown, violetShown]);
 
   /* WELLINGTON COMES TO YOU — 14 Nov 2026. When an agent's step is done he joins the visitor in that agent's chat with the next step. */
   const askHim = chat.askOpened;
@@ -488,18 +495,9 @@ export default function App() {
     [sendHim]
   );
 
-  /* THE SAME HAND-OFF FOR EVERY AGENT — 24 Nov 2026. The first time a desk shows without his line, and core shows it, he gives the line. */
-  const [linesAsked, setLinesAsked] = useState<ReadonlySet<Surface>>(() => new Set());
-  const [handingTo, setHandingTo] = useState<Surface | null>(null);
-  const needsLine = onConsole && surface !== 'desk' && !linesAsked.has(surface) && !closedDesks.includes(surface) && inviteFor(visit, surface) === '';
-  const hePends = chat.pending;
-  useEffect(() => {
-    if (!needsLine || hePends) return;
-    setLinesAsked((s) => new Set([...s, surface]));
-    setHandingTo(surface);
-    void askHim({ opened: true, at: 'handoff', to: surface }).finally(() => setHandingTo(null));
-  }, [needsLine, hePends, surface, askHim]);
-  const waitsForHim = (desk: Surface): boolean => handingTo === desk || (needsLine && surface === desk);
+  /* THE HAND-OFF IS TWO BRIEF MESSAGES (the maintainer, 16 Dec; rule 17): his close, in his own turn, and then the agent's own opening.
+     Nothing of his is asked for or shown at the top of the next agent's panel. An agent he has handed the person to opens without saying who
+     it is; one the person opened themselves says it once. */
 
   /* THE SAVE (item S7; one console, round 2). The click seals the record already on the screen, with her ruling as saved and each shown
      calculator's own part, and on a ticket coming back moves this window to the paid site's sign-up with only the ticket in the address.
@@ -575,26 +573,56 @@ export default function App() {
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
-  /* THE RECORD'S TWO FACES. Before a project starts the centre is his hero chat; after, the record: the form, or core's saved page. The
-     site holds the face it was given (the coach's call, 14 Dec 2026, as the paid site does), so filling a box never turns the form into the
-     page. Core is asked when the record opens and when Done is pressed; Edit shows the form again. Nothing is kept between visits here, so a
-     record always opens on the form. This one held value comes out when core's `recordFace` takes "opened this visit" as an input: today it
-     answers "page" for any record whose set-up is finished, which cannot tell this visit from a later one. */
-  const [heldFace, setHeldFace] = useState<'form' | 'page' | null>(null);
-  const faceFromCore = useCallback(
-    (done: boolean): 'form' | 'page' => (landingFor(heldRef.current, map, { done }).center === 'record form' ? 'form' : 'page'),
-    [map],
-  );
+  /* THE RECORD'S FACE IS CORE'S (`recordFace`, core 0.11.0): the form until the person presses Done, the saved page after it, and the form
+     again on Edit. Nothing is kept between visits here, so a record always opened on the form this visit (`openedAs`), and filling a box never
+     turns the form into the page. The site holds only whether Done was pressed. */
+  const [recordDone, setRecordDone] = useState(false);
+  const recordFaceNow = recordFace(record, { done: recordDone, map, openedAs: 'form' });
+  /* DISPATCHES, THE WAY BACK TO HIM (the walk of 15 Dec, finding 6; core 0.11.0): the free bar's link opens his full chat in the centre, with
+     the next step's button and core's cards of what is waiting (`dispatchesView`), worked out from the record. Leaving his screen, or opening
+     the record, closes it. */
+  const [dispatchesOpen, setDispatchesOpen] = useState(false);
   useEffect(() => {
-    if (started) setHeldFace((held) => held ?? faceFromCore(false));
-  }, [started, faceFromCore]);
-  const face: DeskFace = !started ? 'hero' : (heldFace ?? 'form');
+    if (surface !== 'desk') setDispatchesOpen(false);
+  }, [surface]);
+  const face: DeskFace = !started || dispatchesOpen ? 'hero' : recordFaceNow;
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
      (core styles that button only inside a chat). Core gives the line once, when a hand-off appears or names another agent. */
   const shownHandOff = useRef<HandOff | null>(null);
   const appendToHim = asked.append;
+  /* HIS SHORT LINE WHEN THE FORM CHANGES (the walk of 15 Dec, finding 7b; core 0.11.0 `formReaction`), in core's words and with no model call:
+     one line for the box he asked about, why when new boxes appear, and nothing for a box he did not ask about. */
+  /* PREFILL, WRITTEN BY CORE (`prefillForm`): only when the box takes the value, the box is blank and the person's own turns hold it
+     (`theirWords` keeps their turns alone). It is saved the way a form change is, and he says what went in, in core's words (`prefillLine`).
+     No model call. */
+  useEffect(() => {
+    if (!started || heardFills.length === 0) return;
+    setHeardFills([]);
+    const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log });
+    const line = prefillLine(result);
+    if (line === null) return;
+    kept.writer(WRITERS.form);
+    setHeld(result.record);
+    const id = newTurnId();
+    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the fills and the form opening are the triggers; the chat and the log are read as they stand.
+  }, [started, heardFills]);
+  const recordBefore = useRef(record);
+  useEffect(() => {
+    const was = recordBefore.current;
+    recordBefore.current = record;
+    if (!formSaved.current || was === record) return;
+    formSaved.current = false;
+    const line = formReaction(was, record, asking, (r) => siteMap(r, metFrom(reachedRef.current), kept.log));
+    if (line === null) return;
+    const id = newTurnId();
+    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a saved box is the one trigger; what he asked and the log are read as they stand.
+  }, [record, appendToHim]);
   useEffect(() => {
     const line = readyLine(record, map, { before: shownHandOff.current });
     shownHandOff.current = handOffFor(record, map, null);
@@ -606,6 +634,7 @@ export default function App() {
 
   const openRecord = useCallback(() => {
     setAbout('desk', false);
+    setDispatchesOpen(false);
     setStartPressed(true);
     setSurface('desk');
     setDrawer(null);
@@ -615,7 +644,7 @@ export default function App() {
   const journey = {
     record,
     current: PHASE_OF_SURFACE[surface],
-    openItem: surface === 'desk' ? (started ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface],
+    openItem: surface === 'desk' ? (started && !dispatchesOpen ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface],
     changes: kept.log,
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
     onRecord: openRecord,
@@ -635,11 +664,41 @@ export default function App() {
   const onWater = surface === 'water';
   const agentName = crewOn(surface)?.name ?? '';
 
+  /* What his Dispatches shows, from core: the cards of what is waiting, each opening its agent's screen, and the next step's button. */
+  const openDispatches = () => {
+    setAbout('desk', false);
+    setDispatchesOpen(true);
+    if (page !== 'console') goTo('console');
+    setSurface('desk');
+    setDrawer(null);
+  };
+  const dispatchesNow = dispatchesView(record, map);
+  const waitingCards: DispatchItem[] = dispatchesNow.waiting.map((d) => {
+    const to = SURFACE_OF_PLACE[DESK_PLACES[d.agent]];
+    return { agent: d.agent, id: d.agent, project: d.project, message: d.message, onOpen: () => setSurface(to) };
+  });
+  /* "PICK UP WHERE I LEFT OFF" (the walk of 15 Dec, finding 7): core says where it goes; the record while set-up facts are blank. */
+  const pickUpTo = pickUp(record, map);
+  const pickUpChip = pickUpTo
+    ? {
+        onClick: () => {
+          const to = SURFACE_OF_PLACE[pickUpTo.place];
+          if (to === 'desk') openRecord();
+          else setSurface(to);
+        },
+      }
+    : null;
+  const nextTo = dispatchesNow.handOff ? SURFACE_OF_PLACE[dispatchesNow.handOff.place] : null;
+  const nextStep =
+    dispatchesNow.handOff && nextTo ? (
+      <HandOffPart handOff={dispatchesNow.handOff} portrait={crewOn(nextTo)?.portrait ?? ''} onOpen={() => setSurface(nextTo)} />
+    ) : null;
+
   /* THE SAVE DOOR: core's button in the top bar, and its states under it. */
   const saveDoor: SaveDoor = { show: onRecord, sealing, onSeal, showPerson, person, onPerson: setPerson };
 
   /* THE RIGHT RAIL: on his screen once a project starts, Wellington in core's agent panel; on every other desk, that agent's place. */
-  const wellingtonInRail = onDesk && started;
+  const wellingtonInRail = onDesk && started && !dispatchesOpen;
   const agentPlaces = (
     <div className="wb-rail-chat">
       {wellingtonInRail && (
@@ -665,12 +724,12 @@ export default function App() {
   const mapReadout =
     onConsole && onMap && mapTabOpen ? (
       status?.stressError ? (
-        <Notice tone="fail">Water stress data unavailable — basins are shown unfilled</Notice>
+        <Notice tone="fail">{MAP_LOAD_WORDS.stressFailed}</Notice>
       ) : status?.detailError ? (
-        <Notice tone="fail">Detailed basins unavailable — showing the world view</Notice>
+        <Notice tone="fail">{MAP_LOAD_WORDS.detailFailed}</Notice>
       ) : (
         <Notice tone="quiet">
-          {status?.loadingDetail && <span style={{ marginRight: 18 }}>Loading detailed basins…</span>}
+          {status?.loadingDetail && <span style={{ marginRight: 18 }}>{MAP_LOAD_WORDS.detailLoading}</span>}
           {readoutLine(MAP_READOUT_WORDS.pin.label, visit.pin?.point ? `${visit.pin.point.lat.toFixed(3)}, ${visit.pin.point.lng.toFixed(3)}` : visit.pin ? `HYBAS ${visit.pin.hybasId}` : null, MAP_READOUT_WORDS.pin.empty)}
           {readoutLine(MAP_READOUT_WORDS.basin.label, visit.pin ? `HYBAS ${visit.pin.hybasId} · Level ${visit.pin.level}` : null, MAP_READOUT_WORDS.basin.empty)}
           {readoutLine(MAP_READOUT_WORDS.stress.label, visit.pin?.stressLabel, MAP_READOUT_WORDS.stress.empty)}
@@ -696,7 +755,7 @@ export default function App() {
                         page={page}
                         onPage={goTo}
                         onInterest={() => navigate(pathForInterest())}
-                        {...(freeBar ? { save: saveDoor, onExport: openReport } : {})}
+                        {...(freeBar ? { save: saveDoor, onExport: openReport, dispatches: { onClick: openDispatches, open: onConsole && onDesk && dispatchesOpen } } : {})}
                       />
                       {onConsole && narrow && (
                         <NarrowBar
@@ -707,7 +766,7 @@ export default function App() {
                     </>
                   }
                   {...(onConsole && !narrow ? { left: <NavRail journey={journey} /> } : {})}
-                  {...(onConsole && !narrow && (!onDesk || started) ? { right: agentPlaces } : {})}
+                  {...(onConsole && !narrow && (!onDesk || wellingtonInRail) ? { right: agentPlaces } : {})}
                 >
                   <div className="wb-centre-stack">
                     {/* HIS SCREEN is drawn only while it is in view: core sizes the centre to one screen while a hero is in it. His
@@ -721,8 +780,9 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={() => setHeldFace(faceFromCore(true))}
-                        onEdit={() => setHeldFace('form')}
+                        onDone={() => setRecordDone(true)}
+                        onEdit={() => setRecordDone(false)}
+                        {...(dispatchesOpen ? { dispatches: waitingCards, nextStep, pickUp: pickUpChip } : {})}
                       />
                     )}
 
@@ -742,7 +802,6 @@ export default function App() {
                           visitRef.current = { ...visitRef.current, partnersDone: true };
                           setVisit((v) => ({ ...v, partnersDone: true }));
                         }}
-                        waiting={waitsForHim('map')}
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
@@ -769,7 +828,6 @@ export default function App() {
                           setVisit((v) => ({ ...v, eligibilityHanded: true }));
                         }}
                         onWorkedAgain={() => kept.ruled()}
-                        waiting={waitsForHim('eligibility')}
                         onWellington={wellingtonComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
@@ -786,7 +844,6 @@ export default function App() {
                         onInputs={onCalvinInputs}
                         invite={visit.quantifyInvite}
                         wayOn={wayOn('quantification')}
-                        waiting={waitsForHim('quantification')}
                         visible={onConsole && onQuantification}
                         onTold={calvinTold}
                         onDone={calvinEnded}
@@ -807,7 +864,6 @@ export default function App() {
                         onWater={setWater}
                         invite={visit.waterInvite}
                         wayOn={wayOn('water')}
-                        waiting={waitsForHim('water')}
                         visible={onConsole && onWater}
                         onTold={violetTold}
                         onDone={violetEnded}
