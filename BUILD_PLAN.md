@@ -134,13 +134,15 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
 and most are core's words or core's map, so core goes first:
 - His reply asks the person to set a box that prefill has just filled, because his answer is written before core accepts the fills.
-- When her check ends while boxes she needs are still blank, he sends the person back to Phoebe and names no box. The boxes that appear late (safe to
+- Fixed here, 16 Dec: he joined on the record from before the agent's last answer, so after her check he sent the person back to Phoebe. He now
+  waits for the answer to land (`settled`). Still open: The boxes that appear late (safe to
   drink, public piped water, drinking-water class) can come after "The record now has what Phoebe needs".
 - A fact her ruling reads, changed on the form after her check, shows "Meet Phoebe" again, and she says nothing until the person types to her.
-- His joining line reports her own check's writes as things the person changed ("you took off the note about...").
+  Core's next release stops this for the drinking-water class filled in late; a fact that truly changes still does it.
+- Fixed here, 16 Dec: his joining line no longer gets her own check's writes as things the person changed.
 - "The record now has what Bridget & Ally needs to start": two names with "needs".
 - Bridget and Violet still say who they are after he has handed the person to them. Bridget asks the person to open the Map page while on it.
-- In Dispatches the next step's button shows twice: under his last line and under the box.
+- Fixed here, 16 Dec: in Dispatches the next step's button showed twice; it is under the box only when his last line does not hold it.
 - Phoebe's first hello took about 30 seconds.
 
 **F1.5 · His note on every landing.** v1 · BONES. Filed 16 Dec 2026 (the walk of 15 Dec, finding 7). Core gives the words (`landingNote(place, visits,
