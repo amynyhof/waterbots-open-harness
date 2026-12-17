@@ -49,6 +49,7 @@
  * tags: one console, round 2 (core's form and page for the record, core's frame on every screen). No sum changed.
  * On 14 Dec 2026, later: core-v0.10.0, wellington-v0.7.0, calvin-v0.14.5, violet-v0.13.5, phoebe-v0.10.8 and bridget-v0.5.4, each checked
  * against the SHA-256 its GitHub release publishes: one console, round 3 (the form until Done, his field chips, core's words). No sum changed.
+ * On 17 Dec 2026: core-v0.11.1 and wellington-v0.8.1 (the others stay), from the GitHub release tags: three fixes from the walk of 16 Dec.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -88,10 +89,10 @@ const FILES = {
     integrity: 'sha512-/rOHM7zsIGRHlDKClR+ry/NmFTDXQzeEFgr5xHDVf7rSyb5BrZkJaYc81vHH6bHao6DZpoJeWB9FzFEhWI5iew==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.11.0.tgz',
-    version: '0.11.0',
-    sha256: '8a7368f6434675c53137686ba73aa38a4c341d1ee3153634444e8faef2063f78',
-    integrity: 'sha512-GbK5s4y8ZZxr7Tn4lxfnZpINr/fl9eOPwAycTf4WgBXeQnrnpD0nQjz6iw+41NMAa0/lezWdGCDBORXibyk3Og==',
+    file: 'vendor/waterbots/waterbots-core-0.11.1.tgz',
+    version: '0.11.1',
+    sha256: '7ab2921078e73c552f3be8e63878d14c8592d36f8ebfb07d603177d0e05504f2',
+    integrity: 'sha512-qL9Tspi46NAm1RX6hzkz9TksSmkvidmTVz6SxAFgs6sqez+gn6H6AKjZqFNVoObxxFSDeyigwbe5KIdEOAw5rA==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.10.9.tgz',
@@ -100,10 +101,10 @@ const FILES = {
     integrity: 'sha512-Nf4i/kFYn0G7eqi0S5GO/xr7pzaIIVybjNh95eTfzALc2VYQS5haCvT2+tlE1yWXt1gHldw1JQ/TkDSjNQrhgA==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.8.0.tgz',
-    version: '0.8.0',
-    sha256: '22f47516ff6ef67c949764a93912a26d25d8d8fb4609c8e210197674fbd28f7e',
-    integrity: 'sha512-aER33vMrfaZz2p8c/Zv8QDHA/H8X/KbsOR0/zO4eHqQAfJJGqzVJAM49Ay1OjtnaW8f8ZP/PSOImKtYbVpwSpQ==',
+    file: 'vendor/waterbots/waterbots-wellington-0.8.1.tgz',
+    version: '0.8.1',
+    sha256: '6cf65d8cde163c4609c586750673f099f3d2f38147ae0b6418ba3ed1d5db0ac8',
+    integrity: 'sha512-t4FnDFLZnuwo8aHQ5mjv0/aqo/I+NIzMq88cl6iX2q49r30/YuYkO01Ebp4s0Y9kbRLOT6QMx3db4GjkLgcrUw==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.5.5.tgz',

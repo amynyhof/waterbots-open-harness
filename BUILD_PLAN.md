@@ -133,14 +133,14 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 **F1.7 · What the walk of 16 Dec found in the hand-offs.** v1 · BONES. Filed 16 Dec 2026 (the builder's walk of the live site, made-up facts). Two things were
 fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
 and most are core's words or core's map, so core goes first:
-- His reply asks the person to set a box that prefill has just filled, because his answer is written before core accepts the fills.
+- Wellington 0.8.1 (installed 17 Dec) tells him a box he sends in `fill` is filled; walk it to see that he stops asking for it.
 - Fixed here, 16 Dec: he joined on the record from before the agent's last answer, so after her check he sent the person back to Phoebe. He now
   waits for the answer to land (`settled`). Still open: The boxes that appear late (safe to
   drink, public piped water, drinking-water class) can come after "The record now has what Phoebe needs".
 - A fact her ruling reads, changed on the form after her check, shows "Meet Phoebe" again, and she says nothing until the person types to her.
-  Core's next release stops this for the drinking-water class filled in late; a fact that truly changes still does it.
+  Core 0.11.1 (installed 17 Dec) stops this for the drinking-water class filled in late; a fact that truly changes still does it.
 - Fixed here, 16 Dec: his joining line no longer gets her own check's writes as things the person changed.
-- "The record now has what Bridget & Ally needs to start": two names with "needs".
+- Fixed in core 0.11.1 (installed 17 Dec): "Bridget & Ally need".
 - Bridget and Violet still say who they are after he has handed the person to them. Bridget asks the person to open the Map page while on it.
 - Fixed here, 16 Dec: in Dispatches the next step's button showed twice; it is under the box only when his last line does not hold it.
 - Phoebe's first hello took about 30 seconds.
