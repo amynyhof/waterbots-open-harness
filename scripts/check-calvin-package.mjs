@@ -1038,7 +1038,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
        right rail, one conversation in both seats (`teamLeadMode`). */
     'rule 8, and core 0.7.3: every screen is drawn in core\'s ConsoleShell; the team lead is the hero in the centre until a project starts, then the record is the centre and he is in the right rail; the specialist agents sit in the right rail',
     /<Desk\s+face=\{face\}\s+chat=\{chat\}/.test(app) && /const RAILED = SURFACES\.filter\(\(desk\) => desk !== 'desk'\);/.test(app) &&
-      /<ConsoleShell/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| started\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
+      /<ConsoleShell/.test(app) && /* From core 0.11.0 the free bar's Dispatches link opens his full chat in the centre, so he leaves the rail while it is open. */
+      /const wellingtonInRail = onDesk && started && !dispatchesOpen;/.test(app) && /\{\.\.\.\(onConsole && !narrow && \(!onDesk \|\| wellingtonInRail\) \? \{ right: agentPlaces \} : \{\}\)\}/.test(app) &&
       /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
       /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done; the site holds the face it was given, 14 Dec 2026). */
       /landingFor\(heldRef\.current, map, \{ done \}\)\.center === 'record form'/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),

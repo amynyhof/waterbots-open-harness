@@ -31,7 +31,7 @@ import { SITE_URL, linkTo } from './lib/site';
 import { type MapStatus } from './components/BasinMap';
 import NavRail from './components/NavRail';
 import NarrowBar from './components/NarrowBar';
-import { AgentPanel, ConsoleShell, Notice } from '@waterbots/core/ConsoleFrame';
+import { AgentPanel, ConsoleShell, HandOffPart, Notice, type DispatchItem } from '@waterbots/core/ConsoleFrame';
 import { ReportReader } from '@waterbots/core/consoleParts';
 import type { RecordChange } from '@waterbots/core/RecordForm';
 import { chipWrite, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
@@ -45,7 +45,8 @@ import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
-import { calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { dispatchesView } from '@waterbots/core/teamLead';
 import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -55,7 +56,7 @@ import type { SealPack } from '@waterbots/core/seal';
 import { useKeptRecord, WRITERS } from './lib/keptRecord';
 import { mapForWellington, metFrom, projectRecord, siteMap, type MapNote } from './lib/projectRecord';
 import { toldRecord, type Teller } from './lib/told';
-import { askOf, buttonsUnder, type Ending } from './lib/turnButtons';
+import { SURFACE_OF_PLACE, askOf, buttonsUnder, type Ending } from './lib/turnButtons';
 import { newTurnId } from './chat/turnId';
 import type { CarbonFigure } from './lib/visit';
 import { siteExportMode } from './lib/exportReport';
@@ -588,7 +589,14 @@ export default function App() {
   useEffect(() => {
     if (started) setHeldFace((held) => held ?? faceFromCore(false));
   }, [started, faceFromCore]);
-  const face: DeskFace = !started ? 'hero' : (heldFace ?? 'form');
+  /* DISPATCHES, THE WAY BACK TO HIM (the walk of 15 Dec, finding 6; core 0.11.0): the free bar's link opens his full chat in the centre, with
+     the next step's button and core's cards of what is waiting (`dispatchesView`), worked out from the record. Leaving his screen, or opening
+     the record, closes it. */
+  const [dispatchesOpen, setDispatchesOpen] = useState(false);
+  useEffect(() => {
+    if (surface !== 'desk') setDispatchesOpen(false);
+  }, [surface]);
+  const face: DeskFace = !started || dispatchesOpen ? 'hero' : (heldFace ?? 'form');
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
@@ -606,6 +614,7 @@ export default function App() {
 
   const openRecord = useCallback(() => {
     setAbout('desk', false);
+    setDispatchesOpen(false);
     setStartPressed(true);
     setSurface('desk');
     setDrawer(null);
@@ -615,7 +624,7 @@ export default function App() {
   const journey = {
     record,
     current: PHASE_OF_SURFACE[surface],
-    openItem: surface === 'desk' ? (started ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface],
+    openItem: surface === 'desk' ? (started && !dispatchesOpen ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface],
     changes: kept.log,
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
     onRecord: openRecord,
@@ -635,11 +644,30 @@ export default function App() {
   const onWater = surface === 'water';
   const agentName = crewOn(surface)?.name ?? '';
 
+  /* What his Dispatches shows, from core: the cards of what is waiting, each opening its agent's screen, and the next step's button. */
+  const openDispatches = () => {
+    setAbout('desk', false);
+    setDispatchesOpen(true);
+    if (page !== 'console') goTo('console');
+    setSurface('desk');
+    setDrawer(null);
+  };
+  const dispatchesNow = dispatchesView(record, map);
+  const waitingCards: DispatchItem[] = dispatchesNow.waiting.map((d) => {
+    const to = SURFACE_OF_PLACE[DESK_PLACES[d.agent]];
+    return { agent: d.agent, id: d.agent, project: d.project, message: d.message, onOpen: () => setSurface(to) };
+  });
+  const nextTo = dispatchesNow.handOff ? SURFACE_OF_PLACE[dispatchesNow.handOff.place] : null;
+  const nextStep =
+    dispatchesNow.handOff && nextTo ? (
+      <HandOffPart handOff={dispatchesNow.handOff} portrait={crewOn(nextTo)?.portrait ?? ''} onOpen={() => setSurface(nextTo)} />
+    ) : null;
+
   /* THE SAVE DOOR: core's button in the top bar, and its states under it. */
   const saveDoor: SaveDoor = { show: onRecord, sealing, onSeal, showPerson, person, onPerson: setPerson };
 
   /* THE RIGHT RAIL: on his screen once a project starts, Wellington in core's agent panel; on every other desk, that agent's place. */
-  const wellingtonInRail = onDesk && started;
+  const wellingtonInRail = onDesk && started && !dispatchesOpen;
   const agentPlaces = (
     <div className="wb-rail-chat">
       {wellingtonInRail && (
@@ -696,7 +724,7 @@ export default function App() {
                         page={page}
                         onPage={goTo}
                         onInterest={() => navigate(pathForInterest())}
-                        {...(freeBar ? { save: saveDoor, onExport: openReport } : {})}
+                        {...(freeBar ? { save: saveDoor, onExport: openReport, dispatches: { onClick: openDispatches, open: onConsole && onDesk && dispatchesOpen } } : {})}
                       />
                       {onConsole && narrow && (
                         <NarrowBar
@@ -707,7 +735,7 @@ export default function App() {
                     </>
                   }
                   {...(onConsole && !narrow ? { left: <NavRail journey={journey} /> } : {})}
-                  {...(onConsole && !narrow && (!onDesk || started) ? { right: agentPlaces } : {})}
+                  {...(onConsole && !narrow && (!onDesk || wellingtonInRail) ? { right: agentPlaces } : {})}
                 >
                   <div className="wb-centre-stack">
                     {/* HIS SCREEN is drawn only while it is in view: core sizes the centre to one screen while a hero is in it. His
@@ -723,6 +751,7 @@ export default function App() {
                         onChange={onRecordChange}
                         onDone={() => setHeldFace(faceFromCore(true))}
                         onEdit={() => setHeldFace('form')}
+                        {...(dispatchesOpen ? { dispatches: waitingCards, nextStep } : {})}
                       />
                     )}
 

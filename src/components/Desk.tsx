@@ -16,8 +16,8 @@
  * "ABOUT WELLINGTON" is core's About page (`AboutAgentPage`), with the way back.
  */
 
-import { useContext } from 'react';
-import { HeroChat, TOOL_PAGE_WORDS, type Conversation } from '@waterbots/core/ConsoleFrame';
+import { useContext, type ReactNode } from 'react';
+import { HeroChat, TOOL_PAGE_WORDS, type Conversation, type DispatchItem } from '@waterbots/core/ConsoleFrame';
 import { RecordForm, RecordPage, type RecordChange } from '@waterbots/core/RecordForm';
 import { AboutAgentPage } from '@waterbots/core/consoleParts';
 import type { ChangeLog } from '@waterbots/core/changes';
@@ -41,6 +41,8 @@ export default function Desk({
   onChange,
   onDone,
   onEdit,
+  dispatches,
+  nextStep,
 }: {
   face: DeskFace;
   chat: Conversation;
@@ -55,6 +57,10 @@ export default function Desk({
   onDone: () => void;
   /** The saved face's Edit: shows the form again. */
   onEdit: () => void;
+  /** What is waiting, as core's cards, when his full chat is open from the bar's Dispatches link (`dispatchesView`). */
+  dispatches?: readonly DispatchItem[];
+  /** The next step's button (core's `HandOffPart`), under the typing box. */
+  nextStep?: ReactNode;
 }) {
   const about = useContext(AgentAbout);
 
@@ -76,5 +82,10 @@ export default function Desk({
   if (face === 'form') return <RecordForm record={record} map={map} asking={asking} onChange={onChange} onDone={onDone} log={log} />;
   if (face === 'page') return <RecordPage record={record} onEdit={onEdit} />;
 
-  return <HeroChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" onAbout={() => about.set('desk', true)} />;
+  return (
+    <HeroChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" onAbout={() => about.set('desk', true)}
+      {...(dispatches && dispatches.length > 0 ? { dispatches } : {})}
+      {...(nextStep ? { underBox: nextStep } : {})}
+    />
+  );
 }
