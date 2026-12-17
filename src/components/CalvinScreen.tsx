@@ -42,7 +42,6 @@ import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/
 import type { CalculatorAnswer } from '../lib/calculatorClient';
 import type { CarriedRecord } from '../lib/carry';
 import type { Surface } from '../lib/surfaces';
-import { WELLINGTON } from '../lib/wellington';
 import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
@@ -112,7 +111,6 @@ export default function CalvinScreen({
   closed = null,
   notCalled = null,
   invite = '',
-  waiting = false,
   wayOn = [],
   visible,
   onTold,
@@ -139,7 +137,6 @@ export default function CalvinScreen({
   /** Wellington's hand-off line, at the head of his desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
-  waiting?: boolean;
   /** The buttons to what comes next (core's `turnButtons`, src/lib/turnButtons.ts). */
   wayOn?: TurnButton[];
   /** True while Quantify, on his desk, is the step in view: he speaks first then, not on mount. */
@@ -208,7 +205,6 @@ export default function CalvinScreen({
     },
     visible: visible && closed === null,
     invite,
-    waiting,
     onward,
     onWellington,
     heAsks,
@@ -228,7 +224,7 @@ export default function CalvinScreen({
           closed ? (
             <RailNotCalled name={CALVIN.name} because={notCalled} wayOn={wayOn} />
           ) : (
-            <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
+            <AgentPanel host={CALVIN} chat={chat} composerId={composerId} {...(onAbout ? { onAbout } : {})} />
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (

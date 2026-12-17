@@ -76,7 +76,6 @@ import {
   NATURAL_EARTH_HREF,
 } from '../lib/licences';
 import type { Surface } from '../lib/surfaces';
-import { WELLINGTON } from '../lib/wellington';
 import { citedDocument, toolSummary, toolVersion } from '../lib/toolReadmes';
 import { placeBox } from '../lib/placeBox';
 import type { MapPin } from '../lib/visit';
@@ -113,7 +112,6 @@ export default function BridgetScreen({
   phone,
   visible,
   invite = '',
-  waiting = false,
   onward,
   onPlace,
   onHandedOn,
@@ -141,7 +139,6 @@ export default function BridgetScreen({
    */
   invite?: string;
   /** True while he is writing that line: she waits for it, so it heads her page whatever way the visitor came (24 Nov 2026). */
-  waiting?: boolean;
   /** The buttons to what comes next, under her replies once her step is done (core's `turnButtons`, src/lib/turnButtons.ts). */
   onward?: () => TurnButton[];
   /** The more exact place the visitor typed, in their own words, for the record (24 Nov 2026). */
@@ -236,11 +233,11 @@ export default function BridgetScreen({
   /* The first time her step shows, she introduces herself and asks her one question. */
   const opened = useRef(false);
   useEffect(() => {
-    if (!visible || opened.current || waiting) return;
+    if (!visible || opened.current) return;
     opened.current = true;
     /* His line to her first, then her opening. */
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
-  }, [visible, invite, waiting]);
+  }, [visible, invite]);
 
   /* The map is the one in view unless "About Bridget" is showing her pack or credentials in its place (3 Dec 2026), so the shell
      knows whether to show the map's own line. */
@@ -287,7 +284,7 @@ export default function BridgetScreen({
       host={BRIDGET}
       toolLabel={MAP_TAB}
       tabs={{
-        chat: (onAbout) => <AgentPanel host={BRIDGET} chat={chat} composerId="wb-bridget-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
+        chat: (onAbout) => <AgentPanel host={BRIDGET} chat={chat} composerId="wb-bridget-composer" {...(onAbout ? { onAbout } : {})} />,
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title and the line, and the map's card fills the height left. */
         tool: (
           <ToolPage tool="basin-map" {...(readout ? { notice: readout } : {})}>

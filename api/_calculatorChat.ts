@@ -254,8 +254,6 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
   const calledAt = Date.now();
   let rounds = 0;
   let pass = 1;
-  /* How many follow-up calls this message has had for a reply that left the person waiting (core's limit is one). */
-  let followUps = 0;
   /* What an agent is told when the same question goes again. */
   let again = '';
 
@@ -334,19 +332,16 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     const sentBack = guarded.returned !== null;
     if (sentBack) console.log(`${log}: a number or a fact the visitor did not give, call ${pass}`);
     /* ONE ANSWER, IN THE SAME TURN (24 Nov 2026, item 4), UNDER CORE'S ONE LIMIT (core 0.11.0 `afterReply`, `FOLLOW_UP_LIMIT`): a reply that
-       leaves the person waiting goes again once; after that, what there is is shown without the promise, or nothing when nothing is left.
+       leaves the person waiting goes again once, and only on the first call, so one message is two answers from the model at most; after that, what there is is shown without the promise, or nothing when nothing is left.
        Wellington joins on a hand-back, so nobody waits there. */
-    const after = read.handBack === 'wellington' ? ({ next: 'send', reply: read.reply } as const) : afterReply(read.reply, followUps);
+    const after = read.handBack === 'wellington' ? ({ next: 'send', reply: read.reply } as const) : afterReply(read.reply, pass - 1);
     if (after.next === 'nothing to show') {
       return undelivered(problem(502, `${name} went to look something up and did not come back with an answer. This is a fault on our side rather than something you did, and asking again usually works.`));
     }
     const waiting = after.next === 'again';
     if (after.next === 'send') answer = { ...answer, reply: after.reply };
     if (!waiting && (!sentBack || pass > 1)) break;
-    if (waiting) {
-      console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
-      followUps += 1;
-    }
+    if (waiting) console.log(`${log}: the reply promised a look-up and did not answer, call ${pass}`);
     again = [...(waiting ? [FINISH_NOTE] : []), ...(guarded.returned !== null && pass === 1 ? [guarded.returned] : [])].join('\n\n');
     pass += 1;
   }

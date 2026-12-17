@@ -47,7 +47,6 @@ import phoebePortrait from '../../brand/assets/bots/phoebe.svg';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import { newTurnId } from '../chat/turnId';
 import { useConversation } from '@waterbots/core/heroChat/useConversation';
-import { WELLINGTON } from '../lib/wellington';
 import {
   APPROVED_ON,
   CARBON_APPLIES,
@@ -147,7 +146,6 @@ export default function PhoebeScreen({
   visible,
   eligibilityDone,
   invite = '',
-  waiting = false,
   onWellington,
   eligibilityLine,
   onward,
@@ -177,7 +175,6 @@ export default function PhoebeScreen({
    */
   invite?: string;
   /** True while he is writing that line: she waits for it, so it heads her page whatever way the visitor came (24 Nov 2026). */
-  waiting?: boolean;
   /** Brings Wellington into her chat with the next step, once her part is done. */
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
@@ -323,18 +320,18 @@ export default function PhoebeScreen({
   const chatRef = useRef(chat);
   chatRef.current = chat;
   useEffect(() => {
-    if (!visible || opened.current || waiting) return;
+    if (!visible || opened.current) return;
     opened.current = true;
     /* Her own opening, and nothing of his above it (the maintainer, 16 Dec): when he handed the person to her, she does not say who she is. */
     void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
-  }, [visible, invite, waiting]);
+  }, [visible, invite]);
 
   return (
     <AgentScreen
       host={PHOEBE}
       toolLabel={TOOL_PAGE_WORDS['eligibility-check'].title}
       tabs={{
-        chat: (onAbout) => <AgentPanel host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />,
+        chat: (onAbout) => <AgentPanel host={PHOEBE} chat={chat} composerId="wb-phoebe-composer" {...(onAbout ? { onAbout } : {})} />,
         tool: (
           <div className="wb-phoebe-tool">
             {/* CORE'S CENTRE FRAME (the new look, rule 3): a title, one quiet line, and one white card. The worksheet draws no Save

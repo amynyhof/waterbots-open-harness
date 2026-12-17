@@ -25,7 +25,6 @@ import type { CarriedRecord } from '../lib/carry';
 import { FACT_LABEL } from '@waterbots/core/projectKinds';
 import { waterAnswer } from '@waterbots/core/record';
 import type { Surface } from '../lib/surfaces';
-import { WELLINGTON } from '../lib/wellington';
 import { VIOLET_PACKAGE_VERSION, VIOLET_RELEASE } from '../lib/calvinProject';
 import { WATER_D3_LISTING } from '../lib/methodPacks';
 import { rosterJobAtDesk } from '../lib/rosterLine';
@@ -64,7 +63,6 @@ export default function VioletScreen({
   closed = null,
   notCalled = null,
   invite = '',
-  waiting = false,
   wayOn = [],
   visible,
   onTold,
@@ -89,7 +87,6 @@ export default function VioletScreen({
   /** Wellington's hand-off line, at the head of her desk (24 Nov 2026). */
   invite?: string;
   /** True while he is writing it. */
-  waiting?: boolean;
   /** The buttons to what comes next (core's `turnButtons`, src/lib/turnButtons.ts). */
   wayOn?: TurnButton[];
   /** True while her desk is the step in view: she speaks first then, not on mount. */
@@ -162,7 +159,6 @@ export default function VioletScreen({
     },
     visible: visible && closed === null,
     invite,
-    waiting,
     onward,
     onWellington,
     heAsks,
@@ -191,7 +187,7 @@ export default function VioletScreen({
           closed ? (
             <RailNotCalled name={VIOLET.name} because={notCalled} wayOn={wayOn} />
           ) : (
-            <AgentPanel host={VIOLET} chat={chat} composerId={composerId} {...(waiting ? { waitingFor: WELLINGTON } : {})} {...(onAbout ? { onAbout } : {})} />
+            <AgentPanel host={VIOLET} chat={chat} composerId={composerId} {...(onAbout ? { onAbout } : {})} />
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
