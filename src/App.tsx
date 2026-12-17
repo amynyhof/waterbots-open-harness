@@ -46,6 +46,7 @@ import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, landingFor, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
 import { dispatchesView, formReaction } from '@waterbots/core/teamLead';
 import { MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
@@ -328,8 +329,12 @@ export default function App() {
   const [asking, setAsking] = useState<RecordRowKey | null>(null);
   const [startPressed, setStartPressed] = useState(false);
   const started = projectStarted(record, { startPressed });
+  /* PREFILL (the maintainer, 15 Dec; core 0.11.0): the boxes he heard a value for wait here until the form is open, then core writes
+     them from the person's own words (below). What they typed in the lobby reaches the form the same way. */
+  const [heardFills, setHeardFills] = useState<readonly Fill[]>([]);
   const onWellingtonAnswer = useCallback((answer: WellingtonAnswer) => {
     setAsking(answer.asking);
+    if (answer.fill.length > 0) setHeardFills((fills) => [...fills, ...answer.fill]);
     setVisit((v) => applyWellingtonRoute(v, answer.route, answer.reply));
   }, []);
 
@@ -608,6 +613,22 @@ export default function App() {
   const appendToHim = asked.append;
   /* HIS SHORT LINE WHEN THE FORM CHANGES (the walk of 15 Dec, finding 7b; core 0.11.0 `formReaction`), in core's words and with no model call:
      one line for the box he asked about, why when new boxes appear, and nothing for a box he did not ask about. */
+  /* PREFILL, WRITTEN BY CORE (`prefillForm`): only when the box takes the value, the box is blank and the person's own turns hold it
+     (`theirWords` keeps their turns alone). It is saved the way a form change is, and he says what went in, in core's words (`prefillLine`).
+     No model call. */
+  useEffect(() => {
+    if (!started || heardFills.length === 0) return;
+    setHeardFills([]);
+    const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log });
+    const line = prefillLine(result);
+    if (line === null) return;
+    kept.writer(WRITERS.form);
+    setHeld(result.record);
+    const id = newTurnId();
+    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the fills and the form opening are the triggers; the chat and the log are read as they stand.
+  }, [started, heardFills]);
   const recordBefore = useRef(record);
   useEffect(() => {
     const was = recordBefore.current;

@@ -17,6 +17,7 @@
  * visit sends no record.
  */
 
+import type { Fill } from '@waterbots/core/prefill';
 import { RECORD_ROW_KEYS, fieldChips, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import type { AskMeta } from '@waterbots/core/heroChat/evidence';
 import { answersFrom } from './chips';
@@ -38,6 +39,8 @@ export interface WellingtonAnswer {
   asking: RecordRowKey | null;
   /** That field's own options as chips (Wellington 0.7.0), each one of core's own for the field, checked again here. */
   fieldChips: FieldChip[];
+  /** The boxes he heard a value for in the person's own words (core 0.11.0): core's `prefillForm` writes or refuses each one. */
+  fill: Fill[];
   abstained: boolean;
   abstentionTopic?: string;
 }
@@ -182,10 +185,23 @@ export async function askWellington(
     route,
     asking,
     fieldChips: fieldChipsFrom(data.fieldChips, asking),
+    fill: fillFrom(data.fill),
     abstained: data.abstained === true,
     abstentionTopic: typeof data.abstentionTopic === 'string' ? data.abstentionTopic : undefined,
   };
   }
+}
+
+/** His fills as the server sent them, in core's shape only: a known box and a text value. Core checks each one again before it writes. */
+function fillFrom(value: unknown): Fill[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): Fill[] => {
+    if (typeof item !== 'object' || item === null) return [];
+    const { box, value: said, unit } = item as Record<string, unknown>;
+    const key = RECORD_ROW_KEYS.find((k) => k === box);
+    if (key === undefined || typeof said !== 'string') return [];
+    return [{ box: key, value: said, ...(unit === 'people' || unit === 'households' ? { unit } : {}) }];
+  });
 }
 
 /**
