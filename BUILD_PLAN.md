@@ -128,7 +128,20 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.7**
+**Next number: F1.8**
+
+**F1.7 · What the walk of 16 Dec found in the hand-offs.** v1 · BONES. Filed 16 Dec 2026 (the builder's walk of the live site, made-up facts). Two things were
+fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
+and most are core's words or core's map, so core goes first:
+- His reply asks the person to set a box that prefill has just filled, because his answer is written before core accepts the fills.
+- When her check ends while boxes she needs are still blank, he sends the person back to Phoebe and names no box. The boxes that appear late (safe to
+  drink, public piped water, drinking-water class) can come after "The record now has what Phoebe needs".
+- A fact her ruling reads, changed on the form after her check, shows "Meet Phoebe" again, and she says nothing until the person types to her.
+- His joining line reports her own check's writes as things the person changed ("you took off the note about...").
+- "The record now has what Bridget & Ally needs to start": two names with "needs".
+- Bridget and Violet still say who they are after he has handed the person to them. Bridget asks the person to open the Map page while on it.
+- In Dispatches the next step's button shows twice: under his last line and under the box.
+- Phoebe's first hello took about 30 seconds.
 
 **F1.5 · His note on every landing.** v1 · BONES. Filed 16 Dec 2026 (the walk of 15 Dec, finding 7). Core gives the words (`landingNote(place, visits,
 record, map)`): what the place is for and the one thing to do there, and one short line on a second visit. Not built on this site. It needs the

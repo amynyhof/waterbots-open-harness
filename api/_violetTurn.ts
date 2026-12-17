@@ -33,6 +33,8 @@ export function readD3Input(value: unknown): D3Input | null {
   if (!option) return null;
   const input: Record<string, unknown> = { view: 'ex-ante', option };
   if (v.accessLevel === 'full' || v.accessLevel === 'limited') input.accessLevel = v.accessLevel;
+  /* The country, so her package reads people per household from its table and never asks for it (the walk of 16 Dec; finding 24 of 15 Dec). */
+  if (typeof v.country === 'string' && /^[A-Z]{3}$/.test(v.country)) input.country = v.country;
   for (const key of NUMBERS) if (typeof v[key] === 'number' && Number.isFinite(v[key])) input[key] = v[key];
   const pop = object(v.population);
   const population: Record<string, unknown> = {};
