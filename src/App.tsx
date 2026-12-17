@@ -86,6 +86,7 @@ import type { WellingtonAnswer } from './lib/wellingtonClient';
 import { EMPTY_SHEET, HER_PACKS, addPhoebeFacts, applyUpdates as applySheetUpdates, recordEligibilityLine, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM, type RailItem } from '@waterbots/core/journey';
 import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
+import { settled } from './screen/useCalculatorChat';
 import {
   EMPTY_VISIT,
   applyEligibilityProgress,
@@ -304,7 +305,8 @@ export default function App() {
   carryNow.current = (to) => {
     const again = rulingAgain(record, kept.log);
     const lastSeen = to ? seenBy.current[to] : undefined;
-    const changes = lastSeen === undefined ? [] : kept.log.entries.filter((e) => e.revision > lastSeen && e.agent !== to);
+    /* What the person changed since this agent last read the record. A write her own check made is not the person's (the walk of 16 Dec). */
+    const changes = lastSeen === undefined ? [] : kept.log.entries.filter((e) => e.revision > lastSeen && e.agent !== to && e.via !== 'her check');
     const around = to
       ? { ...(to !== 'wellington' ? { handoff: makeHandoff(record, map, 'wellington', to) } : {}), ...(lastSeen !== undefined && changes.length > 0 ? { changes, lastSeen } : {}) }
       : undefined;
@@ -483,6 +485,9 @@ export default function App() {
     async (at: Surface, composerId: string): Promise<AgentTurn | null> => {
       if (at === 'desk') return null;
       greetedBack.current = true;
+      /* The agent's last answer has to be on the record before he reads it (the walk of 16 Dec: he read the record from before her answer
+         and sent the person back to her). */
+      await settled();
       return askHim({ opened: true, at, composerId });
     },
     [askHim]
@@ -591,6 +596,8 @@ export default function App() {
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
      (core styles that button only inside a chat). Core gives the line once, when a hand-off appears or names another agent. */
   const shownHandOff = useRef<HandOff | null>(null);
+  /* The turn that holds the ready line and its button, so Dispatches does not draw the same button again under the box. */
+  const readyTurn = useRef<string | null>(null);
   const appendToHim = asked.append;
   /* HIS SHORT LINE WHEN THE FORM CHANGES (the walk of 15 Dec, finding 7b; core 0.11.0 `formReaction`), in core's words and with no model call:
      one line for the box he asked about, why when new boxes appear, and nothing for a box he did not ask about. */
@@ -630,6 +637,7 @@ export default function App() {
     if (line === null) return;
     const id = newTurnId();
     hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+    readyTurn.current = id;
     appendToHim([{ role: 'agent', id, text: line.line, evidence: [] }]);
   }, [record, map, appendToHim]);
 
@@ -690,8 +698,9 @@ export default function App() {
       }
     : null;
   const nextTo = dispatchesNow.handOff ? SURFACE_OF_PLACE[dispatchesNow.handOff.place] : null;
+  const buttonIsLast = readyTurn.current !== null && chat.turns[chat.turns.length - 1]?.id === readyTurn.current;
   const nextStep =
-    dispatchesNow.handOff && nextTo ? (
+    dispatchesNow.handOff && nextTo && !buttonIsLast ? (
       <HandOffPart handOff={dispatchesNow.handOff} portrait={crewOn(nextTo)?.portrait ?? ''} onOpen={() => setSurface(nextTo)} />
     ) : null;
 
