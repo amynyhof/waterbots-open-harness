@@ -4,4 +4,4 @@ d68bd15c79ca5b398ed7813c60fd9fcee321bbaf96090d112b8564b5cf1730d2 *waterbots-core
 f65e2dff3ac4730bcc36511f3ad6506582c103f191f7ffee8f690e60104deeea *waterbots-data-0.1.0.tgz
 39f7880dd793cec4e38dd03f2c494c868ff34be304f3d7c5146c3ae0d562bfb9 *waterbots-phoebe-0.11.0.tgz
 d8069027e77fefb62ca976065221e7ce8d9eda72f29df0a4028567c382ae0724 *waterbots-violet-0.13.7.tgz
-22c3ec329c06164b9811e618dfc72abb4c478deab3e6da2a4967663fc81a6560 *waterbots-wellington-0.9.0.tgz
+97d3142390e88ef46c8851e446a0e3de68dc9e81f1b052ce6fbed20c27b5ec6f *waterbots-wellington-0.9.0.tgz

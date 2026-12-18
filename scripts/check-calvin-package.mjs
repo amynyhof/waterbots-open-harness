@@ -103,8 +103,8 @@ const FILES = {
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.9.0.tgz',
     version: '0.9.0',
-    sha256: '22c3ec329c06164b9811e618dfc72abb4c478deab3e6da2a4967663fc81a6560',
-    integrity: 'sha512-chXFC3sEW+Bn+MM7jxGc/EkqXN6tORyRoJKkdCnEgHrDewmYdiPSsKvT0ROzujgrP8trT0VTYI2jktXyYq54uA==',
+    sha256: '97d3142390e88ef46c8851e446a0e3de68dc9e81f1b052ce6fbed20c27b5ec6f',
+    integrity: 'sha512-ln0/zvPrXOVIwLAleqKjvFHiuNoGOTg/tHzTRQwxVIRw3HH9sRm0B6iuEWTo6n/wUj8dRtg1d8AcIoPQ6w9VnA==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',
