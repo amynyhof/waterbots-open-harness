@@ -49,7 +49,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
   core's fix).
-- **Sprint 2.** F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
+- **Sprint 2.** F1.8 (an agent's page opened before his hand-off) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
   fact changes; Bridget and Violet introduce themselves again; Bridget asks to open the Map page while on it; Phoebe's
   slow first hello) · A28, A30, A33, A34, A36, CM1, S30 (the agents' walk findings) · A22 (Bridget's walk) · S21, S44
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
@@ -189,7 +189,14 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.8**
+**Next number: F1.9**
+
+**F1.8 · An agent's page opened before he hands the person over.** Sprint 2 · walk lines 3 to 5. Found 18 Dec 2026, reading the code. The ruling
+of 24 Nov 2026 was one hand-off for every agent: the first time a colleague's page shows and he has not handed the person over, he does it in one
+short sentence. The relay still takes that turn (`at: 'handoff'` in `api/wellington.ts`) and `src/lib/wellington.ts` and
+`src/lib/wellingtonClient.ts` still carry it, but no screen sends it since the one-console rounds. Today the page just opens and the agent
+speaks for itself. Waits on the maintainer: either the agent alone is right and the unused hand-off turn comes out of the relay and the two
+files, or a screen sends it again. Not walked on the live site.
 
 **F1.7 · What the walk of 16 Dec found in the hand-offs.** v1 · BONES. Filed 16 Dec 2026 (the builder's walk of the live site, made-up facts). Two things were
 fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
