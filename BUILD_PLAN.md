@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -189,7 +189,17 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.15**
+**Next number: F1.17**
+
+**F1.16 · An agent's reply can take about 30 seconds.** Sprint 1 · walk lines 2 and 3. Found 18 Dec 2026 on the builder's test walk of the
+preview (made-up facts). Violet's last turn, with his hand-off after it, showed "Violet is working it out…" for about 25 seconds before both
+arrived. The maintainer said about 35 seconds is too long. With F1.9 (stream his reply): stream every agent's words as they come, and measure the
+time to first words before and after. Not built.
+
+**F1.15 · The rail kept the eligibility check "In progress" after it was finished.** Sprint 1 · walk line 2. Found 18 Dec 2026 on the builder's
+test walk of the preview. He said "Step 1, Eligibility, is finished" and the rail never moved. Cause in core (core F1.87): the rail read every
+pathway, while this site's eligibility agent reads two. **Built the same day:** the rail is given the pathways this site reads (`READ_HERE`), the
+same list as its agent map.
 
 **F1.14 · A question typed to a waiting agent went to Wellington.** Sprint 1 · walk lines 2 and 3. Found 18 Dec 2026 on the builder's walk of the
 preview, asked by the maintainer ("can you chat with her in natural language? did you try?"). On the eligibility page opened early, a general

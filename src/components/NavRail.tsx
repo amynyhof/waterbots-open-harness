@@ -15,6 +15,7 @@ import type { ProjectRecord } from '@waterbots/core/record';
 import type { ChangeLog } from '@waterbots/core/changes';
 import { projectName } from '@waterbots/core/consoleWords';
 import { BRINGS } from '../lib/journey';
+import { READ_HERE } from '../lib/projectRecord';
 
 /** The back link's words on the free screening (new look, rule 10 and the maintainer's answer of 3 Dec): it opens the front page. */
 const MAIN_SITE = 'Main site';
@@ -42,7 +43,7 @@ export default function NavRail({ journey }: { journey: JourneyInputs }) {
       record={journey.record}
       current={journey.current}
       openItem={journey.openItem}
-      options={{ door: 'free-site', brings: BRINGS, changes: journey.changes }}
+      options={{ door: 'free-site', brings: BRINGS, changes: journey.changes, reads: READ_HERE }}
       projectName={projectName(journey.record.facts.name)}
       homeLabel={MAIN_SITE}
       onHome={journey.onHome}

@@ -91,26 +91,26 @@ const FILES = {
   '@waterbots/core': {
     file: 'vendor/waterbots/waterbots-core-0.12.0.tgz',
     version: '0.12.0',
-    sha256: '4e5df05a9c1355ec997e482d216f522d2b8cb9e84acc6b39adc4ad7b2de6e80b',
-    integrity: 'sha512-jr7/3cO+le+SYT6ObWLiLwj9s4WDA8xFqs2nE6yh+FtwgTuhlKikJ4H1Yd0pemz8TszftkPvI18taSaU7V8R7Q==',
+    sha256: '078bcf031ae9f9ed8dc62ad50fc96230b69471ba57c6a611286b1509efe2cd78',
+    integrity: 'sha512-vCrTX1VEcMz0uLX83Oc1y52iIMjhPwT39BpluI1D8Lqm7DdsdKApz0v9/+gtIYqRovkzcldUXG96D78mdGQ1PQ==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.0.tgz',
     version: '0.11.0',
-    sha256: '44361a6140ec5d3bf5a6ee1201c583fdcfa8bd51a0f4c88b21b4b87f76702a7b',
-    integrity: 'sha512-69ng9kZX7GCH0gougs+YSHWBALkYW2BmzOKT8YOzR+7l0EK06NL+UXFS20lcxFnvNx1K7Mu8pJ/ZAP1qhKk+Rg==',
+    sha256: '9ba3968fd2f0810c4db486652cd9682bec1634f490a256723e0745962bc0532b',
+    integrity: 'sha512-aufuM/zlreDqSyXp9el6moIwuJ/bNMBtbups0eHoZl2iOfZ0QJkRlberE+WWsoyvWDh8ppgOeLthF/t/DzLhLA==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.9.0.tgz',
     version: '0.9.0',
-    sha256: 'ff321fe4bc286e7520060f33b2cf6e98d43f4e1fb3349a0a982ef64aea461e7c',
-    integrity: 'sha512-KQrFfPl5LxXcucziXXYA2r4nr5anLodxM+5iydqyZJV8tUWPGvlTrz/ccJT2GLN5t4EeuM9kO/oQ6qTt4g5+aQ==',
+    sha256: 'f16b948800a0a2d3e342ea0121461d54c6475b36486e5c5d3e81d171ea58bb21',
+    integrity: 'sha512-PdxkPlLEETjf5tPk19342qnAMzP5SPKCZFbYuXbDUFBqKwLF2xM5iV6ZN9RrK/rj1qK2sL8e9zGLrB4JpjP3Ug==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',
     version: '0.6.0',
-    sha256: 'cb5335fc361de4e267ea665ff162f7f1293b8622eabd884c28fb55f6badfd02a',
-    integrity: 'sha512-AN7/wkjUnOnFZiTTn0Zivug2kEeJZlqlzvp/xxKuQerVcrhkzPb75tnHWD1bI9Xa6MrrJeXZDUCE4X4bLN3jDg==',
+    sha256: '100664bf54be30c32944793ddf4b5d3891e15b7c602df1e25fca224ad159053f',
+    integrity: 'sha512-XCqH+tLG5tshq3cE88i98ZwQiabiFOO4qxqe5pAArEMNb+e1GtAWGcsW7ZjhIQgnQrRmG48R5J55RiOEhYYFpA==',
   },
   /* The data-only package (core 0.11.0): the one household-size table core and both calculators read. */
   '@waterbots/data': {
@@ -765,7 +765,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 4 and B3 to B5, one console: the rail is core\'s rail (the back link, the name, "Project record", the journey) and nothing else; the record itself is never drawn in the rail',
     !/Project Record|Project name/.test(rail.replace(/\/\*[\s\S]*?\*\//g, '')) &&
       JOURNEY_WORDS.projectRecord === 'Project record' && JOURNEY_WORDS.home === 'Home' &&
-      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS, changes: journey\.changes \}\}/.test(rail) &&
+      /import \{ JourneyRail \} from '@waterbots\/core\/JourneyRail';/.test(rail) && /options=\{\{ door: 'free-site', brings: BRINGS, changes: journey\.changes, reads: READ_HERE \}\}/.test(rail) &&
       /homeLabel=\{MAIN_SITE\}/.test(rail) && rail.includes("const MAIN_SITE = 'Main site';") && !/foot=/.test(rail) &&
       /projectName=\{projectName\(journey\.record\.facts\.name\)\}/.test(rail) &&
       /* From core 0.7.3 the rail is fixed at the shell's width: no fold under 1440 pixels, no toggle, no strip, no width of its own. */
