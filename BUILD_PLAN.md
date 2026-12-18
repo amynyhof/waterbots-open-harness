@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -189,7 +189,12 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.14**
+**Next number: F1.15**
+
+**F1.14 · A question typed to a waiting agent went to Wellington.** Sprint 1 · walk lines 2 and 3. Found 18 Dec 2026 on the builder's walk of the
+preview, asked by the maintainer ("can you chat with her in natural language? did you try?"). On the eligibility page opened early, a general
+question typed to her went to him, because he had spoken last there, and he answered that she could "take it from here" while her work could
+not start. **Built the same day:** while an agent's task waits, his "asks here" is false in its chat, so the person's words go to that agent.
 
 **F1.13 · Back on the Project record, he still shows what he said on the other page.** Sprint 1 · walk line 2. Found 18 Dec 2026 (the maintainer's
 walk of the preview). She pressed "Project record" under his hosting turn on the eligibility page. On the record his chat showed that same turn

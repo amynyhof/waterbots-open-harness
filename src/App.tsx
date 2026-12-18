@@ -533,6 +533,9 @@ export default function App() {
 
   /* HE ASKS WHERE HE IS: while the map names one small question, the visitor's next words in that agent's chat are his. */
   const heAsks = useCallback((): boolean => mapRef.current.ask !== null, []);
+  /* While an agent's task waits, he has asked nothing in its chat: he only hosts there. The person's words go to that agent, who answers
+     what it does (the builder's walk of 18 Dec: a question typed to Phoebe went to him, and he said she could "take it from here"). */
+  const heAsksAt = useCallback((agent: AgentId) => (): boolean => heAsks() && taskWaits(mapRef.current, agent) === null, [heAsks]);
   const sendHim = chat.sendText;
   const replyToHim = useCallback(
     async (text: string, at: Surface, composerId: string): Promise<AgentTurn | null> => (at === 'desk' ? null : sendHim(text, { at, composerId })),
@@ -855,7 +858,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         waits={waitsFor('bridget')}
                         onHost={hostComes}
-                        heAsks={heAsks}
+                        heAsks={heAsksAt('bridget')}
                         onReplyToHim={replyToHim}
                         onMapTab={setMapTabOpen}
                         carried={() => carryNow.current('bridget')}
@@ -883,7 +886,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         waits={waitsFor('phoebe')}
                         onHost={hostComes}
-                        heAsks={heAsks}
+                        heAsks={heAsksAt('phoebe')}
                         onReplyToHim={replyToHim}
                         eligibilityLine={recordEligibilityLine(record)}
                       />
@@ -905,7 +908,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         waits={waitsFor('calvin')}
                         onHost={hostComes}
-                        heAsks={heAsks}
+                        heAsks={heAsksAt('calvin')}
                         onReplyToHim={replyToHim}
                         closed={calvinShown ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'calvin')}
@@ -927,7 +930,7 @@ export default function App() {
                         onWellington={wellingtonComes}
                         waits={waitsFor('violet')}
                         onHost={hostComes}
-                        heAsks={heAsks}
+                        heAsks={heAsksAt('violet')}
                         onReplyToHim={replyToHim}
                         closed={violetShown ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'violet')}
