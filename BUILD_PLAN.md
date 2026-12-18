@@ -191,12 +191,13 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 **Next number: F1.9**
 
-**F1.8 · An agent's page opened before he hands the person over.** Sprint 2 · walk lines 3 to 5. Found 18 Dec 2026, reading the code. The ruling
-of 24 Nov 2026 was one hand-off for every agent: the first time a colleague's page shows and he has not handed the person over, he does it in one
-short sentence. The relay still takes that turn (`at: 'handoff'` in `api/wellington.ts`) and `src/lib/wellington.ts` and
-`src/lib/wellingtonClient.ts` still carry it, but no screen sends it since the one-console rounds. Today the page just opens and the agent
-speaks for itself. Waits on the maintainer: either the agent alone is right and the unused hand-off turn comes out of the relay and the two
-files, or a screen sends it again. Not walked on the live site.
+**F1.8 · An agent's page opened before its task is ready.** Sprint 2 · walk lines 3 to 5. Found 18 Dec 2026. **Ruled the same day (the
+maintainer): there are no early hand-offs.** A hand-off means "I am done with my task and I give it to the next agent." When the task is not done,
+or the next agent is not ready, Wellington hosts: he says where the person is and how to get back on task. The person may still chat with the
+agent about what it does in general. Seen on the live site, 18 Dec, with an empty project: the eligibility agent opened with who she is and
+"Shall we start?", after about 35 seconds, and he said nothing. To build, after core's part (core F1.81): the agent's page shows his host line and
+the way back when core says the agent is not ready; the agent does not start its task there. To remove: the unused hand-off turn (`at: 'handoff'`
+in `api/wellington.ts`, and its pieces in `src/lib/wellington.ts` and `src/lib/wellingtonClient.ts`), which no screen sends.
 
 **F1.7 · What the walk of 16 Dec found in the hand-offs.** v1 · BONES. Filed 16 Dec 2026 (the builder's walk of the live site, made-up facts). Two things were
 fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
