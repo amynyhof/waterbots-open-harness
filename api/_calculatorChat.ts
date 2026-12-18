@@ -31,7 +31,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { AgentTool } from '@waterbots/core/agent';
 import type { ChatSettings } from '@waterbots/core/chat';
 import { factsWithKind } from '@waterbots/core/projectKinds';
-import { partState, type PartState } from '@waterbots/core/agentMap';
+import { partState, readTaskWaits, type PartState, type TaskWaits } from '@waterbots/core/agentMap';
 import type { ProjectFacts } from '@waterbots/core/record';
 import { fromWire, toWire } from './_answerShape.js';
 import { countOneMessage, timeUntilReset, type CapAgent } from './_cap.js';
@@ -72,6 +72,8 @@ export interface TurnParts {
   talkedBefore: boolean;
   /** Where the agent's part stands, from core's one call (`partState`, core 0.11.0): a part started or finished never opens as new. */
   part?: PartState;
+  /** Set while the agent's task waits (core's `taskWaits`, 18 Dec 2026): it says what it does and asks for no value. */
+  waits?: TaskWaits;
   /** What the agent opens from (core's `openingFacts`): new or worked on, who handed it the project and the one open question, what changed. */
   opening?: readonly string[];
   /** The tab the person has open, as the browser said it (rule 42): checked against core's list where the door's facts are made. */
@@ -203,6 +205,8 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
 
   /* HE OPENS FROM FACTS (core 0.8.0): the header names him, so he does not name himself, and he never says "welcome back". */
   const carriedIn = readCarried(pick(body.turn, 'record'));
+  /* The agent's task waits, as the console worked it out from core's map; core's own shape or nothing. */
+  const waits = readTaskWaits((body as Record<string, unknown>).waits);
   const openingLines = carriedIn ? openingFacts({ agent: agent.name === 'Calvin' ? 'calvin' : 'violet', record: carriedIn, ...readOpening(pick(body.turn, 'record')) }) : [];
   const block = agent.block(body.turn, {
     openTab: body.openTab,
@@ -213,6 +217,7 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
     talkedBefore: body.talkedBefore === true,
     ...(openingLines.length > 0 ? { opening: openingLines } : {}),
     ...(carriedIn ? { part: partState(carriedIn, agent.name === 'Calvin' ? 'calvin' : 'violet') } : {}),
+    ...(waits ? { waits } : {}),
   }, facts);
   if (block === null) return problem(400, 'That request could not be read.');
 
@@ -272,7 +277,8 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
         tools,
         tool_choice: { type: rounds >= MAX_TOOL_ROUNDS ? 'none' : 'auto' },
         thinking: { type: 'adaptive' },
-        output_config: { effort: agent.settings.effort, format: { type: 'json_schema', schema } },
+        /* First words, and a turn while the task waits, think less, so they come sooner (the maintainer, 18 Dec 2026). */
+        output_config: { effort: (opened && clean.length === 1) || waits ? 'low' : agent.settings.effort, format: { type: 'json_schema', schema } },
       },
       { timeout: CALL_TIMEOUT_MS }
     );
@@ -356,6 +362,9 @@ export async function answerCalculatorChat<Reply extends AgentReply>(req: Reques
 
   return json(200, {
     ...answer,
+    /* WHILE THE TASK WAITS THE AGENT SETS NOTHING (the maintainer, 18 Dec 2026): its words and its chips are kept; no fact, no value and
+       no hand-back leave this turn. */
+    ...(waits ? { facts: {}, values: {}, handBack: 'none', leftForNow: [] } : {}),
     refused: refusedNow,
     /* What was taken out, for the line under the reply: the package's own words. */
     told: told ?? '',

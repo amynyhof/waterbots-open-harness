@@ -38,6 +38,8 @@
  * the maintainer's word: the site says it is early once, beside waterbots.ai.
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
+import { openAgent } from '../screen/openAgent';
 import { crewMember } from '../lib/crew';
 import { readKindFacts } from '@waterbots/core/projectKinds';
 import type { PhoebeLearned } from '@waterbots/phoebe';
@@ -147,6 +149,8 @@ export default function PhoebeScreen({
   eligibilityDone,
   invite = '',
   onWellington,
+  waits,
+  onHost,
   eligibilityLine,
   onward,
   onHandedOn,
@@ -177,6 +181,10 @@ export default function PhoebeScreen({
   /** True while he is writing that line: she waits for it, so it heads her page whatever way the visitor came (24 Nov 2026). */
   /** Brings Wellington into her chat with the next step, once her part is done. */
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
+  /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
+  waits?: TaskWaits | null;
+  /** He hosts in this chat, once, when the page opens while the task waits. */
+  onHost?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
   heAsks?: () => boolean;
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
@@ -194,6 +202,10 @@ export default function PhoebeScreen({
      answer sets handBack (her part done, or a question not hers) he joins this
      chat with the next step and its button, under his own face, where a link
      back to the desk used to be. No agent sends the visitor back to him. */
+  /* Whether her check waits, read when a turn is sent. */
+  const waitsRef = useRef(waits);
+  waitsRef.current = waits;
+
   async function wellingtonJoins() {
     if (!onWellington) return;
     const turn = await onWellington('eligibility', 'wb-phoebe-composer');
@@ -237,6 +249,7 @@ export default function PhoebeScreen({
       {
         opened: meta?.opened === true,
         introduced: meta?.opened === true && meta.introduced === true,
+        waits: waitsRef.current ?? null,
         eligibilityDone,
         sheet: carriedSheet(sheet, HER_PACKS),
         read: { sheet, gsClass: herClass(record) },
@@ -323,7 +336,13 @@ export default function PhoebeScreen({
     if (!visible || opened.current) return;
     opened.current = true;
     /* Her own opening, and nothing of his above it (the maintainer, 16 Dec): when he handed the person to her, she does not say who she is. */
-    void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
+    const host = waitsRef.current && onHost ? onHost : null;
+    void openAgent(
+      () => chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' }),
+      host === null ? null : () => host('eligibility', 'wb-phoebe-composer'),
+      (his) => chatRef.current.append([hisTurn(his, heAsks, (text) => void chatRef.current.sendText(text))])
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when her page first shows; the wait and his host are read as they stand then.
   }, [visible, invite]);
 
   return (
