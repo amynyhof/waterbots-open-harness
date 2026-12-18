@@ -91,8 +91,8 @@ const FILES = {
   '@waterbots/core': {
     file: 'vendor/waterbots/waterbots-core-0.12.0.tgz',
     version: '0.12.0',
-    sha256: '2cc9fb176eb85b3166324806433eb4da0f50216f84a7cab5ae2a97b00c7e2925',
-    integrity: 'sha512-AG/bZ7sfMOqRfkkTLwP6c7ZYHksrj9FJtNW3gPIqbDNUfHb9aCcQsfqy8fALhYZeLQ/dXw9Y2QSP+J9x+TphUg==',
+    sha256: '4e5df05a9c1355ec997e482d216f522d2b8cb9e84acc6b39adc4ad7b2de6e80b',
+    integrity: 'sha512-jr7/3cO+le+SYT6ObWLiLwj9s4WDA8xFqs2nE6yh+FtwgTuhlKikJ4H1Yd0pemz8TszftkPvI18taSaU7V8R7Q==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.0.tgz',
