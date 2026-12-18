@@ -53,6 +53,8 @@
  * never text, so her name is set in ink, as everywhere else.
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
+import { openAgent } from '../screen/openAgent';
 import { crewMember } from '../lib/crew';
 import { useContext, useEffect, useRef, useState } from 'react';
 import bridgetPortrait from '../../brand/assets/bots/bridget.svg';
@@ -116,6 +118,8 @@ export default function BridgetScreen({
   onPlace,
   onHandedOn,
   onWellington,
+  waits,
+  onHost,
   onMapTab,
   carried,
   heAsks,
@@ -147,6 +151,10 @@ export default function BridgetScreen({
   onHandedOn?: () => void;
   /** Brings Wellington into her chat with the next step, once her part is done. */
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
+  /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
+  waits?: TaskWaits | null;
+  /** He hosts in this chat, once, when the page opens while the task waits. */
+  onHost?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
   heAsks?: () => boolean;
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
@@ -159,6 +167,10 @@ export default function BridgetScreen({
      part is done (a basin reported, or a question not hers) he joins this chat
      with the next step and its button, under his own face. No agent sends the
      visitor back to him. */
+  /* Whether her task waits, read when a turn is sent. */
+  const waitsRef = useRef(waits);
+  waitsRef.current = waits;
+
   async function wellingtonJoins() {
     if (!onWellington) return;
     const turn = await onWellington('map', 'wb-bridget-composer');
@@ -195,6 +207,7 @@ export default function BridgetScreen({
         opened: meta?.opened === true,
         introduced: meta?.opened === true && meta.introduced === true,
         pinned: meta?.pinned === true || found?.kind === 'found',
+        waits: waitsRef.current ?? null,
         ...(found ? { gps: found.kind } : {}),
       }
     );
@@ -236,7 +249,13 @@ export default function BridgetScreen({
     if (!visible || opened.current) return;
     opened.current = true;
     /* His line to her first, then her opening. */
-    void chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' });
+    const host = waitsRef.current && onHost ? onHost : null;
+    void openAgent(
+      () => chatRef.current.askOpened({ opened: true, introduced: invite.trim() !== '' }),
+      host === null ? null : () => host('map', 'wb-bridget-composer'),
+      (his) => chatRef.current.append([hisTurn(his, heAsks, (text) => void chatRef.current.sendText(text))])
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when her page first shows; the wait and his host are read as they stand then.
   }, [visible, invite]);
 
   /* The map is the one in view unless "About Bridget" is showing her pack or credentials in its place (3 Dec 2026), so the shell

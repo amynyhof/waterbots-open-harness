@@ -71,7 +71,7 @@ export async function askWellington(
   /**
    * True when the last turn was carried in from the production landing's
    * question box (item S13). The relay counts it under the carried cap of
-   * ten a day as well as his thirty. The flag is only ever sent as true; a
+   * ten a day as well as his sixty. The flag is only ever sent as true; a
    * typed turn sends no flag at all.
    */
   carried = false,
@@ -134,7 +134,8 @@ export async function askWellington(
     if (found.returned) body.returned = true;
     /* "Wellington comes to you" (14 Nov 2026): the step whose chat he joins. */
     if (found.at) body.at = found.at;
-    if (found.at === 'handoff' && found.to) body.to = found.to;
+    /* He hosts on a page opened before its agent's task is ready (18 Dec 2026): `to` names the page. */
+    if (found.at === 'host' && found.to) body.to = found.to;
     response = await fetch('/api/wellington', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

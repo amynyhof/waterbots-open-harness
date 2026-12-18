@@ -42,6 +42,7 @@ export const WELLINGTON: AgentHost = {
 
 /** The desk he has joined, when he speaks in another agent's chat. */
 function deskOf(meta?: AskMeta): Surface | undefined {
+  if (meta?.at === 'host') return meta.to;
   return meta?.at === 'eligibility' || meta?.at === 'map' || meta?.at === 'quantification' || meta?.at === 'water' ? meta.at : undefined;
 }
 
@@ -59,8 +60,6 @@ export interface WellingtonSeat {
   getCarried: () => CarriedRecord | null;
   /** His answer has landed: the shell takes the route and hands his `asking` to the record form. */
   onAnswer: (answer: WellingtonAnswer) => void;
-  /** His hand-off line for a desk the visitor opened by another way than his button (24 Nov 2026). */
-  onHandedOver: (to: Surface, line: string) => void;
   /**
    * THE BUTTONS UNDER ONE OF HIS TURNS, drawn from the record as it is now (core 0.10.0): his chips through core's `turnChips`, then core's
    * `turnButtons`. The shell calls it when the turn lands and again every time his chat draws (src/App.tsx).
@@ -80,6 +79,8 @@ export interface HisTurn {
   fieldChips: readonly FieldChip[];
   /** The screen whose chat he joined, or undefined on his own. */
   here?: Surface;
+  /** True when he hosts there because that agent's task is not ready: the way back is drawn under it (core's `hostWayBack`). */
+  hosting?: boolean;
   /** True on his own chat, where his chips show. */
   ownDesk: boolean;
   composerId: string;
@@ -118,18 +119,16 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       seat.getStage(),
       { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), map: seat.getMap() }
     );
-    /* On a hand-off the visitor is on that page already, so nothing is routed: the line is put at its head. */
-    if (meta?.at === 'handoff') {
-      if (meta.to && answer.route !== 'none') seat.onHandedOver(meta.to, answer.reply);
-    } else {
-      seat.onAnswer(answer);
-    }
+    /* When he hosts on a colleague's page whose task is not ready, nothing is routed and no field is asked about there: his words and
+       the way back are the whole turn (the maintainer, 18 Dec 2026). */
+    if (meta?.at !== 'host') seat.onAnswer(answer);
     const here = deskOf(meta);
     const his: HisTurn = {
       asking: answer.asking,
       answers: answer.answers,
       fieldChips: answer.fieldChips,
       ...(here ? { here } : {}),
+      ...(meta?.at === 'host' ? { hosting: true } : {}),
       ownDesk: !meta?.at || meta.at === 'open',
       composerId: meta?.composerId ?? 'wb-desk-composer',
     };

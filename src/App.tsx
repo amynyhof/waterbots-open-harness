@@ -44,8 +44,8 @@ import { carry } from './lib/carry';
 import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
-import { rulingAgain } from '@waterbots/core/agentMap';
-import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { rulingAgain, taskWaits } from '@waterbots/core/agentMap';
+import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
 import { dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
 import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
@@ -91,7 +91,6 @@ import {
   EMPTY_VISIT,
   applyEligibilityProgress,
   applyWellingtonRoute,
-  handedOver,
   openedEligibility,
   pathStatus,
   phoebeDone,
@@ -363,13 +362,21 @@ export default function App() {
   /* THE BUTTONS UNDER A TURN OF HIS, drawn from the record as it is now: his chips through core's `turnChips` (a field's own chips write
      the form; his other chips send their words), then core's buttons, then "Keep chatting" in another agent's chat. */
   const hisTurns = useRef(new Map<string, HisTurn>());
+  /* The way to the Project record, set where the rail's own handler is made. */
+  const openRecordRef = useRef<() => void>(() => undefined);
   const drawHis = useCallback(
     (turn: HisTurn): TurnButton[] => {
       const now = recordRef.current;
       const asked = askOf(turn.asking);
       const fields = turn.ownDesk ? turnChips(now, asked, turn.fieldChips).map((chip): TurnButton => ({ label: chip.label, go: () => pickChip(chip) })) : [];
       const said = turn.ownDesk ? (chipsFor({ answers: turnChips(now, asked, turn.answers), send: (text) => sayToHim.current(text) }) ?? []) : [];
-      return [...fields, ...said, ...buttonsNow(turn.here, turn.asking), ...(turn.here ? [keepChattingButton(turn.composerId)] : [])];
+      /* Under his hosting turn the way back is core's (`hostWayBack`): the Project record while its facts are blank, or the agent whose
+         part comes first. Nothing once the page's own agent is called. */
+      const hosted = turn.hosting && turn.here ? crewOn(turn.here)?.id : undefined;
+      const back = hosted === undefined ? undefined : hostWayBack(now, mapRef.current, hosted as AgentId);
+      const way: TurnButton[] =
+        back === undefined ? buttonsNow(turn.here, turn.asking) : back === null ? [] : back.kind === 'project record' ? [{ label: back.label, go: () => openRecordRef.current() }] : buttonsNow(turn.here, null);
+      return [...fields, ...said, ...way, ...(turn.here ? [keepChattingButton(turn.composerId)] : [])];
     },
     [buttonsNow, pickChip]
   );
@@ -384,7 +391,6 @@ export default function App() {
         getMap: (): MapNote => mapForWellington(recordRef.current, mapRef.current),
         getCarried: () => carryNow.current('wellington'),
         onAnswer: onWellingtonAnswer,
-        onHandedOver: (to, line) => setVisit((v) => handedOver(v, to, line)),
         draw: (turn) => drawHis(turn),
         remember: (id, turn) => void hisTurns.current.set(id, turn),
       }),
@@ -492,6 +498,15 @@ export default function App() {
     },
     [askHim]
   );
+  /* HE HOSTS (the maintainer, 18 Dec 2026: how a free screening works). There are no early hand-offs. When the person opens an agent's
+     page before that agent's task is ready (core's `taskWaits`), he says, in that chat, where they are and the way back. The agent
+     speaks for itself above him and starts nothing. */
+  const hostComes = useCallback(
+    async (at: Surface, composerId: string): Promise<AgentTurn | null> => (at === 'desk' ? null : askHim({ opened: true, at: 'host', to: at, composerId })),
+    [askHim]
+  );
+  const waitsFor = (agent: AgentId) => taskWaits(map, agent);
+
   /* HE ASKS WHERE HE IS: while the map names one small question, the visitor's next words in that agent's chat are his. */
   const heAsks = useCallback((): boolean => mapRef.current.ask !== null, []);
   const sendHim = chat.sendText;
@@ -648,6 +663,7 @@ export default function App() {
     setSurface('desk');
     setDrawer(null);
   }, [setSurface, setAbout]);
+  openRecordRef.current = openRecord;
 
   /* THE JOURNEY IS CORE'S: the rail is drawn from the record, and an item's click comes back with the agent that brought it. */
   const journey = {
@@ -813,6 +829,8 @@ export default function App() {
                           setVisit((v) => ({ ...v, partnersDone: true }));
                         }}
                         onWellington={wellingtonComes}
+                        waits={waitsFor('bridget')}
+                        onHost={hostComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         onMapTab={setMapTabOpen}
@@ -839,6 +857,8 @@ export default function App() {
                         }}
                         onWorkedAgain={() => kept.ruled()}
                         onWellington={wellingtonComes}
+                        waits={waitsFor('phoebe')}
+                        onHost={hostComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         eligibilityLine={recordEligibilityLine(record)}
@@ -859,6 +879,8 @@ export default function App() {
                         onDone={calvinEnded}
                         onward={() => buttonsNow('quantification')}
                         onWellington={wellingtonComes}
+                        waits={waitsFor('calvin')}
+                        onHost={hostComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         closed={calvinShown ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
@@ -879,6 +901,8 @@ export default function App() {
                         onDone={violetEnded}
                         onward={() => buttonsNow('water')}
                         onWellington={wellingtonComes}
+                        waits={waitsFor('violet')}
+                        onHost={hostComes}
                         heAsks={heAsks}
                         onReplyToHim={replyToHim}
                         closed={violetShown ? null : <NotCalled state={calcState('violet')} map={factsMap} />}

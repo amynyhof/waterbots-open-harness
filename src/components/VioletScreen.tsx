@@ -12,6 +12,7 @@
  * yet, so her name is set in ink. Her portrait, from 29 Nov 2026, is the crew sheet's in Orchid (rule 31; crew.ts).
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
 import { crewMember } from '../lib/crew';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -69,6 +70,8 @@ export default function VioletScreen({
   onDone,
   onward,
   onWellington,
+  waits,
+  onHost,
   heAsks,
   onReplyToHim,
 }: {
@@ -99,6 +102,9 @@ export default function VioletScreen({
   /** The way on, read when her answer lands. */
   onward: () => TurnButton[];
   onWellington: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
+  /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
+  waits?: TaskWaits | null;
+  onHost?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   heAsks: () => boolean;
   onReplyToHim: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
 }) {
@@ -161,6 +167,8 @@ export default function VioletScreen({
     invite,
     onward,
     onWellington,
+    ...(waits ? { waits } : {}),
+    ...(onHost ? { onHost } : {}),
     heAsks,
     onReplyToHim,
     onDone,

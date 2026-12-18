@@ -98,6 +98,8 @@ const MAX_TOKENS = 16000;
  * sentence.
  */
 const EFFORT = 'medium' as const;
+/** For a turn nobody typed. */
+const OPENING_EFFORT = 'low' as const;
 
 /* HOW LONG A CALL MAY TAKE, AND HOW MANY (1 Dec 2026, the first flag from the outside review of #212): at most two calls per visitor
    message, every pass and every try counted, each given what is left of the turn's 100 seconds and never more than 40,
@@ -176,16 +178,16 @@ export async function POST(req: Request): Promise<Response> {
      agent's step is done he joins the visitor in that agent's chat with the
      next step; `at` names the step. Only with `returned`, and only these.
      `open` is his own desk on arrival: he speaks first (W29, 16 Nov 2026). */
-  /* THE SAME HAND-OFF FOR EVERY AGENT — the maintainer's ruling of 24 Nov 2026 (the shared console behaviours, line
-     5). `handoff` is sent the first time a colleague's page shows and he has not handed the visitor over: they came
-     by the crew list. `to` names the page, from a closed list. */
+  /* HE HOSTS (the maintainer, 18 Dec 2026: how a free screening works). There are no early hand-offs. `host` is sent the first time a
+     colleague's page shows while that colleague's task is not ready; `to` names the page, from a closed list. He says where the
+     person is and the way back, in that chat, and routes nowhere. */
   const joinedAt = JOINED.find((desk) => desk === body.at) ?? null;
   const at = returned ? (joinedAt ?? (body.at === 'open' ? ('open' as const) : null)) : null;
   /* THE VISITOR ANSWERS HIM THERE (25 Nov 2026): he asked something in another agent's chat, and their words came to him. */
   const replyingAt = returned ? null : joinedAt;
-  const handTo: Joined | null = returned && body.at === 'handoff' ? (JOINED.find((s) => s === body.to) ?? null) : null;
+  const hostAt: Joined | null = returned && body.at === 'host' ? (JOINED.find((s) => s === body.to) ?? null) : null;
   /* What opened this turn, when the visitor did not type it: his package's own words for each (`openedLine`). */
-  const opened: Opened | undefined = !returned ? undefined : handTo ? { handoff: handTo } : at ? { at } : { returned: true };
+  const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : at ? { at } : { returned: true };
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
   if (!messages || (messages.length === 0 && !returned)) {
@@ -221,7 +223,7 @@ export async function POST(req: Request): Promise<Response> {
     /* The model needs a user turn. This line is never shown as a bubble. */
     clean.push({ role: 'user', content: openedLine(opened ?? { returned: true }) });
     if (!lastQuestion) {
-      lastQuestion = handTo ? `(handed over at ${handTo})` : at === 'open' ? '(opened the desk)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
+      lastQuestion = hostAt ? `(hosting at ${hostAt})` : at === 'open' ? '(opened the desk)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
     }
   }
   if (clean.length === 0 || clean[clean.length - 1].role !== 'user') {
@@ -362,7 +364,9 @@ export async function POST(req: Request): Promise<Response> {
         messages: clean,
         thinking: { type: 'adaptive' },
         output_config: {
-          effort: EFFORT,
+          /* A turn nobody typed (he opens, joins or hosts) is short and led by the map: it thinks less, so his first words come
+             sooner (the maintainer, 18 Dec 2026: 35 seconds is too long). A typed question keeps his full effort. */
+          effort: returned ? OPENING_EFFORT : EFFORT,
           format: { type: 'json_schema', schema: WELLINGTON_RESPONSE_SCHEMA },
         },
       },
