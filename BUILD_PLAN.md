@@ -195,15 +195,15 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 walk of the preview). She pressed "Project record" under his hosting turn on the eligibility page. On the record his chat showed that same turn
 ("You're on the Eligibility step… You're welcome to look around here first, or ask Phoebe what she does"), because his one conversation shows on
 both seats. On the record it reads as wrong: he is telling her to go to Phoebe. To build, with core's part (core F1.86): a turn he gives on another
-agent's page stays in that chat; when the person comes back to the record by his button, he asks the next blank box there, in a fresh turn.
+agent's page stays in that chat; when the person comes back to the record by his button, he asks the next blank box there, in a fresh turn. **Built 18 Dec: his hosting turns are kept off his own chat; the way back asks a record turn, and on a preview he asked the next blank box with its chips.**
 
 **F1.11 · His first message asks about a form that is not on the screen.** Sprint 1 · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer's walk
 of the preview, findings 1 and 3). On arrival he asked the person to "tell the form where the water comes from", with chips, before any form
 showed. To build, with core's part (core F1.82): his first message is a hello and what we do here, with "Get started" and "Keep chatting" (or
-the like) under it; "Get started" splits the screen into the record form; his question about the first box, with its chips, is his second message.
+the like) under it; "Get started" splits the screen into the record form; his question about the first box, with its chips, is his second message. **Built 18 Dec: "Get started" and "Keep chatting" under his first message on a new project; "Get started" opens the record form and he asks its first box with its chips. Seen on a preview.**
 
 **F1.12 · The chips under his message are hard to see.** Sprint 1 · walk line 2. Found 18 Dec 2026 (the maintainer's walk of the preview, finding 2).
-A look change: it starts from a picture, from the brand book, and is approved by her on pixels.
+A look change: it starts from a picture, from the brand book, and is approved by her on pixels. **Built in core 18 Dec, waiting for her look on pixels: chips are 14 pixels, white, with a darker outline and body ink.**
 
 **F1.8 · An agent's page opened before its task is ready.** Sprint 1 (pulled in on the maintainer's word, 18 Dec) · walk lines 2 to 5. **Ruled
 18 Dec 2026 (the maintainer), how a free screening works:** Wellington is the host; an agent that can be opened says what it does and does not
