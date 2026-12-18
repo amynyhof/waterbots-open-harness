@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -189,7 +189,15 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.11**
+**Next number: F1.13**
+
+**F1.11 · His first message asks about a form that is not on the screen.** Sprint 1 · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer's walk
+of the preview, findings 1 and 3). On arrival he asked the person to "tell the form where the water comes from", with chips, before any form
+showed. To build, with core's part (core F1.82): his first message is a hello and what we do here, with "Get started" and "Keep chatting" (or
+the like) under it; "Get started" splits the screen into the record form; his question about the first box, with its chips, is his second message.
+
+**F1.12 · The chips under his message are hard to see.** Sprint 1 · walk line 2. Found 18 Dec 2026 (the maintainer's walk of the preview, finding 2).
+A look change: it starts from a picture, from the brand book, and is approved by her on pixels.
 
 **F1.8 · An agent's page opened before its task is ready.** Sprint 1 (pulled in on the maintainer's word, 18 Dec) · walk lines 2 to 5. **Ruled
 18 Dec 2026 (the maintainer), how a free screening works:** Wellington is the host; an agent that can be opened says what it does and does not
