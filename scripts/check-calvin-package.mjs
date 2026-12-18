@@ -50,6 +50,8 @@
  * On 14 Dec 2026, later: core-v0.10.0, wellington-v0.7.0, calvin-v0.14.5, violet-v0.13.5, phoebe-v0.10.8 and bridget-v0.5.4, each checked
  * against the SHA-256 its GitHub release publishes: one console, round 3 (the form until Done, his field chips, core's words). No sum changed.
  * On 17 Dec 2026: core-v0.11.1 and wellington-v0.8.1 (the others stay), from the GitHub release tags: three fixes from the walk of 16 Dec.
+ * On 18 Dec 2026: core-v0.12.0, wellington-v0.9.0, phoebe-v0.11.0, bridget-v0.6.0, calvin-v0.14.7 and violet-v0.13.7 (data stays): no early
+ *   hand-offs; he hosts, and an agent says what it does while its task waits. Nothing a calculator computes changed.
  *
  * WHAT IT HOLDS.
  *   1. The six release files in vendor/waterbots/ are the releases', byte for byte: their
@@ -79,38 +81,38 @@ const FILES = {
   '@waterbots/calvin': {
     file: 'vendor/waterbots/waterbots-calvin-0.14.7.tgz',
     version: '0.14.7',
-    sha256: '8a79ee33eca624a27a648c898ea070404b53ec716111d8778af1acf404afc151',
-    integrity: 'sha512-0vcCuoq8q6o2UHo3oECHKf029GraNEXAhxWy6dRotu+YT/xxR+Eq3tIYo5JilC1zFEC3n5ik0Ow/JJAIqNlgtA==',
+    sha256: '5ef8c7d9e50fbce51ebd398663e9954b3fc2ebec1172e2d9a80c02b7ae21601c',
+    integrity: 'sha512-lRHZkPsjj9XN/AHCmg+in2I29DR2frXyyfEuBD/kc04vhjXwB+8vVFONLIdqL5CAt2MxyXiSym5uuHyVpt/neA==',
   },
   '@waterbots/violet': {
     file: 'vendor/waterbots/waterbots-violet-0.13.7.tgz',
     version: '0.13.7',
-    sha256: 'd8069027e77fefb62ca976065221e7ce8d9eda72f29df0a4028567c382ae0724',
-    integrity: 'sha512-xJbDhTE5fq4VAMOMkcOcLs1XkfVz5CGzys1xBsLuvkR/NznY472/LbuZDFHWTkC7K8pEIYAlBipy21WyCH01DQ==',
+    sha256: 'e9c36139501c63462fccd233bd9c3688ed2a45e1249d65c521e1d1b0325f37c8',
+    integrity: 'sha512-H2/XrVEDtf0sUxaxYNveDLo3ze/kS7wS/vXh/fWE2TsOrCIg1XqH5jiziLhgMQZmoUMpFlkpgk0Z76LyF3947w==',
   },
   '@waterbots/core': {
     file: 'vendor/waterbots/waterbots-core-0.12.0.tgz',
     version: '0.12.0',
-    sha256: 'd68bd15c79ca5b398ed7813c60fd9fcee321bbaf96090d112b8564b5cf1730d2',
-    integrity: 'sha512-ogqvass8Aadmrjdhau1a2oOx53EKuCnMNvYaFwkSoncIok7xIB09OLUUbkzjeTHmIicQFQHa44fmKY6wz0X7tw==',
+    sha256: '52ad916b34837debcaaec960c4d5d8277aa7d35eda8f7662e5606b673b8d1f87',
+    integrity: 'sha512-XKYCi/8gKlrXTd59+ekxTOn5TvFofNvcUPoc7cw6/Wtmm4I45enXZGn30HtqMg7kOb3YExE69625JtlXhGXflg==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.0.tgz',
     version: '0.11.0',
-    sha256: '39f7880dd793cec4e38dd03f2c494c868ff34be304f3d7c5146c3ae0d562bfb9',
-    integrity: 'sha512-RNqMbP1gEozNLBD96R/pEx4h5ZKV/ndMgDEtUEMz3+ARpT/BlEEnrqtzHoKCIB+YgSz+duXJx6/Wbau0RnHBLw==',
+    sha256: '94d579486b2f9faafb21b530b40baafdbfde5bb6c581e9a9adfe3075455b5c58',
+    integrity: 'sha512-Kc6ICzlj6cdrMkpwmapycQIUSfxdQBm6lhR88kJRBR4JcFJrsPbYBpo1qFl9XJi5UkjB1/1a2EWdjkCPLSW5tA==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.9.0.tgz',
     version: '0.9.0',
-    sha256: '97d3142390e88ef46c8851e446a0e3de68dc9e81f1b052ce6fbed20c27b5ec6f',
-    integrity: 'sha512-ln0/zvPrXOVIwLAleqKjvFHiuNoGOTg/tHzTRQwxVIRw3HH9sRm0B6iuEWTo6n/wUj8dRtg1d8AcIoPQ6w9VnA==',
+    sha256: '27f3bde93b7b94e56dfdd42b325e51627759ceb88769d620a45ee53a1d489d36',
+    integrity: 'sha512-hY9wM5ueQvtkkawVh35uD02U67xYJg96fky5aL7+mtC8ZT2voVZ9X6+j3ym503MZ9FJ9Upc6VvehzDGU0YyKMg==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',
     version: '0.6.0',
-    sha256: 'dc43871e95cf5c5dd99ea7a24787a554cafb22d3f3dbe367448be68c313b4d84',
-    integrity: 'sha512-ahJepVHOhBEsFoodtW+UynAn4nN2QnbTgCmxxcVRAFWfoXPWYb8bRc1pi/xcaQfKqYFCk6FSmvk5UYcPaxMkHA==',
+    sha256: 'cb5335fc361de4e267ea665ff162f7f1293b8622eabd884c28fb55f6badfd02a',
+    integrity: 'sha512-AN7/wkjUnOnFZiTTn0Zivug2kEeJZlqlzvp/xxKuQerVcrhkzPb75tnHWD1bI9Xa6MrrJeXZDUCE4X4bLN3jDg==',
   },
   /* The data-only package (core 0.11.0): the one household-size table core and both calculators read. */
   '@waterbots/data': {

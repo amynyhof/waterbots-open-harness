@@ -44,12 +44,12 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.5 (his note on every landing; not built) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
   core's fix).
-- **Sprint 2.** F1.8 (an agent's page opened before his hand-off) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
+- **Sprint 2.** F1.10 (the worksheet's banner while her check waits) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
   fact changes; Bridget and Violet introduce themselves again; Bridget asks to open the Map page while on it; Phoebe's
   slow first hello) · A28, A30, A33, A34, A36, CM1, S30 (the agents' walk findings) · A22 (Bridget's walk) · S21, S44
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
@@ -189,15 +189,24 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.9**
+**Next number: F1.11**
 
-**F1.8 · An agent's page opened before its task is ready.** Sprint 2 · walk lines 3 to 5. Found 18 Dec 2026. **Ruled the same day (the
-maintainer): there are no early hand-offs.** A hand-off means "I am done with my task and I give it to the next agent." When the task is not done,
-or the next agent is not ready, Wellington hosts: he says where the person is and how to get back on task. The person may still chat with the
-agent about what it does in general. Seen on the live site, 18 Dec, with an empty project: the eligibility agent opened with who she is and
-"Shall we start?", after about 35 seconds, and he said nothing. To build, after core's part (core F1.81): the agent's page shows his host line and
-the way back when core says the agent is not ready; the agent does not start its task there. To remove: the unused hand-off turn (`at: 'handoff'`
-in `api/wellington.ts`, and its pieces in `src/lib/wellington.ts` and `src/lib/wellingtonClient.ts`), which no screen sends.
+**F1.8 · An agent's page opened before its task is ready.** Sprint 1 (pulled in on the maintainer's word, 18 Dec) · walk lines 2 to 5. **Ruled
+18 Dec 2026 (the maintainer), how a free screening works:** Wellington is the host; an agent that can be opened says what it does and does not
+start its task without what it needs; he guides the person back; in the Agent Commons each agent asks for what it needs itself. There are no
+early hand-offs, and his hosting is a turn of his, never fixed words. **Built 18 Dec, on core 0.12.0 and the five agents' new packs:** each
+agent's page passes core's `taskWaits` to its agent and lets him host under the agent's first message (`src/screen/openAgent.ts`), with core's
+way back as the button; both turns are asked for at once; the unused hand-off turn is gone from the relay and the two libs; first words and
+waiting turns think less; his daily limit is 60. Seen on the preview with an empty project: both messages in about 12 seconds (about 35
+before). **Left:** the maintainer's walk; his reply is still not streamed (F1.9).
+
+**F1.9 · His words arrive all at once.** Sprint 1 · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer: 35 seconds is too long). Phoebe's reply
+is streamed; his is not, so nothing shows until his whole answer is checked. To build: stream his reply the way hers is, keeping his two-call
+rule and the guards on his answer.
+
+**F1.10 · The worksheet's banner says she is checking while her check waits.** Sprint 2 · walk line 3. Found 18 Dec 2026 on the preview: opened
+on an empty project, the eligibility page's banner reads "Phoebe is checking your project against these criteria." while she is waiting for the
+record. The banner's words are core's worksheet's; it wants a waiting state.
 
 **F1.7 · What the walk of 16 Dec found in the hand-offs.** v1 · BONES. Filed 16 Dec 2026 (the builder's walk of the live site, made-up facts). Two things were
 fixed at once: Violet asked for people per household (the server dropped the country from her input), and the ready line was said twice. These wait,
