@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -189,7 +189,13 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.13**
+**Next number: F1.14**
+
+**F1.13 · Back on the Project record, he still shows what he said on the other page.** Sprint 1 · walk line 2. Found 18 Dec 2026 (the maintainer's
+walk of the preview). She pressed "Project record" under his hosting turn on the eligibility page. On the record his chat showed that same turn
+("You're on the Eligibility step… You're welcome to look around here first, or ask Phoebe what she does"), because his one conversation shows on
+both seats. On the record it reads as wrong: he is telling her to go to Phoebe. To build, with core's part (core F1.86): a turn he gives on another
+agent's page stays in that chat; when the person comes back to the record by his button, he asks the next blank box there, in a fresh turn.
 
 **F1.11 · His first message asks about a form that is not on the screen.** Sprint 1 · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer's walk
 of the preview, findings 1 and 3). On arrival he asked the person to "tell the form where the water comes from", with chips, before any form
