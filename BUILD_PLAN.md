@@ -3,6 +3,67 @@
 **Numbering (the maintainer, 5 Dec 2026).** Each family keeps its own count, under its own heading, as "Next number: F<family>.<n>". A new item
 takes that number and moves that one line. Items filed before 5 Dec 2026 keep their letters and numbers, and those letters are not used again.
 
+## The sprints that close version 1
+
+**This section is the finish line and the order of work (the maintainer, 16 and 17 Dec 2026). Where an older section
+below disagrees with it, this one stands.** One builder works in all three repositories; the maintainer walks, rules
+and merges.
+
+**Version 1 closes when every line of this walk passes, once, on a desktop.**
+
+*Free site.* 1. The front page leads to Wellington's chat, and from there to a free screening. 2. Wellington sits beside
+the project record form; he fills it from what the person says and points to what is blank. 3. Phoebe gives a reading
+for carbon credits (safe water supply) and for volumetric water benefits (method D-3). 4. Bridget takes the project's
+place. 5. The calculators Phoebe's reading calls (Calvin, Violet, both or neither) open with the record's facts in them
+and give a first estimate. 6. The screening report exports. 7. Save and sign up is one simple screen, and it lands the
+person on the paid site.
+
+*Paid site.* 8. The saved project is there with the same record, Phoebe's reading (carried, not run again) and the same
+numbers. 9. The screening report sits in the project's Library and opens. 10. Sign-in, the account, Home, Manage, one
+organization, one user and one project all work. 11. Each agent the project calls is there and says correctly which
+job it is on at this door; no agent says it is starting over. 12. Later agents and next steps say "coming soon".
+13. A project started on the paid site begins the same way as line 2.
+
+*Agent Commons.* 14. Phoebe, Bridget, Calvin and Violet each work alone there, hold their own project context, and know
+which door they are at.
+
+*All the way through.* 15. Every screen looks like one product and matches its approved picture. 16. The carbon
+calculators still match the two real filings, and the same inputs give the same numbers on both sites. 17. The
+questions asked on the walk are counted.
+
+**The four sprints.** Sprint 1, close "One console": lines 1, 2, 7, 8, 9, 13. Sprint 2, the agents' own pages: lines 3,
+4, 5, 6. Sprint 3, paid bones and doors: lines 10, 11, 12, 14. Sprint 4, the proof walk: lines 15, 16, 17.
+
+**How an item gets its sprint.** One question: which line of the walk does it break? That line's sprint owns it. An
+item that breaks no line is version 2. **Every open item in this file that is not named in the lists below is version
+2, whatever older mark it carries** ("v1", "(V1)", "after v1", a step number). A new item is filed with its sprint, or
+"version 2", written on it.
+
+**How a sprint works its list.** Each item is first checked on the sprint's walk. Many were built in later rounds and
+never closed: an item the walk passes is closed, not built again. An item the walk fails is fixed in that sprint.
+
+**This repository's items, by sprint** (updated 18 Dec 2026):
+
+- **Sprint 1 (open).** F1.5 (his note on every landing; not built) · F1.7, Wellington's lines (he narrates form
+  changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
+  F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
+  of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
+  core's fix).
+- **Sprint 2.** F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
+  fact changes; Bridget and Violet introduce themselves again; Bridget asks to open the Map page while on it; Phoebe's
+  slow first hello) · A28, A30, A33, A34, A36, CM1, S30 (the agents' walk findings) · A22 (Bridget's walk) · S21, S44
+  (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
+  cut-off).
+- **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
+  frame) · J2 (doors).
+- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair).
+- **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
+  Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
+  A25 (knowledge copies refresh), K14, A35, S38, SP7, A23, family 1's J list where it is not named above. F4.2 and S24
+  (narrow windows and phones) are the first sprint of version 2.
+
+---
+
 ## Debt list (running; RULINGS.md, section 8)
 
 One list for this repository. Each line: what it is, and when it goes. Nothing lives only in a report. Started 7 Dec 2026.
