@@ -47,7 +47,7 @@ import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain, taskWaits } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
-import { dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
+import { TEAM_LEAD_WORDS, dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
 import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -329,6 +329,8 @@ export default function App() {
   const [asking, setAsking] = useState<RecordRowKey | null>(null);
   const [startPressed, setStartPressed] = useState(false);
   const started = projectStarted(record, { startPressed });
+  const startedRef = useRef(started);
+  startedRef.current = started;
   /* PREFILL (the maintainer, 15 Dec; core 0.11.0): the boxes he heard a value for wait here until the form is open, then core writes
      them from the person's own words (below). What they typed in the lobby reaches the form the same way. */
   const [heardFills, setHeardFills] = useState<readonly Fill[]>([]);
@@ -346,6 +348,10 @@ export default function App() {
       if (write.dropped) return;
       kept.writer(WRITERS.form);
       setHeld(write.record);
+      /* HE MOVES ON (the walk of 18 Dec, F1.84): once the box is on the record he asks the next blank one. When the record has just become
+         ready, core's ready line and its button say that instead. */
+      const ready = handOffFor(write.record, siteMap(write.record, metFrom(reachedRef.current), kept.log), null) !== null;
+      if (!ready) void settled().then(() => recordTurnRef.current());
     },
     [kept.writer, setHeld]
   );
@@ -375,7 +381,17 @@ export default function App() {
       const hosted = turn.hosting && turn.here ? crewOn(turn.here)?.id : undefined;
       const back = hosted === undefined ? undefined : hostWayBack(now, mapRef.current, hosted as AgentId);
       const way: TurnButton[] =
-        back === undefined ? buttonsNow(turn.here, turn.asking) : back === null ? [] : back.kind === 'project record' ? [{ label: back.label, go: () => openRecordRef.current() }] : buttonsNow(turn.here, null);
+        back === undefined ? buttonsNow(turn.here, turn.asking) : back === null ? [] : back.kind === 'project record'
+              ? [{ label: back.label, go: () => { openRecordRef.current(); recordTurnRef.current(); } }]
+              : buttonsNow(turn.here, null);
+      /* HIS FIRST MESSAGE ON A NEW PROJECT (F1.11): "Get started" opens the record form and he asks its first box; "Keep chatting" focuses his box.
+         Gone once the project has started. */
+      if (turn.opening && !startedRef.current) {
+        return [
+          { label: TEAM_LEAD_WORDS.getStarted, primary: true, go: () => { setStartPressed(true); recordTurnRef.current(); } },
+          keepChattingButton(turn.composerId),
+        ];
+      }
       return [...fields, ...said, ...way, ...(turn.here ? [keepChattingButton(turn.composerId)] : [])];
     },
     [buttonsNow, pickChip]
@@ -403,10 +419,13 @@ export default function App() {
   const chat = useMemo(
     () => ({
       ...asked,
-      turns: asked.turns.map((t) => {
-        const his = t.role === 'agent' && t.id !== undefined ? hisTurns.current.get(t.id) : undefined;
-        return his === undefined ? t : { ...t, buttons: drawHis(his) };
-      }),
+      /* A turn he gave while hosting on another agent's page stays in that chat (the walk of 18 Dec, F1.13): it is not shown here. */
+      turns: asked.turns
+        .filter((t) => !(t.role === 'agent' && t.id !== undefined && hisTurns.current.get(t.id)?.hosting === true))
+        .map((t) => {
+          const his = t.role === 'agent' && t.id !== undefined ? hisTurns.current.get(t.id) : undefined;
+          return his === undefined ? t : { ...t, buttons: drawHis(his) };
+        }),
     }),
     // The record and the map are read through refs: they are listed so the buttons are drawn again when either changes.
     [asked, drawHis, record, map]
@@ -501,6 +520,11 @@ export default function App() {
   /* HE HOSTS (the maintainer, 18 Dec 2026: how a free screening works). There are no early hand-offs. When the person opens an agent's
      page before that agent's task is ready (core's `taskWaits`), he says, in that chat, where they are and the way back. The agent
      speaks for itself above him and starts nothing. */
+  /* ON THE PROJECT RECORD (the walk of 18 Dec, F1.11 and F1.13): after "Get started", after the way back under his hosting turn, and after
+     his chip fills a box, he asks the record's first blank box in a turn of his own. */
+  const recordTurn = useCallback(() => void askHim({ opened: true, at: 'record' }), [askHim]);
+  const recordTurnRef = useRef(recordTurn);
+  recordTurnRef.current = recordTurn;
   const hostComes = useCallback(
     async (at: Surface, composerId: string): Promise<AgentTurn | null> => (at === 'desk' ? null : askHim({ opened: true, at: 'host', to: at, composerId })),
     [askHim]

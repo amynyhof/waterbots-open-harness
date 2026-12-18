@@ -43,6 +43,7 @@ export const WELLINGTON: AgentHost = {
 /** The desk he has joined, when he speaks in another agent's chat. */
 function deskOf(meta?: AskMeta): Surface | undefined {
   if (meta?.at === 'host') return meta.to;
+  if (meta?.at === 'record') return undefined;
   return meta?.at === 'eligibility' || meta?.at === 'map' || meta?.at === 'quantification' || meta?.at === 'water' ? meta.at : undefined;
 }
 
@@ -81,6 +82,8 @@ export interface HisTurn {
   here?: Surface;
   /** True when he hosts there because that agent's task is not ready: the way back is drawn under it (core's `hostWayBack`). */
   hosting?: boolean;
+  /** True on his first message on arrival: on a new project "Get started" and "Keep chatting" are drawn under it (the walk of 18 Dec, F1.11). */
+  opening?: boolean;
   /** True on his own chat, where his chips show. */
   ownDesk: boolean;
   composerId: string;
@@ -129,7 +132,8 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       fieldChips: answer.fieldChips,
       ...(here ? { here } : {}),
       ...(meta?.at === 'host' ? { hosting: true } : {}),
-      ownDesk: !meta?.at || meta.at === 'open',
+      ...(meta?.at === 'open' ? { opening: true } : {}),
+      ownDesk: !meta?.at || meta.at === 'open' || meta.at === 'record',
       composerId: meta?.composerId ?? 'wb-desk-composer',
     };
     const turn: AgentTurn = {

@@ -182,7 +182,7 @@ export async function POST(req: Request): Promise<Response> {
      colleague's page shows while that colleague's task is not ready; `to` names the page, from a closed list. He says where the
      person is and the way back, in that chat, and routes nowhere. */
   const joinedAt = JOINED.find((desk) => desk === body.at) ?? null;
-  const at = returned ? (joinedAt ?? (body.at === 'open' ? ('open' as const) : null)) : null;
+  const at = returned ? (joinedAt ?? (body.at === 'open' ? ('open' as const) : body.at === 'record' ? ('record' as const) : null)) : null;
   /* THE VISITOR ANSWERS HIM THERE (25 Nov 2026): he asked something in another agent's chat, and their words came to him. */
   const replyingAt = returned ? null : joinedAt;
   const hostAt: Joined | null = returned && body.at === 'host' ? (JOINED.find((s) => s === body.to) ?? null) : null;
@@ -223,7 +223,7 @@ export async function POST(req: Request): Promise<Response> {
     /* The model needs a user turn. This line is never shown as a bubble. */
     clean.push({ role: 'user', content: openedLine(opened ?? { returned: true }) });
     if (!lastQuestion) {
-      lastQuestion = hostAt ? `(hosting at ${hostAt})` : at === 'open' ? '(opened the desk)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
+      lastQuestion = hostAt ? `(hosting at ${hostAt})` : at === 'open' ? '(opened the desk)' : at === 'record' ? '(on the Project record)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
     }
   }
   if (clean.length === 0 || clean[clean.length - 1].role !== 'user') {
