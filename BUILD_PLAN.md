@@ -62,6 +62,8 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   A25 (knowledge copies refresh), K14, A35, S38, SP7, A23, family 1's J list where it is not named above. F4.2 and S24
   (narrow windows and phones) are the first sprint of version 2.
 
+- **Version 2, the 2027 phases (filed 19 Dec 2026).** Phase 3, monitoring: F4.2 and S24 (phones). Phase 5, revenue and communications: F6.1 (the map of listed projects), with P1.
+
 ---
 
 ## Debt list (running; RULINGS.md, section 8)
@@ -579,7 +581,9 @@ and Violet's figure in the report; "Meet Violet" when Calvin finishes (rule 61),
 
 ### 6 · Data and map
 
-**Next number: F6.1**
+**Next number: F6.2**
+
+**F6.1 · The map of listed projects.** Filed 19 Dec 2026 from the 2027 build overview. Version 2, phase 5 (revenue and communications); it widens P1. Projects whose owners chose to list them show on the map and in a list, with filters by country, project type, funding pathway and size, each opening its public profile. The listing itself is the paid site's (paid F6.1). Not built.
 
 What belongs here: real outside data and the rights to use it: basins, project points, corporate goals.
 
