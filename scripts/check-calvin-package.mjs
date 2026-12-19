@@ -798,13 +798,12 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       knownKindFacts(factsWithKind({ treatment: 'central' }))[0] === 'Treatment: in the community, at one central point or where people collect the water',
     'a Commons seat types its own words, or core\'s labels have changed'
   );
-  const interest = readFileSync(join('src', 'components', 'InterestPage.tsx'), 'utf8');
   const supporters = readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8');
   const mail = readFileSync(join('api', '_interest.ts'), 'utf8');
   expect(
     'American spelling: the forms and the sign-up email say "Organization"; the saved field keeps its name',
-    interest.includes('<Field label="Organization">') && supporters.includes('<Field label="Organization (optional)">') &&
-      mail.includes('`Organization: ') && !/label="Organisation"|`Organisation: /.test(interest + mail) &&
+    supporters.includes('<Field label="Organization (optional)">') &&
+      mail.includes('`Organization: ') && !/label="Organisation"|`Organisation: /.test(supporters + mail) &&
       mail.includes("text(b.organisation, 'organization',"),
     'a form or the email still says "Organisation"'
   );
@@ -954,15 +953,15 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   const app = strip(readFileSync(join('src', 'App.tsx'), 'utf8'));
   const calvin = strip(readFileSync(join('src', 'components', 'CalvinScreen.tsx'), 'utf8'));
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
-  const named = ['src/lib/projectRecord.ts', 'src/lib/interest.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
+  const named = ['src/lib/projectRecord.ts', 'api/_interest.ts', 'api/_record.ts'].map((f) => readFileSync(f, 'utf8'));
   expect(
     /* From phoebe 0.5.0 (1 Dec 2026) the rail, the record and Wellington's block take her package's pathwayName; the interest
        form's own label keeps the words. */
     'rule 53: the pathway is "Volumetric water benefits" in this site\'s words, never "Water benefits" alone',
     named.every((text) => !/'Water benefits'/.test(text)) &&
-      named.slice(1, 3).every((text) => text.includes("'Volumetric water benefits'")) &&
+      named.slice(1, 2).every((text) => text.includes("'Volumetric water benefits'")) &&
       /* From 14 Dec 2026 the record's pathway words are core's (the site's PATHWAY_NAME went with its step words); none may be the loose name. */
-      named[3].includes('const name = pathwayName(pack);'),
+      named[2].includes('const name = pathwayName(pack);'),
     'a loose name for the pathway is back'
   );
   expect(

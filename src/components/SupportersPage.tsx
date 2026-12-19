@@ -34,6 +34,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import {
   AGENT_SUPPORTERS,
   AGENT_TAG,
+  DEMO_LINE,
+  WALL_INTRO,
   CONFIRM_WORDS,
   NEWSLETTER_WORDS,
   QUESTIONS_ADDRESS,
@@ -124,6 +126,9 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
   const roles = useMemo(() => ROLES.filter((r) => supporters.some((s) => s.role === r.id)), [supporters]);
   const filter = roles.some((r) => r.id === role) ? role : 'all';
   const visible = filter === 'all' ? supporters : supporters.filter((s) => s.role === filter);
+  /* The agents stand in, on "All", until the maintainer says the people's posts are enough; the line under them says so. */
+  const demo = filter === 'all';
+  const [formOpen, setFormOpen] = useState(false);
 
   function onPosted(posted: Posted) {
     rememberPost(posted.own);
@@ -141,17 +146,18 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
   return (
     <div className="wb-supporters">
       {/* In core's frame (Q3 of 12 Dec): core's title and one quiet line, both core's words (`PAGE_WORDS`, core 0.10.0), then the one white card. */}
-      <CenterFrame title={PAGE_WORDS.supporters.title} line={PAGE_WORDS.supporters.line} cardTitle={null}>
-        {/* Wellington beside the form on a laptop, the form right at the top on a phone, so the form is seen without scrolling.
-            The cards come below. */}
+      <CenterFrame title={PAGE_WORDS.registerInterest.title} line={PAGE_WORDS.registerInterest.line} cardTitle={null}>
+        {/* The wall first, and one blue button above it that opens the form in a pop-up (the maintainer, 19 Dec 2026). */}
         <div className="wb-supporters-top">
-          <div className="wb-supporters-head" style={{ minWidth: 0 }}>
-            {/* Wellington, reclining — the figure from her concept note, as on the Commons
-                (WellingtonLeaning.tsx). Decoration only; hidden on a phone, where the form needs the room. */}
-            <WellingtonLeaning className="wb-supporters-wellington" style={{ marginTop: 18, width: 128, height: 144, opacity: 0.35 }} />
-          </div>
-          <SupportForm onPosted={onPosted} />
+          <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55 }}>
+            {WALL_INTRO}
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => setFormOpen(true)}>
+            {PAGE_WORDS.registerInterest.title}
+          </button>
+          <WellingtonLeaning className="wb-supporters-wellington" style={{ width: 96, height: 108, opacity: 0.35 }} />
         </div>
+        {formOpen && <FormPopup onClose={() => setFormOpen(false)} onPosted={onPosted} />}
 
         {roles.length > 1 && (
           <div role="group" aria-label="Show supporters by role" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 16px' }}>
@@ -176,9 +182,14 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
           </p>
         )}
 
+        {demo && (
+          <p className="t-caption" style={{ margin: '0 0 10px', fontSize: 12.5, color: 'var(--ink-2)' }}>
+            {DEMO_LINE}
+          </p>
+        )}
         <ul className="wb-supporter-grid">
-          {/* The agents first, on "All"; a role filter shows people only. */}
-          {filter === 'all' && AGENT_SUPPORTERS.map((a) => <AgentCard key={a.name} name={a.name} comment={a.comment} />)}
+          {/* The agents show how the wall looks, each tagged "WaterBots agent", until there are real comments (the maintainer, 19 Dec 2026). */}
+          {demo && AGENT_SUPPORTERS.map((a) => <AgentCard key={a.name} name={a.name} comment={a.comment} />)}
           {visible.map((s) => (
             <SupporterCard
               key={s.id}
@@ -205,6 +216,47 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
           {QUESTIONS_WORDS} <a href={`mailto:${QUESTIONS_ADDRESS}`}>{QUESTIONS_ADDRESS}</a>
         </p>
       </CenterFrame>
+    </div>
+  );
+}
+
+/**
+ * The form in a pop-up, in the site's one modal style (the Data & licences veil and a document card). Escape, the veil and Close shut it;
+ * the thank-you stays in it until the visitor closes it, and their card is already on the wall behind.
+ */
+function FormPopup({ onClose, onPosted }: { onClose: () => void; onPosted: (posted: Posted) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.querySelector<HTMLInputElement>('input')?.focus();
+  }, []);
+  return (
+    <div
+      className="wb-confirm-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={box}
+        className="wb-confirm wb-form-popup card card-document"
+        role="dialog"
+        aria-modal="true"
+        aria-label={PAGE_WORDS.registerInterest.title}
+        onKeyDown={(e) => {
+          /* A pop-up inside (Post's own check) closes itself first. */
+          if (e.key === 'Escape' && !document.querySelector('.wb-confirm-backdrop .wb-confirm-backdrop')) {
+            e.preventDefault();
+            onClose();
+          }
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button type="button" className="btn" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <SupportForm onPosted={onPosted} />
+      </div>
     </div>
   );
 }
@@ -252,8 +304,8 @@ function SupportForm({ onPosted }: { onPosted: (posted: Posted) => void }) {
   }
 
   return (
-    <section className="wb-support-form" aria-label="Add your support">
-      <h2 style={{ fontSize: 17, margin: '0 0 12px', lineHeight: 1.3 }}>Add your support</h2>
+    <section className="wb-support-form" aria-label={PAGE_WORDS.registerInterest.title}>
+      <h2 style={{ fontSize: 17, margin: '0 0 12px', lineHeight: 1.3 }}>{PAGE_WORDS.registerInterest.title}</h2>
       {state.kind === 'kept' ? (
         <div ref={thanks} role="status" tabIndex={-1} className="wb-support-thanks">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

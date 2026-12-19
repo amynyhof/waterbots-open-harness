@@ -1296,14 +1296,14 @@ button.wb-info {
   border-radius: var(--r-md);
   padding: 14px 16px;
 }
-/* The heading and the form, side by side on a laptop and stacked on a phone, the form right under the
-   heading, so it is seen without scrolling (18 Nov 2026, her word on #176). The cards come below. */
+/* Above the wall: what it is, the one blue button that opens the form, and the reclining Wellington (the maintainer, 19 Dec 2026).
+   On a phone the button sits under the words and Wellington steps out. */
 .wb-supporters-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
-  gap: 28px;
-  align-items: start;
-  margin-bottom: 24px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 22px;
 }
 .wb-supporters-wellington {
   display: block;
@@ -1311,13 +1311,24 @@ button.wb-info {
 @media (max-width: 760px) {
   .wb-supporters-top {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 12px;
+    justify-items: start;
+    margin-bottom: 18px;
   }
-  /* Stacked, the form comes right under the heading, so the reclining Wellington steps out. */
   .wb-supporters-top .wb-supporters-wellington {
     display: none;
   }
+}
+/* The form's pop-up: wide enough for name and email side by side, and scrolls on a short screen. */
+.wb-confirm.wb-form-popup {
+  max-width: 560px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.wb-form-popup .wb-support-form {
+  border: 0;
+  padding: 0;
 }
 /* The supporters page's own form: name and email side by side, then the rest. */
 .wb-support-form {
