@@ -398,8 +398,8 @@ with her next release (Session C).
 **Next number: F4.5**
 
 **F4.4 · Register your interest is the wall.** Asked by the maintainer, 19 Dec 2026, outside the sprints. The page at `/interest` shows the
-wall of posts, one blue button that opens the form in a pop-up, and the five agents as stand-ins, tagged "WaterBots agent", until the first
-person posts. `/supporters` opens the same page; the old checklist form is gone. **Built 19 Dec 2026.** The paid site links to it (paid F4).
+wall of posts, one blue button that opens the form in a pop-up, and the five agents as stand-ins, tagged "WaterBots agent", until there are
+real comments. `/supporters` opens the same page; the old checklist form is gone. **Built 19 Dec 2026.** The paid site links to it (paid F4).
 
 **F4.1 · One console, round 2: the free site's screens on core 0.9.0.** v1 · BONES. Filed 14 Dec 2026, built in the round's one pull request (the
 paste of 14 Dec; the target of 12 Dec). Core's white free top bar with its four links, Sign up turning into Save and sign up once something is on the

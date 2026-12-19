@@ -126,8 +126,8 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
   const roles = useMemo(() => ROLES.filter((r) => supporters.some((s) => s.role === r.id)), [supporters]);
   const filter = roles.some((r) => r.id === role) ? role : 'all';
   const visible = filter === 'all' ? supporters : supporters.filter((s) => s.role === filter);
-  /* The agents stand in only while the list is read and holds no person's post. */
-  const demo = reading.kind === 'list' && supporters.length === 0;
+  /* The agents stand in, on "All", until the maintainer says the people's posts are enough; the line under them says so. */
+  const demo = filter === 'all';
   const [formOpen, setFormOpen] = useState(false);
 
   function onPosted(posted: Posted) {
@@ -188,7 +188,7 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
           </p>
         )}
         <ul className="wb-supporter-grid">
-          {/* Until the first person posts, the agents show how the wall looks, each tagged "WaterBots agent" (the maintainer, 19 Dec 2026). */}
+          {/* The agents show how the wall looks, each tagged "WaterBots agent", until there are real comments (the maintainer, 19 Dec 2026). */}
           {demo && AGENT_SUPPORTERS.map((a) => <AgentCard key={a.name} name={a.name} comment={a.comment} />)}
           {visible.map((s) => (
             <SupporterCard

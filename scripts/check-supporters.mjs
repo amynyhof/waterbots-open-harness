@@ -434,8 +434,8 @@ expect('no sample cards or placeholder names on the page', !/sample|placeholder 
   );
   expect('the reclining Wellington from her concept note is on the page', /<WellingtonLeaning/.test(page), 'no Wellington');
   expect(
-    'the agents stand in only until the first person posts, and a line under them says so (the maintainer, 19 Dec 2026)',
-    /const demo = reading\.kind === 'list' && supporters\.length === 0;/.test(page) && /\{demo && AGENT_SUPPORTERS\.map/.test(page) && /\{DEMO_LINE\}/.test(page),
+    'the agents stand in on "All", and a line above the wall says so (the maintainer, 19 Dec 2026)',
+    /const demo = filter === 'all';/.test(page) && /\{demo && AGENT_SUPPORTERS\.map/.test(page) && /\{DEMO_LINE\}/.test(page),
     'the agents show beside real posts, or unlabelled'
   );
 }

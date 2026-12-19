@@ -236,8 +236,8 @@ export const AGENT_SUPPORTERS: { name: 'Wellington' | 'Phoebe' | 'Bridget' | 'Ca
 /** The line above the wall (the maintainer, 19 Dec 2026): what the wall is. */
 export const WALL_INTRO = 'People who want WaterBots for their projects. Add your name and a short comment, and we will be in touch.';
 
-/** Under the agents while no person has posted: they show how the wall will look, and step aside at the first real post. */
-export const DEMO_LINE = 'Until the first people post, our agents show how the wall will look.';
+/** Above the wall while the agents stand in: they show how it will look until there are real comments. */
+export const DEMO_LINE = 'Our agents are here to show how the wall will look, until more people post.';
 
 export interface ShownSupporter {
   /** The post's id: how its poster's browser finds its card. */

@@ -7,8 +7,8 @@ The two sign-up pages' own rulings. The whole site's are in [RULINGS.md](../../R
 - At `/interest`, reached from the top bar. From 19 Dec 2026 (the maintainer) the page is the wall: what it is in one line, one blue
   "Register your interest" button that opens the form in a pop-up, and the posts below. `/supporters`, where the email links point,
   opens the same page. Three a day per visitor.
-- Until the first person posts, the five agents stand in, each tagged "WaterBots agent", with one line under them saying so. At the first
-  real post they step aside.
+- The five agents stand in, each tagged "WaterBots agent", with one line above them saying so, until the maintainer says there are
+  enough real comments.
 - Sign-ups are kept in the site store with no time limit until the person asks to be removed. `scripts/count-interest.mjs` counts and
   removes, and never prints a name or an email.
 
