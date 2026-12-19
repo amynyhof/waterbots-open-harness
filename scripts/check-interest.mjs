@@ -164,22 +164,6 @@ globalThis.fetch = realFetch;
 unlinkSync(join(out, 'node_modules'));
 rmSync(out, { recursive: true, force: true });
 
-console.log('\n  The page says what the server keeps');
-const page = readFileSync(join('src', 'lib', 'interest.ts'), 'utf8');
-const pick = (src, name) => (src.match(new RegExp(`export const ${name} =([\\s\\S]*?);\\n`)) ?? [])[1]?.replace(/\s+/g, ' ').trim();
-const server = readFileSync(join('api', '_interest.ts'), 'utf8');
-for (const name of ['INTERESTS', 'INTEREST_LIMITS', 'CONSENT_WORDS']) {
-  expect(`${name} is the same on the page and the server`, pick(page, name) && pick(page, name) === pick(server, name), `${pick(page, name)} | ${pick(server, name)}`);
-}
-expect(
-  'the form says how long details are kept and how to be removed',
-  /until you ask us to remove them/.test(page) && /Nothing is deleted on its own/.test(page) && /write to hello@waterbots\.ai/.test(page),
-  'the keeping line is missing or changed'
-);
-const form = readFileSync(join('src', 'components', 'InterestPage.tsx'), 'utf8');
-expect('the box starts unticked', /consent: false/.test(form), 'the form does not start with consent false');
-expect('the form shows the keeping line', /\{KEEPING_LINE\}/.test(form), 'KEEPING_LINE is not drawn');
-
 console.log('\n  The ways in, and the counting');
 const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
 {

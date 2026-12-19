@@ -225,12 +225,19 @@ export function ownPostFromHash(hash: string): OwnPost | null {
  */
 export const AGENT_TAG = 'WaterBots agent';
 
-export const AGENT_SUPPORTERS: { name: 'Wellington' | 'Phoebe' | 'Bridget' | 'Calvin'; comment: string }[] = [
+export const AGENT_SUPPORTERS: { name: 'Wellington' | 'Phoebe' | 'Bridget' | 'Calvin' | 'Violet'; comment: string }[] = [
   { name: 'Wellington', comment: 'Good water projects should not have to wait years to show they help people.' },
   { name: 'Phoebe', comment: 'Clear rules mean every project gets a fair check, not just the big ones.' },
   { name: 'Bridget', comment: 'A small village should get the same fair look as a big city.' },
   { name: 'Calvin', comment: 'When the math is open, anyone can check it, and the proof comes faster.' },
+  { name: 'Violet', comment: 'Every liter a family can count on deserves to be counted.' },
 ];
+
+/** The line above the wall (the maintainer, 19 Dec 2026): what the wall is. */
+export const WALL_INTRO = 'People who want WaterBots for their projects. Add your name and a short comment, and we will be in touch.';
+
+/** Under the agents while no person has posted: they show how the wall will look, and step aside at the first real post. */
+export const DEMO_LINE = 'Until the first people post, our agents show how the wall will look.';
 
 export interface ShownSupporter {
   /** The post's id: how its poster's browser finds its card. */
