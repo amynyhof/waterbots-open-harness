@@ -10,6 +10,7 @@
  * (`fill`) and by the record.
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
 import type { GivenFacts } from '@waterbots/core/record';
 import type { HandBack } from '@waterbots/core/reply';
 import { answersFrom } from './chips';
@@ -50,7 +51,7 @@ export async function askCalculator(
   name: 'Calvin' | 'Violet',
   history: { role: 'user' | 'assistant'; content: string }[],
   turn: Record<string, unknown>,
-  opts: { opened: boolean; introduced: boolean; leftForNow: readonly string[]; refused: readonly string[]; asked?: string; talkedBefore: boolean },
+  opts: { opened: boolean; introduced: boolean; leftForNow: readonly string[]; refused: readonly string[]; asked?: string; talkedBefore: boolean; waits?: TaskWaits | null },
   signal?: AbortSignal
 ): Promise<CalculatorAnswer> {
   const body: Record<string, unknown> = { messages: history, door: 'free-site', turn };
@@ -63,6 +64,8 @@ export async function askCalculator(
   if (opts.refused.length) body.refused = opts.refused;
   if (opts.asked) body.asked = opts.asked;
   if (opts.talkedBefore) body.talkedBefore = true;
+  /* The agent's task waits (core's `taskWaits`, 18 Dec 2026): it says what it does and asks for no value. */
+  if (opts.waits) body.waits = opts.waits;
 
   let response: Response;
   try {

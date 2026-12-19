@@ -31,7 +31,7 @@
  * system block after the breakpoint, so only that small block changes.
  */
 
-import { partState } from '@waterbots/core/agentMap';
+import { partState, readTaskWaits } from '@waterbots/core/agentMap';
 import Anthropic from '@anthropic-ai/sdk';
 import { MIN_REPLY_CHARS, READING_GRADE, isHardReply, readingGrade } from '@waterbots/core/reply';
 import {
@@ -80,6 +80,8 @@ const MAX_TOKENS = 16000;
 
 /** "medium", stated rather than inherited. Her task is the narrowest on the site: one question, one report. */
 const EFFORT = 'medium' as const;
+/** For her first words, and for a turn while her task waits. */
+const OPENING_EFFORT = 'low' as const;
 
 /** How long the relay waits for the model before giving up. Phoebe's 120 seconds, same reasoning. */
 const CALL_TIMEOUT_MS = 120_000;
@@ -138,6 +140,8 @@ export async function POST(req: Request): Promise<Response> {
   /* Exactly `true` counts; anything else is a typed turn. */
   const opened = body.opened === true;
   const introduced = opened && body.introduced === true;
+  /* Her task waits (core's `taskWaits`, 18 Dec 2026), as the console worked it out from core's map; core's own shape or nothing. */
+  const waits = readTaskWaits((body as Record<string, unknown>).waits);
   const pinned = body.pinned === true;
   const pin = readPin(body.pin);
 
@@ -237,12 +241,13 @@ export async function POST(req: Request): Promise<Response> {
           { type: 'text', text: BRIDGET_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
           /* Her package's blocks: the visit, the record, this door's facts (core 0.5.0), and on a second call the note
              that it has to end now. */
-          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }, { ...(opened ? { opened: true } : {}), ...(introduced ? { introduced: true } : {}), ...(record ? { part: partState(record, 'bridget') } : {}) }).map((text) => ({ type: 'text' as const, text })),
+          ...turnBlocks(visitText, recordText, pass > 1, { place: 'free-site', facts: freeSiteDoor((body as Record<string, unknown>).openTab) }, { ...(opened ? { opened: true } : {}), ...(introduced ? { introduced: true } : {}), ...(record ? { part: partState(record, 'bridget') } : {}), ...(waits ? { waits } : {}) }).map((text) => ({ type: 'text' as const, text })),
         ],
         messages: clean,
         thinking: { type: 'adaptive' },
         output_config: {
-          effort: EFFORT,
+          /* Her first words, and a turn while her task waits, think less, so they come sooner (the maintainer, 18 Dec 2026). */
+          effort: opened || waits ? OPENING_EFFORT : EFFORT,
           format: { type: 'json_schema', schema: BRIDGET_ANSWER_SCHEMA },
         },
       },

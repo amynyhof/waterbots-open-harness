@@ -12,6 +12,7 @@
  * (J3) the project record goes too, the one Phoebe reads, so she knows what the project is. The relay checks every part again (api/_bridgetPin.ts).
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
 import type { CarriedRecord } from './carry';
 import { answersFrom } from './chips';
 import type { MapPin } from './visit';
@@ -39,7 +40,7 @@ export async function askBridget(
   history: { role: 'user' | 'assistant'; content: string }[],
   visit: { place: string; phone: boolean; pin: MapPin | null; record?: CarriedRecord | null },
   signal?: AbortSignal,
-  opts?: { opened?: boolean; introduced?: boolean; pinned?: boolean; gps?: 'found' | 'outside' | 'failed' }
+  opts?: { opened?: boolean; introduced?: boolean; pinned?: boolean; gps?: 'found' | 'outside' | 'failed'; waits?: TaskWaits | null }
 ): Promise<BridgetAnswer> {
   const body: Record<string, unknown> = { messages: history, phone: visit.phone, door: 'free-site' };
   /* Rule 42: which of her tabs is open, one fact in the door's facts (core 0.6.4). */
@@ -58,6 +59,8 @@ export async function askBridget(
   if (opts?.opened) body.opened = true;
   if (opts?.opened && opts.introduced) body.introduced = true;
   if (opts?.pinned) body.pinned = true;
+  /* Her task waits (core's `taskWaits`, 18 Dec 2026): she says what she does and asks for no pin. */
+  if (opts?.waits) body.waits = opts.waits;
   /* What came of GPS numbers the visitor typed, as the console found it (src/lib/gps.ts). */
   if (opts?.gps) body.gps = opts.gps;
 

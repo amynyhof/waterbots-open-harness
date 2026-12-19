@@ -27,7 +27,7 @@
  * Nothing volatile may be added above those breakpoints.
  */
 
-import { partState } from '@waterbots/core/agentMap';
+import { partState, readTaskWaits } from '@waterbots/core/agentMap';
 import Anthropic from '@anthropic-ai/sdk';
 import { leavesWaiting, showable } from '@waterbots/core/lookUp';
 import { FOCUS_FIELD, readFocus } from '@waterbots/core/toolFocus';
@@ -45,6 +45,7 @@ import {
   needsOf,
   nextSets,
   openedAnswer,
+  waitingAnswer,
   phoebeInstructions,
   phoebeTurn,
   readPhoebeAnswer,
@@ -182,6 +183,8 @@ const MAX_TOKENS = 16000;
  * line to raise — before the model.
  */
 const EFFORT = 'medium' as const;
+/** For her first words, and for a turn while her check waits. */
+const OPENING_EFFORT = 'low' as const;
 
 /**
  * How long the relay waits for the model before giving up.
@@ -317,6 +320,8 @@ export async function POST(req: Request): Promise<Response> {
   const asked = typeof named === 'string' && /^[\w.]{1,40}$/.test(named) ? named : undefined;
   /* Rule 17, 22 Nov 2026: Wellington's line shows above her first answer, so he has introduced her. */
   const introduced = opened && body.introduced === true;
+  /* Her check waits on the record, as the console worked it out from core's map; read here as core's own shape or nothing. Only on a site. */
+  const waits = readTaskWaits((body as Record<string, unknown>).waits);
   const eligibilityDone = body.eligibilityDone === true;
 
   const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -389,6 +394,8 @@ ${changedLine}` : null;
       loaded,
       opened,
       introduced,
+      /* Her check waits on the record (core's `taskWaits`, 18 Dec 2026): she says what she does and starts nothing. */
+      ...(waits ? { waits } : {}),
       /* Where her part stands, from core's one call (core 0.11.0): a finished check never opens with a first-visit hello. */
       ...(record ? { part: partState(record, 'phoebe') } : {}),
       eligibilityDone: reread ? true : eligibilityDone,
@@ -556,7 +563,9 @@ ${changedLine}` : null;
            above. */
         thinking: { type: 'adaptive' },
         output_config: {
-          effort: EFFORT,
+          /* Her first words, and a turn while her check waits, set nothing and read no cards closely: they think less, so they come
+             sooner (the maintainer, 18 Dec 2026: 35 seconds is too long). */
+          effort: opened || waits ? OPENING_EFFORT : EFFORT,
           format: { type: 'json_schema', schema: RESPONSE_SCHEMA },
         },
       },
@@ -792,6 +801,12 @@ ${changedLine}` : null;
   if (opened) {
     answer = openedAnswer(answer);
     focus = null;
+  }
+  /* WHILE HER CHECK WAITS SHE SETS NOTHING, on any turn (the maintainer, 18 Dec 2026): her words and her chips are kept. */
+  if (waits) {
+    answer = waitingAnswer(answer);
+    focus = null;
+    heard = [];
   }
 
   /* Recorded before the answer goes out, and awaited rather than left running:

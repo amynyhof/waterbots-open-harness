@@ -69,6 +69,7 @@ export function violetBlock(turn: unknown, parts: TurnParts, facts: ProjectFacts
       door: freeSiteDoor(parts.openTab),
       talkedBefore: parts.talkedBefore,
       ...(parts.part !== undefined ? { part: parts.part } : {}),
+      ...(parts.waits ? { waits: parts.waits } : {}),
       ...(parts.opening ? { opening: parts.opening } : {}),
     });
   } catch {

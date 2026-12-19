@@ -15,6 +15,8 @@
  * This hook holds no calculator and writes no words. The seat it is handed knows its own agent's screen.
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
+import { openAgent } from './openAgent';
 import { useEffect, useRef } from 'react';
 import type { Ask } from '@waterbots/core/chat';
 import { newTurnId } from '../chat/turnId';
@@ -46,6 +48,10 @@ export interface CalculatorChatOptions {
   invite: string;
   onward?: () => TurnButton[];
   onWellington?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
+  /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
+  waits?: TaskWaits | null;
+  /** He hosts in this chat, once, when the page opens while the task waits. */
+  onHost?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Wellington has asked something in this chat, so the visitor's next words are for him; and what sends them to him. */
   heAsks?: () => boolean;
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
@@ -105,7 +111,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
       o.name,
       history.map(({ role, text }) => ({ role: role === 'agent' ? ('assistant' as const) : ('user' as const), content: text })),
       turn,
-      { opened, introduced: opened && meta?.introduced === true, leftForNow: left.current, refused: refused.current, asked: asking.current, talkedBefore: talked.current },
+      { opened, introduced: opened && meta?.introduced === true, leftForNow: left.current, refused: refused.current, asked: asking.current, talkedBefore: talked.current, waits: now.current.waits ?? null },
       signal
     );
     asking.current = answer.asking;
@@ -160,7 +166,12 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
     if (!o.visible || spoken.current) return;
     spoken.current = true;
     const line = o.invite.trim();
-    void chatRef.current.askOpened({ opened: true, introduced: line !== '' });
+    const host = now.current.waits && now.current.onHost ? now.current.onHost : null;
+    void openAgent(
+      () => chatRef.current.askOpened({ opened: true, introduced: line !== '' }),
+      host === null ? null : () => host(o.desk, composerId),
+      (his) => chatRef.current.append([hisTurn(his, now.current.heAsks, (text) => void chatRef.current.sendText(text))])
+    );
   }, [o.visible, o.invite]);
 
   return { chat, composerId };

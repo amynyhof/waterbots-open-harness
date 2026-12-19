@@ -18,6 +18,7 @@
  * files' generated model, here and again in the relay.
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
 import { answersFrom } from './chips';
 import { evidenceFor, readPhoebeAnswer, section, worksheetToolKeys, type PathwayUpdate, type PhoebeLearned, type RowStatus, type RowUpdate, type Sheet } from '@waterbots/phoebe';
 import type { Evidence } from '@waterbots/core/heroChat/evidence';
@@ -107,6 +108,7 @@ export async function askPhoebe(
     opened?: boolean;
     /** On the opened turn: Wellington's line shows above hers, so he has introduced her (rule 17). */
     introduced?: boolean;
+    waits?: TaskWaits | null;
     eligibilityDone?: boolean;
     /** The fact her last reply asked for: its `asking`. */
     asked?: string;
@@ -155,6 +157,8 @@ export async function askPhoebe(
     if (opts?.opened) body.opened = true;
     if (opts?.opened && opts.introduced) body.introduced = true;
     if (opts?.eligibilityDone) body.eligibilityDone = true;
+    /* Her check waits on the record (core's `taskWaits`, 18 Dec 2026): she says what she does and starts nothing. */
+    if (opts?.waits) (body as { waits?: TaskWaits }).waits = opts.waits;
     response = await fetch('/api/phoebe', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -30,6 +30,7 @@
  * (src/styles/tokens.css).
  */
 
+import type { TaskWaits } from '@waterbots/core/agentMap';
 import { crewMember } from '../lib/crew';
 import { useRef, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -117,6 +118,8 @@ export default function CalvinScreen({
   onDone,
   onward,
   onWellington,
+  waits,
+  onHost,
   heAsks,
   onReplyToHim,
   onInputs,
@@ -149,6 +152,9 @@ export default function CalvinScreen({
   /** The way on, read when his answer lands. */
   onward: () => TurnButton[];
   onWellington: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
+  /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
+  waits?: TaskWaits | null;
+  onHost?: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   heAsks: () => boolean;
   onReplyToHim: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
 }) {
@@ -207,6 +213,8 @@ export default function CalvinScreen({
     invite,
     onward,
     onWellington,
+    ...(waits ? { waits } : {}),
+    ...(onHost ? { onHost } : {}),
     heAsks,
     onReplyToHim,
     onDone,
