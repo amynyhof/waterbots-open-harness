@@ -662,7 +662,9 @@ can ask to follow projects and group them into their own portfolios. Cohorts gro
 
 ### 8 · Security and hygiene
 
-**Next number: F8.1**
+**Next number: F8.2**
+
+**F8.1 · A preview could build with an old copy of a core package.** Sprint 1 · walk line 2. Found 19 Dec 2026: the preview of the hosting branch failed its build, because Vercel reused its saved copy of a package that had the same version number and older contents. Fixed in the same pull request: `vercel.json` now installs with `npm ci`, which always installs exactly what the lockfile pins. Built.
 
 What belongs here: secrets, names to block, alerts, repo settings, speed and weight, stale rules and docs, close-outs.
 
