@@ -56,7 +56,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
   frame) · J2 (doors).
-- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair).
+- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
   A25 (knowledge copies refresh), K14, A35, S38, SP7, A23, family 1's J list where it is not named above. F4.2 and S24
@@ -395,7 +395,9 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.5**
+**Next number: F4.6**
+
+**F4.5 · The browser tab still says "WaterBots Open Harness".** Sprint 4 · walk-list line 15. Found 19 Dec 2026, on the live `/interest` page. The tab title in `index.html` is the name the maintainer retired on 14 Oct 2026, so a visitor who crosses to the paid site sees two product names. The new words are public wording and are the maintainer's to rule; nothing is changed until she does. The README and `src/lib/licences.ts` use the same old name and are checked in the same pass.
 
 **F4.4 · Register your interest is the wall.** Asked by the maintainer, 19 Dec 2026, outside the sprints. The page at `/interest` shows the
 wall of posts, one blue button that opens the form in a pop-up, and the five agents as stand-ins, tagged "WaterBots agent", until there are
