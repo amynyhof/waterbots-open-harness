@@ -413,24 +413,17 @@ for (const name of ['ROLES', 'SUPPORT_LIMITS', 'CONFIRM_WORDS', 'NEWSLETTER_WORD
   expect(`${name} is the same on the page and the server`, pick(client, name) && pick(client, name) === pick(serverSide, name), `${pick(client, name)} | ${pick(serverSide, name)}`);
 }
 expect('the pop-up\'s words are hers, word for word', pick(client, 'CONFIRM_WORDS') === "'Everything except your email will show on this page.'", pick(client, 'CONFIRM_WORDS'));
-expect('the title and the line under it are core\'s (PAGE_WORDS.supporters, core 0.10.0), and the site keeps no line of its own', /<CenterFrame title=\{PAGE_WORDS\.supporters\.title\} line=\{PAGE_WORDS\.supporters\.line\}/.test(readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8')) && !/SUPPORTERS_INTRO/.test(client), 'the page does not use core\'s words');
+expect('the title and the line under it are core\'s Register your interest words (PAGE_WORDS.registerInterest), and the site keeps no line of its own (the maintainer, 19 Dec 2026)', /<CenterFrame title=\{PAGE_WORDS\.registerInterest\.title\} line=\{PAGE_WORDS\.registerInterest\.line\}/.test(readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8')) && !/SUPPORTERS_INTRO/.test(client), 'the page does not use core\'s words');
 /* What a visitor can read: the files without their comments, which name removed things on purpose. */
 const bare = (src) => src.replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-const form = readFileSync(join('src', 'components', 'InterestPage.tsx'), 'utf8');
-const interestLib = readFileSync(join('src', 'lib', 'interest.ts'), 'utf8');
-expect(
-  'Register your interest has no public box, no role, title or comment: the supporters page is the one place to post',
-  !/Show my support publicly|PUBLIC_WORDS|wb-support-role|form\.public|form\.role|form\.comment/.test(bare(form)) && !/public|role:|title:|comment/.test(bare(interestLib).replace(/export const [A-Z_]+ =[\s\S]*?;\n/g, '')),
-  'a public field is still on Register your interest'
-);
 const page = readFileSync(join('src', 'components', 'SupportersPage.tsx'), 'utf8');
 expect('no sample cards or placeholder names on the page', !/sample|placeholder name|Lorem/i.test(bare(page)), 'a sample on the page');
 {
   const crew = readFileSync(join('src', 'lib', 'crew.ts'), 'utf8');
   const agents = [...client.matchAll(/\{ name: '([A-Za-z]+)', comment: '([^']+)' \}/g)].map((m) => ({ name: m[1], comment: m[2] }));
   expect(
-    'the board opens with the four agents, each one of the crew, each with one short line',
-    agents.map((a) => a.name).join() === 'Wellington,Phoebe,Bridget,Calvin' &&
+    'the wall\'s stand-ins are the five agents, each one of the crew, each with one short line',
+    agents.map((a) => a.name).join() === 'Wellington,Phoebe,Bridget,Calvin,Violet' &&
       agents.every((a) => new RegExp(`name: '${a.name}'`).test(crew) && a.comment.length <= 100 && (a.comment.match(/[.!?]/g) ?? []).length === 1),
     JSON.stringify(agents)
   );
@@ -440,6 +433,11 @@ expect('no sample cards or placeholder names on the page', !/sample|placeholder 
     'the icon or the tag is missing'
   );
   expect('the reclining Wellington from her concept note is on the page', /<WellingtonLeaning/.test(page), 'no Wellington');
+  expect(
+    'the agents stand in on "All", and a line above the wall says so (the maintainer, 19 Dec 2026)',
+    /const demo = filter === 'all';/.test(page) && /\{demo && AGENT_SUPPORTERS\.map/.test(page) && /\{DEMO_LINE\}/.test(page),
+    'the agents show beside real posts, or unlabelled'
+  );
 }
 expect('a list that cannot be read is said, never shown as empty', /reading\.kind === 'failed'/.test(page), 'no failed state');
 {
@@ -449,17 +447,17 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
     !/Each person's entry is shown with their permission|No people are shown yet|No supporters are shown yet|To be taken off this page|Show my name and comment on this page|SHOW_WORDS/.test(bare(page) + bare(client)),
     'a removed line is still there'
   );
-  expect('the Register your interest box is gone from the page, and the form is in its place', !/wb-interest-cta|Register your interest/.test(bare(page)) && /<SupportForm /.test(page), 'the box is still there');
   expect(
-    /* From 14 Dec 2026 the heading is core's (`CenterFrame`, Q3 of 12 Dec), and the form is at the top of its card. */
-    'the form sits under the heading, before the cards, so it is seen without scrolling',
-    /<CenterFrame title=\{PAGE_WORDS\.supporters\.title\}[\s\S]*?className="wb-supporters-top"[\s\S]*?<SupportForm [\s\S]*?className="wb-supporter-grid"/.test(bare(page)),
-    'the form is not beside the heading'
+    /* From 19 Dec 2026 (the maintainer): the wall, with one blue button above it that opens the form in a pop-up. */
+    'one blue button above the wall opens the form in a pop-up',
+    /<CenterFrame title=\{PAGE_WORDS\.registerInterest\.title\}[\s\S]*?className="wb-supporters-top"[\s\S]*?onClick=\{\(\) => setFormOpen\(true\)\}[\s\S]*?className="wb-supporter-grid"/.test(bare(page)) &&
+      /<SupportForm onPosted=\{onPosted\} \/>/.test(page) && /className="wb-confirm wb-form-popup card card-document"/.test(page),
+    'the button or the pop-up is missing'
   );
   const css = readFileSync(join('src', 'styles', 'base.css'), 'utf8');
   expect(
-    'on a laptop the heading and the form are side by side; on a phone the form is right under the heading',
-    /\.wb-supporters-top \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 470px\)/.test(css) &&
+    'on a laptop the words and the button are side by side; on a phone the button is right under the words',
+    /\.wb-supporters-top \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto auto/.test(css) &&
       /@media \(max-width: 760px\) \{\s*\.wb-supporters-top \{[^}]*grid-template-columns: minmax\(0, 1fr\);/.test(css),
     'the layout rule is missing'
   );
@@ -544,13 +542,12 @@ expect('a list that cannot be read is said, never shown as empty', /reading\.kin
   );
   expect('the list is cached for thirty seconds, so others see a new card soon', /s-maxage=30'/.test(readFileSync(join('api', 'supporters.ts'), 'utf8')), 'the cache is longer');
   /* The site's blue-button rule went with its own bar (14 Dec 2026): the top bar and its button are core's, and core decides how they look. */
-  expect('the form\'s Post is the page\'s own blue button (a pop-up\'s own yes is the blue one there)', /btn-primary wb-form-send/.test(page) && app.length > 0, 'the form\'s Post is not blue');
+  expect('the page\'s one blue button opens the form, and in the pop-up the form\'s Post is the blue one', /className="btn btn-primary" onClick=\{\(\) => setFormOpen\(true\)\}/.test(page) && /btn-primary wb-form-send/.test(page) && app.length > 0, 'a button is not blue');
 }
 expect('/supporters is served by the page', /"source": "\/supporters"/.test(readFileSync('vercel.json', 'utf8')), 'no rewrite');
 expect(
-  'the ways in: one quiet line on the Commons and on the interest form',
-  /* From 3 Dec 2026 the long text moved off the list's top to its own page (src/components/CommonsHow.tsx), and the quiet line to the Supporters page went with it. */
-  /SUPPORTERS_LINK/.test(readFileSync(join('src', 'components', 'CommonsHow.tsx'), 'utf8')) && /<SupportersLink/.test(form),
+  'the ways in: the top bar\'s Register your interest, and one quiet line on the Commons; /supporters opens the same page',
+  /SUPPORTERS_LINK/.test(readFileSync(join('src', 'components', 'CommonsHow.tsx'), 'utf8')) && /shown=\{onInterest \|\| onSupporters\}/.test(readFileSync(join('src', 'App.tsx'), 'utf8')),
   'a way in is missing'
 );
 expect('her command is one npm script', JSON.parse(readFileSync('package.json', 'utf8')).scripts?.supporters === 'node scripts/supporters.mjs', 'no npm script');

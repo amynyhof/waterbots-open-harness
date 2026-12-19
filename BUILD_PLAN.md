@@ -56,11 +56,13 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
   frame) · J2 (doors).
-- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair).
+- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
   A25 (knowledge copies refresh), K14, A35, S38, SP7, A23, family 1's J list where it is not named above. F4.2 and S24
   (narrow windows and phones) are the first sprint of version 2.
+
+- **Version 2, the 2027 phases (filed 19 Dec 2026).** Phase 3, monitoring: F4.2 and S24 (phones). Phase 5, revenue and communications: F6.1 (the map of listed projects), with P1.
 
 ---
 
@@ -433,7 +435,13 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.4**
+**Next number: F4.6**
+
+**F4.5 · The browser tab still says "WaterBots Open Harness".** Sprint 4 · walk-list line 15. Found 19 Dec 2026, on the live `/interest` page. The tab title in `index.html` is the name the maintainer retired on 14 Oct 2026, so a visitor who crosses to the paid site sees two product names. The new words are public wording and are the maintainer's to rule; nothing is changed until she does. The README and `src/lib/licences.ts` use the same old name and are checked in the same pass.
+
+**F4.4 · Register your interest is the wall.** Asked by the maintainer, 19 Dec 2026, outside the sprints. The page at `/interest` shows the
+wall of posts, one blue button that opens the form in a pop-up, and the five agents as stand-ins, tagged "WaterBots agent", until there are
+real comments. `/supporters` opens the same page; the old checklist form is gone. **Built 19 Dec 2026.** The paid site links to it (paid F4).
 
 **F4.1 · One console, round 2: the free site's screens on core 0.9.0.** v1 · BONES. Filed 14 Dec 2026, built in the round's one pull request (the
 paste of 14 Dec; the target of 12 Dec). Core's white free top bar with its four links, Sign up turning into Save and sign up once something is on the
@@ -611,7 +619,9 @@ and Violet's figure in the report; "Meet Violet" when Calvin finishes (rule 61),
 
 ### 6 · Data and map
 
-**Next number: F6.1**
+**Next number: F6.2**
+
+**F6.1 · The map of listed projects.** Filed 19 Dec 2026 from the 2027 build overview. Version 2, phase 5 (revenue and communications); it widens P1. Projects whose owners chose to list them show on the map and in a list, with filters by country, project type, funding pathway and size, each opening its public profile. The listing itself is the paid site's (paid F6.1). Not built.
 
 What belongs here: real outside data and the rights to use it: basins, project points, corporate goals.
 

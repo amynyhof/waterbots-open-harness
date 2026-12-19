@@ -63,7 +63,6 @@ import type { CarbonFigure } from './lib/visit';
 import { siteExportMode } from './lib/exportReport';
 import type { AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import Commons from './components/Commons';
-import InterestPage from './components/InterestPage';
 import SupportersPage from './components/SupportersPage';
 import { HandoffError, NO_PERSON, buildSeal, handoffAddress, sealVisit, teamRows, type PersonAsk, type SealState } from './lib/handoff';
 import BridgetScreen from './components/BridgetScreen';
@@ -943,11 +942,9 @@ export default function App() {
                     </Pane>
 
                     {/* REGISTER YOUR INTEREST and SUPPORTERS, in core's frame (Q3 of 12 Dec). The console stays mounted under them. */}
-                    <Pane shown={onInterest} className="wb-page-commons">
-                      <InterestPage shown={onInterest} onSupporters={() => navigate(pathForPage('supporters'))} />
-                    </Pane>
-                    <Pane shown={onSupporters} className="wb-page-commons">
-                      <SupportersPage shown={onSupporters} />
+                    {/* Register your interest is the wall (the maintainer, 19 Dec 2026); /supporters, where the email links point, opens the same page. */}
+                    <Pane shown={onInterest || onSupporters} className="wb-page-commons">
+                      <SupportersPage shown={onInterest || onSupporters} />
                     </Pane>
                   </div>
                 </ConsoleShell>
