@@ -350,10 +350,10 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
       !existsSync(join('src', 'lib', 'steps.ts')) &&
       /* From core 0.10.0 the shell draws them from the record now (`seat.draw`), his chips through core's `turnChips`. */
       /seat\.draw\(his\)/.test(wellingtonLib) && /label: KEEP_CHATTING/.test(wellingtonLib) &&
-      /* The hand-off button's look, the quiet chip and "Keep chatting" with a blue outline are core's one chat's now (core 0.7.3, heroChat);
-         this site draws none of them. */
-      !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
-      /wb-chip wb-chip-keep/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')),
+      /* The hand-off button's look and the chips are core's one chat's (core 0.7.3, heroChat); this site draws none of them. From core
+         0.12.1 every chip has one shape, and the one he suggests has the blue outline (the maintainer's walk of 19 Dec 2026). */
+      !existsSync(join('src', 'chat', 'Transcript.tsx')) && !/wb-handoff|wb-chip-keep|wb-chip-suggest/.test(readFileSync(join('src', 'styles', 'base.css'), 'utf8')) &&
+      /wb-chip wb-chip-suggest/.test(readFileSync(join('node_modules', '@waterbots', 'core', 'dist', 'heroChat', 'Transcript.js'), 'utf8')),
     'the buttons are not core\'s'
   );
 }

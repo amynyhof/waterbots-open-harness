@@ -17,7 +17,7 @@
     "@vercel/analytics": "2.0.1",
     "@waterbots/bridget": "file:vendor/waterbots/waterbots-bridget-0.6.0.tgz",
     "@waterbots/calvin": "file:vendor/waterbots/waterbots-calvin-0.14.7.tgz",
-    "@waterbots/core": "file:vendor/waterbots/waterbots-core-0.12.0.tgz",
+    "@waterbots/core": "file:vendor/waterbots/waterbots-core-0.12.1.tgz",
     "@waterbots/phoebe": "file:vendor/waterbots/waterbots-phoebe-0.11.0.tgz",
     "@waterbots/violet": "file:vendor/waterbots/waterbots-violet-0.13.7.tgz",
     "@waterbots/wellington": "file:vendor/waterbots/waterbots-wellington-0.9.0.tgz",

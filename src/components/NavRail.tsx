@@ -31,6 +31,8 @@ export interface JourneyInputs {
   changes: ChangeLog;
   /** "‹ Main site": this site has no list of projects, so it opens the front page, in a new tab so the visit stays (B4). */
   onHome: () => void;
+  /** "Project home": the team lead's own screen, the first stop, marked while the person is there (core F4.27). */
+  projectHome: { onClick: () => void; open: boolean; portrait?: string; name: string };
   /** "Project record": opens the record in the centre (B5). */
   onRecord: () => void;
   /** An item: opens in the centre (B3), from the agent core says brought it. */
@@ -48,6 +50,7 @@ export default function NavRail({ journey }: { journey: JourneyInputs }) {
       homeLabel={MAIN_SITE}
       onHome={journey.onHome}
       onRecord={journey.onRecord}
+      projectHome={journey.projectHome}
       onOpen={journey.onOpen}
     />
   );

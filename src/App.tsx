@@ -381,13 +381,13 @@ export default function App() {
       const back = hosted === undefined ? undefined : hostWayBack(now, mapRef.current, hosted as AgentId);
       const way: TurnButton[] =
         back === undefined ? buttonsNow(turn.here, turn.asking) : back === null ? [] : back.kind === 'project record'
-              ? [{ label: back.label, go: () => { openRecordRef.current(); recordTurnRef.current(); } }]
+              ? [{ label: back.label, primary: true, go: () => { openRecordRef.current(); recordTurnRef.current(); } }]
               : buttonsNow(turn.here, null);
       /* HIS FIRST MESSAGE ON A NEW PROJECT (F1.11): "Get started" opens the record form and he asks its first box; "Keep chatting" focuses his box.
          Gone once the project has started. */
       if (turn.opening && !startedRef.current) {
         return [
-          { label: TEAM_LEAD_WORDS.getStarted, primary: true, go: () => { setStartPressed(true); recordTurnRef.current(); } },
+          { label: TEAM_LEAD_WORDS.getStarted, primary: true, go: () => { openRecordRef.current(); recordTurnRef.current(); } },
           keepChattingButton(turn.composerId),
         ];
       }
@@ -528,6 +528,9 @@ export default function App() {
     async (at: Surface, composerId: string): Promise<AgentTurn | null> => (at === 'desk' ? null : askHim({ opened: true, at: 'host', to: at, composerId })),
     [askHim]
   );
+  /* A CALCULATOR WHOSE TASK ONLY WAITS IS OPEN TO LOOK AROUND (the maintainer, 19 Dec 2026): the person sees every agent ahead of its turn,
+     and one opened early says it is not assigned yet and may show how it works. Its figure counts for nothing until it is called
+     (`counts`). A calculator the eligibility check ruled out stays closed, with the reason. */
   const waitsFor = (agent: AgentId) => taskWaits(map, agent);
 
   /* HE ASKS WHERE HE IS: while the map names one small question, the visitor's next words in that agent's chat are his. */
@@ -691,6 +694,7 @@ export default function App() {
   }, [setSurface, setAbout]);
   openRecordRef.current = openRecord;
 
+  const openDispatchesRef = useRef<() => void>(() => undefined);
   /* THE JOURNEY IS CORE'S: the rail is drawn from the record, and an item's click comes back with the agent that brought it. */
   const journey = {
     record,
@@ -699,6 +703,7 @@ export default function App() {
     changes: kept.log,
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
     onRecord: openRecord,
+    projectHome: { onClick: () => openDispatchesRef.current(), open: surface === 'desk' && (!started || dispatchesOpen), portrait: WELLINGTON.portrait, name: WELLINGTON.name },
     onOpen: (_id: string, _shelf: unknown, item: RailItem) => {
       const to = surfaceOfItem(item);
       if (to === null) return;
@@ -723,6 +728,8 @@ export default function App() {
     setSurface('desk');
     setDrawer(null);
   };
+  openDispatchesRef.current = openDispatches;
+
   const dispatchesNow = dispatchesView(record, map);
   const waitingCards: DispatchItem[] = dispatchesNow.waiting.map((d) => {
     const to = SURFACE_OF_PLACE[DESK_PLACES[d.agent]];
@@ -909,7 +916,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('calvin')}
                         onReplyToHim={replyToHim}
-                        closed={calvinShown ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
+                        closed={calvinShown || waitsFor('calvin') !== null ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'calvin')}
                       />
                     </Pane>
@@ -931,7 +938,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('violet')}
                         onReplyToHim={replyToHim}
-                        closed={violetShown ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
+                        closed={violetShown || waitsFor('violet') !== null ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'violet')}
                       />
                     </Pane>
