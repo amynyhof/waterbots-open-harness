@@ -381,7 +381,7 @@ export default function App() {
       const back = hosted === undefined ? undefined : hostWayBack(now, mapRef.current, hosted as AgentId);
       const way: TurnButton[] =
         back === undefined ? buttonsNow(turn.here, turn.asking) : back === null ? [] : back.kind === 'project record'
-              ? [{ label: back.label, go: () => { openRecordRef.current(); recordTurnRef.current(); } }]
+              ? [{ label: back.label, primary: true, go: () => { openRecordRef.current(); recordTurnRef.current(); } }]
               : buttonsNow(turn.here, null);
       /* HIS FIRST MESSAGE ON A NEW PROJECT (F1.11): "Get started" opens the record form and he asks its first box; "Keep chatting" focuses his box.
          Gone once the project has started. */
@@ -691,6 +691,7 @@ export default function App() {
   }, [setSurface, setAbout]);
   openRecordRef.current = openRecord;
 
+  const openDispatchesRef = useRef<() => void>(() => undefined);
   /* THE JOURNEY IS CORE'S: the rail is drawn from the record, and an item's click comes back with the agent that brought it. */
   const journey = {
     record,
@@ -699,6 +700,7 @@ export default function App() {
     changes: kept.log,
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
     onRecord: openRecord,
+    projectHome: { onClick: () => openDispatchesRef.current(), open: surface === 'desk' && (!started || dispatchesOpen), portrait: WELLINGTON.portrait, name: WELLINGTON.name },
     onOpen: (_id: string, _shelf: unknown, item: RailItem) => {
       const to = surfaceOfItem(item);
       if (to === null) return;
@@ -723,6 +725,8 @@ export default function App() {
     setSurface('desk');
     setDrawer(null);
   };
+  openDispatchesRef.current = openDispatches;
+
   const dispatchesNow = dispatchesView(record, map);
   const waitingCards: DispatchItem[] = dispatchesNow.waiting.map((d) => {
     const to = SURFACE_OF_PLACE[DESK_PLACES[d.agent]];
