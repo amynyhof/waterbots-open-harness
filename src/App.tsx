@@ -387,7 +387,7 @@ export default function App() {
          Gone once the project has started. */
       if (turn.opening && !startedRef.current) {
         return [
-          { label: TEAM_LEAD_WORDS.getStarted, primary: true, go: () => { setStartPressed(true); recordTurnRef.current(); } },
+          { label: TEAM_LEAD_WORDS.getStarted, primary: true, go: () => { openRecordRef.current(); recordTurnRef.current(); } },
           keepChattingButton(turn.composerId),
         ];
       }
@@ -528,6 +528,9 @@ export default function App() {
     async (at: Surface, composerId: string): Promise<AgentTurn | null> => (at === 'desk' ? null : askHim({ opened: true, at: 'host', to: at, composerId })),
     [askHim]
   );
+  /* A CALCULATOR WHOSE TASK ONLY WAITS IS OPEN TO LOOK AROUND (the maintainer, 19 Dec 2026): the person sees every agent ahead of its turn,
+     and one opened early says it is not assigned yet and may show how it works. Its figure counts for nothing until it is called
+     (`counts`). A calculator the eligibility check ruled out stays closed, with the reason. */
   const waitsFor = (agent: AgentId) => taskWaits(map, agent);
 
   /* HE ASKS WHERE HE IS: while the map names one small question, the visitor's next words in that agent's chat are his. */
@@ -913,7 +916,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('calvin')}
                         onReplyToHim={replyToHim}
-                        closed={calvinShown ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
+                        closed={calvinShown || waitsFor('calvin') !== null ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'calvin')}
                       />
                     </Pane>
@@ -935,7 +938,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('violet')}
                         onReplyToHim={replyToHim}
-                        closed={violetShown ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
+                        closed={violetShown || waitsFor('violet') !== null ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'violet')}
                       />
                     </Pane>
