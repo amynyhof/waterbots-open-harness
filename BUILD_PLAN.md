@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -191,7 +191,11 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.17**
+**Next number: F1.19**
+
+**F1.17 · A calculator opened ahead of its turn was a dead end.** Sprint 1 · walk lines 2 and 5. Found 20 Dec 2026 on the builder's walk of the preview: opened from the panel before the eligibility check, the page said "No calculators called yet" and the chat was replaced by two fixed lines, so the agent could not say what it does. Fixed in the same pull request: a calculator whose task only waits (core's `taskWaits`) is open to look around and its agent talks; its figure counts for nothing until it is called. One the check ruled out stays closed, with the reason. Built.
+
+**F1.18 · "Get started" pressed on Project home left the person on his screen.** Sprint 1 · walk lines 1 and 2. Found 20 Dec 2026 on the same walk: after "Project home" (or "Dispatches") the hello's "Get started" asked for a box "beside me" with no form on screen. Fixed in the same pull request: "Get started" opens the record. Built.
 
 **F1.16 · An agent's reply can take about 30 seconds.** Sprint 1 · walk lines 2 and 3. Found 18 Dec 2026 on the builder's test walk of the
 preview (made-up facts). Violet's last turn, with his hand-off after it, showed "Violet is working it out…" for about 25 seconds before both
