@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; not built. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -439,7 +439,9 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.7**
+**Next number: F4.8**
+
+**F4.7 · Each step's list in the left panel folds and opens.** Sprint 1 · walk lines 2 and 15. The maintainer's ruling of 20 Dec 2026: a step's list folds and opens when its name is clicked, and every list starts folded except the step the person is on. Core 0.12.2 carries it (core F4.29), with core F4.30, which keeps the preview off the paid site only; this site keeps it. This site installs core 0.12.2. Built.
 
 **F4.6 · The left panel and the chips from the walk of 19 Dec.** Sprint 1 · walk lines 1, 2 and 15. The maintainer walked the preview on 19 Dec 2026: the chips did not match, "after sign-up" read as if only Plan waits, the panel should preview each step's tools and agents, and nothing showed that the team lead is the first stop. Core 0.12.1 carries the fixes (core F4.24 to F4.27, F1.95). This site installs it, passes "Project home" (his screen, marked while the person is there) with his picture, and marks the way back to the Project record as the suggested chip. Built.
 
