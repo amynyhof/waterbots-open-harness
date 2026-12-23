@@ -702,7 +702,12 @@ export default function App() {
     openItem: surface === 'desk' ? (started && !dispatchesOpen ? RECORD_ITEM : undefined) : ITEM_OF_SURFACE[surface],
     changes: kept.log,
     onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),
-    onRecord: openRecord,
+    /* The rail's "Project record" is a landing too (F1.5): he asks the record's first blank box, as after "Get started". */
+    onRecord: () => {
+      const already = page === 'console' && surface === 'desk' && started && !dispatchesOpen;
+      openRecord();
+      if (!already) recordTurn();
+    },
     projectHome: { onClick: () => openDispatchesRef.current(), open: surface === 'desk' && (!started || dispatchesOpen), portrait: WELLINGTON.portrait, name: WELLINGTON.name },
     onOpen: (_id: string, _shelf: unknown, item: RailItem) => {
       const to = surfaceOfItem(item);
@@ -721,7 +726,14 @@ export default function App() {
   const agentName = crewOn(surface)?.name ?? '';
 
   /* What his Dispatches shows, from core: the cards of what is waiting, each opening its agent's screen, and the next step's button. */
+  /* HIS MESSAGE ON EACH LANDING (F1.5, core F1.97): each time the person opens Dispatches on a started project, he gives a fresh message
+     from core's landing note; a later visit is one short line. Opening it while it is already open says nothing. */
+  const dispatchesVisits = useRef(0);
   const openDispatches = () => {
+    if (started && !(dispatchesOpen && surface === 'desk' && page === 'console')) {
+      dispatchesVisits.current += 1;
+      void askHim({ opened: true, at: 'dispatches', visits: dispatchesVisits.current });
+    }
     setAbout('desk', false);
     setDispatchesOpen(true);
     if (page !== 'console') goTo('console');

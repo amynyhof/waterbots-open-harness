@@ -89,10 +89,10 @@ const FILES = {
     integrity: 'sha512-H2/XrVEDtf0sUxaxYNveDLo3ze/kS7wS/vXh/fWE2TsOrCIg1XqH5jiziLhgMQZmoUMpFlkpgk0Z76LyF3947w==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.2.tgz',
-    version: '0.12.2',
-    sha256: '5beb6d5366a163dc2cbc79cf781c1b925796ae99e8745f26b38669b4f0f30d16',
-    integrity: 'sha512-HsJm4vk+QBv7euIqwI72+4+QuyvVpIeOj+beR9c0K9/aS42KP6Q82MEJvW+9bBhUPR4PlGo5LjORUqVW4ZTtSg==',
+    file: 'vendor/waterbots/waterbots-core-0.12.3.tgz',
+    version: '0.12.3',
+    sha256: '5c8f28033afc716bc85e3450ecc79279bf173c6ae2720d2bc94e648172d90f50',
+    integrity: 'sha512-nZcOehGfOqR74i9ePEtMC4v8NdNz4rRsVSkeyhCctCH1+9bPegcR4o6s3ouuat9N6S+ZHGDYPzje+z/NpLvM0g==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.0.tgz',
@@ -101,10 +101,10 @@ const FILES = {
     integrity: 'sha512-aufuM/zlreDqSyXp9el6moIwuJ/bNMBtbups0eHoZl2iOfZ0QJkRlberE+WWsoyvWDh8ppgOeLthF/t/DzLhLA==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.9.0.tgz',
-    version: '0.9.0',
-    sha256: 'f16b948800a0a2d3e342ea0121461d54c6475b36486e5c5d3e81d171ea58bb21',
-    integrity: 'sha512-PdxkPlLEETjf5tPk19342qnAMzP5SPKCZFbYuXbDUFBqKwLF2xM5iV6ZN9RrK/rj1qK2sL8e9zGLrB4JpjP3Ug==',
+    file: 'vendor/waterbots/waterbots-wellington-0.10.0.tgz',
+    version: '0.10.0',
+    sha256: 'e6302b177a29ea2623640557b010ba2508580ed8dfdd2a51e5fedf41b19d1b04',
+    integrity: 'sha512-L1Z8trP0X1FARQ+xBa9aDNxlSuqEuYSULHh899+7H1oP+A6/LKAmRUqrxQtWRTq0FmIlHYv8NaYtuv7OhZ7CoA==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',
@@ -774,7 +774,7 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       !/id="wb-record-facts"|RecordRow|wb-rail-pencil|NAME_PLACEHOLDER|wb-rail-record-link/.test(rail) &&
       /* The main site is where "‹ Main site" goes: this site has no list of projects to go back to, so it opens the front page in a new tab. */
       app.includes("onHome: () => void window.open(linkTo(SITE_URL), '_blank', 'noopener,noreferrer'),") &&
-      app.includes('onRecord: openRecord,') && /const to = surfaceOfItem\(item\);/.test(app),
+      /onRecord: \(\) => \{\s*const already = [^\n]+\n\s*openRecord\(\);\n\s*if \(!already\) recordTurn\(\);/.test(app) && /const to = surfaceOfItem\(item\);/.test(app),
     'the rail draws something beyond core\'s journey, or a click rule of the site\'s own is back'
   );
   const menu = app.slice(at(app, 'id="wb-console-menu"'));
