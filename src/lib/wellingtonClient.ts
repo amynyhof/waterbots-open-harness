@@ -84,7 +84,7 @@ export async function askWellington(
    * it, each row by id and state only — never her own sentences. `returned` is
    * true on the one turn the desk sends when the visitor comes back from her.
    */
-  found: { sheet?: FoundSheet[]; returned?: boolean; at?: AskMeta['at']; to?: Surface; map?: MapNote } = {}
+  found: { sheet?: FoundSheet[]; returned?: boolean; at?: AskMeta['at']; to?: Surface; visits?: number; map?: MapNote } = {}
 ): Promise<WellingtonAnswer> {
   /* One stop for both: the visitor leaving (the chat's own signal) and the deadline. */
   const stop = new AbortController();
@@ -115,6 +115,7 @@ export async function askWellington(
       returned?: true;
       at?: AskMeta['at'];
       to?: Surface;
+      visits?: number;
       map?: MapNote;
       door?: 'free-site';
       openTab?: string;
@@ -136,6 +137,8 @@ export async function askWellington(
     if (found.at) body.at = found.at;
     /* He hosts on a page opened before its agent's task is ready (18 Dec 2026): `to` names the page. */
     if (found.at === 'host' && found.to) body.to = found.to;
+    /* His Dispatches opened (F1.5): how many times this session, so a later visit gets one short line. */
+    if (found.at === 'dispatches' && found.visits !== undefined) body.visits = found.visits;
     response = await fetch('/api/wellington', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

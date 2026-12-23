@@ -1527,6 +1527,15 @@ rmSync(libOut, { recursive: true, force: true });
   expect('he writes no fact: the client keeps nothing he learned, and the visit holds no country', !/learned/.test(client) && !/\bcountry\??:/.test(visitLib), 'a fact he heard is still written');
 }
 
+/* HIS MESSAGE ON EACH LANDING (F1.5, core F1.97): opening Dispatches on a started project asks his landing turn with the visit count, and the
+   rail's "Project record" asks his record turn. His route reads the count as a whole number and turns it into his package's `lands`. */
+{
+  const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  expect('opening Dispatches asks his landing turn, counted, and not again while it is already open', app.includes("void askHim({ opened: true, at: 'dispatches', visits: dispatchesVisits.current });") && app.includes("if (started && !(dispatchesOpen && surface === 'desk' && page === 'console')) {"), 'no landing turn on Dispatches');
+  expect('his route turns it into a landing on Dispatches, with a bounded count', relay.includes("{ lands: 'dispatches', visits: lands }") && relay.includes('Math.min(99, Math.max(1,'), 'the route does not read the landing');
+}
+
 console.log('');
 if (problems.length) {
   console.log(`FAILED — ${problems.length} of ${checks} checks did not hold.\n`);

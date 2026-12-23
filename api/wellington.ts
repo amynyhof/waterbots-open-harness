@@ -186,8 +186,12 @@ export async function POST(req: Request): Promise<Response> {
   /* THE VISITOR ANSWERS HIM THERE (25 Nov 2026): he asked something in another agent's chat, and their words came to him. */
   const replyingAt = returned ? null : joinedAt;
   const hostAt: Joined | null = returned && body.at === 'host' ? (JOINED.find((s) => s === body.to) ?? null) : null;
+  /* HIS MESSAGE ON EACH LANDING ON DISPATCHES (F1.5, core F1.97): `visits` counts the person's visits there in this session. A count from the
+     browser changes only which note he reads (the first visit's or the short one), so it is read as a whole number from 1 to 99. */
+  const visitsSaid = (body as Record<string, unknown>).visits;
+  const lands = returned && body.at === 'dispatches' ? Math.min(99, Math.max(1, typeof visitsSaid === 'number' && Number.isFinite(visitsSaid) ? Math.floor(visitsSaid) : 1)) : null;
   /* What opened this turn, when the visitor did not type it: his package's own words for each (`openedLine`). */
-  const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : at ? { at } : { returned: true };
+  const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : lands !== null ? { lands: 'dispatches', visits: lands } : at ? { at } : { returned: true };
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
   if (!messages || (messages.length === 0 && !returned)) {
@@ -223,7 +227,7 @@ export async function POST(req: Request): Promise<Response> {
     /* The model needs a user turn. This line is never shown as a bubble. */
     clean.push({ role: 'user', content: openedLine(opened ?? { returned: true }) });
     if (!lastQuestion) {
-      lastQuestion = hostAt ? `(hosting at ${hostAt})` : at === 'open' ? '(opened the desk)' : at === 'record' ? '(on the Project record)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
+      lastQuestion = hostAt ? `(hosting at ${hostAt})` : lands !== null ? '(opened Dispatches)' : at === 'open' ? '(opened the desk)' : at === 'record' ? '(on the Project record)' : at ? `(joined at ${at})` : '(came back from Eligibility)';
     }
   }
   if (clean.length === 0 || clean[clean.length - 1].role !== 'user') {
