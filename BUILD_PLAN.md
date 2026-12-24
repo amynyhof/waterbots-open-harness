@@ -55,7 +55,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
-  frame) · J2 (doors).
+  frame) · J2 (doors) · F4.9 (Violet's stage says "Proposed" though she is built; waits for the maintainer's word).
 - **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
@@ -445,7 +445,14 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.9**
+**Next number: F4.11**
+
+**F4.10 · The Agent Commons list overlaps in a narrow window.** Version 2, with the mobile sprint. Found 24 Dec 2026 on the live site, in a window about
+600 wide: each row's stage and owner print over each other, and the rating is cut off. At 1440 wide the list is right. Not built.
+
+**F4.9 · Violet's stage in the Agent Commons says "Proposed".** Sprint 3 · walk line 14. Found 24 Dec 2026 on the live site. The page explains
+"Proposed" as "building has not started", but her calculator is built, opens and gives a figure. The word is one value in
+`src/content/commons-modules.json`, and it is public wording, so the maintainer rules on it. Proposed to her: "In development". Not built.
 
 **F4.8 · The "Dispatches" tab leaves the top bar.** Sprint 1 · walk lines 2 and 15. Ruled 23 Dec 2026 (the maintainer's walk of the live sites): the top
 bar's "Dispatches" opens the same page as "Project home" in the left panel, so it goes; "Project home" is the one way in, with his floating head beside
