@@ -142,6 +142,8 @@ export async function askWellington(
     if (found.at === 'dispatches' && found.visits !== undefined) body.visits = found.visits;
     /* The first record turn in this visit (core F1.98). */
     if (found.at === 'record' && found.first === true) body.first = true;
+    /* A line carried in from the lobby, with the record showing for the first time (core F1.112). */
+    if (carried && found.first === true) body.first = true;
     response = await fetch('/api/wellington', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
