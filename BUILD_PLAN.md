@@ -55,7 +55,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
-  frame) · J2 (doors) · F4.9 (Violet's stage says "Proposed" though she is built; waits for the maintainer's word).
+  frame) · J2 (doors) · F4.11 (a calculator's page here looks unfinished) · F4.9 (Violet's stage says "Proposed" though she is built; waits for the maintainer's word).
 - **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
@@ -445,7 +445,13 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.11**
+**Next number: F4.12**
+
+**F4.11 · A calculator's page in the Agent Commons looks unfinished.** Sprint 3 · walk lines 14 and 15; with F4.3. Found 24 Dec 2026 by the maintainer on
+Violet's live page. It opens with a red line, "The calculator can't run for this project yet", before the person has typed anything. No agent greets
+the person: her face, a hello and a chat are not on the page. The form is bare lines in a white box, the result card sits under it at another width,
+and most of the page is empty. Nothing shows what a finished answer looks like (core F4.28, the example project, answers that part). Calvin's page
+here is built from the same form, so check it too. The new look is shown to the maintainer on a picture first. Not built.
 
 **F4.10 · The Agent Commons list overlaps in a narrow window.** Version 2, with the mobile sprint. Found 24 Dec 2026 on the live site, in a window about
 600 wide: each row's stage and owner print over each other, and the rating is cut off. At 1440 wide the list is right. Not built.
