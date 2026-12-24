@@ -1536,6 +1536,12 @@ rmSync(libOut, { recursive: true, force: true });
   expect('his route turns it into a landing on Dispatches, with a bounded count', relay.includes("{ lands: 'dispatches', visits: lands }") && relay.includes('Math.min(99, Math.max(1,'), 'the route does not read the landing');
 }
 
+/* A QUESTION CARRIED IN FROM THE LOBBY ARRIVES (F1.19): the page's first write to the address keeps its search, so the receiver can read it. */
+{
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  expect('the first write to the address keeps the carried question for the receiver', app.includes("'', window.location.pathname + window.location.search + window.location.hash);") && !app.includes("wbStep: surfaceRef.current }, '', window.location.pathname);"), 'the address loses its search before the receiver reads it');
+}
+
 console.log('');
 if (problems.length) {
   console.log(`FAILED — ${problems.length} of ${checks} checks did not hold.\n`);

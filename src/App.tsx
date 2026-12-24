@@ -140,7 +140,9 @@ export default function App() {
   }, []);
   const goTo = useCallback((next: Page) => navigate(pathForPage(next)), [navigate]);
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state ?? {}), wbStep: surfaceRef.current }, '', window.location.pathname);
+    /* The address keeps its search and its fragment: the receiver below still has to read a question carried in from the main site's lobby
+       (F1.19: this line dropped them, before the receiver ran, so a carried question never arrived). */
+    window.history.replaceState({ ...(window.history.state ?? {}), wbStep: surfaceRef.current }, '', window.location.pathname + window.location.search + window.location.hash);
     const onPop = (e: PopStateEvent) => {
       setPath(window.location.pathname);
       const step = (e.state as { wbStep?: Surface } | null)?.wbStep;
@@ -826,7 +828,7 @@ export default function App() {
                         page={page}
                         onPage={goTo}
                         onInterest={() => navigate(pathForInterest())}
-                        {...(freeBar ? { save: saveDoor, onExport: openReport, dispatches: { onClick: openDispatches, open: onConsole && onDesk && dispatchesOpen } } : {})}
+                        {...(freeBar ? { save: saveDoor, onExport: openReport } : {})}
                       />
                       {onConsole && narrow && (
                         <NarrowBar
