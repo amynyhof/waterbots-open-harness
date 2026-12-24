@@ -445,7 +445,9 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.11**
+**Next number: F4.12**
+
+**F4.11 · The Agent Commons pages are small and narrow on a wide screen.** Sprint 1 · walk line 15. Found 24 Dec 2026 on the maintainer's walk of the live site, on a wide monitor: the Commons list, each agent's page (Violet's calculator, Phoebe's worksheet) and their type keep a laptop's width, with wide empty sides. She found the whole site too small and narrow. Built with core F4.32 (the centre and chat grow on a wide screen), on one picture, so the Commons pages grow the same way. A look change: a picture first, approved by her on pixels. Not built.
 
 **F4.10 · The Agent Commons list overlaps in a narrow window.** Version 2, with the mobile sprint. Found 24 Dec 2026 on the live site, in a window about
 600 wide: each row's stage and owner print over each other, and the rating is cut off. At 1440 wide the list is right. Not built.
