@@ -140,7 +140,9 @@ export default function App() {
   }, []);
   const goTo = useCallback((next: Page) => navigate(pathForPage(next)), [navigate]);
   useEffect(() => {
-    window.history.replaceState({ ...(window.history.state ?? {}), wbStep: surfaceRef.current }, '', window.location.pathname);
+    /* The address keeps its search and its fragment: the receiver below still has to read a question carried in from the main site's lobby
+       (F1.19: this line dropped them, before the receiver ran, so a carried question never arrived). */
+    window.history.replaceState({ ...(window.history.state ?? {}), wbStep: surfaceRef.current }, '', window.location.pathname + window.location.search + window.location.hash);
     const onPop = (e: PopStateEvent) => {
       setPath(window.location.pathname);
       const step = (e.state as { wbStep?: Surface } | null)?.wbStep;
@@ -521,7 +523,13 @@ export default function App() {
      speaks for itself above him and starts nothing. */
   /* ON THE PROJECT RECORD (the walk of 18 Dec, F1.11 and F1.13): after "Get started", after the way back under his hosting turn, and after
      his chip fills a box, he asks the record's first blank box in a turn of his own. */
-  const recordTurn = useCallback(() => void askHim({ opened: true, at: 'record' }), [askHim]);
+  /* The first record turn in this visit carries `first`: his screen has just split, and he orients the person before he carries on (core F1.98). */
+  const recordSeen = useRef(false);
+  const recordTurn = useCallback(() => {
+    const first = !recordSeen.current;
+    recordSeen.current = true;
+    void askHim({ opened: true, at: 'record', ...(first ? { first: true } : {}) });
+  }, [askHim]);
   const recordTurnRef = useRef(recordTurn);
   recordTurnRef.current = recordTurn;
   const hostComes = useCallback(
@@ -826,7 +834,7 @@ export default function App() {
                         page={page}
                         onPage={goTo}
                         onInterest={() => navigate(pathForInterest())}
-                        {...(freeBar ? { save: saveDoor, onExport: openReport, dispatches: { onClick: openDispatches, open: onConsole && onDesk && dispatchesOpen } } : {})}
+                        {...(freeBar ? { save: saveDoor, onExport: openReport } : {})}
                       />
                       {onConsole && narrow && (
                         <NarrowBar

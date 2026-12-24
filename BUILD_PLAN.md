@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F4.8 (the "Dispatches" tab leaves the top bar; built) · F1.19 (from the lobby, "Start screening" lands on a plain hello; built) · F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -55,7 +55,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
-  frame) · J2 (doors).
+  frame) · J2 (doors) · F4.9 (Violet's stage says "Proposed" though she is built; waits for the maintainer's word).
 - **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
@@ -191,7 +191,13 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.19**
+**Next number: F1.20**
+
+**F1.19 · From the main site's lobby chat, "Start screening" lands on a plain hello.** Sprint 1 · walk line 1. Found 23 Dec 2026 (the maintainer's walk
+of the live sites, findings 4 and 5). She told him in the lobby "We do boreholes" and pressed "Start screening". The screening opened on his first hello
+with "Get started", as if nothing had been said: what she told him was not there, and she had to start again. The main site sends the question and what
+the project does in the address, and this site has a receiver for them (item S13), so one of the two halves is not doing its part. To build: find which,
+and make a carried arrival land in the screening with what the person said, with no second "Get started". **Built 24 Dec:** the page's first write to the address dropped its search before the receiver read it, so the question never arrived; it keeps the search now, and a carried question goes to him as the visitor's first turn, with what the project does on the record (proved on a local run).
 
 **F1.17 · A calculator opened ahead of its turn was a dead end.** Sprint 1 · walk lines 2 and 5. Found 20 Dec 2026 on the builder's walk of the preview: opened from the panel before the eligibility check, the page said "No calculators called yet" and the chat was replaced by two fixed lines, so the agent could not say what it does. Fixed in the same pull request: a calculator whose task only waits (core's `taskWaits`) is open to look around and its agent talks; its figure counts for nothing until it is called. One the check ruled out stays closed, with the reason. Built.
 
@@ -439,7 +445,18 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.8**
+**Next number: F4.11**
+
+**F4.10 · The Agent Commons list overlaps in a narrow window.** Version 2, with the mobile sprint. Found 24 Dec 2026 on the live site, in a window about
+600 wide: each row's stage and owner print over each other, and the rating is cut off. At 1440 wide the list is right. Not built.
+
+**F4.9 · Violet's stage in the Agent Commons says "Proposed".** Sprint 3 · walk line 14. Found 24 Dec 2026 on the live site. The page explains
+"Proposed" as "building has not started", but her calculator is built, opens and gives a figure. The word is one value in
+`src/content/commons-modules.json`, and it is public wording, so the maintainer rules on it. Proposed to her: "In development". Not built.
+
+**F4.8 · The "Dispatches" tab leaves the top bar.** Sprint 1 · walk lines 2 and 15. Ruled 23 Dec 2026 (the maintainer's walk of the live sites): the top
+bar's "Dispatches" opens the same page as "Project home" in the left panel, so it goes; "Project home" is the one way in, with his floating head beside
+it (core F4.34). **Built 24 Dec.**
 
 **F4.7 · Each step's list in the left panel folds and opens.** Sprint 1 · walk lines 2 and 15. The maintainer's ruling of 20 Dec 2026: a step's list folds and opens when its name is clicked, and every list starts folded except the step the person is on. Core 0.12.2 carries it (core F4.29), with core F4.30, which keeps the preview off the paid site only; this site keeps it. This site installs core 0.12.2. Built.
 

@@ -1536,6 +1536,20 @@ rmSync(libOut, { recursive: true, force: true });
   expect('his route turns it into a landing on Dispatches, with a bounded count', relay.includes("{ lands: 'dispatches', visits: lands }") && relay.includes('Math.min(99, Math.max(1,'), 'the route does not read the landing');
 }
 
+/* A QUESTION CARRIED IN FROM THE LOBBY ARRIVES (F1.19): the page's first write to the address keeps its search, so the receiver can read it. */
+{
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  expect('the first write to the address keeps the carried question for the receiver', app.includes("'', window.location.pathname + window.location.search + window.location.hash);") && !app.includes("wbStep: surfaceRef.current }, '', window.location.pathname);"), 'the address loses its search before the receiver reads it');
+}
+
+/* HIS ORIENTATION WHEN THE SCREEN FIRST SPLITS (core F1.98): the first record turn in a visit carries `first`, and his route passes it on. */
+{
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  expect('the first record turn carries first, once', app.includes("void askHim({ opened: true, at: 'record', ...(first ? { first: true } : {}) });") && app.includes('recordSeen.current = true;'), 'no first record turn');
+  expect('his route reads first only as a true, and only on the record', relay.includes("const first = at === 'record' && (body as Record<string, unknown>).first === true;"), 'the route does not read first');
+}
+
 console.log('');
 if (problems.length) {
   console.log(`FAILED — ${problems.length} of ${checks} checks did not hold.\n`);

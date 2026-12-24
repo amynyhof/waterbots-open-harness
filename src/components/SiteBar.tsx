@@ -30,7 +30,6 @@ export default function SiteBar({
   onInterest,
   save,
   onExport,
-  dispatches,
 }: {
   /** Core's free bar on the console and its pages; the public bar on the Agent Commons. */
   kind: 'free' | 'public';
@@ -41,8 +40,6 @@ export default function SiteBar({
   save?: SaveDoor;
   /** Opens the report, once something is on the record. */
   onExport?: () => void;
-  /** Core's "Dispatches" link on the free bar (the walk of 15 Dec, finding 6): the way back to the team lead's full chat. */
-  dispatches?: { onClick: () => void; open?: boolean };
 }) {
   const [consulting, openSource, commons] = MENU_LINKS;
   const onHome = () => window.open(linkTo(MENU_HOME.href), '_blank', 'noopener,noreferrer');
@@ -70,7 +67,6 @@ export default function SiteBar({
             disabled: busy,
           }}
           onRecord={onRecord}
-          {...(dispatches ? { dispatches } : {})}
           {...(onExport && onRecord ? { exportIt: { onClick: onExport, disabled: busy } } : {})}
           {...(save && onRecord ? { right: <SaveUnder save={save} /> } : {})}
         />
