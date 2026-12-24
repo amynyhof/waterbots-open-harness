@@ -523,7 +523,13 @@ export default function App() {
      speaks for itself above him and starts nothing. */
   /* ON THE PROJECT RECORD (the walk of 18 Dec, F1.11 and F1.13): after "Get started", after the way back under his hosting turn, and after
      his chip fills a box, he asks the record's first blank box in a turn of his own. */
-  const recordTurn = useCallback(() => void askHim({ opened: true, at: 'record' }), [askHim]);
+  /* The first record turn in this visit carries `first`: his screen has just split, and he orients the person before he carries on (core F1.98). */
+  const recordSeen = useRef(false);
+  const recordTurn = useCallback(() => {
+    const first = !recordSeen.current;
+    recordSeen.current = true;
+    void askHim({ opened: true, at: 'record', ...(first ? { first: true } : {}) });
+  }, [askHim]);
   const recordTurnRef = useRef(recordTurn);
   recordTurnRef.current = recordTurn;
   const hostComes = useCallback(

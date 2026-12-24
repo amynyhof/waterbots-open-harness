@@ -191,7 +191,9 @@ export async function POST(req: Request): Promise<Response> {
   const visitsSaid = (body as Record<string, unknown>).visits;
   const lands = returned && body.at === 'dispatches' ? Math.min(99, Math.max(1, typeof visitsSaid === 'number' && Number.isFinite(visitsSaid) ? Math.floor(visitsSaid) : 1)) : null;
   /* What opened this turn, when the visitor did not type it: his package's own words for each (`openedLine`). */
-  const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : lands !== null ? { lands: 'dispatches', visits: lands } : at ? { at } : { returned: true };
+  /* His record turn the first time the screen splits in this visit: he orients the person first (core F1.98). Only a true carries it. */
+  const first = at === 'record' && (body as Record<string, unknown>).first === true;
+  const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : lands !== null ? { lands: 'dispatches', visits: lands } : at ? { at, ...(first ? { first: true } : {}) } : { returned: true };
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
   if (!messages || (messages.length === 0 && !returned)) {

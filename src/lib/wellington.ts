@@ -120,7 +120,7 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       meta?.carried === true,
       seat.getCarried(),
       seat.getStage(),
-      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), map: seat.getMap() }
+      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), ...(meta?.first === true ? { first: true } : {}), map: seat.getMap() }
     );
     /* When he hosts on a colleague's page whose task is not ready, nothing is routed and no field is asked about there: his words and
        the way back are the whole turn (the maintainer, 18 Dec 2026). */
