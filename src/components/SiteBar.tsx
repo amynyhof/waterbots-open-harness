@@ -41,14 +41,13 @@ export default function SiteBar({
   /** Opens the report, once something is on the record. */
   onExport?: () => void;
 }) {
-  const [consulting, openSource, commons] = MENU_LINKS;
+  const [consulting, , commons] = MENU_LINKS;
   const onHome = () => window.open(linkTo(MENU_HOME.href), '_blank', 'noopener,noreferrer');
 
   if (kind === 'free') {
     const words = FREE_BAR_WORDS.links;
     const nav: BarLink[] = [
       { id: 'consulting', label: words.consulting, href: linkTo(consulting.href) },
-      { id: 'console', label: words.openSource, href: linkTo(openSource.href), onClick: inPlace(() => onPage('console')) },
       { id: 'commons', label: words.agentCommons, href: linkTo(commons.href), onClick: inPlace(() => onPage('commons')) },
       { id: 'interest', label: words.registerInterest, href: linkTo(pathForInterest()), onClick: inPlace(onInterest) },
     ];
@@ -60,6 +59,9 @@ export default function SiteBar({
           kind="free"
           onBrand={onHome}
           nav={nav}
+          /* The free screening's bar has no "Open Source": this is the open site. Its blue "Free screening" label starts a fresh screening,
+             as a full page load of this site's front, so nothing of the visit is kept (the maintainer, 25 Dec 2026, F4.12). */
+          fresh={{ href: '/' }}
           signIn={{ href: linkTo(MENU_SIGN_IN.href) }}
           save={{
             /* Sign up with nothing on the record goes to the main site's welcome page; with something on it, the save seals it. */

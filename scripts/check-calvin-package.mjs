@@ -73,14 +73,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.7';
+const RELEASE = 'calvin-v0.14.8';
 const VIOLET_RELEASE = 'violet-v0.13.7';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.7.tgz',
-    version: '0.14.7',
-    sha256: '5ef8c7d9e50fbce51ebd398663e9954b3fc2ebec1172e2d9a80c02b7ae21601c',
-    integrity: 'sha512-lRHZkPsjj9XN/AHCmg+in2I29DR2frXyyfEuBD/kc04vhjXwB+8vVFONLIdqL5CAt2MxyXiSym5uuHyVpt/neA==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.8.tgz',
+    version: '0.14.8',
+    sha256: '8686cfc389c7e4d6865d7c8e8f870389cab2eb4cc75efe53a4d93bf0199306c6',
+    integrity: 'sha512-OePpW/M26evihDm3GzIgahGLh+P8gEhD0yQSipYdqMSLxnUT8yZ9fGMurbMxMPDDIqUwTUyA+3p9PhdnnYvJvg==',
   },
   '@waterbots/violet': {
     file: 'vendor/waterbots/waterbots-violet-0.13.7.tgz',
@@ -89,10 +89,10 @@ const FILES = {
     integrity: 'sha512-H2/XrVEDtf0sUxaxYNveDLo3ze/kS7wS/vXh/fWE2TsOrCIg1XqH5jiziLhgMQZmoUMpFlkpgk0Z76LyF3947w==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.5.tgz',
-    version: '0.12.5',
-    sha256: '4c4203b80a26cc04a2308403cd74aee3eccb3ed6e4ac99636bdf237fa640dcd5',
-    integrity: 'sha512-MYWZWeTB8DV5qhHyfDqGldL56wx2N5fqIcgNr6VtszrMtavEf2jfvuUvEpaKZ3xMG1+ata1k+Gp+KAra15Vf0A==',
+    file: 'vendor/waterbots/waterbots-core-0.12.6.tgz',
+    version: '0.12.6',
+    sha256: '50949a56f0c1c769c9dc2e791a91ac2c86557182e6935c91c8b90ee7692bd2bb',
+    integrity: 'sha512-lHqwr4cVbdK8e9BzS06DK0zWj0pHpJ/lyYtIDVpx/69KHHD3SXaCbxryGdLrcSA5LRzD8kn6AdvZOoA8P0IiVw==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.0.tgz',
@@ -101,10 +101,10 @@ const FILES = {
     integrity: 'sha512-aufuM/zlreDqSyXp9el6moIwuJ/bNMBtbups0eHoZl2iOfZ0QJkRlberE+WWsoyvWDh8ppgOeLthF/t/DzLhLA==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.12.0.tgz',
-    version: '0.12.0',
-    sha256: 'efe864495e44b993bb79be983014dd573ba908186c477bc3346d26c7ce864cee',
-    integrity: 'sha512-VyXzpotYKRsU1GVcW4IKEBvYgyKiH8O5oHZM3dizDmDZhVBg5FgXSyixDVaXWNO8dy9qZ23LOk26VrR7jhkqZA==',
+    file: 'vendor/waterbots/waterbots-wellington-0.12.1.tgz',
+    version: '0.12.1',
+    sha256: 'c01e06a208d75db962efe85b6844addf058f684bd1659a9ca4c00f42db7ce708',
+    integrity: 'sha512-FPnpsx9TDAREHBomz5Rekc3ffCNCd+SKnjuZG7RKzyLTY31tFXUQ70XAhRArACJQmo75pXcg/ECqkgbY4UCRZg==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',

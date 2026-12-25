@@ -1561,6 +1561,14 @@ rmSync(libOut, { recursive: true, force: true });
   expect("Save closes the record with core's line, and the person's next words open it again", app.includes('TEAM_LEAD_WORDS.savedForLater') && app.includes('if (!savedForLater.current || theirTurns <= theirTurnsAtSave.current) return;'), 'Save does not close and reopen the record');
 }
 
+/* THE WALK OF 25 DEC (core F1.113, F1.114; free F4.12): the box his form line names is his ask, with its chips; the free bar's label starts fresh. */
+{
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const bar = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
+  expect("the box core's form line names becomes his ask, with the dropdown's chips", app.includes('formReactionAsks(was, record, asking') && app.includes('if (asks !== null) setAsking(asks);') && app.includes('fieldChips: asks === null ? [] : fieldChips(asks)'), 'the form line names a box he does not ask');
+  expect('the free bar has no Open Source, and its label starts a fresh screening', !bar.includes('words.openSource') && bar.includes("fresh={{ href: '/' }}"), 'the free bar still shows Open Source or its label does nothing');
+}
+
 console.log('');
 if (problems.length) {
   console.log(`FAILED — ${problems.length} of ${checks} checks did not hold.\n`);
