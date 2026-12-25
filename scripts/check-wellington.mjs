@@ -791,7 +791,7 @@ expect('only the first question= is read', readCarriedQuestion('?question=first&
 expect('the address is cleaned of the question and keeps everything else', withoutCarried('https://open.waterbots.ai/?a=1&question=hi%20there&b=2#frag') === 'https://open.waterbots.ai/?a=1&b=2#frag', `got ${withoutCarried('https://open.waterbots.ai/?a=1&question=hi%20there&b=2#frag')}`);
 expect('an address with no carried keys is returned untouched', withoutCarried('https://open.waterbots.ai/?handoff=t1') === 'https://open.waterbots.ai/?handoff=t1', 'a clean address was rewritten');
 
-expect('the shell reads the address once, cleans it, and hands the question to the one conversation', /readCarriedQuestion\(window\.location\.search\)/.test(appSource) && /history\.replaceState/.test(appSource) && /sendCarried\(question, \{ carried: true \}\)/.test(appSource) && /setSurface\('desk'\)/.test(appSource), 'the receiver is not in the shell, or does not clean the address');
+expect('the shell reads the address once, cleans it, and hands the question to the one conversation', /readCarriedQuestion\(window\.location\.search\)/.test(appSource) && /history\.replaceState/.test(appSource) && /sendCarried\(question, \{ carried: true, first: true \}\)/.test(appSource) && /setSurface\('desk'\)/.test(appSource), 'the receiver is not in the shell, or does not clean the address');
 const clientSource = readFileSync('src/lib/wellingtonClient.ts', 'utf8');
 expect(
   'the flag reaches the relay only as true, and a typed turn sends no flag',
@@ -813,7 +813,7 @@ expect(
   'the first carried send reads the record from a ref written before the send, not the last paint',
   /heldRef\.current = next/.test(appSource) &&
     /getCarried: \(\) => carryNow\.current\('wellington'\)/.test(appSource) &&
-    /void sendCarried\(question, \{ carried: true \}\)/.test(appSource),
+    /void sendCarried\(question, \{ carried: true, first: true \}\)/.test(appSource),
   'the first ask can still see a blank visit'
 );
 
@@ -1548,6 +1548,17 @@ rmSync(libOut, { recursive: true, force: true });
   const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
   expect('the first record turn carries first, once', app.includes("void askHim({ opened: true, at: 'record', ...(first ? { first: true } : {}) });") && app.includes('recordSeen.current = true;'), 'no first record turn');
   expect('his route reads first only as a true, and only on the record', relay.includes("const first = at === 'record' && (body as Record<string, unknown>).first === true;"), 'the route does not read first');
+}
+
+/* THE WALK OF 24 DEC ON THE LIVE SITE (core F1.110 to F1.112): a carried line asks for his orientation; core's prefill runs after every answer
+   of his, so a country the person named fills; and Save closes the record until the person writes to him again. */
+{
+  const app = readFileSync(join('src', 'App.tsx'), 'utf8');
+  const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
+  expect('a carried line asks for his orientation, and the record turn does not orient again', app.includes("void sendCarried(question, { carried: true, first: true });") && app.includes('recordSeen.current = true;'), 'the carried line does not ask for his orientation');
+  expect('his route orients only on a carried line the person typed', relay.includes("const orient = !returned && carried && (body as Record<string, unknown>).first === true;") && relay.includes("...(orient ? { orient: true } : {}),"), 'the route does not read orient');
+  expect("core's prefill runs after every answer of his, not only when he gave a fill", app.includes('setPrefillDue((n) => n + 1);') && app.includes('if (!started || prefillDue === 0) return;'), 'the prefill waits on his fills');
+  expect("Save closes the record with core's line, and the person's next words open it again", app.includes('TEAM_LEAD_WORDS.savedForLater') && app.includes('if (!savedForLater.current || theirTurns <= theirTurnsAtSave.current) return;'), 'Save does not close and reopen the record');
 }
 
 console.log('');

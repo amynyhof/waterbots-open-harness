@@ -193,6 +193,9 @@ export async function POST(req: Request): Promise<Response> {
   /* What opened this turn, when the visitor did not type it: his package's own words for each (`openedLine`). */
   /* His record turn the first time the screen splits in this visit: he orients the person first (core F1.98). Only a true carries it. */
   const first = at === 'record' && (body as Record<string, unknown>).first === true;
+  /* A line carried in from the lobby, the first time the record shows in this visit: he orients the person before he answers (core F1.112).
+     Only a true, only on a turn the person typed that came from the lobby. */
+  const orient = !returned && carried && (body as Record<string, unknown>).first === true;
   const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : lands !== null ? { lands: 'dispatches', visits: lands } : at ? { at, ...(first ? { first: true } : {}) } : { returned: true };
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
@@ -254,6 +257,7 @@ export async function POST(req: Request): Promise<Response> {
     found,
     ...(opened ? { opened } : {}),
     ...(replyingAt ? { replyingAt } : {}),
+    ...(orient ? { orient: true } : {}),
     pass,
     ...(changes ? { changes, lastSeen } : {}),
     messages: said,

@@ -55,7 +55,8 @@ export default function Desk({
   log: ChangeLog;
   onChange: (change: RecordChange) => void;
   /** Core's Done on the form: the shell shows the saved page. */
-  onDone: () => void;
+  /** Core's form passes whether the next step has what it needs (core F1.111): false when the record was only saved. */
+  onDone: (ready: boolean) => void;
   /** The saved face's Edit: shows the form again. */
   onEdit: () => void;
   /** What is waiting, as core's cards, when his full chat is open from the bar's Dispatches link (`dispatchesView`). */

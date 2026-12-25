@@ -335,9 +335,12 @@ export default function App() {
   /* PREFILL (the maintainer, 15 Dec; core 0.11.0): the boxes he heard a value for wait here until the form is open, then core writes
      them from the person's own words (below). What they typed in the lobby reaches the form the same way. */
   const [heardFills, setHeardFills] = useState<readonly Fill[]>([]);
+  /* Every answer of his is a moment for core's prefill, even one with no fill: core also works out a country the person named (core F1.110). */
+  const [prefillDue, setPrefillDue] = useState(0);
   const onWellingtonAnswer = useCallback((answer: WellingtonAnswer) => {
     setAsking(answer.asking);
     if (answer.fill.length > 0) setHeardFills((fills) => [...fills, ...answer.fill]);
+    setPrefillDue((n) => n + 1);
     setVisit((v) => applyWellingtonRoute(v, answer.route, answer.reply));
   }, []);
 
@@ -461,7 +464,9 @@ export default function App() {
       carried.current = null;
       if (pageFromPath(window.location.pathname) !== 'console') navigate(pathForPage('console'), { replace: true });
       setSurface('desk');
-      void sendCarried(question, { carried: true });
+      /* The record opens beside him with this line, so he orients the person first (core F1.112), and the record's own first turn does not again. */
+      recordSeen.current = true;
+      void sendCarried(question, { carried: true, first: true });
     }, 0);
     return () => window.clearTimeout(timer);
     /* On purpose, with no dependencies: the address is read on arrival and never again. */
@@ -634,6 +639,17 @@ export default function App() {
      again on Edit. Nothing is kept between visits here, so a record always opened on the form this visit (`openedAs`), and filling a box never
      turns the form into the page. The site holds only whether Done was pressed. */
   const [recordDone, setRecordDone] = useState(false);
+  /* SAVED BEFORE IT IS READY (the maintainer's ruling of 24 Dec, core F1.111): while a box the next step needs is blank, the form's button
+     saves instead of Done. The record closes, he says core's line, and the record opens again the moment the person writes to him: nobody
+     moves on before it is ready, and he never asks into a record the person cannot see. */
+  const savedForLater = useRef(false);
+  const theirTurns = chat.turns.filter((t) => t.role === 'user').length;
+  const theirTurnsAtSave = useRef(0);
+  useEffect(() => {
+    if (!savedForLater.current || theirTurns <= theirTurnsAtSave.current) return;
+    savedForLater.current = false;
+    setRecordDone(false);
+  }, [theirTurns]);
   const recordFaceNow = recordFace(record, { done: recordDone, map, openedAs: 'form' });
   /* DISPATCHES, THE WAY BACK TO HIM (the walk of 15 Dec, finding 6; core 0.11.0): the free bar's link opens his full chat in the centre, with
      the next step's button and core's cards of what is waiting (`dispatchesView`), worked out from the record. Leaving his screen, or opening
@@ -657,7 +673,8 @@ export default function App() {
      (`theirWords` keeps their turns alone). It is saved the way a form change is, and he says what went in, in core's words (`prefillLine`).
      No model call. */
   useEffect(() => {
-    if (!started || heardFills.length === 0) return;
+    if (!started || prefillDue === 0) return;
+    setPrefillDue(0);
     setHeardFills([]);
     const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log });
     const line = prefillLine(result);
@@ -668,7 +685,7 @@ export default function App() {
     hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
     appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the fills and the form opening are the triggers; the chat and the log are read as they stand.
-  }, [started, heardFills]);
+  }, [started, prefillDue]);
   const recordBefore = useRef(record);
   useEffect(() => {
     const was = recordBefore.current;
@@ -692,6 +709,19 @@ export default function App() {
     readyTurn.current = id;
     appendToHim([{ role: 'agent', id, text: line.line, evidence: [] }]);
   }, [record, map, appendToHim]);
+
+  const recordSaved = useCallback(
+    (ready: boolean) => {
+      setRecordDone(true);
+      if (ready) return;
+      savedForLater.current = true;
+      theirTurnsAtSave.current = theirTurns;
+      const id = newTurnId();
+      hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
+      appendToHim([{ role: 'agent', id, text: TEAM_LEAD_WORDS.savedForLater, evidence: [] }]);
+    },
+    [theirTurns, appendToHim]
+  );
 
   const openRecord = useCallback(() => {
     setAbout('desk', false);
@@ -859,8 +889,11 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={() => setRecordDone(true)}
-                        onEdit={() => setRecordDone(false)}
+                        onDone={recordSaved}
+                        onEdit={() => {
+                          savedForLater.current = false;
+                          setRecordDone(false);
+                        }}
                         {...(dispatchesOpen ? { dispatches: waitingCards, nextStep, pickUp: pickUpChip } : {})}
                       />
                     )}
