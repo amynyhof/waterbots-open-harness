@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.22**
+**Next number: F1.23**
+
+**F1.22 · He gathers the name, a decent description and people served.** Sprint 1 · walk line 2. Installs core 0.12.7, Wellington 0.12.2 and Phoebe 0.11.1 (core F1.120, F1.121; the maintainer's ruling of 25 Dec). The form's Done waits on the three, through core's map; nothing on this site changed beyond the install. Built.
 
 **F1.21 · The walk of 25 Dec: the box he names, his description and the bar.** Sprint 1 · walk lines 1 and 2. Installs core 0.12.6 and Wellington 0.12.1 (core F1.113 to F1.115, F4.39, F4.40). The box his form line names becomes his ask, with the dropdown's chips; after a lobby line he writes a short description in the person's words; the bar's label starts a fresh screening (F4.12). **Built 25 Dec.**
 
