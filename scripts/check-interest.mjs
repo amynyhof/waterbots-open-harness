@@ -167,14 +167,14 @@ rmSync(out, { recursive: true, force: true });
 console.log('\n  The ways in, and the counting');
 const shelf = readFileSync(join('src', 'components', 'CommonsShelf.tsx'), 'utf8');
 {
-  /* ONE CONSOLE, ROUND 2 (Q3 of 12 Dec 2026): "Register your interest" is the top bar's fourth link, in core's words, and the rail has no
-     foot. Core's free bar draws it as a plain link, like the three beside it. */
+  /* ONE CONSOLE, ROUND 2 (Q3 of 12 Dec 2026): "Register your interest" is the top bar's last link, in core's words, and the rail has no
+     foot. Core's free bar draws it as a plain link, like the ones beside it. Since 25 Dec the free bar has no "Open Source" (F4.12), so it is third. */
   const bar = readFileSync(join('src', 'components', 'SiteBar.tsx'), 'utf8');
   const rail = readFileSync(join('src', 'components', 'NavRail.tsx'), 'utf8');
   const links = [...bar.matchAll(/\{ id: '([a-z]+)', label: words\.([a-zA-Z]+)/g)].map((m) => m[2]);
   expect(
-    'the top bar has the link as its fourth, in core’s words, and the rail has no foot of its own',
-    links.length === 4 && links[3] === 'registerInterest' && /FREE_BAR_WORDS\.links/.test(bar) && !/foot=/.test(rail) && !/>\s*Register your interest/.test(rail),
+    'the top bar has the link as its last, in core’s words, and the rail has no foot of its own',
+    links.length === 3 && links[2] === 'registerInterest' && !links.includes('openSource') && /FREE_BAR_WORDS\.links/.test(bar) && !/foot=/.test(rail) && !/>\s*Register your interest/.test(rail),
     JSON.stringify(links)
   );
   /* The free bar only: the Commons keeps its public bar this round (filed in family 4). */

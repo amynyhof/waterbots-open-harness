@@ -34,7 +34,7 @@ import NarrowBar from './components/NarrowBar';
 import { AgentPanel, ConsoleShell, HandOffPart, Notice, type DispatchItem } from '@waterbots/core/ConsoleFrame';
 import { ReportReader } from '@waterbots/core/consoleParts';
 import type { RecordChange } from '@waterbots/core/RecordForm';
-import { chipWrite, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
+import { chipWrite, fieldChips, writeRecordRow, type FieldChip, type RecordRowKey } from '@waterbots/core/recordRows';
 import Pane from './components/Pane';
 import Desk, { type DeskFace } from './components/Desk';
 import ScreeningReport from './components/ScreeningReport';
@@ -47,7 +47,7 @@ import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain, taskWaits } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
-import { TEAM_LEAD_WORDS, dispatchesView, formReaction, pickUp } from '@waterbots/core/teamLead';
+import { TEAM_LEAD_WORDS, dispatchesView, formReactionAsks, pickUp } from '@waterbots/core/teamLead';
 import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
 import { countryName } from '@waterbots/core/countryNames';
 import { calvinPack, type CalcState } from '@waterbots/calvin/screen';
@@ -692,12 +692,15 @@ export default function App() {
     recordBefore.current = record;
     if (!formSaved.current || was === record) return;
     formSaved.current = false;
-    const line = formReaction(was, record, asking, (r) => siteMap(r, metFrom(reachedRef.current), kept.log));
+    const said = formReactionAsks(was, record, asking, (r) => siteMap(r, metFrom(reachedRef.current), kept.log));
     /* Core's form line is the ready line when the record becomes ready; the effect below says that one, with its button, so it is said once. */
-    if (line === null || line === readyLine(record, map, { before: shownHandOff.current })?.line) return;
+    if (said === null || said.line === readyLine(record, map, { before: shownHandOff.current })?.line) return;
+    /* The box the line names is the one he now asks, with its chips: the dropdown's own words (core F1.113, F1.114). */
+    const asks = said.asks;
+    if (asks !== null) setAsking(asks);
     const id = newTurnId();
-    hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
-    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    hisTurns.current.set(id, { asking: asks, answers: [], fieldChips: asks === null ? [] : fieldChips(asks), ownDesk: true, composerId: 'wb-desk-composer' });
+    appendToHim([{ role: 'agent', id, text: said.line, evidence: [] }]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a saved box is the one trigger; what he asked and the log are read as they stand.
   }, [record, appendToHim]);
   useEffect(() => {
