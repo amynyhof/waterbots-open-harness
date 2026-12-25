@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.23**
+**Next number: F1.24**
+
+**F1.23 · The whole lobby conversation arrives, and he asks in the chat.** Sprint 1 · walk lines 1 and 2. Found on the maintainer's evening walk, 25 Dec 2026. Only the last lobby line arrives (paid F1.13); this site reads the person's earlier lobby lines too and runs core's prefill on all of them. With core F1.122 and F1.123, he asks in the chat and the record opens with what was filled marked. Not built.
 
 **F1.22 · He gathers the name, a decent description and people served.** Sprint 1 · walk line 2. Installs core 0.12.7, Wellington 0.12.2 and Phoebe 0.11.1 (core F1.120, F1.121; the maintainer's ruling of 25 Dec). The form's Done waits on the three, through core's map; nothing on this site changed beyond the install. Built.
 
