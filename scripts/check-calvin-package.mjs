@@ -73,14 +73,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.7';
+const RELEASE = 'calvin-v0.14.8';
 const VIOLET_RELEASE = 'violet-v0.13.7';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.7.tgz',
-    version: '0.14.7',
-    sha256: '5ef8c7d9e50fbce51ebd398663e9954b3fc2ebec1172e2d9a80c02b7ae21601c',
-    integrity: 'sha512-lRHZkPsjj9XN/AHCmg+in2I29DR2frXyyfEuBD/kc04vhjXwB+8vVFONLIdqL5CAt2MxyXiSym5uuHyVpt/neA==',
+    file: 'vendor/waterbots/waterbots-calvin-0.14.8.tgz',
+    version: '0.14.8',
+    sha256: '8686cfc389c7e4d6865d7c8e8f870389cab2eb4cc75efe53a4d93bf0199306c6',
+    integrity: 'sha512-OePpW/M26evihDm3GzIgahGLh+P8gEhD0yQSipYdqMSLxnUT8yZ9fGMurbMxMPDDIqUwTUyA+3p9PhdnnYvJvg==',
   },
   '@waterbots/violet': {
     file: 'vendor/waterbots/waterbots-violet-0.13.7.tgz',
