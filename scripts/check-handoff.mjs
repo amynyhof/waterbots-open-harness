@@ -840,7 +840,9 @@ const said = {
 const herWords = ["they started running in early 2023, and the water isn't safe at the source"];
 const heardAnswer = readPhoebeAnswer(said, { messages: herWords });
 expect('with the visitor’s own words her facts are kept, and with none, nothing is', heardAnswer?.context?.startDate === '2023' && heardAnswer.context.sourceSafe === false && readPhoebeAnswer(said)?.context === undefined, JSON.stringify(heardAnswer?.context));
-const pumps = written({ does: 'Doses chlorine at hand pumps', waterSource: 'existing', treatment: 'central', homeUse: 'yes' });
+/* From core 0.12.7 the team lead gathers the name, a decent description and people served before any hand-over (F1.120), so the
+   made-up project gives them. */
+const pumps = writeRecordRow(written({ name: 'A made-up hand pump project', does: 'Doses chlorine at hand pumps', waterSource: 'existing', treatment: 'central', homeUse: 'yes' }), { key: 'population', value: '600', unit: 'people' }).record;
 const pumpVisit = { ...EMPTY_VISIT, eligibilityHanded: true };
 const waterSheet = { rows: {}, sorts: {}, pathways: { 'vwba-2.0': { applies: { state: 'applies', because: 'recorded' } } } };
 const toldHer = toldPhoebe(pumps, heardAnswer.context);

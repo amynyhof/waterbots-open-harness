@@ -34,6 +34,7 @@ const unlikely = { ...likely, reading: 'unlikely' };
 /* Core's walk reads every pathway; this site reads two, and the others are recorded as not for this project. */
 const readings = { carbon: likely, vwba: likely, wqba: unlikely, 'wash-ba': unlikely };
 const answers = {
+  name: { name: 'A made-up village borehole' },
   type: { type: 'C-11' },
   waterSource: { waterSource: 'new' },
   treatment: { treatment: 'none' },
@@ -63,8 +64,9 @@ report('with a pin', pinned);
 expect('the walk reaches its end on the recorded answers', pinned.stuckOn === null, `stuck on ${pinned.stuckOn}`);
 expect('no fact is asked twice', pinned.askedTwice.length === 0, pinned.askedTwice.join(', '));
 /* From core 0.9.0 the type is never asked: core works it out from the source, the treatment and the home use (14 Dec 2026). */
-expect('the team lead asks the source first, and never the type', pinned.asked[0]?.agent === 'wellington' && pinned.asked[0]?.fact === 'waterSource' && !pinned.asked.some((a) => a.fact === 'type'));
-expect('nobody asks the project name', !pinned.asked.some((a) => a.fact === 'name'));
+/* From core 0.12.7 the team lead gathers the name, a decent description and people served first, on every project (F1.120, 25 Dec 2026). */
+const leadAsks = pinned.asked.filter((a) => a.agent === 'wellington').map((a) => a.fact);
+expect('the team lead asks the name and people served, then the source, and never the type', leadAsks[0] === 'name' && leadAsks[1] === 'population.served' && leadAsks[2] === 'waterSource' && !pinned.asked.some((a) => a.fact === 'type'), leadAsks.join(', '));
 expect('what the visitor volunteered is never asked', !pinned.asked.some((a) => ['does', 'stage', 'creditedUnderV1'].includes(a.fact)));
 expect('the country comes from the pin, so nobody asks it', !pinned.asked.some((a) => a.fact === 'country') && pinned.record.place.country !== undefined, `country: ${pinned.record.place.country?.value}`);
 expect('Phoebe asks nothing the record holds', (countQuestions(pinned.asked).phoebe ?? 0) === 0);
