@@ -891,11 +891,12 @@ expect(
   expect('the carried facts are read: what it does, its name, its place', facts.does === 'wells' && facts.name === 'Walk' && facts.place === 'Turkana', JSON.stringify(facts));
 }
 expect(
-  'the shell writes the carried name and description on the form as the person’s own, and drops the place',
+  'the shell writes the carried name and description on the form as told in the chat, and drops the place',
   /readCarriedFacts\(window\.location\.search\)/.test(appSource) &&
     /* From 25 Dec 2026 (F1.122) they wait for the record to open, then go in through the form's writer. */
     /\(\['name', 'does'\] as const\)\.flatMap/.test(appSource) &&
-    /writeRecordRow\(next, row\)/.test(appSource) &&
+    /* From 26 Dec 2026 (core F1.136) as told in the chat, so the form marks them as from a chat, never as typed on the record. */
+    /writeRecordRow\(next, row, \{ heard: true \}\)/.test(appSource) &&
     !/facts\.place/.test(appSource),
   'the carried facts are not written through the form, or the place is kept'
 );

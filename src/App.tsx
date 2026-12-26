@@ -654,7 +654,7 @@ export default function App() {
   useEffect(() => {
     if (!started || carriedRows.current.length === 0) return;
     let next = heldRef.current;
-    for (const row of carriedRows.current) if (!factText(next, row.key)) next = writeRecordRow(next, row).record;
+    for (const row of carriedRows.current) if (!factText(next, row.key)) next = writeRecordRow(next, row, { heard: true }).record;
     carriedRows.current = [];
     if (next === heldRef.current) return;
     kept.writer(WRITERS.intake);

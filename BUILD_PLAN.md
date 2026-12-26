@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.25**
+**Next number: F1.26**
+
+**F1.25 · Wellington fills the record from what she says (core F1.136 to F1.143).** Sprint 1 · walk line 2. The builder's eleven test walks of 26 Dec found him filling the record well in 3 of 11. Installs core 0.12.11 and Wellington 0.12.5; the facts carried from the lobby are written as told in the chat, so the form marks them as from a chat. Built.
 
 **F1.24 · The chat box takes the cursor.** Sprint 1 · walk lines 1 and 2. Found on the maintainer's evening walk, 25 Dec 2026: she had to click into Wellington's box before typing. The box takes the cursor when his chat opens. Built: core 0.12.8's chat box takes the cursor when it shows and when it is free again.
 
