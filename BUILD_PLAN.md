@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.28**
+**Next number: F1.29**
+
+**F1.28 · He no longer asks for a box her same line fills (core F1.145).** Sprint 1 · walk line 2. Found in the builder's test walks of 26 Dec: he asked for the description in the turn it filled, because core's prefill runs after his answer. Once the record is open, his map is worked out from the record with her words read in; nothing is written by it. Built.
 
 **F1.27 · One full first line opens the record (core F1.144).** Sprint 1 · walk line 2. Found in the builder's test walks of 26 Dec: a first line that gave every basic handed over to Phoebe before the record ever opened, so it was never introduced. When core's prefill of her first line holds the basics, the record now opens on his first answer. Built.
 

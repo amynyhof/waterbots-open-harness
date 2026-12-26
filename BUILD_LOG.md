@@ -253,3 +253,4 @@ GitHub's history keeps everything else. Newest last.
 - 26 Dec 2026: core 0.12.13 and Wellington 0.12.6 installed: core fills the source, treatment and home use from her words, marks what he heard as from the chat, takes her correction of the count, and no longer marks a future start as running; he never claims a fill, loops on a field or points to Phoebe early (F1.25, core F1.136 to F1.143).
 - 26 Dec 2026: Wellington's daily limit back to 60 messages after the test walks (the maintainer).
 - 26 Dec 2026: one full first line opens the record on his first answer (F1.27, core F1.144).
+- 26 Dec 2026: his map reads her latest words, so he no longer asks for a box her same line fills (F1.28, core F1.145).
