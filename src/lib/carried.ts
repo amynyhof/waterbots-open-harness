@@ -16,7 +16,10 @@
  *
  * THE CONTRACT, in one line, for production's sender (same as Shell A):
  *
- *   https://open.waterbots.ai/?question=<≤500>[&does=<≤300>][&name=<≤80>][&place=<≤80>]
+ *   https://open.waterbots.ai/?question=<≤1500>[&does=<≤300>][&name=<≤80>][&place=<≤80>]
+ *
+ * From 25 Dec 2026 (F1.23, paid F1.13) `question` holds every line the person typed in the lobby, oldest first, one per paragraph, so a
+ * person who kept chatting before choosing the screening loses nothing.
  *
  * Percent-encoded as UTF-8 the way encodeURIComponent does it. Caps are
  * counted after decoding. Omit empty keys. No type, class or stage. No provenance in the
@@ -45,7 +48,7 @@ export const CARRIED_PARAM = 'question';
  * that long is a link nobody can share. Five hundred leaves room for a real
  * question and refuses an essay.
  */
-export const CARRIED_MAX_CHARS = 500;
+export const CARRIED_MAX_CHARS = 1500;
 
 /** Caps for the optional fact keys, counted after decoding. Sender-side. */
 export const CARRIED_DOES_MAX_CHARS = 300;

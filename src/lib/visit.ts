@@ -98,8 +98,6 @@ export interface WaterEstimate {
     population?: { mode?: string; served?: number; householdSize?: number };
   };
   result: {
-    /** Her module's standing, "Draft — pending expert review". */
-    status: string;
     /** The volumetric water benefit, m³ a year; null until every value it needs is known. */
     vwbM3PerYear: number | null;
     /** The labels of every value still awaited. */

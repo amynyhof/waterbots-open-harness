@@ -74,7 +74,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RELEASE = 'calvin-v0.14.8';
-const VIOLET_RELEASE = 'violet-v0.13.7';
+const VIOLET_RELEASE = 'violet-v0.13.8';
 const FILES = {
   '@waterbots/calvin': {
     file: 'vendor/waterbots/waterbots-calvin-0.14.8.tgz',
@@ -83,16 +83,16 @@ const FILES = {
     integrity: 'sha512-OePpW/M26evihDm3GzIgahGLh+P8gEhD0yQSipYdqMSLxnUT8yZ9fGMurbMxMPDDIqUwTUyA+3p9PhdnnYvJvg==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.7.tgz',
-    version: '0.13.7',
-    sha256: 'e9c36139501c63462fccd233bd9c3688ed2a45e1249d65c521e1d1b0325f37c8',
-    integrity: 'sha512-H2/XrVEDtf0sUxaxYNveDLo3ze/kS7wS/vXh/fWE2TsOrCIg1XqH5jiziLhgMQZmoUMpFlkpgk0Z76LyF3947w==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.8.tgz',
+    version: '0.13.8',
+    sha256: '12078add19107f21ffa7403f0f877c0883a1d398330490ea2804652f214cb76d',
+    integrity: 'sha512-k7OxLUYj16ZyoJqTGOIw5Wn14PzdUjqLPO/Gj9nwcBLespjOU8NttFp6WEeTla1ZYV3CbNedkhbHXjERof9lDw==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.7.tgz',
-    version: '0.12.7',
-    sha256: '1d547ecf74a0a4447a1b357d5f60b51809dd7a356c08e898df16319667720fa7',
-    integrity: 'sha512-gFd1QLJPf4hcPsvbZccpbydeGA1voppZ00IDQjiotN9sDraq4omxxDsU1asv2ZB5l3QQopLz4U1mv17nCwYEug==',
+    file: 'vendor/waterbots/waterbots-core-0.12.8.tgz',
+    version: '0.12.8',
+    sha256: '6d70c9b2ec5db8d42254993f747b3210802da6e35a15059b52a74859c863832a',
+    integrity: 'sha512-2s3leSOGcgEDRplhmDH2Ohlf9vA8oxkkpH17rlZgRPt2+3D02YrZNDiGxGiM+DVLoOlUqqOUmX67rh0EYrb8+g==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.1.tgz',
@@ -101,10 +101,10 @@ const FILES = {
     integrity: 'sha512-1hz1Qd23cEIQmBdqH1dQrHpx2uUB1SSpGHKfsqa2P+5LeKNUaTrbbYGKCO22Os0GmDMtzfFOXOPt8Ru/WWs9/Q==',
   },
   '@waterbots/wellington': {
-    file: 'vendor/waterbots/waterbots-wellington-0.12.2.tgz',
-    version: '0.12.2',
-    sha256: '8d6815c2e2c608c0061e466be64fb932e302b0d03be2af9c489417331920cae8',
-    integrity: 'sha512-tdcuerZmk4OOaoFPxRL+N0Nc8tlWXsKkTWHZqOiE0zSkwSgOQkf+P0qiMbVY0aKIY0kVhesn4bfKkvfUcEfXig==',
+    file: 'vendor/waterbots/waterbots-wellington-0.12.3.tgz',
+    version: '0.12.3',
+    sha256: '6cbba585badd7a88ecf35086651403f55d6ed62cf13ed15d7f35778c6bff8cf8',
+    integrity: 'sha512-iJZnXbcKH8Au79w4ncH9nKENIHhVlTOE8i1W8x6WrfbZpv+yNjxFf8oK8iZn49Rr24MaivnRy1gXk24GynZD6g==',
   },
   '@waterbots/bridget': {
     file: 'vendor/waterbots/waterbots-bridget-0.6.0.tgz',
@@ -541,7 +541,8 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
 {
   const violet = await import('@waterbots/violet/engine');
   const { recordPopulation, missingPopulationFacts } = await import('@waterbots/violet/screen');
-  expect('Violet\'s engine is installed and says D-3 is a draft', violet.D3_STATUS === 'Draft — pending expert review', violet.D3_STATUS);
+  /* From Violet 0.13.8 (the maintainer, 25 Dec 2026) no result carries a draft label. */
+  expect('Violet\'s engine is installed and carries no draft label', violet.D3_STATUS === undefined, String(violet.D3_STATUS));
   expect(
     'her screen takes people served from the record, and only a count above zero',
     recordPopulation({ population: { mode: 'people', served: 100 } })?.served === 100 && recordPopulation({ population: { mode: 'people', served: -5 } })?.served === undefined,
@@ -832,7 +833,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
     'rules 37 to 39, and B5, one console: the record is core\'s form while it is set up and core\'s page with Edit after, in core\'s frame; the site draws no record or titles of its own',
     /* Both faces draw core's one page frame themselves, so the desk adds no frame of its own. */
     /* From core 0.10.0 the form is given the map and core's Done. */
-    /<RecordForm record=\{record\} map=\{map\} asking=\{asking\}[^>]*onDone=\{onDone\}/.test(desk) && /<RecordPage record=\{record\} onEdit=\{onEdit\}/.test(desk) && !/<ToolPage/.test(desk) &&
+    /* From core 0.12.8 the form has no Done (F1.129), so the record is always core's form. */
+    /<RecordForm record=\{record\} map=\{map\} asking=\{asking\}/.test(desk) && !/onDone/.test(desk) && !/<RecordPage/.test(desk) && !/<ToolPage/.test(desk) &&
       !/savedOn/.test(desk) && !/Back to \{WELLINGTON\.name\}/.test(desk) &&
       !existsSync(join('src', 'components', 'ProjectRecord.tsx')) && !existsSync(join('src', 'lib', 'recordTitles.ts')),
     'the record is not core\'s two faces, or the site draws its own'
@@ -1043,7 +1045,8 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
       /<HeroChat host=\{WELLINGTON\}/.test(desk) && /\{onConsole && onDesk && \(/.test(app) &&
       /* From core 0.10.0: when the project has started is core's (`projectStarted`), and the face is core's (`landingFor`, the form until Done; the site holds the face it was given, 14 Dec 2026). */
       /* From core 0.11.0 the face is `recordFace` with the face this visit opened on (`openedAs`), and the site holds only whether Done was pressed. */
-      /recordFace\(record, \{ done: recordDone, map, openedAs: 'form' \}\)/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
+      /* From core 0.12.8 there is no Done, so the face is the form once started (F1.129). */
+      /const face: DeskFace = !started \|\| dispatchesOpen \? 'hero' : 'form';/.test(app) && /projectStarted\(record, \{ startPressed \}\)/.test(app) && /setStartPressed\(true\);/.test(app),
     'the team lead is in a rail, or the record does not open in his place'
   );
   expect(

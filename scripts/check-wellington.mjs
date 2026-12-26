@@ -778,7 +778,7 @@ const {
   readCarriedFacts,
   withoutCarried,
 } = createRequire(import.meta.url)(join(libOut, 'carried.js'));
-expect('the parameter is "question" and the cap is 500 decoded characters', CARRIED_PARAM === 'question' && CARRIED_MAX_CHARS === 500, `got ${CARRIED_PARAM}, ${CARRIED_MAX_CHARS}`);
+expect('the parameter is "question" and the cap is 1500 decoded characters, room for every lobby line (F1.23)', CARRIED_PARAM === 'question' && CARRIED_MAX_CHARS === 1500, `got ${CARRIED_PARAM}, ${CARRIED_MAX_CHARS}`);
 expect('a real question comes through, decoded and trimmed', readCarriedQuestion('?question=%20We%20want%20a%20borehole%20in%20Turkana.%20Where%20do%20we%20start%3F%20') === 'We want a borehole in Turkana. Where do we start?', `got "${readCarriedQuestion('?question=%20We%20want%20a%20borehole%20in%20Turkana.%20Where%20do%20we%20start%3F%20')}"`);
 expect('a whole address works as well as a query string', readCarriedQuestion('https://open.waterbots.ai/?question=hello%20there#x') === 'hello there', 'a whole address was not read');
 expect('non-ASCII comes through as typed — UTF-8, the way encodeURIComponent writes it', readCarriedQuestion('?question=' + encodeURIComponent('¿Un pozo en Oaxaca — por dónde empezamos?')) === '¿Un pozo en Oaxaca — por dónde empezamos?', 'UTF-8 was mangled');
@@ -893,13 +893,14 @@ expect(
 expect(
   'the shell writes the carried name and description on the form as the person’s own, and drops the place',
   /readCarriedFacts\(window\.location\.search\)/.test(appSource) &&
-    /for \(const key of \['name', 'does'\] as const\)/.test(appSource) &&
-    /writeRecordRow\(next, \{ key, value \}\)/.test(appSource) &&
+    /* From 25 Dec 2026 (F1.122) they wait for the record to open, then go in through the form's writer. */
+    /\(\['name', 'does'\] as const\)\.flatMap/.test(appSource) &&
+    /writeRecordRow\(next, row\)/.test(appSource) &&
     !/facts\.place/.test(appSource),
   'the carried facts are not written through the form, or the place is kept'
 );
 expect('the shell does not toast a bad carry', !/toast/i.test(appSource), 'a toast was added for a bad carry');
-expect('the contract comment names the four keys and forbids type, class and stage', /question=<≤500>\[&does=<≤300>\]\[&name=<≤80>\]\[&place=<≤80>\]/.test(readFileSync('src/lib/carried.ts', 'utf8')) && /No type, class or stage/.test(readFileSync('src/lib/carried.ts', 'utf8')), 'the contract comment does not match Shell A');
+expect('the contract comment names the four keys and forbids type, class and stage', /question=<≤1500>\[&does=<≤300>\]\[&name=<≤80>\]\[&place=<≤80>\]/.test(readFileSync('src/lib/carried.ts', 'utf8')) && /No type, class or stage/.test(readFileSync('src/lib/carried.ts', 'utf8')), 'the contract comment does not match Shell A');
 
 /* ---------------------------------------------------------------------------
    The walk in order and the shown line — contract lines 4 and 5, item A15,
@@ -1558,7 +1559,8 @@ rmSync(libOut, { recursive: true, force: true });
   expect('a carried line asks for his orientation, and the record turn does not orient again', app.includes("void sendCarried(question, { carried: true, first: true });") && app.includes('recordSeen.current = true;'), 'the carried line does not ask for his orientation');
   expect('his route orients only on a carried line the person typed', relay.includes("const orient = !returned && carried && (body as Record<string, unknown>).first === true;") && relay.includes("...(orient ? { orient: true } : {}),"), 'the route does not read orient');
   expect("core's prefill runs after every answer of his, not only when he gave a fill", app.includes('setPrefillDue((n) => n + 1);') && app.includes('if (!started || prefillDue === 0) return;'), 'the prefill waits on his fills');
-  expect("Save closes the record with core's line, and the person's next words open it again", app.includes('TEAM_LEAD_WORDS.savedForLater') && app.includes('if (!savedForLater.current || theirTurns <= theirTurnsAtSave.current) return;'), 'Save does not close and reopen the record');
+  /* From core 0.12.8 (F1.129) there is no Done or Save: the record is always the form, and his line for a saved record is gone. */
+  expect("no Done or Save on the record, and no saved-for-later line", !app.includes('savedForLater') && !app.includes('recordDone') && !app.includes('onDone={recordSaved}'), 'the record still has Done or Save handling');
 }
 
 /* THE WALK OF 25 DEC (core F1.113, F1.114; free F4.12): the box his form line names is his ask, with its chips; the free bar's label starts fresh. */

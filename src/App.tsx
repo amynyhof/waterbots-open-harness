@@ -13,8 +13,8 @@
  * over, and the page warns before it does (the no-memory-across-visits ruling of 21 Aug 2026, unchanged).
  *
  * WELLINGTON STARTS AS THE HERO, in the centre. When a project starts (core's `projectStarted`: a fact is on the record, or the person
- * opens the record) he moves to the right rail and the centre is the record: core's form until the person presses Done, core's saved page
- * with Edit after (core's `recordFace`). He stays in the rail. It is one conversation, held here, in both seats.
+ * opens the record, or answers his first question) he moves to the right rail and the centre is core's record form, which has no Done
+ * button (core F1.129). He stays in the rail. It is one conversation, held here, in both seats.
  *
  * WHAT COMES NEXT IS CORE'S: the buttons under a turn (`turnButtons`), which calculators show (`calculatorsShown`) and the crew
  * (`crewShown`, whose list this file keeps and passes back each time). This file works none of them out.
@@ -42,10 +42,10 @@ import { NO_SUMMARY, type CalvinSummary } from './components/CalvinCalculator';
 import { calvinProjectFrom } from './lib/calvinProject';
 import { carry } from './lib/carry';
 import { makeHandoff } from '@waterbots/core/handoff';
-import { emptyRecord, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
+import { emptyRecord, factText, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
 import { rulingAgain, taskWaits } from '@waterbots/core/agentMap';
-import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, recordFace, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
+import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
 import { TEAM_LEAD_WORDS, dispatchesView, formReactionAsks, pickUp } from '@waterbots/core/teamLead';
 import { MAP_LOAD_WORDS, MAP_READOUT_WORDS, leaveWarning } from '@waterbots/core/consoleWords';
@@ -410,6 +410,7 @@ export default function App() {
         getSheet: () => sheetRef.current,
         getMap: (): MapNote => mapForWellington(recordRef.current, mapRef.current),
         getCarried: () => carryNow.current('wellington'),
+        isStarted: () => startedRef.current,
         onAnswer: onWellingtonAnswer,
         draw: (turn) => drawHis(turn),
         remember: (id, turn) => void hisTurns.current.set(id, turn),
@@ -441,20 +442,17 @@ export default function App() {
      address; and the question goes to Wellington as the visitor's first turn. The send waits one tick, so React's development mode,
      which mounts twice, cannot cancel it. */
   const carried = useRef<string | null | undefined>(undefined);
+  const carriedRows = useRef<{ key: 'name' | 'does'; value: string }[]>([]);
   const sendCarried = chat.sendText;
   useEffect(() => {
     if (carried.current === undefined) {
       carried.current = readCarriedQuestion(window.location.search);
+      /* The facts carried with it wait for the record to open (F1.122): written now, they would open it before he has said a word. */
       const facts = readCarriedFacts(window.location.search);
-      let next = heldRef.current;
-      for (const key of ['name', 'does'] as const) {
+      carriedRows.current = (['name', 'does'] as const).flatMap((key) => {
         const value = facts[key]?.trim();
-        if (value) next = writeRecordRow(next, { key, value }).record;
-      }
-      if (next !== heldRef.current) {
-        kept.writer(WRITERS.intake);
-        setHeld(next);
-      }
+        return value ? [{ key, value }] : [];
+      });
       const cleaned = withoutCarried(window.location.href);
       if (cleaned !== window.location.href) window.history.replaceState(null, '', cleaned);
     }
@@ -464,7 +462,7 @@ export default function App() {
       carried.current = null;
       if (pageFromPath(window.location.pathname) !== 'console') navigate(pathForPage('console'), { replace: true });
       setSurface('desk');
-      /* The record opens beside him with this line, so he orients the person first (core F1.112), and the record's own first turn does not again. */
+      /* He orients the person once, here, with the record not yet on screen (core F1.112, F1.122); the record's own first turn does not again. */
       recordSeen.current = true;
       void sendCarried(question, { carried: true, first: true });
     }, 0);
@@ -635,22 +633,34 @@ export default function App() {
   }, [surface]);
   const about = useMemo(() => ({ shown: aboutShown, set: setAbout }), [aboutShown, setAbout]);
 
-  /* THE RECORD'S FACE IS CORE'S (`recordFace`, core 0.11.0): the form until the person presses Done, the saved page after it, and the form
-     again on Edit. Nothing is kept between visits here, so a record always opened on the form this visit (`openedAs`), and filling a box never
-     turns the form into the page. The site holds only whether Done was pressed. */
-  const [recordDone, setRecordDone] = useState(false);
-  /* SAVED BEFORE IT IS READY (the maintainer's ruling of 24 Dec, core F1.111): while a box the next step needs is blank, the form's button
-     saves instead of Done. The record closes, he says core's line, and the record opens again the moment the person writes to him: nobody
-     moves on before it is ready, and he never asks into a record the person cannot see. */
-  const savedForLater = useRef(false);
+  /* THE RECORD IS ALWAYS THE FORM (the maintainer's ruling of 25 Dec, core F1.129): it has no Done button, each box is kept as it is filled,
+     and his message carries the way on. */
   const theirTurns = chat.turns.filter((t) => t.role === 'user').length;
-  const theirTurnsAtSave = useRef(0);
+  /* THE SCREEN SWITCHES ON THEIR FIRST ANSWER (the maintainer's evening walk of 25 Dec, core F1.123, free F1.23): their first line, typed
+     here or carried from the lobby, tells him what the project is; he asks one thing in the chat, usually the name; their answer to it opens
+     the record, where core's prefill writes what they said and marks it. He never asks them to fill in the record. */
   useEffect(() => {
-    if (!savedForLater.current || theirTurns <= theirTurnsAtSave.current) return;
-    savedForLater.current = false;
-    setRecordDone(false);
+    if (theirTurns >= 2 && !startPressed) setStartPressed(true);
+  }, [theirTurns, startPressed]);
+  /* HER REPLY TO THE BOX HE ASKED (core F1.126): held as she sends it, before his answer names the next box, so core's prefill can read her
+     answer to his question about the name. */
+  const answerTo = useRef<{ box: RecordRowKey; text: string } | undefined>(undefined);
+  useEffect(() => {
+    const last = [...chat.turns].reverse().find((t) => t.role === 'user');
+    answerTo.current = asking !== null && last !== undefined ? { box: asking, text: last.text } : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the box he asked as it stood when she sent this line.
   }, [theirTurns]);
-  const recordFaceNow = recordFace(record, { done: recordDone, map, openedAs: 'form' });
+  /* The facts carried in from the lobby go on the record when it opens, by the person's press or their first answer. */
+  useEffect(() => {
+    if (!started || carriedRows.current.length === 0) return;
+    let next = heldRef.current;
+    for (const row of carriedRows.current) if (!factText(next, row.key)) next = writeRecordRow(next, row).record;
+    carriedRows.current = [];
+    if (next === heldRef.current) return;
+    kept.writer(WRITERS.intake);
+    setHeld(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the record opening is the trigger; the store is read as it stands.
+  }, [started]);
   /* DISPATCHES, THE WAY BACK TO HIM (the walk of 15 Dec, finding 6; core 0.11.0): the free bar's link opens his full chat in the centre, with
      the next step's button and core's cards of what is waiting (`dispatchesView`), worked out from the record. Leaving his screen, or opening
      the record, closes it. */
@@ -658,7 +668,7 @@ export default function App() {
   useEffect(() => {
     if (surface !== 'desk') setDispatchesOpen(false);
   }, [surface]);
-  const face: DeskFace = !started || dispatchesOpen ? 'hero' : recordFaceNow;
+  const face: DeskFace = !started || dispatchesOpen ? 'hero' : 'form';
 
   /* THE LINE AND THE BUTTON WHEN THE RECORD FIRST HAS WHAT THE NEXT AGENT NEEDS: core's `readyLine`, after each change to the record, with
      no model call. It goes at the foot of his chat as a turn of its own, in core's words, so core's chat draws the hand-off under it
@@ -676,7 +686,7 @@ export default function App() {
     if (!started || prefillDue === 0) return;
     setPrefillDue(0);
     setHeardFills([]);
-    const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log });
+    const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log, ...(answerTo.current ? { answer: answerTo.current } : {}) });
     const line = prefillLine(result);
     if (line === null) return;
     kept.writer(WRITERS.form);
@@ -712,19 +722,6 @@ export default function App() {
     readyTurn.current = id;
     appendToHim([{ role: 'agent', id, text: line.line, evidence: [] }]);
   }, [record, map, appendToHim]);
-
-  const recordSaved = useCallback(
-    (ready: boolean) => {
-      setRecordDone(true);
-      if (ready) return;
-      savedForLater.current = true;
-      theirTurnsAtSave.current = theirTurns;
-      const id = newTurnId();
-      hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
-      appendToHim([{ role: 'agent', id, text: TEAM_LEAD_WORDS.savedForLater, evidence: [] }]);
-    },
-    [theirTurns, appendToHim]
-  );
 
   const openRecord = useCallback(() => {
     setAbout('desk', false);
@@ -892,11 +889,6 @@ export default function App() {
                         asking={asking}
                         log={kept.log}
                         onChange={onRecordChange}
-                        onDone={recordSaved}
-                        onEdit={() => {
-                          savedForLater.current = false;
-                          setRecordDone(false);
-                        }}
                         {...(dispatchesOpen ? { dispatches: waitingCards, nextStep, pickUp: pickUpChip } : {})}
                       />
                     )}
