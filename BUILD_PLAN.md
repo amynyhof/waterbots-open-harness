@@ -455,7 +455,9 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.13**
+**Next number: F4.14**
+
+**F4.13 · One calculator frame: Violet on Calvin's template, the hero numbers pinned.** Sprint 1 · walk lines 5 and 15. The maintainer's rulings of 25 Dec (core F4.41): Calvin's free screen is the template for every calculator here; the tabs and the hero numbers do not scroll. Installs core 0.12.9 and Violet 0.13.9, whose screen is drawn from core's frame; neither calculator gets the unpin switch any more, so both pin their numbers; Violet's wrapper sits as Calvin's, with no scrolling box of its own that held her header; her figure is in her dark Orchid. Built.
 
 **F4.12 · The free screening's top bar: "Open Source", and no way to start fresh.** Sprint 1 · walk line 1. Found 25 Dec 2026 by the maintainer on the live site. On the free screening the bar still shows "Open Source", though the person is already on the open site (on this site the link only reopens the console in place). The logo and "‹ Main site" both go to waterbots.ai, so nothing starts a fresh screening on open.waterbots.ai. Her ruling of 25 Dec: "Open Source" leaves the free screening's bar, and the blue "Free screening" label beside the logo starts a fresh screening; the logo and "‹ Main site" keep going to waterbots.ai. **Built 25 Dec on core 0.12.6 (core F4.39): the bar drops "Open Source" and passes `fresh`, a full load of this site's front.**
 

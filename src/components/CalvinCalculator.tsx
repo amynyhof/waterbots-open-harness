@@ -9,10 +9,8 @@
  * hook is given `exAnteOnly: true`: every run is ex-ante, a saved ex-post
  * analysis would open as ex-ante, and the sliders are on.
  *
- * TWO SWITCHES FROM 0.4.0, the maintainer's word of 21 Nov 2026. `unpinFigureBlock`
- * everywhere: the smaller figures scroll with the rows, as her tablet walk of 16 Nov
- * 2026 asked (it was a CSS override until then); from 0.5.0 the main credit tiles stay
- * pinned at the top either way, and on a phone only the tiles pin. `hideExportButton` on
+ * ONE SWITCH. From the maintainer's ruling of 25 Dec 2026 (F4.41) the hero numbers stay pinned with the
+ * tiles, so `unpinFigureBlock` is no longer passed; on a phone only the tiles pin. `hideExportButton` on
  * Quantify: the left rail's "Export screening report" is the one export there, and it
  * carries his figure and full working; the Commons, which has no screening report,
  * keeps his export, as ruled on 16 Nov 2026 (it was hidden by its title until then). The engine does every
@@ -153,9 +151,10 @@ function CalvinCarbonState({
   onSummary?: (summary: CalvinSummary) => void;
   screening: boolean;
 }) {
+  /* THE HERO NUMBERS STAY IN VIEW (the maintainer's ruling of 25 Dec 2026, F4.41, which replaces the 21 Nov one): the tabs and the row
+     of hero numbers do not scroll, so they update in view as values are filled or sliders move. No unpin switch is passed. */
   const calc = useCalculatorState(project, {
     exAnteOnly: true,
-    unpinFigureBlock: true,
     hideExportButton: screening,
     place,
     /* Rule 22 (calvin 0.10.1): his Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */

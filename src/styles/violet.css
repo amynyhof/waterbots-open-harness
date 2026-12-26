@@ -9,12 +9,11 @@
    Nothing here changes what she says or computes. */
 
 .wb-water {
-  flex: 1;
   min-width: 0;
-  overflow-y: auto;
-  /* No padding at the top: a sticky header would stop under it and leave a strip of the page showing above. The
-     space is her screen's own margin instead. */
-  padding: 0 24px 32px;
+  /* ONE CALCULATOR FRAME (the maintainer, 25 Dec 2026, F4.41): her screen sits where Calvin's does, with his wrapper's space and no
+     scrolling box of its own, so her header pins to the page as his does. A box that scrolled here held the sticky header inside it,
+     and the header scrolled away with the page. */
+  padding: 14px 0 24px;
   /* The names her stylesheet uses, mapped to this site's tokens exactly as Calvin's are in calvin.css;
      no new colour. Her screen does not sit inside .wb-calvin, so they are set here. */
   --ease-out: var(--ease);
@@ -34,24 +33,12 @@
   --radius-pill: var(--r-pill);
 }
 
-/* Her screen is one column, as wide as Calvin's work surface. */
-.wb-water .violet-d3 {
-  max-width: 980px;
-  margin-top: 18px;
-}
 
-/* Orchid is 4.29:1 on white and never carries text (docs/modules/console.md): her figure on the tile is ink. */
-.wb-water .violet-d3 [data-tile-total] {
-  color: var(--ink);
-}
+
+/* Her figure on the tile is in her text shade, dark Orchid, made as Calvin's Deep Reef is (the maintainer, 25 Dec 2026, F4.41). Orchid
+   itself is 4.29:1 on white and never carries text; her stylesheet's --agent-text is it darkened, and passes as type. */
 
 @media (max-width: 640px) {
-  .wb-water {
-    padding: 0 16px 28px;
-  }
-  .wb-water .violet-d3 {
-    margin-top: 14px;
-  }
   /* Her tile stays at the top on a phone, as Calvin's does: his stylesheet opens the header the same way. Hers
      leaves it a box, and a sticky tile cannot leave a box its own size. Found 23 Nov 2026; for the open core. */
   .wb-water .violet-d3 [data-pinned-header] {
