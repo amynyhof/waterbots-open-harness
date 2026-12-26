@@ -18,7 +18,7 @@
 
 import { useContext, type ReactNode } from 'react';
 import { HeroChat, TOOL_PAGE_WORDS, type Conversation, type DispatchItem } from '@waterbots/core/ConsoleFrame';
-import { RecordForm, RecordPage, type RecordChange } from '@waterbots/core/RecordForm';
+import { RecordForm, type RecordChange } from '@waterbots/core/RecordForm';
 import { AboutAgentPage } from '@waterbots/core/consoleParts';
 import type { ChangeLog } from '@waterbots/core/changes';
 import type { ProjectRecord } from '@waterbots/core/record';
@@ -29,7 +29,7 @@ import { AgentAbout } from '../chat/railChat';
 import { WELLINGTON } from '../lib/wellington';
 import CredentialsTab from '../screen/CredentialsTab';
 
-export type DeskFace = 'hero' | 'form' | 'page';
+export type DeskFace = 'hero' | 'form';
 
 export default function Desk({
   face,
@@ -39,8 +39,6 @@ export default function Desk({
   map,
   log,
   onChange,
-  onDone,
-  onEdit,
   dispatches,
   nextStep,
   pickUp,
@@ -54,11 +52,6 @@ export default function Desk({
   map: AgentMap;
   log: ChangeLog;
   onChange: (change: RecordChange) => void;
-  /** Core's Done on the form: the shell shows the saved page. */
-  /** Core's form passes whether the next step has what it needs (core F1.111): false when the record was only saved. */
-  onDone: (ready: boolean) => void;
-  /** The saved face's Edit: shows the form again. */
-  onEdit: () => void;
   /** What is waiting, as core's cards, when his full chat is open from the bar's Dispatches link (`dispatchesView`). */
   dispatches?: readonly DispatchItem[];
   /** The next step's button (core's `HandOffPart`), under the typing box. */
@@ -82,9 +75,8 @@ export default function Desk({
     );
   }
 
-  /* Both faces draw core's one page frame themselves (`ToolPage`, "Project record"), so the desk adds no title or card of its own. */
-  if (face === 'form') return <RecordForm record={record} map={map} asking={asking} onChange={onChange} onDone={onDone} log={log} />;
-  if (face === 'page') return <RecordPage record={record} onEdit={onEdit} />;
+  /* The form draws core's one page frame itself (`ToolPage`, "Project record"), so the desk adds no title or card of its own. */
+  if (face === 'form') return <RecordForm record={record} map={map} asking={asking} onChange={onChange} log={log} />;
 
   return (
     <HeroChat host={WELLINGTON} chat={chat} composerId="wb-desk-composer" onAbout={() => about.set('desk', true)}

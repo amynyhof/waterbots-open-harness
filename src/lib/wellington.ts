@@ -59,6 +59,8 @@ export interface WellingtonSeat {
   getMap: () => MapNote;
   /** The one record, as it travels (src/lib/carry.ts). */
   getCarried: () => CarriedRecord | null;
+  /** Whether the record is on screen yet. A typed answer while it is not, after their first line, opens it (core F1.123). */
+  isStarted: () => boolean;
   /** His answer has landed: the shell takes the route and hands his `asking` to the record form. */
   onAnswer: (answer: WellingtonAnswer) => void;
   /**
@@ -109,6 +111,9 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       rows: rows.map(({ id, state }) => ({ id, state })),
       ...(sorts ? { sorts } : {}),
     }));
+    /* THIS ANSWER OPENS THE RECORD (the maintainer's evening walk of 25 Dec, core F1.123, F1.125): a typed turn, their second line, with the
+       record not yet on screen. The shell opens it as the turn lands, and his reply introduces it. */
+    const opensRecord = meta === undefined && !seat.isStarted() && history.filter((h) => h.role === 'user').length >= 2;
     const answer = await askWellington(
       history.map(({ role, text }) => ({
         role: role === 'agent' ? ('assistant' as const) : ('user' as const),
@@ -120,7 +125,7 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       meta?.carried === true,
       seat.getCarried(),
       seat.getStage(),
-      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), ...(meta?.first === true ? { first: true } : {}), map: seat.getMap() }
+      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), ...(meta?.first === true ? { first: true } : {}), ...(opensRecord ? { recordOpened: true } : {}), map: seat.getMap() }
     );
     /* When he hosts on a colleague's page whose task is not ready, nothing is routed and no field is asked about there: his words and
        the way back are the whole turn (the maintainer, 18 Dec 2026). */

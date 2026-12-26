@@ -196,6 +196,8 @@ export async function POST(req: Request): Promise<Response> {
   /* A line carried in from the lobby, the first time the record shows in this visit: he orients the person before he answers (core F1.112).
      Only a true, only on a turn the person typed that came from the lobby. */
   const orient = !returned && carried && (body as Record<string, unknown>).first === true;
+  /* A typed answer that has just opened the record (core F1.123, F1.125): he introduces it before he carries on. Only a true. */
+  const recordOpened = !returned && !orient && (body as Record<string, unknown>).recordOpened === true;
   const opened: Opened | undefined = !returned ? undefined : hostAt ? { host: hostAt } : lands !== null ? { lands: 'dispatches', visits: lands } : at ? { at, ...(first ? { first: true } : {}) } : { returned: true };
 
   const messages = Array.isArray(body.messages) ? body.messages : null;
@@ -258,6 +260,7 @@ export async function POST(req: Request): Promise<Response> {
     ...(opened ? { opened } : {}),
     ...(replyingAt ? { replyingAt } : {}),
     ...(orient ? { orient: true } : {}),
+    ...(recordOpened ? { recordOpened: true } : {}),
     pass,
     ...(changes ? { changes, lastSeen } : {}),
     messages: said,
