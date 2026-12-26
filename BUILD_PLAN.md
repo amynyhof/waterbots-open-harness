@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.27**
+**Next number: F1.28**
+
+**F1.27 · One full first line opens the record (core F1.144).** Sprint 1 · walk line 2. Found in the builder's test walks of 26 Dec: a first line that gave every basic handed over to Phoebe before the record ever opened, so it was never introduced. When core's prefill of her first line holds the basics, the record now opens on his first answer. Built.
 
 **F1.26 · He introduces the record on the turn her answer opens it.** Sprint 1 · walk line 2. Found in the builder's second test round of 26 Dec (core F1.146): the record could open before his turn was asked, so the turn did not carry the note to introduce it. The seat now reads whether the record was opened by a press, and flags her opening answer once. Built.
 

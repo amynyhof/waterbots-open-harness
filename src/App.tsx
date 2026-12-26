@@ -44,7 +44,7 @@ import { carry } from './lib/carry';
 import { makeHandoff } from '@waterbots/core/handoff';
 import { emptyRecord, factText, type AgentId, type GivenFacts, type ProjectRecord } from '@waterbots/core/record';
 import { changeWords } from '@waterbots/core/changes';
-import { rulingAgain, taskWaits } from '@waterbots/core/agentMap';
+import { recordBasicsNeeded, rulingAgain, taskWaits } from '@waterbots/core/agentMap';
 import { DESK_PLACES, calculatorsShown, crewShown, handOffFor, hostWayBack, projectStarted, readyLine, turnChips, type HandOff } from '@waterbots/core/consoleCalls';
 import { prefillForm, prefillLine, theirWords, type Fill } from '@waterbots/core/prefill';
 import { TEAM_LEAD_WORDS, dispatchesView, formReactionAsks, pickUp } from '@waterbots/core/teamLead';
@@ -686,7 +686,14 @@ export default function App() {
      (`theirWords` keeps their turns alone). It is saved the way a form change is, and he says what went in, in core's words (`prefillLine`).
      No model call. */
   useEffect(() => {
-    if (!started || prefillDue === 0) return;
+    if (prefillDue === 0) return;
+    /* ONE FULL FIRST LINE OPENS THE RECORD (core F1.144): when her first line already holds the basics, the record opens on his first answer,
+       so it is introduced and filled; otherwise it opens on her second line, as above. The prefill runs again once it has opened. */
+    if (!started) {
+      const firstSaid = theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text })));
+      if (theirTurns === 1 && recordBasicsNeeded(prefillForm(heldRef.current, heardFills, firstSaid).record).length === 0) setStartPressed(true);
+      return;
+    }
     setPrefillDue(0);
     setHeardFills([]);
     const result = prefillForm(heldRef.current, heardFills, theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text }))), { log: kept.log, ...(answerTo.current ? { answer: answerTo.current } : {}) });
