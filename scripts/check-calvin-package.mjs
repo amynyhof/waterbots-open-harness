@@ -74,7 +74,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RELEASE = 'calvin-v0.14.8';
-const VIOLET_RELEASE = 'violet-v0.13.8';
+const VIOLET_RELEASE = 'violet-v0.13.9';
 const FILES = {
   '@waterbots/calvin': {
     file: 'vendor/waterbots/waterbots-calvin-0.14.8.tgz',
@@ -83,16 +83,16 @@ const FILES = {
     integrity: 'sha512-OePpW/M26evihDm3GzIgahGLh+P8gEhD0yQSipYdqMSLxnUT8yZ9fGMurbMxMPDDIqUwTUyA+3p9PhdnnYvJvg==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.8.tgz',
-    version: '0.13.8',
-    sha256: '12078add19107f21ffa7403f0f877c0883a1d398330490ea2804652f214cb76d',
-    integrity: 'sha512-k7OxLUYj16ZyoJqTGOIw5Wn14PzdUjqLPO/Gj9nwcBLespjOU8NttFp6WEeTla1ZYV3CbNedkhbHXjERof9lDw==',
+    file: 'vendor/waterbots/waterbots-violet-0.13.9.tgz',
+    version: '0.13.9',
+    sha256: '7671251efcf0a78d9c3a4edd865029d48270d8013ca19efc027d428a8577b8f6',
+    integrity: 'sha512-lsULtCD6MB98AAf5OjlQSOHWQOHHrfiObxAgIZP4zvae0tZvlV+EsKxtnGrkNOcKIq/hP6z8SgLts5O5pE+WzA==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.8.tgz',
-    version: '0.12.8',
-    sha256: '6d70c9b2ec5db8d42254993f747b3210802da6e35a15059b52a74859c863832a',
-    integrity: 'sha512-2s3leSOGcgEDRplhmDH2Ohlf9vA8oxkkpH17rlZgRPt2+3D02YrZNDiGxGiM+DVLoOlUqqOUmX67rh0EYrb8+g==',
+    file: 'vendor/waterbots/waterbots-core-0.12.9.tgz',
+    version: '0.12.9',
+    sha256: '9af057c5a3246f720b2bf00aab23da5102fba46e8bc3bb7fc897d169ac650487',
+    integrity: 'sha512-2ro2c7SgCjWWy8WYMzIRJi7mR8WaV/8UItdHwmLsqZWw0WZEnmPpd1EyQSOz8x2HNostJD4YRPmalyy/5x6Zow==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.1.tgz',
@@ -439,12 +439,11 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
       !/CalculatorLens|wb-calvin-lens/.test(holder.replace(/\/\*[\s\S]*?\*\//g, '')),
     'the side column is back, or the lens is'
   );
-  /* From 0.4.0 the package's own switch, unpinFigureBlock, does it (her word of 21 Nov 2026); the CSS override is gone. */
+  /* From her ruling of 25 Dec 2026 (F4.41) the hero numbers stay pinned with the tiles: no unpin switch, and no CSS override. */
   expect(
-    'the core\'s summary block scrolls with the rows here, by the package\'s own switch, and no CSS override is left',
-    /* From calvin 0.10.1 the options are one per line, with the site's Export mode (rule 22). */
-    /useCalculatorState\(project, \{\s*exAnteOnly: true,\s*unpinFigureBlock: true,\s*hideExportButton: screening,\s*place,/.test(holder) && !/\.sticky\s*\{/.test(css),
-    'the switch is not passed, or the old override is back'
+    'the hero numbers stay pinned with the tiles: no unpin switch is passed, and no CSS override is left',
+    /useCalculatorState\(project, \{\s*exAnteOnly: true,\s*hideExportButton: screening,\s*place,/.test(holder) && !/unpinFigureBlock: true/.test(holder) && !/\.sticky\s*\{/.test(css),
+    'the unpin switch is passed, or the old override is back'
   );
 }
 /* 9. One export during a screening, her word of 16 Nov 2026 on #174: on Quantify Calvin's own

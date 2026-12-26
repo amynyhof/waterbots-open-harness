@@ -15,8 +15,8 @@
  *
  * ONE CALCULATOR LAYOUT FROM 0.6.0 (J5, 23 Nov 2026). Her screen has Calvin's layout and her own colour. Her
  * stylesheet, @waterbots/violet/styles.css, draws it; this site's src/styles/violet.css after it sets only this
- * site's tokens, her colour, where her header pins, and the two rules the brand book asks for. The smaller figures
- * scroll away, as on Calvin's (unpinFigureBlock), and her hero tile stays at the top.
+ * site's tokens, her colour, where her header pins, and the two rules the brand book asks for. Her tab and her
+ * hero numbers stay at the top, as Calvin's do (the maintainer's ruling of 25 Dec 2026, F4.41).
  *
  * ONE EXPORT DURING A SCREENING. On the Free site her own Export button is hidden, as Calvin's is: "Export
  * screening report" in the left rail is the one export and carries her notes. The Agent Commons keeps hers.
@@ -57,7 +57,6 @@ export default function VioletWater({
         record={record}
         place={place}
         lockView="ex-ante"
-        unpinFigureBlock
         /* This site has no Project Record page, so her screen never points to one (violet 0.9.0). */
         recordPage={false}
         hideExportButton={hideExportButton}
