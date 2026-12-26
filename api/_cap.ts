@@ -55,7 +55,8 @@ export const DAILY_CAP = 30;
 /** Wellington's cap. The maintainer's ruling of 2 Sep 2026, on the reasoning above. */
 /* Sixty from 18 Dec 2026 (the maintainer: "Raise the call limit per visit if you need to"): he now hosts on a page opened before its
    agent's task is ready, and each hosting turn is one of his. */
-export const WELLINGTON_DAILY_CAP = 60;
+/* 150 from 26 Dec 2026 (the maintainer: "Change the limit and test it"): a walk that tests him fills the record over many turns. */
+export const WELLINGTON_DAILY_CAP = 150;
 
 /**
  * Bridget's cap. Her chat went live on the maintainer's ruling of 31 Oct 2026

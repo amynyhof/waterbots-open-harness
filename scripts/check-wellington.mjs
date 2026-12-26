@@ -457,7 +457,7 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
 // );
 //
 //
-expect('sixty a day, under his own name (thirty until 18 Dec 2026)', WELLINGTON.cap === 60 && WELLINGTON_DAILY_CAP === 60 && WELLINGTON.name === 'wellington', JSON.stringify(WELLINGTON));
+expect('150 a day, under his own name (sixty until 26 Dec 2026, thirty until 18 Dec 2026)', WELLINGTON.cap === 150 && WELLINGTON_DAILY_CAP === 150 && WELLINGTON.name === 'wellington', JSON.stringify(WELLINGTON));
 
 /* ---------------------------------------------------------------------------
    The visit: one source of truth, two writers, one rule.
