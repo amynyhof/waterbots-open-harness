@@ -457,7 +457,7 @@ const { PLAIN_WORDS_MD, BEFORE_AFTER_MD } = await loadApi('_plainWords.generated
 // );
 //
 //
-expect('sixty a day, under his own name (thirty until 18 Dec 2026)', WELLINGTON.cap === 60 && WELLINGTON_DAILY_CAP === 60 && WELLINGTON.name === 'wellington', JSON.stringify(WELLINGTON));
+expect('400 a day, under his own name (sixty until 26 Dec 2026, thirty until 18 Dec 2026)', WELLINGTON.cap === 400 && WELLINGTON_DAILY_CAP === 400 && WELLINGTON.name === 'wellington', JSON.stringify(WELLINGTON));
 
 /* ---------------------------------------------------------------------------
    The visit: one source of truth, two writers, one rule.
@@ -891,11 +891,12 @@ expect(
   expect('the carried facts are read: what it does, its name, its place', facts.does === 'wells' && facts.name === 'Walk' && facts.place === 'Turkana', JSON.stringify(facts));
 }
 expect(
-  'the shell writes the carried name and description on the form as the person’s own, and drops the place',
+  'the shell writes the carried name and description on the form as told in the chat, and drops the place',
   /readCarriedFacts\(window\.location\.search\)/.test(appSource) &&
     /* From 25 Dec 2026 (F1.122) they wait for the record to open, then go in through the form's writer. */
     /\(\['name', 'does'\] as const\)\.flatMap/.test(appSource) &&
-    /writeRecordRow\(next, row\)/.test(appSource) &&
+    /* From 26 Dec 2026 (core F1.136) as told in the chat, so the form marks them as from a chat, never as typed on the record. */
+    /writeRecordRow\(next, row, \{ heard: true \}\)/.test(appSource) &&
     !/facts\.place/.test(appSource),
   'the carried facts are not written through the form, or the place is kept'
 );
