@@ -1559,7 +1559,7 @@ rmSync(libOut, { recursive: true, force: true });
   const relay = readFileSync(join('api', 'wellington.ts'), 'utf8');
   expect('a carried line asks for his orientation, and the record turn does not orient again', app.includes("void sendCarried(question, { carried: true, first: true });") && app.includes('recordSeen.current = true;'), 'the carried line does not ask for his orientation');
   expect('his route orients only on a carried line the person typed', relay.includes("const orient = !returned && carried && (body as Record<string, unknown>).first === true;") && relay.includes("...(orient ? { orient: true } : {}),"), 'the route does not read orient');
-  expect("core's prefill runs after every answer of his, not only when he gave a fill", app.includes('setPrefillDue((n) => n + 1);') && app.includes('if (!started || prefillDue === 0) return;'), 'the prefill waits on his fills');
+  expect("core's prefill runs after every answer of his, not only when he gave a fill", app.includes('setPrefillDue((n) => n + 1);') && app.includes('if (prefillDue === 0) return;') && app.includes('recordBasicsNeeded(prefillForm(heldRef.current, heardFills, firstSaid).record).length === 0) setStartPressed(true);'), 'the prefill waits on his fills');
   /* From core 0.12.8 (F1.129) there is no Done or Save: the record is always the form, and his line for a saved record is gone. */
   expect("no Done or Save on the record, and no saved-for-later line", !app.includes('savedForLater') && !app.includes('recordDone') && !app.includes('onDone={recordSaved}'), 'the record still has Done or Save handling');
 }
