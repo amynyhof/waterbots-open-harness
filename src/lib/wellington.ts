@@ -14,6 +14,7 @@
  * he is named on this site. Not "Floor manager", and not "host" as a title.
  */
 
+import { theirWords } from '@waterbots/core/prefill';
 import { crewMember } from './crew';
 import { KEEP_CHATTING } from '@waterbots/core/consoleWords';
 import wellingtonPortrait from '../../brand/assets/bots/wellington.svg';
@@ -55,8 +56,8 @@ function keepChatting(composerId: string): TurnButton {
 export interface WellingtonSeat {
   getStage: () => 'learn' | 'eligibility' | 'partners' | 'quantify';
   getSheet: () => Sheet;
-  /** The agent map as it stands (J4). */
-  getMap: () => MapNote;
+  /** The agent map as it stands (J4), with her words read in once the record is open (core F1.145). */
+  getMap: (said?: string) => MapNote;
   /** The one record, as it travels (src/lib/carry.ts). */
   getCarried: () => CarriedRecord | null;
   /** Whether the record was opened by a press ("Get started", "Project record"). Otherwise her second typed line opens it, and he introduces it (core F1.123, F1.146). */
@@ -128,7 +129,7 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
       meta?.carried === true,
       seat.getCarried(),
       seat.getStage(),
-      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), ...(meta?.first === true ? { first: true } : {}), ...(opensRecord ? { recordOpened: true } : {}), map: seat.getMap() }
+      { sheet, returned: meta?.opened === true, ...(meta?.at ? { at: meta.at } : {}), ...(meta?.to ? { to: meta.to } : {}), ...(meta?.visits !== undefined ? { visits: meta.visits } : {}), ...(meta?.first === true ? { first: true } : {}), ...(opensRecord ? { recordOpened: true } : {}), map: seat.getMap(theirWords(history.map(({ role, text }) => ({ role, text })))) }
     );
     /* When he hosts on a colleague's page whose task is not ready, nothing is routed and no field is asked about there: his words and
        the way back are the whole turn (the maintainer, 18 Dec 2026). */
