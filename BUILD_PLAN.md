@@ -195,7 +195,7 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 **F1.26 · He introduces the record on the turn her answer opens it.** Sprint 1 · walk line 2. Found in the builder's second test round of 26 Dec (core F1.146): the record could open before his turn was asked, so the turn did not carry the note to introduce it. The seat now reads whether the record was opened by a press, and flags her opening answer once. Built.
 
-**F1.25 · Wellington fills the record from what she says (core F1.136 to F1.143).** Sprint 1 · walk line 2. The builder's eleven test walks of 26 Dec found him filling the record well in 3 of 11. Installs core 0.12.13 and Wellington 0.12.6 (with core F1.146 to F1.148); the facts carried from the lobby are written as told in the chat, so the form marks them as from a chat. His daily limit goes from 60 to 400 messages, on the maintainer's word of 26 Dec, so a walk that tests him can finish. Built.
+**F1.25 · Wellington fills the record from what she says (core F1.136 to F1.143).** Sprint 1 · walk line 2. The builder's eleven test walks of 26 Dec found him filling the record well in 3 of 11. Installs core 0.12.13 and Wellington 0.12.6 (with core F1.146 to F1.148); the facts carried from the lobby are written as told in the chat, so the form marks them as from a chat. His daily limit went to 400 messages for the test walks and back to 60 the same day, on the maintainer's word. Built.
 
 **F1.24 · The chat box takes the cursor.** Sprint 1 · walk lines 1 and 2. Found on the maintainer's evening walk, 25 Dec 2026: she had to click into Wellington's box before typing. The box takes the cursor when his chat opens. Built: core 0.12.8's chat box takes the cursor when it shows and when it is free again.
 
