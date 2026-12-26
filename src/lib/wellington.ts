@@ -59,7 +59,7 @@ export interface WellingtonSeat {
   getMap: () => MapNote;
   /** The one record, as it travels (src/lib/carry.ts). */
   getCarried: () => CarriedRecord | null;
-  /** Whether the record is on screen yet. A typed answer while it is not, after their first line, opens it (core F1.123). */
+  /** Whether the record was opened by a press ("Get started", "Project record"). Otherwise her second typed line opens it, and he introduces it (core F1.123, F1.146). */
   isStarted: () => boolean;
   /** His answer has landed: the shell takes the route and hands his `asking` to the record form. */
   onAnswer: (answer: WellingtonAnswer) => void;
@@ -103,6 +103,8 @@ export function keepChattingButton(composerId: string): TurnButton {
  * that chat's box. The shell draws them (`seat.draw`), when the turn lands and each time his chat draws again.
  */
 export function wellingtonAsk(seat: WellingtonSeat): Ask {
+  /* He introduces the record once, on the turn her answer opens it (core F1.123, F1.146). */
+  let introduced = false;
   return async (history, signal, meta): Promise<AgentTurn> => {
     /* WHAT PHOEBE FOUND goes with every ask — item A17, 26 Sep 2026 — as ids
        and states only. Her `because` and her routes stay on her side. */
@@ -113,7 +115,8 @@ export function wellingtonAsk(seat: WellingtonSeat): Ask {
     }));
     /* THIS ANSWER OPENS THE RECORD (the maintainer's evening walk of 25 Dec, core F1.123, F1.125): a typed turn, their second line, with the
        record not yet on screen. The shell opens it as the turn lands, and his reply introduces it. */
-    const opensRecord = meta === undefined && !seat.isStarted() && history.filter((h) => h.role === 'user').length >= 2;
+    const opensRecord = meta === undefined && !introduced && !seat.isStarted() && history.filter((h) => h.role === 'user').length >= 2;
+    if (opensRecord) introduced = true;
     const answer = await askWellington(
       history.map(({ role, text }) => ({
         role: role === 'agent' ? ('assistant' as const) : ('user' as const),

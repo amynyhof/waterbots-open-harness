@@ -332,6 +332,9 @@ export default function App() {
   const started = projectStarted(record, { startPressed });
   const startedRef = useRef(started);
   startedRef.current = started;
+  /* OPENED BY A PRESS, not by her answer (core F1.146): the seat reads this, not `started`, to know whether her second line opens the record,
+     because `started` can turn true before his turn is asked, and then he never introduced the record. */
+  const openedByPress = useRef(false);
   /* PREFILL (the maintainer, 15 Dec; core 0.11.0): the boxes he heard a value for wait here until the form is open, then core writes
      them from the person's own words (below). What they typed in the lobby reaches the form the same way. */
   const [heardFills, setHeardFills] = useState<readonly Fill[]>([]);
@@ -410,7 +413,7 @@ export default function App() {
         getSheet: () => sheetRef.current,
         getMap: (): MapNote => mapForWellington(recordRef.current, mapRef.current),
         getCarried: () => carryNow.current('wellington'),
-        isStarted: () => startedRef.current,
+        isStarted: () => openedByPress.current,
         onAnswer: onWellingtonAnswer,
         draw: (turn) => drawHis(turn),
         remember: (id, turn) => void hisTurns.current.set(id, turn),
@@ -726,6 +729,7 @@ export default function App() {
   const openRecord = useCallback(() => {
     setAbout('desk', false);
     setDispatchesOpen(false);
+    openedByPress.current = true;
     setStartPressed(true);
     setSurface('desk');
     setDrawer(null);

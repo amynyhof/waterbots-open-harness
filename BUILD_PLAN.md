@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.26**
+**Next number: F1.27**
+
+**F1.26 · He introduces the record on the turn her answer opens it.** Sprint 1 · walk line 2. Found in the builder's second test round of 26 Dec (core F1.146): the record could open before his turn was asked, so the turn did not carry the note to introduce it. The seat now reads whether the record was opened by a press, and flags her opening answer once. Built.
 
 **F1.25 · Wellington fills the record from what she says (core F1.136 to F1.143).** Sprint 1 · walk line 2. The builder's eleven test walks of 26 Dec found him filling the record well in 3 of 11. Installs core 0.12.11 and Wellington 0.12.5; the facts carried from the lobby are written as told in the chat, so the form marks them as from a chat. His daily limit goes from 60 to 150 messages, on the maintainer's word of 26 Dec, so a walk that tests him can finish. Built.
 
