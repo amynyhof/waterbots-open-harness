@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.30**
+**Next number: F1.31**
+
+**F1.30 · Her readings cross with their reasons (core F1.153).** Sprint 1 · walk line 8. Installs core 0.12.15: the seal this site writes carries Phoebe's readings with their reasons, so the paid site says when a pathway looks unlikely, and why. Built.
 
 **F1.29 · Bridget only on the Partners step (core F1.152).** Sprint 1 · walk line 11. Ruled 26 Dec 2026: "bridget only for now is fine". Installs core 0.12.14, and the crew list carried from the paid site names Bridget with one face; Home's cards there say "Where it is" (core F4.43). Built.
 
