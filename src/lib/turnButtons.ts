@@ -3,7 +3,7 @@
  *
  * Core's `turnButtons` says what goes under a turn: the next agent's hand-off, Save and Export at the end of the walk, or nothing while a
  * fact the next agent needs is blank or while the turn asks about one (the map's `handOn`, and the turn's `asks`). Its label is core's
- * ("Step 2: Partners. Meet Bridget & Ally"). This file only turns that answer into the chat's buttons: the page a hand-off opens is this
+ * ("Step 2: Partners. Meet Bridget"). This file only turns that answer into the chat's buttons: the page a hand-off opens is this
  * site's screen for core's place (`DESK_PLACES`), and the face on the button is the site's picture of that agent.
  */
 
