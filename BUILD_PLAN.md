@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.29**
+**Next number: F1.30**
+
+**F1.29 · Bridget only on the Partners step (core F1.152).** Sprint 1 · walk line 11. Ruled 26 Dec 2026: "bridget only for now is fine". Installs core 0.12.14, and the crew list carried from the paid site names Bridget with one face; Home's cards there say "Where it is" (core F4.43). Built.
 
 **F1.28 · He no longer asks for a box her same line fills (core F1.145).** Sprint 1 · walk line 2. Found in the builder's test walks of 26 Dec: he asked for the description in the turn it filled, because core's prefill runs after his answer. Once the record is open, his map is worked out from the record with her words read in; nothing is written by it. Built.
 
