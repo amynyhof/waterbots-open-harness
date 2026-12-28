@@ -255,3 +255,4 @@ GitHub's history keeps everything else. Newest last.
 - 26 Dec 2026: one full first line opens the record on his first answer (F1.27, core F1.144).
 - 26 Dec 2026: his map reads her latest words, so he no longer asks for a box her same line fills (F1.28, core F1.145).
 - 28 Dec 2026: core 0.12.14 installed and the crew list carried from the paid site: the Partners step names Bridget only (F1.29, core F1.152).
+- 28 Dec 2026: core 0.12.15 installed: the seal carries her readings with their reasons (F1.30, core F1.153).
