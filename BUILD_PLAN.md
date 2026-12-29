@@ -467,7 +467,9 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.14**
+**Next number: F4.15**
+
+**F4.14 · No "‹ Main site" in the rail.** Sprint 4 · walk line 15. Found 29 Dec 2026 by the maintainer on the live site: it does what the WaterBots.AI logo already does. This site leaves out the rail's way back once core lets a site do that (core F4.46). Open.
 
 **F4.13 · One calculator frame: Violet on Calvin's template, the hero numbers pinned.** Sprint 1 · walk lines 5 and 15. The maintainer's rulings of 25 Dec (core F4.41): Calvin's free screen is the template for every calculator here; the tabs and the hero numbers do not scroll. Installs core 0.12.9 and Violet 0.13.9, whose screen is drawn from core's frame; neither calculator gets the unpin switch any more, so both pin their numbers; Violet's wrapper sits as Calvin's, with no scrolling box of its own that held her header; her figure is in her dark Orchid. Built.
 
