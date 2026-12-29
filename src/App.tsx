@@ -710,7 +710,13 @@ export default function App() {
     setHeld(result.record);
     const id = newTurnId();
     hisTurns.current.set(id, { asking: null, answers: [], fieldChips: [], ownDesk: true, composerId: 'wb-desk-composer' });
-    appendToHim([{ role: 'agent', id, text: line, evidence: [] }]);
+    /* WHAT WENT IN COMES BEFORE HIS QUESTION (core F1.155, the maintainer's walk of 29 Dec): the line goes above his latest answer, so his
+       question, with its chips, stays the last thing she reads. */
+    const filled = { role: 'agent' as const, id, text: line, evidence: [] };
+    const turnsNow = asked.turns;
+    const last = turnsNow[turnsNow.length - 1];
+    if (last !== undefined && last.role === 'agent') asked.seed([...turnsNow.slice(0, -1), filled, last]);
+    else appendToHim([filled]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the fills and the form opening are the triggers; the chat and the log are read as they stand.
   }, [started, prefillDue]);
   const recordBefore = useRef(record);
