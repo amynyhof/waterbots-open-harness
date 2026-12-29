@@ -47,6 +47,8 @@ import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
 import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
+import type { FrameTab } from '@waterbots/core/moduleFrame';
+import { handOffBar } from '../lib/frameHandOff';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RailNotCalled } from './NotCalled';
@@ -117,6 +119,7 @@ export default function CalvinScreen({
   onTold,
   onDone,
   onward,
+  calcTabs,
   onWellington,
   waits,
   onHost,
@@ -151,6 +154,8 @@ export default function CalvinScreen({
   onDone: () => void;
   /** The way on, read when his answer lands. */
   onward: () => TurnButton[];
+  /** One tab per calculator when both are called (the module frame, 29 Dec 2026). */
+  calcTabs?: readonly FrameTab[];
   onWellington: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
   waits?: TaskWaits | null;
@@ -222,6 +227,9 @@ export default function CalvinScreen({
 
   useSpoke('quantification', chat.turns);
 
+  /* THE MODULE FRAME'S HAND-OFF BAR: the same next step as the chat's main button. */
+  const bar = closed ? undefined : handOffBar(onward());
+
   return (
     <AgentScreen
       host={CALVIN}
@@ -236,7 +244,7 @@ export default function CalvinScreen({
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <ToolPage tool="carbon-calculator">
+          <ToolPage tool="carbon-calculator" {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
             {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
             {closed}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the

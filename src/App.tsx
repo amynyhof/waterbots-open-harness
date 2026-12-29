@@ -24,6 +24,8 @@
  * console stays mounted under them.
  */
 
+import type { FrameTab } from '@waterbots/core/moduleFrame';
+import { CALC_TAB_WORDS } from './lib/frameHandOff';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readCarriedFacts, readCarriedQuestion, withoutCarried } from './lib/carried';
 import { pageFromPath, pathForInterest, pathForPage, type Page } from './lib/pages';
@@ -282,6 +284,13 @@ export default function App() {
   const calcState = (agent: 'calvin' | 'violet') => calculators.find((c) => c.agent === agent);
   const calvinShown = calcState('calvin')?.state === 'shown';
   const violetShown = calcState('violet')?.state === 'shown';
+  /* THE MODULE FRAME'S TABS (29 Dec 2026): one per calculator when both are called, so each page shows the way to the other. */
+  const calcTabs: FrameTab[] | undefined = calvinShown && violetShown
+    ? [
+        { id: 'carbon-calculator', label: CALC_TAB_WORDS.carbon, current: surface === 'quantification', onPick: () => setSurface('quantification') },
+        { id: 'water-benefits-calculator', label: CALC_TAB_WORDS.water, current: surface === 'water', onPick: () => setSurface('water') },
+      ]
+    : undefined;
 
   const carbon: CarbonFigure | null = calvinShown && seenQuantify ? calvinSummary.figure : null;
   const carbonRef = useRef<CarbonFigure | null>(null);
@@ -984,6 +993,7 @@ export default function App() {
                         onTold={calvinTold}
                         onDone={calvinEnded}
                         onward={() => buttonsNow('quantification')}
+                        {...(calcTabs ? { calcTabs } : {})}
                         onWellington={wellingtonComes}
                         waits={waitsFor('calvin')}
                         onHost={hostComes}
@@ -1006,6 +1016,7 @@ export default function App() {
                         onTold={violetTold}
                         onDone={violetEnded}
                         onward={() => buttonsNow('water')}
+                        {...(calcTabs ? { calcTabs } : {})}
                         onWellington={wellingtonComes}
                         waits={waitsFor('violet')}
                         onHost={hostComes}
