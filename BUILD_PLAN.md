@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.31**
+**Next number: F1.32**
+
+**F1.31 · His "Filled in on the record" line goes above his question.** Sprint 1 · walk line 2. Found 29 Dec 2026 by the maintainer on the live site: the line was said after his reply, so his question sat above it and was easy to miss (core F1.155). Open.
 
 **F1.30 · Her readings cross with their reasons (core F1.153).** Sprint 1 · walk line 8. Installs core 0.12.15: the seal this site writes carries Phoebe's readings with their reasons, so the paid site says when a pathway looks unlikely, and why. Built.
 
