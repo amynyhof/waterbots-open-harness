@@ -44,12 +44,12 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.21 (the box he names, his description; built) · F4.12 (the bar's Open Source link, and starting fresh; built) · F1.20 (the record, the lobby line and Done, from the walk of 24 Dec; built) · F4.8 (the "Dispatches" tab leaves the top bar; built) · F1.19 (from the lobby, "Start screening" lands on a plain hello; built) · F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (closed 29 Dec 2026).** Closed that day: F1.7, F1.13, F1.19 (passed on the builder's walks, or built). Moved to sprint 2: F1.9 and F1.16 (stream every agent's words; Phoebe's, Calvin's and Violet's pages are walked there). F1.21 (the box he names, his description; built) · F4.12 (the bar's Open Source link, and starting fresh; built) · F1.20 (the record, the lobby line and Done, from the walk of 24 Dec; built) · F4.8 (the "Dispatches" tab leaves the top bar; built) · F1.19 (from the lobby, "Start screening" lands on a plain hello; built) · F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
   core's fix).
-- **Sprint 2.** F1.10 (the worksheet's banner while her check waits) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
+- **Sprint 2.** F1.9, F1.16 (streaming, moved from sprint 1, 29 Dec) · F1.10 (the worksheet's banner while her check waits) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
   fact changes; Bridget and Violet introduce themselves again; Bridget asks to open the Map page while on it; Phoebe's
   slow first hello) · A28, A30, A33, A34, A36, CM1, S30 (the agents' walk findings) · A22 (Bridget's walk) · S21, S44
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
@@ -229,7 +229,7 @@ and make a carried arrival land in the screening with what the person said, with
 
 **F1.18 · "Get started" pressed on Project home left the person on his screen.** Sprint 1 · walk lines 1 and 2. Found 20 Dec 2026 on the same walk: after "Project home" (or "Dispatches") the hello's "Get started" asked for a box "beside me" with no form on screen. Fixed in the same pull request: "Get started" opens the record. Built.
 
-**F1.16 · An agent's reply can take about 30 seconds.** Sprint 1 · walk lines 2 and 3. Found 18 Dec 2026 on the builder's test walk of the
+**F1.16 · An agent's reply can take about 30 seconds.** Sprint 2 (moved from sprint 1, 29 Dec) · walk lines 2 and 3. Found 18 Dec 2026 on the builder's test walk of the
 preview (made-up facts). Violet's last turn, with his hand-off after it, showed "Violet is working it out…" for about 25 seconds before both
 arrived. The maintainer said about 35 seconds is too long. With F1.9 (stream his reply): stream every agent's words as they come, and measure the
 time to first words before and after. Not built.
@@ -267,7 +267,7 @@ way back as the button; both turns are asked for at once; the unused hand-off tu
 waiting turns think less; his daily limit is 60. Seen on the preview with an empty project: both messages in about 12 seconds (about 35
 before). **Left:** the maintainer's walk; his reply is still not streamed (F1.9).
 
-**F1.9 · His words arrive all at once.** Sprint 1 · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer: 35 seconds is too long). Phoebe's reply
+**F1.9 · His words arrive all at once.** Sprint 2 (moved from sprint 1, 29 Dec) · walk lines 1 and 2. Found 18 Dec 2026 (the maintainer: 35 seconds is too long). Phoebe's reply
 is streamed; his is not, so nothing shows until his whole answer is checked. To build: stream his reply the way hers is, keeping his two-call
 rule and the guards on his answer.
 
