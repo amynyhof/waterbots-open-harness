@@ -357,7 +357,7 @@ export default function PhoebeScreen({
                 or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. No quiet
                 line of this site's about the check filling in as you talk (core 0.8.4, Phoebe 0.10.4): her worksheet says it. */}
             {/* IN CORE'S TOOL PAGE (one console, round 2). Her worksheet carries its own title, so the card has none (`cardTitle={null}`). */}
-            <ToolPage tool="eligibility-check" cardTitle={null}>
+            <ToolPage tool="eligibility-check" cardTitle={null} notes>
             {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
             <ToolFocusFrame focus={focus}>
               <EligibilityWorksheet
