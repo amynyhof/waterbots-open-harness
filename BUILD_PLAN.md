@@ -44,7 +44,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
 
 **This repository's items, by sprint** (updated 18 Dec 2026):
 
-- **Sprint 1 (open).** F1.21 (the box he names, his description; built) · F4.12 (the bar's Open Source link, and starting fresh; built) · F1.20 (the record, the lobby line and Done, from the walk of 24 Dec; built) · F4.11 (the Commons pages grow on a wide screen, with core F4.32) · F4.8 (the "Dispatches" tab leaves the top bar; built) · F1.19 (from the lobby, "Start screening" lands on a plain hello; built) · F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
+- **Sprint 1 (open).** F1.21 (the box he names, his description; built) · F4.12 (the bar's Open Source link, and starting fresh; built) · F1.20 (the record, the lobby line and Done, from the walk of 24 Dec; built) · F4.8 (the "Dispatches" tab leaves the top bar; built) · F1.19 (from the lobby, "Start screening" lands on a plain hello; built) · F4.7 (core 0.12.2: each step's list folds and opens; built) · F1.17 (a calculator opened ahead of its turn is open to look around; built) · F1.18 ("Get started" from Project home opens the record; built) · F4.6 (core 0.12.1: one chip shape, "Project home", the panel's preview, one "After sign-up" heading; built) · F1.16 (an agent's reply can take about 30 seconds; with F1.9) · F1.15 (the rail shows the eligibility check finished; built) · F1.14 (a question typed to a waiting agent goes to that agent; built) · F1.13 (back on the record, he shows what he said on the other page) · F1.11 (his first message is a hello with "Get started") · F1.12 (his chips are hard to see) · F1.8 (no early hand-offs: he hosts; built, waiting for the walk) · F1.9 (his reply is not streamed) · F1.5 (his note on every landing; built 22 Dec. His hosting now covers a landing off task; whether he also speaks on a landing on task waits on the maintainer) · F1.7, Wellington's lines (he narrates form
   changes; boxes that appear after "The record now has what Phoebe needs"; his lobby line about limits) · F1.4, F4.1,
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
@@ -56,7 +56,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   cut-off).
 - **Sprint 3.** A27 (in the Agent Commons, Phoebe sends people to Wellington) · F4.3 (the Commons pages in core's
   frame) · J2 (doors) · F4.9 (Violet's stage says "Proposed" though she is built; waits for the maintainer's word).
-- **Sprint 4.** A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
+- **Sprint 4.** F4.11 (moved from sprint 1 on her word of 29 Dec: a look, on the tighter-controls picture) · A32 (the measured walks) · SP10 (the two previews cannot be walked as a pair) · F4.5 (the browser tab's old name).
 - **Moved to version 2 on 18 Dec 2026, from an older v1 mark:** P1 (findable projects on the map; the maintainer, 16
   Dec), S23 (the Commons check; pass rates are version 2), A29 (the legacy calculator for a transitioning project),
   A25 (knowledge copies refresh), K14, A35, S38, SP7, A23, family 1's J list where it is not named above. F4.2 and S24
@@ -191,7 +191,9 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.31**
+**Next number: F1.32**
+
+**F1.31 · His "Filled in on the record" line goes above his question.** Sprint 1 · walk line 2. Found 29 Dec 2026 by the maintainer on the live site: the line was said after his reply, so his question sat above it and was easy to miss (core F1.155). Built.
 
 **F1.30 · Her readings cross with their reasons (core F1.153).** Sprint 1 · walk line 8. Installs core 0.12.15: the seal this site writes carries Phoebe's readings with their reasons, so the paid site says when a pathway looks unlikely, and why. Built.
 
@@ -467,13 +469,15 @@ with her next release (Session C).
 
 ### 4 · Console and surfaces
 
-**Next number: F4.14**
+**Next number: F4.15**
+
+**F4.14 · No "‹ Main site" in the rail.** Sprint 4 · walk line 15. Found 29 Dec 2026 by the maintainer on the live site: it does what the WaterBots.AI logo already does. This site leaves out the rail's way back once core lets a site do that (core F4.46). Open.
 
 **F4.13 · One calculator frame: Violet on Calvin's template, the hero numbers pinned.** Sprint 1 · walk lines 5 and 15. The maintainer's rulings of 25 Dec (core F4.41): Calvin's free screen is the template for every calculator here; the tabs and the hero numbers do not scroll. Installs core 0.12.9 and Violet 0.13.9, whose screen is drawn from core's frame; neither calculator gets the unpin switch any more, so both pin their numbers; Violet's wrapper sits as Calvin's, with no scrolling box of its own that held her header; her figure is in her dark Orchid. Built.
 
 **F4.12 · The free screening's top bar: "Open Source", and no way to start fresh.** Sprint 1 · walk line 1. Found 25 Dec 2026 by the maintainer on the live site. On the free screening the bar still shows "Open Source", though the person is already on the open site (on this site the link only reopens the console in place). The logo and "‹ Main site" both go to waterbots.ai, so nothing starts a fresh screening on open.waterbots.ai. Her ruling of 25 Dec: "Open Source" leaves the free screening's bar, and the blue "Free screening" label beside the logo starts a fresh screening; the logo and "‹ Main site" keep going to waterbots.ai. **Built 25 Dec on core 0.12.6 (core F4.39): the bar drops "Open Source" and passes `fresh`, a full load of this site's front.**
 
-**F4.11 · The Agent Commons pages are small and narrow on a wide screen.** Sprint 1 · walk line 15. Found 24 Dec 2026 on the maintainer's walk of the live site, on a wide monitor: the Commons list, each agent's page (Violet's calculator, Phoebe's worksheet) and their type keep a laptop's width, with wide empty sides. She found the whole site too small and narrow. Built with core F4.32 (the centre and chat grow on a wide screen), on one picture, so the Commons pages grow the same way. A look change: a picture first, approved by her on pixels. Not built.
+**F4.11 · The Agent Commons pages are small and narrow on a wide screen.** Sprint 4 (moved from sprint 1, 29 Dec) · walk line 15. Found 24 Dec 2026 on the maintainer's walk of the live site, on a wide monitor: the Commons list, each agent's page (Violet's calculator, Phoebe's worksheet) and their type keep a laptop's width, with wide empty sides. She found the whole site too small and narrow. Built with core F4.32 (the centre and chat grow on a wide screen), on one picture, so the Commons pages grow the same way. A look change: a picture first, approved by her on pixels. Not built.
 
 **F4.10 · The Agent Commons list overlaps in a narrow window.** Version 2, with the mobile sprint. Found 24 Dec 2026 on the live site, in a window about
 600 wide: each row's stage and owner print over each other, and the rating is cut off. At 1440 wide the list is right. Not built.
