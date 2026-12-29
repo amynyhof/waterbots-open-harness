@@ -256,3 +256,4 @@ GitHub's history keeps everything else. Newest last.
 - 26 Dec 2026: his map reads her latest words, so he no longer asks for a box her same line fills (F1.28, core F1.145).
 - 28 Dec 2026: core 0.12.14 installed and the crew list carried from the paid site: the Partners step names Bridget only (F1.29, core F1.152).
 - 28 Dec 2026: core 0.12.15 installed: the seal carries her readings with their reasons (F1.30, core F1.153).
+- 29 Dec 2026: core 0.12.16 and Wellington 0.12.7 installed: people served waits for its unit, "Where the project treats the water", no who-gave marks (core F1.156 to F1.158); his fill line goes above his question (F1.31); the walk of 29 Dec filed (F1.31, F4.14), and F4.11 moves to sprint 4.
