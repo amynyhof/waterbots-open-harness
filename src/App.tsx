@@ -411,11 +411,12 @@ export default function App() {
       wellingtonAsk({
         getStage: () => visitRef.current.stage,
         getSheet: () => sheetRef.current,
-        /* THE MAP AS HER WORDS WILL LEAVE IT (core F1.145): core's prefill of what she said runs after his answer, so a box her latest line
-           fills would still read blank to his map, and he asked for it in the same turn it filled. Once the record is open, his map is worked
-           out from the record with her words read in; nothing is written here. */
+        /* THE MAP AS HER WORDS WILL LEAVE IT (core F1.145, F1.166): core's prefill of what she said runs after his answer, so a box her latest
+           line fills would still read blank to his map, and he asked for it in the same turn it filled. His map is worked out from the record
+           with her words read in, from her first turn; nothing is written here. */
         getMap: (said?: string): MapNote => {
-          if (!startedRef.current || said === undefined) return mapForWellington(recordRef.current, mapRef.current);
+          // From her first turn, not only once the record is open (core F1.166): on the turn it opens he asked a box that had just filled.
+          if (said === undefined) return mapForWellington(recordRef.current, mapRef.current);
           const ahead = prefillForm(recordRef.current, [], said as ReturnType<typeof theirWords>).record;
           return ahead === recordRef.current ? mapForWellington(recordRef.current, mapRef.current) : mapForWellington(ahead, siteMap(ahead, metFrom(reachedRef.current), kept.log));
         },
