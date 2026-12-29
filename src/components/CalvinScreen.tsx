@@ -244,7 +244,7 @@ export default function CalvinScreen({
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <ToolPage tool="carbon-calculator" {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
+          <ToolPage tool="carbon-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
             {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
             {closed}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
