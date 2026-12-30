@@ -34,6 +34,8 @@ import AgentScreen from '../screen/AgentScreen';
 import CredentialsTab from '../screen/CredentialsTab';
 import KnowledgePackTab, { type PackView } from '../screen/KnowledgePackTab';
 import { AgentPanel, ToolPage, TOOL_PAGE_WORDS } from '@waterbots/core/ConsoleFrame';
+import type { FrameTab } from '@waterbots/core/moduleFrame';
+import { handOffBar } from '../lib/frameHandOff';
 import { useSpoke } from '../chat/railChat';
 import { settled, useCalculatorChat } from '../screen/useCalculatorChat';
 import { RecordFacts } from './CalvinCalculator';
@@ -69,6 +71,7 @@ export default function VioletScreen({
   onTold,
   onDone,
   onward,
+  calcTabs,
   onWellington,
   waits,
   onHost,
@@ -101,6 +104,8 @@ export default function VioletScreen({
   onDone: () => void;
   /** The way on, read when her answer lands. */
   onward: () => TurnButton[];
+  /** One tab per calculator when both are called (the module frame, 29 Dec 2026). */
+  calcTabs?: readonly FrameTab[];
   onWellington: (at: Surface, composerId: string) => Promise<AgentTurn | null>;
   /** Set while this agent's task is not ready (core's `taskWaits`): it says what it does and starts nothing, and Wellington hosts here. */
   waits?: TaskWaits | null;
@@ -185,6 +190,9 @@ export default function VioletScreen({
 
   useSpoke('water', chat.turns);
 
+  /* THE MODULE FRAME'S HAND-OFF BAR: the same next step as the chat's main button. */
+  const bar = closed ? undefined : handOffBar(onward());
+
   return (
     <AgentScreen
       host={VIOLET}
@@ -199,7 +207,7 @@ export default function VioletScreen({
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <ToolPage tool="water-benefits-calculator">
+          <ToolPage tool="water-benefits-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
             {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
             {closed}
             {/* A fact core needs to work out how the water is counted is blank, so there is no figure to show: the same line as
