@@ -35,7 +35,7 @@ export default function NotLiveChat({
       <div style={{ padding: '24px 0' }}>
         <HostHeader host={host} />
         {lead}
-        <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+        <p className="t-body" style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
           {line}
         </p>
         {note && (

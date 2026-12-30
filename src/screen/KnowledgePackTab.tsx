@@ -127,11 +127,11 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div style={{ padding: '22px 0 24px' }}>
-        <h2 style={{ fontSize: 20, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
+        <h2 style={{ fontSize: 24, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
           {view.heading}
         </h2>
         {view.note && (
-          <p className="t-body" style={{ margin: '0 0 10px', fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+          <p className="t-body" style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
             {view.note}
           </p>
         )}
@@ -152,7 +152,7 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
                 </div>
               )
             )}
-            <p className="t-body" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <p className="t-body" style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
               {section.source}
             </p>
 
@@ -267,7 +267,7 @@ export default function KnowledgePackTab({ view }: { view: PackView }) {
                 EVALS
               </span>
             </div>
-            <p className="t-body" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+            <p className="t-body" style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
               {EVALS_LINE}
             </p>
           </section>

@@ -334,7 +334,7 @@ function Role({ children }: { children: ReactNode }) {
       className="t-mono"
       style={{
         display: 'block',
-        fontSize: 10,
+        fontSize: 11,
         letterSpacing: '0.13em',
         textTransform: 'uppercase',
         color: 'var(--ink-3)',
@@ -351,7 +351,7 @@ function Module({ title, line, version }: { title: string; line: string; version
   return (
     <div style={{ minWidth: 0 }}>
       <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{title}</div>
-      <div style={{ marginTop: 2, fontSize: 13, lineHeight: 1.45, color: 'var(--ink-2)' }}>{line}</div>
+      <div style={{ marginTop: 2, fontSize: 14, lineHeight: 1.45, color: 'var(--ink-2)' }}>{line}</div>
       {version && <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.45, color: 'var(--ink-3)' }}>Version {version}</div>}
     </div>
   );
@@ -360,7 +360,7 @@ function Module({ title, line, version }: { title: string; line: string; version
 /** One cell; below 1280px it carries its own small label, as the header row is hidden. */
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div style={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, color: 'var(--ink-2)' }}>
+    <div style={{ minWidth: 0, fontSize: 14, lineHeight: 1.4, color: 'var(--ink-2)' }}>
       <span className="wb-module-label">{label}</span>
       {children}
     </div>
@@ -496,10 +496,10 @@ function Quiet({ children }: { children: ReactNode }) {
 export function Rating() {
   return (
     <span role="img" aria-label="No ratings yet" className="wb-rating" style={{ display: 'inline-block' }}>
-      <span aria-hidden style={{ display: 'block', letterSpacing: '0.08em', color: 'var(--ink-4)', fontSize: 13 }}>
+      <span aria-hidden style={{ display: 'block', letterSpacing: '0.08em', color: 'var(--ink-4)', fontSize: 14 }}>
         ☆☆☆☆☆
       </span>
-      <span aria-hidden style={{ display: 'block', fontSize: 11.5, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>
+      <span aria-hidden style={{ display: 'block', fontSize: 12, color: 'var(--ink-3)', whiteSpace: 'nowrap' }}>
         No ratings yet
       </span>
     </span>

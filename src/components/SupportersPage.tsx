@@ -149,7 +149,7 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
       <CenterFrame title={PAGE_WORDS.registerInterest.title} line={PAGE_WORDS.registerInterest.line} cardTitle={null}>
         {/* The wall first, and one blue button above it that opens the form in a pop-up (the maintainer, 19 Dec 2026). */}
         <div className="wb-supporters-top">
-          <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55 }}>
+          <p className="t-body" style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>
             {WALL_INTRO}
           </p>
           <button type="button" className="btn btn-primary" onClick={() => setFormOpen(true)}>
@@ -183,7 +183,7 @@ export default function SupportersPage({ shown }: { shown: boolean }) {
         )}
 
         {demo && (
-          <p className="t-caption" style={{ margin: '0 0 10px', fontSize: 12.5, color: 'var(--ink-2)' }}>
+          <p className="t-caption" style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--ink-2)' }}>
             {DEMO_LINE}
           </p>
         )}
@@ -305,7 +305,7 @@ function SupportForm({ onPosted }: { onPosted: (posted: Posted) => void }) {
 
   return (
     <section className="wb-support-form" aria-label={PAGE_WORDS.registerInterest.title}>
-      <h2 style={{ fontSize: 17, margin: '0 0 12px', lineHeight: 1.3 }}>{PAGE_WORDS.registerInterest.title}</h2>
+      <h2 style={{ fontSize: 16, margin: '0 0 12px', lineHeight: 1.3 }}>{PAGE_WORDS.registerInterest.title}</h2>
       {state.kind === 'kept' ? (
         <div ref={thanks} role="status" tabIndex={-1} className="wb-support-thanks">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -314,9 +314,9 @@ function SupportForm({ onPosted }: { onPosted: (posted: Posted) => void }) {
                 <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.35 }}>{THANKS_HEAD}</span>
+            <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.35 }}>{THANKS_HEAD}</span>
           </div>
-          <p className="t-body" style={{ margin: '10px 0 0', fontSize: 14.5, lineHeight: 1.55 }}>
+          <p className="t-body" style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55 }}>
             {state.mailed ? THANKS_EDIT_LINE : THANKS_NO_MAIL_LINE}
           </p>
         </div>
@@ -362,7 +362,7 @@ function SupportForm({ onPosted }: { onPosted: (posted: Posted) => void }) {
             Post
           </button>
           {state.kind === 'failed' && (
-            <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--state-pending)' }}>
+            <p role="alert" style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--state-pending)' }}>
               {state.message}
             </p>
           )}
@@ -452,7 +452,7 @@ function Confirm({
           <Portrait token={wellington.token}>
             <img src={wellington.portrait} alt="Wellington" width={24} height={24} style={{ display: 'block' }} />
           </Portrait>
-          <p id="wb-confirm-words" style={{ margin: '2px 0 0', fontSize: 15, lineHeight: 1.55 }}>
+          <p id="wb-confirm-words" style={{ margin: '2px 0 0', fontSize: 14, lineHeight: 1.55 }}>
             {words}
           </p>
         </div>
@@ -515,7 +515,7 @@ function AgentCard({ name, comment }: { name: string; comment: string }) {
         </Portrait>
         <span
           style={{
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: 600,
             lineHeight: 1.35,
             color: agent.nameInAccent ? `var(${agent.textToken ?? agent.token})` : 'var(--ink)',
@@ -527,7 +527,7 @@ function AgentCard({ name, comment }: { name: string; comment: string }) {
           {AGENT_TAG}
         </span>
       </div>
-      <p style={{ margin: '10px 0 0', fontSize: 13.5, lineHeight: 1.55 }}>“{comment}”</p>
+      <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55 }}>“{comment}”</p>
     </li>
   );
 }
@@ -628,11 +628,11 @@ function SupporterCard({
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{s.name}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35, overflowWrap: 'anywhere' }}>{s.name}</span>
             <RoleTag role={s.role} />
           </div>
-          {line && <div style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 2, overflowWrap: 'anywhere' }}>{line}</div>}
-          {s.comment && <p style={{ margin: '10px 0 0', fontSize: 13.5, lineHeight: 1.55, overflowWrap: 'anywhere' }}>“{s.comment}”</p>}
+          {line && <div style={{ fontSize: 14, color: 'var(--ink-2)', marginTop: 2, overflowWrap: 'anywhere' }}>{line}</div>}
+          {s.comment && <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.55, overflowWrap: 'anywhere' }}>“{s.comment}”</p>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
             {joined && <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>Joined {joined}</span>}
             {own && (
@@ -658,7 +658,7 @@ function SupporterCard({
         </>
       )}
       {message && (
-        <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--state-pending)' }}>
+        <p role="alert" style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--state-pending)' }}>
           {message}
         </p>
       )}

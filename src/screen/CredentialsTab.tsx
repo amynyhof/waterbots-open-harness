@@ -50,7 +50,7 @@ export default function CredentialsTab({ host }: { host: AgentHost }) {
   return (
     <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div className="wb-credentials" style={{ padding: '22px 0 24px' }}>
-        <h2 style={{ fontSize: 20, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
+        <h2 style={{ fontSize: 24, margin: '0 0 8px', letterSpacing: '-0.015em', lineHeight: 1.25 }}>
           {host.name}&rsquo;s credentials
         </h2>
         <div style={{ marginBottom: 10 }}>
@@ -60,7 +60,7 @@ export default function CredentialsTab({ host }: { host: AgentHost }) {
             not yet graded
           </span>
         </div>
-        <p className="t-body" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+        <p className="t-body" style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
           {host.name} has not been graded yet. The grade shown here comes from one public exam, run
           outside this site on real projects and real knowledge packs, and this page shows what that
           exam recorded: the questions, the answers as given, and the grader&rsquo;s call on each.

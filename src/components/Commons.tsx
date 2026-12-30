@@ -111,15 +111,15 @@ export default function Commons({
               padding: '6px 24px',
             }}
           >
-            <button type="button" className="wb-row-action wb-hit" onClick={back} style={{ fontSize: 13 }}>
+            <button type="button" className="wb-row-action wb-hit" onClick={back} style={{ fontSize: 14 }}>
               <span aria-hidden>‹ </span>
               {COMMONS_LABEL}
             </button>
             {/* On a phone the way back stands alone, on one line (base.css). */}
-            <span aria-hidden className="wb-crumb-rest" style={{ color: 'var(--ink-4)', fontSize: 13 }}>
+            <span aria-hidden className="wb-crumb-rest" style={{ color: 'var(--ink-4)', fontSize: 14 }}>
               /
             </span>
-            <span className="wb-crumb-rest" style={{ fontSize: 13, color: 'var(--ink-2)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span className="wb-crumb-rest" style={{ fontSize: 14, color: 'var(--ink-2)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {open.holder.name}&rsquo;s knowledge pack · {open.title}
             </span>
           </div>
@@ -187,7 +187,7 @@ export default function Commons({
 
 const ABOUT_LABEL = {
   fontFamily: 'var(--font-mono)',
-  fontSize: 10.5,
+  fontSize: 11,
   letterSpacing: '0.13em',
   textTransform: 'uppercase',
   color: 'var(--ink-3)',
@@ -209,14 +209,14 @@ function AboutModule({ card }: { card: ShelfCard }) {
   ];
   return (
     <aside className="wb-module-about" aria-labelledby="wb-module-about-title">
-      <h2 id="wb-module-about-title" style={{ fontSize: 15, margin: '0 0 12px', lineHeight: 1.3 }}>
+      <h2 id="wb-module-about-title" style={{ fontSize: 14, margin: '0 0 12px', lineHeight: 1.3 }}>
         About this module
       </h2>
       <dl style={{ margin: 0, display: 'grid', gap: 12 }}>
         {facts.map((fact) => (
           <div key={fact.label}>
             <dt style={ABOUT_LABEL}>{fact.label}</dt>
-            <dd style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--ink-2)' }}>{fact.value}</dd>
+            <dd style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: 'var(--ink-2)' }}>{fact.value}</dd>
           </div>
         ))}
       </dl>

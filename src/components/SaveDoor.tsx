@@ -33,7 +33,7 @@ export function SaveUnder({ save }: { save: SaveDoor }) {
     <div className="wb-bar-end">
       <div className="wb-bar-under">
         {saying !== null && (
-          <p role="status" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>
+          <p role="status" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
             {saying}
           </p>
         )}
@@ -59,7 +59,7 @@ function TeamBox({ save }: { save: SaveDoor }) {
   return (
     <div className="wb-team-box">
       <label
-        style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, lineHeight: 1.45, color: 'var(--ink)', cursor: 'pointer' }}
+        style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.45, color: 'var(--ink)', cursor: 'pointer' }}
       >
         <input
           type="checkbox"

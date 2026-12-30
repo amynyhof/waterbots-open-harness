@@ -148,4 +148,4 @@
 .wb-calvin :where([data-calc-step-body]) { padding: 0 14px 12px 30px; color: var(--fg-2, #33464f); font-size: 14px; }
 .wb-calvin :where([data-calc-step-body] p) { margin: 4px 0 0; }
 .wb-calvin :where([data-calc-step-body] [data-calc-how]) { padding: 4px 8px; border-radius: 4px; background: color-mix(in oklab, var(--agent) 7%, transparent); font-family: var(--font-mono); }
-.wb-calvin :where(:root) { --wb-tap: 44px; }
+.wb-calvin :where(:root) { --wb-tap: 44px; --wb-title: 22px; }
