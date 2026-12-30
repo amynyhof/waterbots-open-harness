@@ -49,7 +49,7 @@ never closed: an item the walk passes is closed, not built again. An item the wa
   F10.1 and J6 (One console and the Save door; built, waiting for the walk) · J13, J14, J15, A26 (his openings, one set
   of facts, the source and treatment on the record) · E3, E4 (what the seal carries) · S47 (the "Map tab" words;
   core's fix).
-- **Sprint 2.** F1.33 (fixed) · F1.9, F1.16 (streaming, moved from sprint 1, 29 Dec) · F1.10 (the worksheet's banner while her check waits) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
+- **Sprint 2.** F1.9, F1.16 (streaming, moved from sprint 1, 29 Dec) · F1.10 (the worksheet's banner while her check waits) · F1.6 (Phoebe's route under core's one limit) · F1.7, the other agents' lines (Phoebe silent after a
   fact changes; Bridget and Violet introduce themselves again; Bridget asks to open the Map page while on it; Phoebe's
   slow first hello) · A28, A30, A33, A34, A36, CM1, S30 (the agents' walk findings) · A22 (Bridget's walk) · S21, S44
   (the screening report exports, and its closing lines) · S45 (the reply repair belongs in core) · O19 (the 60-second
@@ -192,8 +192,6 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 ### 1 · Agent orchestration
 
 **Next number: F1.34**
-
-- [x] **F1.33 · On a tablet or a phone, the record page had no way to Wellington.** Sprint 2, walk line 2 (the builder's walk of 30 Dec at 820 px). The slim bar gave the agent's button to every screen but the team lead's, though beside the record he is in the rail. Fixed: the slim bar shows his button whenever he is beside the record.
 
 **F1.32 · On the turn the record opens he asked a box that had just filled.** Sprint 1 · walk line 2. Found 29 Dec 2026 on the builder's walks of the 0.12.17 preview (core F1.166): his map read her words only once the record was open. It now reads them from her first turn; nothing is written there. Built.
 
