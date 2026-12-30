@@ -903,6 +903,7 @@ export default function App() {
                       {onConsole && narrow && (
                         <NarrowBar
                           active={surface}
+                          deskRailed={wellingtonInRail}
                           menu={{ open: drawer === 'menu', onOpen: () => setDrawer('menu'), agent: { open: drawer === 'agent', onOpen: () => setDrawer('agent'), unread: drawer !== 'agent' && agentUnread } }}
                         />
                       )}
