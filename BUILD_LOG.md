@@ -260,3 +260,4 @@ GitHub's history keeps everything else. Newest last.
 - 29 Dec 2026: core 0.12.18 installed (0.12.17 within it): the fill line is kept when the record opens on her second line, a bare count is the count, the basics need the unit, one full stop, a one-word unit is the unit, "won't be treated" (core F1.162 to F1.165, F1.167, F1.168); his map reads her words from her first turn (F1.32, core F1.166).
 - 29 Dec 2026: core 0.12.19 installed: a one-word unit is read whatever he asked last (core F1.169). Sprint 1 closed; streaming (F1.9, F1.16) moves to sprint 2.
 - 29 Dec 2026: core 0.12.20, Calvin 0.14.9, Violet 0.13.10 and Phoebe 0.11.2 installed. The module frame on every tool page: the Show notes switch on Phoebe's page and both calculators, a tab per calculator when both are called, and a hand-off bar with the chat's own next step.
+- 29 Dec 2026: core 0.12.21 installed: the asked row's square, a larger chat head, a wider center on big screens.
