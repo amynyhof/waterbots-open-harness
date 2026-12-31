@@ -89,16 +89,16 @@ const FILES = {
     integrity: 'sha512-NOJGK9wvcQvzJ6doeVlQEUQQmAm6cf8iOWuK6FzRsw6PhvVrqv/j4OMuDp2v8tT+FT43JLe3zlirGFIGc3XjpQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.23.tgz',
-    version: '0.12.23',
-    sha256: '61fa9202b64d5a04becc9ecd2bd7950876c8badebaec646a3eedae427209e5be',
-    integrity: 'sha512-FMjh2AyB7nBMjK12H5O7st3CF7DxjXJ+MSOF9Xt2GeCiZTT616mJYPO7fwh5/gHuKCgbLEbBPMKyFwnm8IIRlQ==',
+    file: 'vendor/waterbots/waterbots-core-0.12.25.tgz',
+    version: '0.12.25',
+    sha256: '817a1d11adc6502fc5fbbff4e15044e44bb0d952664ef44c8170a0c263bc514d',
+    integrity: 'sha512-cK7zOCTkPJfJGGyJOu+V/SOWo1RX/rD4sXJeL1wNnLjRFqpQQ7EWBbyW2eDr7zh6NgfyPRre1w+hexS3O6iVDQ==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.11.2.tgz',
-    version: '0.11.2',
-    sha256: '2b3e4989c02c6ae8c63a06001e591bf9889ab5075703796185234257e72cd509',
-    integrity: 'sha512-eU6anufMk6A2aszHwYekMGDyeUgBqp4YoHpljc92HEWG1c/utRDgarUQi+L/7oEr3bxerostKvCD3jJA7GAKlw==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.11.3.tgz',
+    version: '0.11.3',
+    sha256: '958ba9c641f17c8c4cedf31595e607d3aa9f94f1383b59d535cc14118ef22bb9',
+    integrity: 'sha512-jJ/apbogXeP/mpRzFCfF/nXlnAsyvYP6miF5sg8A6NN97Rjg2wukSHXsX79IMarFrSidbC+3DJ32S91hZewFQQ==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.12.7.tgz',
@@ -967,12 +967,11 @@ expect('.gitattributes keeps no carried/ rule', !/^carried\//m.test(readFileSync
   );
   expect(
     /* From phoebe 0.5.0 (1 Dec 2026) the heading, each path's line and each criterion by name with its mark are her package's. */
-    'rules 54, 57 and 59, and the new look (rule 10, phoebe 0.7.0): "N of M criteria met" sits on the eligibility check\'s own card, not in the rail; each criterion by name, met, open or not met, stays in her worksheet',
-    /* The rail's criteria block, its heading and its tally are gone (phoebe 0.6.0), and from phoebe 0.7.0 the count left the rail: her
-       package's recordEligibilityLine is the one line for her card. */
-    !/PROGRESS_WORDS|wb-rail-criterion|railTally|tallyWords|looked at|recordEligibilityLines/.test(rail + visit + app) &&
-      app.includes('eligibilityLine={recordEligibilityLine(record)}') &&
-      /\{eligibilityLine && <p className="wb-card-count">\{eligibilityLine\}<\/p>\}/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
+    'rules 54, 57 and 59, and the module frame (phoebe 0.11.3, 31 Dec 2026): her count is the frame\'s progress line, from her package, not in the rail; each criterion by name stays in her worksheet',
+    /* The rail's criteria block, its heading and its tally are gone (phoebe 0.6.0). From phoebe 0.11.3 her count is the module frame's
+       progress line beside the tool's title (phoebeProgress into core's ToolPage), the same place as every tool's. */
+    !/PROGRESS_WORDS|wb-rail-criterion|railTally|tallyWords|looked at|recordEligibilityLines|wb-card-count/.test(rail + visit + app + readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
+      /progress=\{phoebeProgress\(/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')) &&
       /EligibilityWorksheet/.test(readFileSync(join('src', 'components', 'PhoebeScreen.tsx'), 'utf8')),
     'the eligibility progress has moved'
   );

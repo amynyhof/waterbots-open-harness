@@ -100,4 +100,5 @@ These stand until she places them on the rulings page or drops them.
   check), then Coach decisions, then What I ran, with the name scan's count.
 - **The brand book governs design, alone.** Never invent colours, type or styles outside it. What the
   book does not carry is raised with her, never invented; changes to the book arrive by her hand.
+- Every new design and build uses the approved core templates (the module frame, the chat page, the standard sizes); only the content is designed fresh (the maintainer, 31 Dec 2026).
 - **If core lacks a piece.** If core lacks a piece you need, stop and report it. Do not build your own version. The rest of the round carries on; only that piece waits.

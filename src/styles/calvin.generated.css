@@ -114,7 +114,8 @@
 .wb-calvin :where(.btn-primary:disabled) { opacity: 0.5; cursor: default; }
 .wb-calvin :where([data-bar-right] button, .wb-calvin [data-bar-right] a) { color: inherit; }
 .wb-calvin :where([data-shell-body]) { display: grid; grid-template-columns: minmax(0, 1fr); }
-.wb-calvin :where([data-shell-center]:has([data-hero])) { display: flex; flex-direction: column; height: calc(100vh - var(--wb-bar-height, 66px)); height: calc(100dvh - var(--wb-bar-height, 66px)); }
+.wb-calvin :where([data-shell]:has([data-shell-center] [data-hero])) { height: 100vh; height: 100dvh; min-height: 0 !important; }
+.wb-calvin :where([data-shell-center]:has([data-hero])) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .wb-calvin :where([data-shell-center]:has([data-hero]) > [data-measure]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wb-calvin :where([data-shell-center]:has([data-hero]) [data-hero]) { flex: 1; min-height: 0; }
 .wb-calvin :where([data-shell-body]) { grid-template-columns: var(--shell-cols); }
@@ -154,16 +155,14 @@
 .wb-calvin :where([data-top-more]) { display: none; }
 .wb-calvin :where([data-top-more] > summary::-webkit-details-marker) { display: none; }
 .wb-calvin :where([data-top-bar] [data-free-label]) { display: none !important; }
-.wb-calvin :where([data-top-bar] > nav) { gap: 16px !important; margin-left: 4px !important; }
-.wb-calvin :where([data-top-bar]) { gap: 16px !important; padding: 0 20px !important; }
 .wb-calvin :where([data-top-bar] > nav) { display: none !important; }
 .wb-calvin :where([data-top-bar] [data-top-more]) { display: block; order: -1; }
+.wb-calvin :where([data-top-bar]) { gap: 16px !important; padding: 0 20px 0 8px !important; }
 .wb-calvin :where([data-top-bar] [data-free-export], .wb-calvin [data-top-bar] [data-bar-sign-in]) { display: none !important; }
 .wb-calvin :where([data-shell-center] [data-card-body]) { overflow-x: auto; }
 .wb-calvin :where([data-top-bar]) { gap: 8px !important; padding: 0 12px 0 4px !important; }
 .wb-calvin :where([data-shell-center]) { padding: 12px !important; }
 .wb-calvin :where([data-shell-center] [data-chat-column]) { padding-left: 4px !important; padding-right: 4px !important; }
-.wb-calvin :where([data-chat-scroll]) { flex: 1 1 auto !important; }
 .wb-calvin :where([data-chat-scroll] > [data-chat-column]) { padding-top: 12px !important; padding-bottom: 12px !important; }
 .wb-calvin :where([data-record-row], .wb-calvin [data-record-line]) { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
 .wb-calvin :where([data-card-body]) { padding: 12px 16px !important; }
