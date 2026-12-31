@@ -114,7 +114,8 @@
 .wb-calvin :where(.btn-primary:disabled) { opacity: 0.5; cursor: default; }
 .wb-calvin :where([data-bar-right] button, .wb-calvin [data-bar-right] a) { color: inherit; }
 .wb-calvin :where([data-shell-body]) { display: grid; grid-template-columns: minmax(0, 1fr); }
-.wb-calvin :where([data-shell-center]:has([data-hero])) { display: flex; flex-direction: column; height: calc(100vh - var(--wb-bar-height, 66px)); height: calc(100dvh - var(--wb-bar-height, 66px)); }
+.wb-calvin :where([data-shell]:has([data-shell-center] [data-hero])) { height: 100vh; height: 100dvh; min-height: 0 !important; }
+.wb-calvin :where([data-shell-center]:has([data-hero])) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .wb-calvin :where([data-shell-center]:has([data-hero]) > [data-measure]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wb-calvin :where([data-shell-center]:has([data-hero]) [data-hero]) { flex: 1; min-height: 0; }
 .wb-calvin :where([data-shell-body]) { grid-template-columns: var(--shell-cols); }
