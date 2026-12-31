@@ -155,10 +155,9 @@
 .wb-calvin :where([data-top-more]) { display: none; }
 .wb-calvin :where([data-top-more] > summary::-webkit-details-marker) { display: none; }
 .wb-calvin :where([data-top-bar] [data-free-label]) { display: none !important; }
-.wb-calvin :where([data-top-bar] > nav) { gap: 16px !important; margin-left: 4px !important; }
-.wb-calvin :where([data-top-bar]) { gap: 16px !important; padding: 0 20px !important; }
 .wb-calvin :where([data-top-bar] > nav) { display: none !important; }
 .wb-calvin :where([data-top-bar] [data-top-more]) { display: block; order: -1; }
+.wb-calvin :where([data-top-bar]) { gap: 16px !important; padding: 0 20px 0 8px !important; }
 .wb-calvin :where([data-top-bar] [data-free-export], .wb-calvin [data-top-bar] [data-bar-sign-in]) { display: none !important; }
 .wb-calvin :where([data-shell-center] [data-card-body]) { overflow-x: auto; }
 .wb-calvin :where([data-top-bar]) { gap: 8px !important; padding: 0 12px 0 4px !important; }
