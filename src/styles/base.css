@@ -1723,14 +1723,6 @@ button.wb-info {
   flex-direction: column;
 }
 
-.wb-card-count {
-  margin: 0 0 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--wb-quiet);
-}
 
 /* THE RIGHT RAIL: core's shell draws the column and sizes it (352 pixels at 1280, growing to 450 at 2560); core's agent panel fills it. Each
    specialist agent's panel is drawn into its own place here, all kept mounted, and the one in view shows. */

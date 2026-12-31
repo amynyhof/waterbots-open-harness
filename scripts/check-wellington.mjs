@@ -1445,12 +1445,12 @@ console.log('\n  The new look: the rail fills from the packages, and the count i
   const appText = readFileSync('src/App.tsx', 'utf8');
   const journeyText = readFileSync('src/lib/journey.ts', 'utf8');
   expect(
-    "the left rail draws no criteria and no progress of its own, and keeps no list: core's rail, filled from the packages; Phoebe's one line is on her card",
+    "the left rail draws no criteria and no progress of its own, and keeps no list: core's rail, filled from the packages; Phoebe's count is the module frame's progress line",
     /<JourneyRail\b/.test(railText) && /door: 'free-site'/.test(railText) && /brings: BRINGS/.test(railText) &&
       !/wb-rail-criteri|wb-rail-tally|role="progressbar"|PROGRESS_WORDS|railTally|railProgress|lines:/.test(railText + appText) &&
-      /eligibilityLine=\{recordEligibilityLine\(record\)\}/.test(appText) &&
+      /progress=\{phoebeProgress\(/.test(readFileSync('src/components/PhoebeScreen.tsx', 'utf8')) &&
       /EligibilityWorksheet/.test(readFileSync('src/components/PhoebeScreen.tsx', 'utf8')),
-    'the rail draws something of its own, or her line is not on her card'
+    'the rail draws something of its own, or her count is not the frame\'s progress line'
   );
   expect(
     "Bridget's map is her package's item under Partners (`basin-map`, 'Map and basin'), and this site opens its own map screen for it and makes no item of its own",

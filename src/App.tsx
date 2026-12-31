@@ -84,7 +84,7 @@ import { useConversation } from '@waterbots/core/heroChat/useConversation';
 import { WELLINGTON, keepChattingButton, wellingtonAsk, type HisTurn } from './lib/wellington';
 import { chipsFor } from './lib/chips';
 import type { WellingtonAnswer } from './lib/wellingtonClient';
-import { EMPTY_SHEET, HER_PACKS, addPhoebeFacts, applyUpdates as applySheetUpdates, recordEligibilityLine, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
+import { EMPTY_SHEET, HER_PACKS, addPhoebeFacts, applyUpdates as applySheetUpdates, type PhoebeLearned, type Sheet, type Verdicts } from '@waterbots/phoebe';
 import { RECORD_ITEM, type RailItem } from '@waterbots/core/journey';
 import { ITEM_OF_SURFACE, PHASE_OF_SURFACE, surfaceOfItem } from './lib/journey';
 import { settled } from './screen/useCalculatorChat';
@@ -977,7 +977,6 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('phoebe')}
                         onReplyToHim={replyToHim}
-                        eligibilityLine={recordEligibilityLine(record)}
                       />
                     </Pane>
 

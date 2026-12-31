@@ -68,6 +68,7 @@ import {
   type RouteCard,
   HER_PACKS,
   applyUpdates,
+  phoebeProgress,
   type Citation,
   type Sheet,
   type Verdicts,
@@ -151,7 +152,6 @@ export default function PhoebeScreen({
   onWellington,
   waits,
   onHost,
-  eligibilityLine,
   onward,
   onHandedOn,
   onWorkedAgain,
@@ -188,8 +188,6 @@ export default function PhoebeScreen({
   /** Wellington has asked something here, so the visitor's next words are for him (25 Nov 2026). */
   heAsks?: () => boolean;
   onReplyToHim?: (text: string, at: Surface, composerId: string) => Promise<AgentTurn | null>;
-  /** "N of M criteria met", from her package (`recordEligibilityLine`): it sits on the eligibility check's own card, not in the rail (rule 10). Null until she has a criterion to ask about. */
-  eligibilityLine: string | null;
   /** The buttons to what comes next, under her replies once her step is done (core's `turnButtons`, src/lib/turnButtons.ts). */
   onward?: () => TurnButton[];
   /** Tells the shell her step is ended: she handed the visitor on with a path done or closed (24 Nov 2026). */
@@ -357,8 +355,7 @@ export default function PhoebeScreen({
                 or Export of its own, and the screening's Export is the rail's, so the card's title row holds no second action. No quiet
                 line of this site's about the check filling in as you talk (core 0.8.4, Phoebe 0.10.4): her worksheet says it. */}
             {/* IN CORE'S TOOL PAGE (one console, round 2). Her worksheet carries its own title, so the card has none (`cardTitle={null}`). */}
-            <ToolPage tool="eligibility-check" cardTitle={null} notes>
-            {eligibilityLine && <p className="wb-card-count">{eligibilityLine}</p>}
+            <ToolPage tool="eligibility-check" cardTitle={null} notes progress={phoebeProgress(sheet, herClass(record), HER_PACKS)}>
             <ToolFocusFrame focus={focus}>
               <EligibilityWorksheet
                 sheet={sheet}
