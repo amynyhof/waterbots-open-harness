@@ -89,10 +89,10 @@ const FILES = {
     integrity: 'sha512-NOJGK9wvcQvzJ6doeVlQEUQQmAm6cf8iOWuK6FzRsw6PhvVrqv/j4OMuDp2v8tT+FT43JLe3zlirGFIGc3XjpQ==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.23.tgz',
-    version: '0.12.23',
-    sha256: '61fa9202b64d5a04becc9ecd2bd7950876c8badebaec646a3eedae427209e5be',
-    integrity: 'sha512-FMjh2AyB7nBMjK12H5O7st3CF7DxjXJ+MSOF9Xt2GeCiZTT616mJYPO7fwh5/gHuKCgbLEbBPMKyFwnm8IIRlQ==',
+    file: 'vendor/waterbots/waterbots-core-0.12.24.tgz',
+    version: '0.12.24',
+    sha256: 'a0268603af33664de995f10edbf329f6dcc050629b43578be8b9f9bbf0946436',
+    integrity: 'sha512-JBZsxkTp6qrtq6JDb+byfUen0QYHYKP7txbYd8PwYuMoBgcofG3znwVLw3ZGLHqXbry+/5l5++/1KOYYsLBmDg==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.3.tgz',

@@ -163,7 +163,6 @@
 .wb-calvin :where([data-top-bar]) { gap: 8px !important; padding: 0 12px 0 4px !important; }
 .wb-calvin :where([data-shell-center]) { padding: 12px !important; }
 .wb-calvin :where([data-shell-center] [data-chat-column]) { padding-left: 4px !important; padding-right: 4px !important; }
-.wb-calvin :where([data-chat-scroll]) { flex: 1 1 auto !important; }
 .wb-calvin :where([data-chat-scroll] > [data-chat-column]) { padding-top: 12px !important; padding-bottom: 12px !important; }
 .wb-calvin :where([data-record-row], .wb-calvin [data-record-line]) { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
 .wb-calvin :where([data-card-body]) { padding: 12px 16px !important; }
