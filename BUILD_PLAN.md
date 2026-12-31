@@ -191,7 +191,7 @@ Family 10, Project data and evidence, was added by the maintainer on 25 Nov 2026
 
 ### 1 · Agent orchestration
 
-**Next number: F1.33**
+**Next number: F1.34**
 
 **F1.32 · On the turn the record opens he asked a box that had just filled.** Sprint 1 · walk line 2. Found 29 Dec 2026 on the builder's walks of the 0.12.17 preview (core F1.166): his map read her words only once the record was open. It now reads them from her first turn; nothing is written there. Built.
 

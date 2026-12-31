@@ -21,15 +21,18 @@ import AgentFace from './AgentFace';
 export default function NarrowBar({
   active: inView,
   menu,
+  deskRailed = false,
 }: {
   active: Surface;
+  /** The team lead is beside the record (his rail chat), not in the centre: his screen gets the button too (F1.33, the builder's walk of 30 Dec). */
+  deskRailed?: boolean;
   menu: { open: boolean; onOpen: () => void; agent: { open: boolean; onOpen: () => void; unread: boolean } };
 }) {
   const who = CREW.find((member) => member.surface === inView);
   const here = PHASE_OF_SURFACE[inView];
   const phase = phaseOf(here);
   /* The team lead is in the centre, so his screen has no right rail and no button for one. */
-  const railed = inView !== 'desk';
+  const railed = inView !== 'desk' || deskRailed;
   return (
     <div className="chrome wb-menu-bar" style={{ flex: 'none' }}>
       <button

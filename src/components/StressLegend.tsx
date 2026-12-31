@@ -123,7 +123,7 @@ export default function StressLegend({
 
           <div style={{ borderTop: '1px solid var(--line)', margin: '9px 0 8px' }} />
 
-          <div className="t-caption" style={{ marginBottom: 6, fontSize: 11 }}>
+          <div className="t-caption" style={{ marginBottom: 6, fontSize: 12 }}>
             Not a stress reading
           </div>
           {offScale.map((key) => (
@@ -132,7 +132,7 @@ export default function StressLegend({
 
           <div style={{ borderTop: '1px solid var(--line)', margin: '10px 0 8px' }} />
 
-          <p className="t-caption" style={{ margin: 0, fontSize: 11, lineHeight: 1.45 }}>
+          <p className="t-caption" style={{ margin: 0, fontSize: 12, lineHeight: 1.45 }}>
             {derived ? (
               <>
                 Level {level} values are <strong>derived</strong> — {derivation}. WRI publishes
@@ -145,7 +145,7 @@ export default function StressLegend({
               </>
             )}
           </p>
-          <p className="t-caption" style={{ margin: '6px 0 0', fontSize: 10, color: 'var(--ink-4)' }}>
+          <p className="t-caption" style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--ink-4)' }}>
             WRI Aqueduct 4.0 · CC BY 4.0
           </p>
         </>
@@ -171,7 +171,7 @@ function Row({ colourKey }: { colourKey: keyof typeof STRESS_PALETTE }) {
           border: '1px solid var(--line)',
         }}
       />
-      <span className="t-caption" style={{ fontSize: 11.5, color: 'var(--ink-2)' }}>
+      <span className="t-caption" style={{ fontSize: 12, color: 'var(--ink-2)' }}>
         {s.label}
       </span>
     </div>
