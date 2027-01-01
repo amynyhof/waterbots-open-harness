@@ -79,20 +79,20 @@ const FILES = {
   '@waterbots/calvin': {
     file: 'vendor/waterbots/waterbots-calvin-0.15.0.tgz',
     version: '0.15.0',
-    sha256: 'fd7c0bfda38122f1a97ce60fe1a07561749f77056089afc81f30d4de27f20e53',
-    integrity: 'sha512-9xf7oqmvRcxPOQJy0BE/NXKDQH1XyiF0KuFmSw9KQPHVmQ5Apwv9JMZ5cKlmGb7LVn9pJ2c2Tk2HRWwOqUeJ0g==',
+    sha256: '924cf7c06ae1784b13678e521d239b0823c17557aefde0a8c0c667b7bc9f9930',
+    integrity: 'sha512-PEybto6bTUU1O2d+7h+Axck5mvoGQly29XCSWCmU4IMKwpYnbxiB4CfMvKg+rXAMmgFaonrttJXO4cWpA3a6dQ==',
   },
   '@waterbots/violet': {
     file: 'vendor/waterbots/waterbots-violet-0.14.0.tgz',
     version: '0.14.0',
-    sha256: '1dc034010a516b2e877d8e35353db34041266b480f4422a8f605b594e8eab806',
-    integrity: 'sha512-QOA7mz9mbenAeuUG3/m78VWHdjnLTTrE0mC0Kdxjd2H9BGkIMVsYapPavzvYl0vW8UNu00xQpl/3J6KUdlhGvg==',
+    sha256: '1728eeb81d8a0caa62644043aebb77b47fd2678c2566d14ccd6eb6ff6f234304',
+    integrity: 'sha512-0IToHVoH2geUymIi0VBHmeFJ0OvNx5GGLpnoc0z2zluOIiQSehp4iNmMiNLpzrck9lSguAhfjjNR5BGRP4TL2w==',
   },
   '@waterbots/core': {
     file: 'vendor/waterbots/waterbots-core-0.12.26.tgz',
     version: '0.12.26',
-    sha256: '5f91d957246ab215da6e91cf41668cab371c2b20486853e6416e1aff21257831',
-    integrity: 'sha512-WIosKmo2T8WvnA5n1gh5a1irEpuVbaLpcPGHSuEtWvWv92x66VtFNRarnynkB1kjE/KpsJy7Jr8+ndnsNq5hQQ==',
+    sha256: '60c2691ba1c9683e3f41de928e66ce41974df7fafde57b849a39b1857d40101f',
+    integrity: 'sha512-Tap39rqdIUX5CH21RdnmndQpBJX6IRqtDnn3M9ZdyVJvS87Ua7rTTjYscTZOimVm0o+4AOCy8htl2ZEw1+/0HA==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.3.tgz',
