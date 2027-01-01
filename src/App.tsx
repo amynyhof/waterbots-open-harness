@@ -708,7 +708,12 @@ export default function App() {
        so it is introduced and filled; otherwise it opens on her second line, as above. The prefill runs again once it has opened. */
     if (!started) {
       const firstSaid = theirWords(chat.turns.map((turn) => ({ role: turn.role, text: turn.text })));
-      if (theirTurns === 1 && recordBasicsNeeded(prefillForm(heldRef.current, heardFills, firstSaid).record).length === 0) setStartPressed(true);
+      if (theirTurns === 1 && recordBasicsNeeded(prefillForm(heldRef.current, heardFills, firstSaid).record).length === 0) {
+        /* Opened here, after his first answer, so her second line does not open it again: he never says it "has just opened" a turn late
+           (core F1.175, the builder's walk of 31 Dec). */
+        openedByPress.current = true;
+        setStartPressed(true);
+      }
       return;
     }
     setPrefillDue(0);

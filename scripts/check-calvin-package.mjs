@@ -74,7 +74,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RELEASE = 'calvin-v0.15.0';
-const VIOLET_RELEASE = 'violet-v0.14.0';
+const VIOLET_RELEASE = 'violet-v0.14.1';
 const FILES = {
   '@waterbots/calvin': {
     file: 'vendor/waterbots/waterbots-calvin-0.15.0.tgz',
@@ -83,22 +83,22 @@ const FILES = {
     integrity: 'sha512-PEybto6bTUU1O2d+7h+Axck5mvoGQly29XCSWCmU4IMKwpYnbxiB4CfMvKg+rXAMmgFaonrttJXO4cWpA3a6dQ==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.14.0.tgz',
-    version: '0.14.0',
-    sha256: '1728eeb81d8a0caa62644043aebb77b47fd2678c2566d14ccd6eb6ff6f234304',
-    integrity: 'sha512-0IToHVoH2geUymIi0VBHmeFJ0OvNx5GGLpnoc0z2zluOIiQSehp4iNmMiNLpzrck9lSguAhfjjNR5BGRP4TL2w==',
+    file: 'vendor/waterbots/waterbots-violet-0.14.1.tgz',
+    version: '0.14.1',
+    sha256: '3e9b98dbb935e35425cf14f7594c3a063b9e47482d7b5f58b053c8e624565951',
+    integrity: 'sha512-aKg5z5KpOTOBNydwkjrnnvERbh2dnlGMy8lB9cs8+MFPDRr0VVGgfPrkNFlnKhDHvY3HAkvflBNJm/LYQm2V+w==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.26.tgz',
-    version: '0.12.26',
-    sha256: '60c2691ba1c9683e3f41de928e66ce41974df7fafde57b849a39b1857d40101f',
-    integrity: 'sha512-Tap39rqdIUX5CH21RdnmndQpBJX6IRqtDnn3M9ZdyVJvS87Ua7rTTjYscTZOimVm0o+4AOCy8htl2ZEw1+/0HA==',
+    file: 'vendor/waterbots/waterbots-core-0.12.27.tgz',
+    version: '0.12.27',
+    sha256: 'b8cc81e176baba4567884f46d4b5c2ff99992f96c562009bfc8dca5f13cf1179',
+    integrity: 'sha512-f2cmsN7OOQYA3WO7cjGl160R/iHgChx9Kaiafar/p8L8TxMhTQw41hrRW6VQSGvmEYGWU7yjULxpSKaFRdBX7Q==',
   },
   '@waterbots/phoebe': {
-    file: 'vendor/waterbots/waterbots-phoebe-0.11.3.tgz',
-    version: '0.11.3',
-    sha256: '958ba9c641f17c8c4cedf31595e607d3aa9f94f1383b59d535cc14118ef22bb9',
-    integrity: 'sha512-jJ/apbogXeP/mpRzFCfF/nXlnAsyvYP6miF5sg8A6NN97Rjg2wukSHXsX79IMarFrSidbC+3DJ32S91hZewFQQ==',
+    file: 'vendor/waterbots/waterbots-phoebe-0.11.4.tgz',
+    version: '0.11.4',
+    sha256: 'f82407a55656b094ea2853edf00d0b7b86b7169e9640535921dfc451f7898c3e',
+    integrity: 'sha512-uODDFkZY1fzISjkqYoZzo9FMXMwQYFu4PvqSNUdKjNlC1IBMQeOXIWAhdGD0kUp/PhsXg1i+wCnRNv9O8xos5g==',
   },
   '@waterbots/wellington': {
     file: 'vendor/waterbots/waterbots-wellington-0.12.7.tgz',
