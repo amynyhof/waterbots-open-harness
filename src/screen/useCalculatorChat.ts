@@ -17,7 +17,7 @@
 
 import type { TaskWaits } from '@waterbots/core/agentMap';
 import { openAgent } from './openAgent';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Ask } from '@waterbots/core/chat';
 import { newTurnId } from '../chat/turnId';
 import type { AgentHost, AgentTurn, Turn, TurnButton } from '@waterbots/core/heroChat/evidence';
@@ -72,7 +72,7 @@ export function hisTurn(turn: AgentTurn, heAsks: (() => boolean) | undefined, se
   return { ...turn, speaker: WELLINGTON, ...(buttons ? { buttons } : {}) };
 }
 
-export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversation; composerId: string } {
+export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversation; composerId: string; asking: string | null } {
   const composerId = `wb-${o.name.toLowerCase()}-composer`;
   /* Read at answer time, never from the render the question was sent in. */
   const now = useRef(o);
@@ -84,6 +84,8 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
   const joined = useRef(false);
   /* What the agent's last reply asked, sent back as `asked`; and whether it has answered the visitor before (core 0.5.0). */
   const asking = useRef<string | undefined>(undefined);
+  /* The same key, for the screen: the box the agent is asking about is marked the module frame's way (calvin 0.15.0, violet 0.14.0). */
+  const [askingNow, setAskingNow] = useState<string | null>(null);
   const talked = useRef(false);
   const open = () => now.current.seat.asks().filter((ask) => !left.current.includes(ask.key));
 
@@ -115,6 +117,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
       signal
     );
     asking.current = answer.asking;
+    setAskingNow(answer.asking ?? null);
     talked.current = true;
     left.current = [...new Set([...left.current, ...answer.leftForNow])];
     const applied = await now.current.seat.apply(answer);
@@ -174,7 +177,7 @@ export function useCalculatorChat(o: CalculatorChatOptions): { chat: Conversatio
     );
   }, [o.visible, o.invite]);
 
-  return { chat, composerId };
+  return { chat, composerId, asking: askingNow };
 }
 
 /** Gives React time to hold what was just written, so the next read is of the new state. */

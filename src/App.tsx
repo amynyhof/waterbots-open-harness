@@ -999,6 +999,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('calvin')}
                         onReplyToHim={replyToHim}
+                        onOpenRecord={() => setSurface('desk')}
                         closed={calvinShown || waitsFor('calvin') !== null ? null : <NotCalled state={calcState('calvin')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'calvin')}
                       />
@@ -1022,6 +1023,7 @@ export default function App() {
                         onHost={hostComes}
                         heAsks={heAsksAt('violet')}
                         onReplyToHim={replyToHim}
+                        onOpenRecord={() => setSurface('desk')}
                         closed={violetShown || waitsFor('violet') !== null ? null : <NotCalled state={calcState('violet')} map={factsMap} />}
                         notCalled={notCalledBecause(factsMap, 'violet')}
                       />

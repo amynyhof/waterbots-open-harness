@@ -39,6 +39,8 @@ export default function VioletWater({
   hideExportButton = false,
   onChange,
   state,
+  asking = null,
+  onOpenRecord,
 }: {
   /** The shared project record, or in the Agent Commons a temporary one of the same shape. */
   record: ProjectRecord;
@@ -49,6 +51,10 @@ export default function VioletWater({
   onChange?: (water: WaterEstimate) => void;
   /** Her state, where the desk holds it. */
   state?: D3State;
+  /** The key her chat is asking about: that box is marked the module frame's way (violet 0.14.0). */
+  asking?: string | null;
+  /** Opens the project record, beside the facts her screen reads from it. */
+  onOpenRecord?: () => void;
 }) {
   return (
     <div className="wb-water">
@@ -62,6 +68,8 @@ export default function VioletWater({
         hideExportButton={hideExportButton}
         /* Rule 22 (violet 0.10.1): her Export opens the report in its own tab inside a browser built into an app; under 600 pixels core does so itself. */
         exportMode={siteExportMode()}
+        asking={asking}
+        {...(onOpenRecord ? { onOpenRecord } : {})}
       />
     </div>
   );

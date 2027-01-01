@@ -73,26 +73,26 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const RELEASE = 'calvin-v0.14.9';
-const VIOLET_RELEASE = 'violet-v0.13.10';
+const RELEASE = 'calvin-v0.15.0';
+const VIOLET_RELEASE = 'violet-v0.14.0';
 const FILES = {
   '@waterbots/calvin': {
-    file: 'vendor/waterbots/waterbots-calvin-0.14.9.tgz',
-    version: '0.14.9',
-    sha256: '6b86b1e392250114c8a3b1d013f5b4af78512b389cdeaa679dedf62776729f70',
-    integrity: 'sha512-mLGVfC/a+SgBku27s7iTNlTeKNOTM8o5xpKTDzwXOrcBN77GpVZ+EgVxY/ov0YsllFZBxl05e4NHcWLGB+BEOQ==',
+    file: 'vendor/waterbots/waterbots-calvin-0.15.0.tgz',
+    version: '0.15.0',
+    sha256: 'fd7c0bfda38122f1a97ce60fe1a07561749f77056089afc81f30d4de27f20e53',
+    integrity: 'sha512-9xf7oqmvRcxPOQJy0BE/NXKDQH1XyiF0KuFmSw9KQPHVmQ5Apwv9JMZ5cKlmGb7LVn9pJ2c2Tk2HRWwOqUeJ0g==',
   },
   '@waterbots/violet': {
-    file: 'vendor/waterbots/waterbots-violet-0.13.10.tgz',
-    version: '0.13.10',
-    sha256: 'b04da66318ea66cec4b1176223e8c4dbda373427fbb19ca6c2e275a582f529e1',
-    integrity: 'sha512-NOJGK9wvcQvzJ6doeVlQEUQQmAm6cf8iOWuK6FzRsw6PhvVrqv/j4OMuDp2v8tT+FT43JLe3zlirGFIGc3XjpQ==',
+    file: 'vendor/waterbots/waterbots-violet-0.14.0.tgz',
+    version: '0.14.0',
+    sha256: '1dc034010a516b2e877d8e35353db34041266b480f4422a8f605b594e8eab806',
+    integrity: 'sha512-QOA7mz9mbenAeuUG3/m78VWHdjnLTTrE0mC0Kdxjd2H9BGkIMVsYapPavzvYl0vW8UNu00xQpl/3J6KUdlhGvg==',
   },
   '@waterbots/core': {
-    file: 'vendor/waterbots/waterbots-core-0.12.25.tgz',
-    version: '0.12.25',
-    sha256: '817a1d11adc6502fc5fbbff4e15044e44bb0d952664ef44c8170a0c263bc514d',
-    integrity: 'sha512-cK7zOCTkPJfJGGyJOu+V/SOWo1RX/rD4sXJeL1wNnLjRFqpQQ7EWBbyW2eDr7zh6NgfyPRre1w+hexS3O6iVDQ==',
+    file: 'vendor/waterbots/waterbots-core-0.12.26.tgz',
+    version: '0.12.26',
+    sha256: '5f91d957246ab215da6e91cf41668cab371c2b20486853e6416e1aff21257831',
+    integrity: 'sha512-WIosKmo2T8WvnA5n1gh5a1irEpuVbaLpcPGHSuEtWvWv92x66VtFNRarnynkB1kjE/KpsJy7Jr8+ndnsNq5hQQ==',
   },
   '@waterbots/phoebe': {
     file: 'vendor/waterbots/waterbots-phoebe-0.11.3.tgz',
@@ -435,7 +435,7 @@ expect('carried/ is gone (V1, the maintainer\'s word of 14 Nov 2026)', !existsSy
   expect(
     'the calculator is one column: core\'s work surface alone, full width, in one scroll, with the host\'s header on top (calvin 0.12.0, no lens)',
     /["']wb-calvin wb-calvin-stack/.test(holder) && !/width: 320/.test(holder) &&
-      /<CalculatorWork calc=\{calc\} project=\{project\} appVersion=\{CALVIN_PACKAGE_VERSION\} tab="calculator" header=\{header\} \/>/.test(holder) &&
+      /<CalculatorWork calc=\{calc\} project=\{project\} appVersion=\{CALVIN_PACKAGE_VERSION\} tab="calculator" header=\{header\} asking=\{asking\}/.test(holder) &&
       !/CalculatorLens|wb-calvin-lens/.test(holder.replace(/\/\*[\s\S]*?\*\//g, '')),
     'the side column is back, or the lens is'
   );
