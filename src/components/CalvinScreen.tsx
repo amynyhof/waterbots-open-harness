@@ -32,7 +32,7 @@
 
 import type { TaskWaits } from '@waterbots/core/agentMap';
 import { crewMember } from '../lib/crew';
-import { useRef, type MutableRefObject, type ReactNode } from 'react';
+import { useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { CalcState, CalculatorState, CalvinProject } from '@waterbots/calvin/screen';
 import type { Place } from '@waterbots/core/places';
@@ -86,6 +86,9 @@ export function CalvinTool({
   screening = false,
   seat,
   onInputs,
+  asking,
+  onOpenRecord,
+  onProgress,
 }: {
   project: CalvinProject;
   /** The boxes as the person left them, for the save (`calvinPack`). */
@@ -98,10 +101,16 @@ export function CalvinTool({
   screening?: boolean;
   /** The calculator as it stands, for his chat. */
   seat?: MutableRefObject<CalculatorState | null>;
+  /** The key his chat is asking about: that box is marked. */
+  asking?: string | null;
+  /** Opens the project record, beside the facts his screen reads from it. */
+  onOpenRecord?: () => void;
+  /** His count of performance values given, for the tool page's header. */
+  onProgress?: (progress: { done: number; total: number }) => void;
 }) {
   return (
     <div>
-      <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} />
+      <CalvinCarbon project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} asking={asking ?? null} {...(onOpenRecord ? { onOpenRecord } : {})} {...(onProgress ? { onProgress } : {})} />
     </div>
   );
 }
@@ -126,8 +135,11 @@ export default function CalvinScreen({
   heAsks,
   onReplyToHim,
   onInputs,
+  onOpenRecord,
 }: {
   project: CalvinProject;
+  /** Opens the project record (Wellington's desk), from the facts strip on his screen. */
+  onOpenRecord?: () => void;
   /** The boxes as the person left them, handed to the shell for the save (`calvinPack`). */
   onInputs: (inputs: CalcState) => void;
   /** Whether the kind of project gives a figure: core's answer, from the record (25 Nov 2026). */
@@ -170,7 +182,8 @@ export default function CalvinScreen({
     const calc = seat.current;
     return countsNow.current && calc !== null && calc.result !== null && calc.missingFacts.length === 0 && !calc.fnrbRefusal && !calc.filedFnrbRefusal;
   };
-  const { chat, composerId } = useCalculatorChat({
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const { chat, composerId, asking } = useCalculatorChat({
     host: CALVIN,
     name: 'Calvin',
     desk: 'quantification',
@@ -244,7 +257,7 @@ export default function CalvinScreen({
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <ToolPage tool="carbon-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
+          <ToolPage tool="carbon-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})} {...(progress && progress.total > 0 ? { progress } : {})}>
             {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
             {closed}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. A number the
@@ -260,6 +273,9 @@ export default function CalvinScreen({
                 screening
                 seat={seat}
                 onInputs={onInputs}
+                asking={asking}
+                {...(onOpenRecord ? { onOpenRecord } : {})}
+                onProgress={setProgress}
               />
             </div>
           </ToolPage>

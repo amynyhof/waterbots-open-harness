@@ -48,6 +48,7 @@ import {
   type CalcState,
   type CalculatorState,
   type CalvinProject,
+  calvinProgress,
 } from '@waterbots/calvin/screen';
 import type { NoteLine } from '@waterbots/core/notes';
 import type { Place } from '@waterbots/core/places';
@@ -62,10 +63,16 @@ export default function CalvinCalculator({
   calc,
   project,
   header,
+  asking = null,
+  onOpenRecord,
 }: {
   calc: CalculatorState;
   project: CalvinProject;
   header?: ReactNode;
+  /** The key his chat is asking about: that box is marked the module frame's way (calvin 0.15.0). */
+  asking?: string | null;
+  /** Opens the project record, beside the facts his screen reads from it. */
+  onOpenRecord?: () => void;
 }) {
   /* ONE COLUMN, ONE SCROLL — the maintainer's word of 16 Nov 2026 on #174, after her tablet walk. FROM CALVIN 0.12.0 (3 Dec
      2026) THE CONTROLS ARE DRAWN BY THE WORK SURFACE ITSELF: `CalculatorLens` is gone, and the host's top, the line saying what
@@ -75,7 +82,7 @@ export default function CalvinCalculator({
   return (
     <div className="wb-calvin wb-calvin-stack">
       <div style={{ padding: '14px 0 24px' }}>
-        <CalculatorWork calc={calc} project={project} appVersion={CALVIN_PACKAGE_VERSION} tab="calculator" header={header} />
+        <CalculatorWork calc={calc} project={project} appVersion={CALVIN_PACKAGE_VERSION} tab="calculator" header={header} asking={asking} {...(onOpenRecord ? { onOpenRecord } : {})} />
       </div>
     </div>
   );
@@ -114,10 +121,19 @@ export function CalvinCarbon({
   place,
   seat,
   onInputs,
+  asking = null,
+  onOpenRecord,
+  onProgress,
 }: {
   project: CalvinProject;
   /** The boxes as they stand, for the save (`calvinPack`). */
   onInputs?: (inputs: CalcState) => void;
+  /** The key his chat is asking about. */
+  asking?: string | null;
+  /** Opens the project record. */
+  onOpenRecord?: () => void;
+  /** His count of performance values given, for the tool page's header (calvin 0.15.0). */
+  onProgress?: (progress: { done: number; total: number }) => void;
   /** Where Calvin is working: the Free site or the Agent Commons (J2, 23 Nov 2026). */
   place: Place;
   /** The calculator as it stands, for his chat to read and fill (25 Nov 2026). */
@@ -129,7 +145,7 @@ export function CalvinCarbon({
   screening?: boolean;
 }) {
   return (
-    <CalvinCarbonState key={project.technology ?? 'none'} project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} />
+    <CalvinCarbonState key={project.technology ?? 'none'} project={project} header={header} onSummary={onSummary} screening={screening} place={place} seat={seat} {...(onInputs ? { onInputs } : {})} asking={asking} {...(onOpenRecord ? { onOpenRecord } : {})} {...(onProgress ? { onProgress } : {})} />
   );
 }
 
@@ -141,9 +157,15 @@ function CalvinCarbonState({
   place,
   seat,
   onInputs,
+  asking,
+  onOpenRecord,
+  onProgress,
 }: {
   project: CalvinProject;
   place: Place;
+  asking: string | null;
+  onOpenRecord?: () => void;
+  onProgress?: (progress: { done: number; total: number }) => void;
   seat?: MutableRefObject<CalculatorState | null>;
   /** The boxes as the person left them, after every change: the save seals his part from them (`calvinPack`). */
   onInputs?: (inputs: CalcState) => void;
@@ -198,9 +220,17 @@ function CalvinCarbonState({
     });
   }, [er, version, missingKey, notesKey, onSummary]);
 
+  /* HIS COUNT IN THE TOOL PAGE'S HEADER (the module frame): how many of his performance values the visitor has given. */
+  const progressTo = useRef(onProgress);
+  progressTo.current = onProgress;
+  const { done, total } = calvinProgress(calc.state, calc.sliders);
+  useEffect(() => {
+    progressTo.current?.({ done, total });
+  }, [done, total]);
+
   return (
     <>
-      <CalvinCalculator calc={calc} project={project} header={header?.(missing)} />
+      <CalvinCalculator calc={calc} project={project} header={header?.(missing)} asking={asking} {...(onOpenRecord ? { onOpenRecord } : {})} />
       {screening && <PartForReport calc={calc} project={project} shown={Boolean(shown)} />}
     </>
   );

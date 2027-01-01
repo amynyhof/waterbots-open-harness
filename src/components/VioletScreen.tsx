@@ -18,7 +18,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { GivenFacts, ProjectRecord } from '@waterbots/core/record';
 import type { VioletAnswer } from '@waterbots/violet';
-import { useD3State, violetAgentNoteLines, violetReportPart } from '@waterbots/violet/screen';
+import { useD3State, violetAgentNoteLines, violetProgress, violetReportPart } from '@waterbots/violet/screen';
 import { leavePart } from '../lib/reportParts';
 import type { AgentHost, AgentTurn, TurnButton } from '@waterbots/core/heroChat/evidence';
 import type { CalculatorAnswer } from '../lib/calculatorClient';
@@ -77,9 +77,12 @@ export default function VioletScreen({
   onHost,
   heAsks,
   onReplyToHim,
+  onOpenRecord,
 }: {
   /** The shared project record: her screen opens on it and follows it. */
   record: ProjectRecord;
+  /** Opens the project record (Wellington's desk), from the facts strip on her screen. */
+  onOpenRecord?: () => void;
   /** Whether the kind of project gives a figure: core's answer, from the record (25 Nov 2026). */
   counts: boolean;
   /** The project's facts as the record holds them, which the relay works out what the agent does from (core 0.4.0). */
@@ -115,6 +118,8 @@ export default function VioletScreen({
 }) {
   const state = useD3State({ record, place: 'free-site', lockView: 'ex-ante', onChange: (input, result) => onWater({ input, result }) });
   const seat = useRef(state);
+  /* HER COUNT IN THE TOOL PAGE'S HEADER (the module frame): how many of her performance values the visitor has given. */
+  const progress = violetProgress(state.result, state.input);
   seat.current = state;
   /* HER PART OF THE ONE SCREENING REPORT (core 0.6.4, violet 0.11.0; rules 45 to 52): made by her package from her screen's
      own state when the report is drawn, at export (src/lib/reportParts.ts). Only with a figure, and never at a closed desk. */
@@ -135,7 +140,7 @@ export default function VioletScreen({
   countsNow.current = counts;
   const shows = (): boolean => countsNow.current && seat.current.stop === null && seat.current.result.vwbM3PerYear !== null;
 
-  const { chat, composerId } = useCalculatorChat({
+  const { chat, composerId, asking } = useCalculatorChat({
     host: VIOLET,
     name: 'Violet',
     desk: 'water',
@@ -207,7 +212,7 @@ export default function VioletScreen({
           ),
         /* IN CORE'S TOOL PAGE (one console, round 2): core writes the title, the line and the card's title. */
         tool: (
-          <ToolPage tool="water-benefits-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})}>
+          <ToolPage tool="water-benefits-calculator" notes {...(calcTabs ? { tabs: calcTabs } : {})} {...(bar ? { handOff: bar } : {})} {...(progress.total > 0 ? { progress } : {})}>
             {/* No strip of next-step buttons on top of the card (the coach's call, round 3): the chat and the bar show them. */}
             {closed}
             {/* A fact core needs to work out how the water is counted is blank, so there is no figure to show: the same line as
@@ -219,7 +224,7 @@ export default function VioletScreen({
             )}
             {/* Kept mounted behind a closed desk, so nothing the visitor set is lost if the reading changes. */}
             <div style={{ display: closed || unsaid !== null ? 'none' : 'contents' }}>
-              <VioletWater record={record} place="free-site" state={state} hideExportButton />
+              <VioletWater record={record} place="free-site" state={state} hideExportButton asking={asking} {...(onOpenRecord ? { onOpenRecord } : {})} />
             </div>
           </ToolPage>
         ),
